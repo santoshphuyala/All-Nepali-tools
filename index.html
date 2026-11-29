@@ -105,6 +105,8 @@ dialog.bkd::backdrop{background:rgba(0,0,0,.5)}
 .bkb button:disabled{opacity:.5}
 .bkn{color:var(--mut);font-size:.85rem;margin:6px 0}.bkul{list-style:none;margin:8px 0;padding:0;font-size:.92rem}.bkul li{padding:5px 0;border-bottom:1px solid var(--bd)}.bkul small{display:block;color:var(--mut)}
 .bkrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.bkpick label{display:block;padding:4px 0}
+#toast{position:fixed;top:auto;right:auto;left:50%;transform:translateX(-50%);margin:0;border:0;width:max-content;max-width:92vw;bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:.9rem;text-align:center;display:none}
+#toast.warn{background:var(--ac);color:var(--bg)}
 #bkm{white-space:pre-line;font-size:.9rem;margin:10px 0 0}#bkm.err{color:var(--ac)}
 </style>
 </head>
@@ -149,6 +151,7 @@ dialog.bkd::backdrop{background:rgba(0,0,0,.5)}
  <iframe id="vframe" title="Tool" allow="clipboard-write; clipboard-read"></iframe>
 </div>
 
+<div id="toast" role="status" popover="manual"></div>
 <script>
 /* To add a new tool: upload its .html file beside this one, then add one object to TOOLS.
    cat must be one of the names in CATS (add a new group there and a --c colour rule in the CSS if needed). */
@@ -175,19 +178,19 @@ const TOOLS=[
  {id:'vehicle',title:'Vehicle Tracker',cat:'Life',icon:'🚗',href:'vehicle-tracker.html',
   desc:'Track vehicle documents, service due dates and odometer-based reminders.',
   feat:['Insurance','License','Service','Backup'],tags:'vehicle car bike insurance license service odometer paper tracker'},
- {id:'agr',title:'Agreement Renewal Tracker',cat:'Life',icon:'📄',href:'Agreement%20Renewal%20Tracker.html',
+ {id:'agr',title:'Agreement Renewal Tracker',cat:'Life',icon:'📄',href:'Agreement_Renewal_Tracker.html',
   desc:'Track agreement expiry dates in AD and BS, with renewal history and alerts.',
   feat:['AD / BS dates','Renewal history','Expiry alerts','Backup'],tags:'agreement renewal tracker contract expiry vendor lease service insurance license bs ad alert'},
- {id:'todo',title:'To-Do Manager',cat:'Productivity',icon:'✅',href:'To-Do%20Manager.html',
+ {id:'todo',title:'To-Do Manager',cat:'Productivity',icon:'✅',href:'To-Do_Manager.html',
   desc:'Plan tasks with priorities, dates, categories, subtasks, renewals and calendar view.',
   feat:['Calendar','Priorities','Reminders','Backup'],tags:'todo task task manager checklist reminder calendar priority subtask'},
- {id:'units',title:'Engineering Unit Converter',cat:'Engineering',icon:'⚙️',href:'Engineering%20Unit%20Converter.html',
+ {id:'units',title:'Engineering Unit Converter',cat:'Engineering',icon:'⚙️',href:'Engineering_Unit_Converter.html',
   desc:'Convert length, area, volume, mass, pressure, energy, power, speed, force, torque and flow.',
   feat:['12 categories','Temperature','Nepali land units'],tags:'engineering units converter length area volume mass pressure energy power speed force torque flow'},
- {id:'calendar',title:'Nepali Calendar',cat:'Dates',icon:'📅',href:'final%20Nepali%20Calendar%20(BS_AD).html',
+ {id:'calendar',title:'Nepali Calendar',cat:'Dates',icon:'📅',href:'final_Nepali_Calendar__BS_AD_.html',
   desc:'BS and AD calendar with holidays, reminders, expenses and date conversion.',
   feat:['BS 2000–2090','Holidays','Reminders','Converter'],tags:'nepali calendar baisakh ashadh bs ad date converter holiday reminder'},
- {id:'ins',title:'Insurance Policy Reminder',cat:'Finance',icon:'🛡️',href:'Insurance%20Policy%20Reminder.html',
+ {id:'ins',title:'Insurance Policy Reminder',cat:'Finance',icon:'🛡️',href:'Insurance_Policy_Reminder.html',
   desc:'Track insurance policy expiry in AD and BS, with renewal and expired workflows.',
   feat:['AD / BS dates','Expiry alerts','Renew / expired','Backup'],tags:'insurance policy reminder renewal expiry company premium vehicle health life property travel bs ad alert'},
  {id:'fd',title:'FD Manager',cat:'Finance',icon:'🏦',href:'FD_Manager_Nepal.html',
@@ -197,9 +200,10 @@ const TOOLS=[
 
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+let tt;function toast(m,warn){const t=$('toast'),pop=()=>{try{if(t.matches(':popover-open'))t.hidePopover()}catch(_){}};t.textContent=m;t.className=warn?'warn':'';t.style.display='block';pop();try{t.showPopover&&t.showPopover()}catch(_){}clearTimeout(tt);tt=setTimeout(()=>{t.style.display='none';pop()},warn?5000:2600)}
 const store={
  get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
- set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Could not save your choice. Browser storage is blocked.',1)}}
 };
 const ids=new Set(TOOLS.map(t=>t.id));
 const arr=k=>{const v=store.get(k,[]);return Array.isArray(v)?v.filter(x=>ids.has(x)):[]};
@@ -217,8 +221,8 @@ function applyTheme(){
  if(typeof syncFrame==='function')syncFrame();
  try{if(theme==='auto')localStorage.removeItem('np-theme');else localStorage.setItem('np-theme',theme)}catch(e){}
 }
-$('theme').onclick=()=>{theme=theme==='auto'?'light':theme==='light'?'dark':'auto';applyTheme()};
-const ws=$('wstart');if(window.nepaliDesktop){ws.hidden=false;const setW=v=>{ws.setAttribute('aria-pressed',v);ws.textContent='Start with Windows: '+(v?'On':'Off')};window.nepaliDesktop.getStartWithWindows().then(setW);ws.onclick=async()=>{const on=ws.getAttribute('aria-pressed')!=='true';setW(await window.nepaliDesktop.setStartWithWindows(on))}}
+$('theme').onclick=()=>{theme=theme==='auto'?'light':theme==='light'?'dark':'auto';applyTheme();toast('Theme: '+THEME_LABEL[theme].slice(2))};
+const ws=$('wstart');if(window.nepaliDesktop){ws.hidden=false;const setW=v=>{ws.setAttribute('aria-pressed',v);ws.textContent='Start with Windows: '+(v?'On':'Off')};window.nepaliDesktop.getStartWithWindows().then(setW).catch(()=>{});ws.onclick=async()=>{try{const on=ws.getAttribute('aria-pressed')!=='true',r=await window.nepaliDesktop.setStartWithWindows(on);setW(r);toast('Start with Windows: '+(r?'On':'Off'))}catch(e){toast('Could not change the startup setting',1)}}}
 
 /* view */
 function applyView(){
@@ -226,8 +230,8 @@ function applyView(){
  $('vgrid').setAttribute('aria-pressed',view==='grid');
  $('vlist').setAttribute('aria-pressed',view==='list');
 }
-$('vgrid').onclick=()=>{view='grid';store.set('np-view',view);applyView()};
-$('vlist').onclick=()=>{view='list';store.set('np-view',view);applyView()};
+$('vgrid').onclick=()=>{view='grid';store.set('np-view',view);applyView();toast('Grid view')};
+$('vlist').onclick=()=>{view='list';store.set('np-view',view);applyView();toast('List view')};
 
 /* data helpers */
 const matches=(t,q)=>!q||[t.title,t.cat,t.desc,t.tags,t.feat.join(' ')].join(' ').toLowerCase().includes(q);
@@ -259,7 +263,7 @@ function closeTool(fromPop){
 }
 function go(e,t){
  markOpened(t.id);
- if(embedded(t)){if(e)e.preventDefault();openTool(t)}
+ if(embedded(t)){if(e)e.preventDefault();openTool(t);toast('Opening '+t.title)}
  else if(!e)location.href=t.href;
 }
 $('vback').onclick=()=>closeTool(false);
@@ -272,9 +276,9 @@ function drawFilters(){
  const count=f=>TOOLS.filter(t=>matches(t,q)&&(f==='all'||(f==='pinned'?pins.includes(t.id):t.cat===f))).length;
  const defs=[['all','All'],...CATS.map(c=>[c,c]),['pinned','Pinned']];
  for(const [k,label] of defs){
-  const b=el('button','f',label);b.type='button';b.setAttribute('aria-pressed',cat===k);
+  const b=el('button','f',label);b.type='button';b.dataset.k=k;b.setAttribute('aria-pressed',cat===k);
   b.append(el('span','n',String(count(k))));
-  b.onclick=()=>{cat=k;draw()};box.append(b);
+  b.onclick=()=>{cat=k;draw();const nb=[...$('filters').children].find(x=>x.dataset.k===k);if(nb)nb.focus();const n=visible().length;toast(label+': '+n+(n===1?' tool':' tools'))};box.append(b);
  }
 }
 
@@ -304,7 +308,7 @@ function card(t){
  p.setAttribute('aria-pressed',on);
  p.setAttribute('aria-label',(on?'Unpin ':'Pin ')+t.title);
  p.title=on?'Unpin':'Pin to top';
- p.onclick=()=>{pins=pins.includes(t.id)?pins.filter(x=>x!==t.id):[...pins,t.id];store.set('np-pins',pins);draw();
+ p.onclick=()=>{const was=pins.includes(t.id);pins=was?pins.filter(x=>x!==t.id):[...pins,t.id];store.set('np-pins',pins);draw();toast((was?'Unpinned: ':'Pinned: ')+t.title);
   const again=$('grid').querySelector('.pin[data-id="'+t.id+'"]');if(again)again.focus()};
  li.append(a,p);return li;
 }
@@ -317,7 +321,7 @@ function draw(){
   if(cat==='pinned'&&!query.trim())li.append(el('div',null,'Nothing pinned yet. Tap the star on a tool to keep it at the top.'));
   else li.append(el('div',null,'No tool matches that search.'));
   const b=el('button',null,'Show all tools');b.type='button';
-  b.onclick=()=>{cat='all';query='';$('q').value='';draw()};
+  b.onclick=()=>{cat='all';query='';$('q').value='';draw();toast('Showing all tools')};
   li.append(b);grid.append(li);
  }else list.forEach(t=>grid.append(card(t)));
  $('status').textContent=list.length+(list.length===1?' tool':' tools')+(query.trim()?' match "'+query.trim()+'"':'');
@@ -326,13 +330,13 @@ function draw(){
 /* search + keyboard */
 $('q').addEventListener('input',e=>{query=e.target.value;draw()});
 $('q').addEventListener('keydown',e=>{
- if(e.key==='Enter'){const l=visible();if(l[0])go(null,l[0])}
- else if(e.key==='Escape'){query='';e.target.value='';draw()}
+ if(e.key==='Enter'){const l=visible();if(l[0])go(null,l[0]);else toast('No tool matches that search',1)}
+ else if(e.key==='Escape'){const had=!!query;query='';e.target.value='';draw();if(had)toast('Search cleared')}
  else if(e.key==='ArrowDown'){const a=$('grid').querySelector('a.open');if(a){e.preventDefault();a.focus()}}
 });
 document.addEventListener('keydown',e=>{
  const tag=(e.target.tagName||'').toLowerCase();
- if(e.key==='/'&&tag!=='input'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();$('q').focus();$('q').select()}
+ if(e.key==='/'&&tag!=='input'&&tag!=='textarea'&&tag!=='select'&&openId===null&&!document.querySelector('dialog[open]')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();$('q').focus();$('q').select()}
  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
  const cur=e.target.closest&&e.target.closest('.card');if(!cur)return;
  const cards=[...$('grid').querySelectorAll('.card')];
@@ -382,7 +386,8 @@ async function readIdb(key,files){const c=IDBS[key],db=await idbOpenExisting(c.n
   if(key==='medbox')out.rx=await Promise.all(out.rx.map(async({blob,...o})=>({...o,data:files&&blob?await blob2url(blob):null})));
   return out}finally{db.close()}}
 async function makeSnapshot(files=true){const t={};
- for(const k of Object.keys(IDBS)){const d=await readIdb(k,files);if(d)t[k]=d}
+ const skipped=[];for(const k of Object.keys(IDBS)){try{const d=await readIdb(k,files);if(d)t[k]=d}catch(e){skipped.push(TOOL_NAME[k]||k)}}
+ if(skipped.length)toast('Could not read: '+skipped.join(', ')+'. Left out of this backup.',1)
  const trip=lsGet(LSK.trip);if(trip&&Array.isArray(trip.events))t.trip=trip;
  const bills=lsGet(LSK.bills);if(bills&&Array.isArray(bills.reminders))t.bills=bills;
  const agr=lsGet(LSK.agr);if(agr&&Array.isArray(agr.agreements))t.agr={agreements:agr.agreements,cal:agr.cal&&typeof agr.cal==='object'?agr.cal:{}};
@@ -413,7 +418,7 @@ const DESC={kharcha:d=>`${L(d.tx)} transactions, ${L(d.shop)} shopping, ${L(d.wi
  ins:d=>`${L(d.policies)} insurance policies`,
  vehicle:d=>`${L(d.vehicles)} vehicles, ${L(d.renewals)} renewals, ${L(d.services)} services`,
  todo:d=>`${L(d.tasks)} tasks, ${Object.keys(d.presets||{}).length} saved filters`,
- calendar:d=>`${L(d.items)} dated items, ${Object.keys(d.holidays||{}).reduce((a,h)=>a+L(h),0)} holidays`,
+ calendar:d=>`${L(d.items)} dated items, ${Object.keys(d.holidays||{}).reduce((a,y)=>a+L(d.holidays[y]),0)} holidays`,
  fd:d=>`${L((d.profiles||[]).flatMap(p=>p.fds||[]))} fixed deposits across ${L(d.profiles)} profiles`,
  font:d=>`${Object.keys(d.fixes||{}).length} word fixes, ${L(d.rules)} rules`,prefs:()=>'pinned tools, layout and theme'};
 /* ---- Excel: one sheet per table. Columns ending :json hold lists/objects. ---- */
@@ -478,15 +483,16 @@ async function applyTool(k,d){
   const db=await idbCreate('npcal',nd=>{nd.createObjectStore('items',{keyPath:'id',autoIncrement:true}).createIndex('date','date');nd.createObjectStore('kv',{keyPath:'k'})});
   try{const kv=[{k:'npc_hol',v:C.holidays||{}},{k:'npc_len',v:C.lengths||{}}];await idbReplace(db,{items,kv})}finally{db.close()}}
  else if(k==='fd'){const clean=k=>{try{localStorage.removeItem(k)}catch(e){}},normFd=o=>{if(!o||typeof o!=='object')return null;const n={bank:String(o.bank||'Fixed deposit').trim()||'Fixed deposit',holder:String(o.holder||''),tag:String(o.tag||''),P:+o.P,r:+o.r,months:Math.round(+o.months),start:String(o.start||''),tds:Math.min(100,Math.max(0,+o.tds||5)),mode:o.mode==='compound'?'compound':'payout',basis:o.basis==='bs'?'bs':'simple',freq:['q','0','c','1','3','6','12'].includes(String(o.freq))?String(o.freq):'q',f:Math.max(0,Math.round(+o.f||0)),remind:o.remind!==false};if(o.closed)n.closed=true;if(o.renewed)n.renewed=true;if(o.src)n.src=String(o.src);if(Number.isInteger(+o.id)&&+o.id>0)n.id=+o.id;return n.P>0&&n.r>=0&&n.months>=1&&/^\d{4}-\d{2}-\d{2}$/.test(n.start)?n:null};
+  const profiles=(Array.isArray(d.profiles)?d.profiles:[]).filter(p=>p&&p.id!=null).map(p=>({id:String(p.id),name:String(p.name||p.id),fds:(Array.isArray(p.fds)?p.fds:[]).map(normFd).filter(Boolean)}));
+  if(!profiles.length)throw new Error('No fixed deposit profiles found in this file. Current data was kept.');
   for(const k of FD_EXTRA)clean(k);clean(LSK.fd);
   for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key.startsWith(LSK.fd+':'))clean(key)}
-  const profiles=(Array.isArray(d.profiles)?d.profiles:[]).filter(p=>p&&p.id!=null).map(p=>({id:String(p.id),name:String(p.name||p.id),fds:(Array.isArray(p.fds)?p.fds:[]).map(normFd).filter(Boolean)}));
   if(profiles.length){lsSet('fd-profs',profiles.map(p=>({id:p.id,name:p.name})));lsSet('fd-pid',profiles[0].id);profiles.forEach(p=>lsSet(p.id==='p1'?LSK.fd:LSK.fd+':'+p.id,p.fds))}
   for(const [k,v] of Object.entries(d.settings||{}))if(FD_EXTRA.includes(k))try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}
   lsSet('fd-tpl',d.templates||[])}
  else if(k==='kharcha'){const TY=['expense','income','loan_given','loan_taken'],okD=v=>/^\d{4}-\d\d-\d\d$/.test(String(v||''));
-  const data={tx:(d.tx||[]).filter(x=>x&&TY.includes(x.type)&&okD(x.date)&&Number.isFinite(+x.amount)).map(x=>({...fixId(x),amount:+x.amount,date:String(x.date),cat:String(x.cat||'Other'),party:String(x.party||''),note:String(x.note||''),settled:!!x.settled})),
-   shop:(d.shop||[]).filter(x=>x&&x.name).map(fixId),wish:(d.wish||[]).filter(x=>x&&x.name).map(fixId),meta:(d.meta||[]).filter(m=>m&&typeof m.k==='string')};
+  const data={tx:(d.tx||[]).filter(x=>x&&TY.includes(x.type)&&okD(x.date)&&Number.isFinite(+x.amount)&&+x.amount>0).map(x=>({...fixId(x),amount:+x.amount,date:String(x.date),cat:String(x.cat||'Other'),party:String(x.party||''),note:String(x.note||''),settled:!!x.settled})),
+   shop:(d.shop||[]).filter(x=>x&&x.name).map(x=>({...fixId(x),name:String(x.name),qty:+x.qty||1,price:+x.price||0,done:+x.done?1:0,actual:+x.actual||0,tid:Number.isInteger(+x.tid)&&+x.tid>0?+x.tid:null})),wish:(d.wish||[]).filter(x=>x&&x.name).map(x=>({...fixId(x),name:String(x.name),price:+x.price||0,prio:['High','Medium','Low'].includes(x.prio)?x.prio:'Medium',note:String(x.note||'')})),meta:(d.meta||[]).filter(m=>m&&typeof m.k==='string')};
   const db=await idbCreate('kharcha',KH_SCHEMA);try{await idbReplace(db,data)}finally{db.close()}}
  else if(k==='medbox'){const data={people:(d.people||[]).filter(x=>x&&x.name).map(fixId),meds:(d.meds||[]).filter(x=>x&&x.name).map(fixId),exp:(d.exp||[]).filter(x=>x&&Number.isFinite(+x.amount)).map(fixId)};
   if(Array.isArray(d.rx))data.rx=d.rx.filter(x=>x&&x.data).map(({data:u,...o})=>({...fixId(o),blob:url2blob(u)}));
@@ -498,14 +504,15 @@ async function applyTool(k,d){
  else if(k==='ins'){const okD=v=>{const t=String(v||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(t))return false;const d=new Date(t+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===t},okCal=c=>{if(!c||typeof c!=='object'||Array.isArray(c))return false;const ks=Object.keys(c).map(Number).sort((a,b)=>a-b);return ks[0]===2080&&ks.every((y,i)=>Number.isInteger(y)&&y>=2080&&Array.isArray(c[y])&&c[y].length===12&&c[y].every(n=>n>=28&&n<=32))&&ks.every((y,i)=>i===0||y===ks[i-1]+1)},norm=p=>{if(!p||typeof p!=='object')return null;const o={id:String(p.id||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))),holder:String(p.holder||'').trim(),pno:String(p.pno||''),company:String(p.company||''),type:String(p.type||'Other'),premium:['string','number'].includes(typeof p.premium)?p.premium:'',phone:String(p.phone||''),notes:String(p.notes||''),expiry:okD(p.expiry)?p.expiry:'',status:p.status==='expired'?'expired':'active',renewed:!!p.renewed};return o.holder&&o.pno&&o.expiry?o:null};
   const policies=(Array.isArray(d.policies)?d.policies:[]).map(norm).filter(Boolean),cur=lsGet('pr_cal'),cal=okCal(d.calendar)?d.calendar:(okCal(cur)?cur:null);lsSet(LSK.ins,policies);if(cal)lsSet('pr_cal',cal)}
  else if(k==='font'){lsSet('npfix',d.fixes||{});lsSet('nprules',d.rules||[])}
- else if(k==='prefs'){lsSet('np-pins',d.pins||[]);lsSet('np-recent',d.recent||[]);lsSet('np-view',d.view==='list'?'list':'grid');if(d.theme==='light'||d.theme==='dark')localStorage.setItem('np-theme',d.theme);else localStorage.removeItem('np-theme')}
+ else if(k==='prefs'){lsSet('np-pins',d.pins||[]);lsSet('np-recent',d.recent||[]);localStorage.setItem('np-view',JSON.stringify(d.view==='list'?'list':'grid'));if(d.theme==='light'||d.theme==='dark')localStorage.setItem('np-theme',d.theme);else localStorage.removeItem('np-theme')}
  else throw new Error('Unknown item')}
 /* ---- dialog ---- */
-const bkMsg=(t,err)=>{const m=$('bkm');m.textContent=t;m.className=err?'err':''};
+const bkMsg=(t,err,quiet)=>{const m=$('bkm');m.textContent=t;m.className=err?'err':'';if(t&&!quiet&&!/…$/.test(t))toast(t.split('\n')[0],err)};
+const busy=on=>{$('bkj').disabled=on;$('bkxl').disabled=on};
 const stamp=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 async function saveFile(name,blob){try{const d=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(d){await d.save({filename:name,data:blob});return true}}catch(e){if(e&&e.code==='declined')return false}
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
-function markBk(snap){try{const n=String(Date.now());for(const k of ['kharcha','medbox','trip','bills','vehicle','todo','calendar','fd'])if(snap.tools[k])localStorage.setItem('np-bk-'+k,n);localStorage.setItem('np-bk-all',n)}catch(e){}}
+function markBk(snap){try{const n=String(Date.now());for(const k of ['kharcha','medbox','trip','bills','vehicle','todo','calendar','fd','agr','ins'])if(snap.tools[k])localStorage.setItem('np-bk-'+k,n);localStorage.setItem('np-bk-all',n)}catch(e){}}
 async function refreshBk(){const ul=$('bkl');ul.textContent='';let snap;
  try{snap=await makeSnapshot(false)}catch(e){bkMsg('Could not read your data: '+(e.message||e),true);return}
  const t=+localStorage.getItem('np-bk-all')||0,age=t?Math.floor((Date.now()-t)/864e5):null;
@@ -522,22 +529,29 @@ async function doRestore(){const sel=[...$('bkr').querySelectorAll('input[data-k
  try{if($('bksafe').checked){const ok=await saveFile('nepali-tools-before-restore-'+stamp()+'.json',new Blob([JSON.stringify(await makeSnapshot())],{type:'application/json'}));if(!ok){bkMsg('Cancelled. The safety copy was not saved, so nothing was changed.',true);btn.disabled=false;return}}
   const res=[];for(const k of sel){try{await applyTool(k,pend.snap.tools[k]);res.push('✓ '+TOOL_NAME[k])}catch(e){res.push('✗ '+TOOL_NAME[k]+': '+(e.message||e))}}
   if(sel.includes('prefs')){pins=arr('np-pins');recent=arr('np-recent');view=store.get('np-view','grid')==='list'?'list':'grid';theme=(()=>{try{const t=localStorage.getItem('np-theme');return t==='light'||t==='dark'?t:'auto'}catch(e){return 'auto'}})();applyTheme();applyView();draw()}
-  bkMsg('Restore finished:\n'+res.join('\n'),res.some(r=>r[0]==='✗'));pend=null;$('bkr').textContent='';refreshBk()}
+  const bad=res.filter(r=>r[0]==='✗').length;bkMsg('Restore finished:\n'+res.join('\n'),bad>0,true);toast(bad?bad+' of '+res.length+' item(s) could not be restored. See the list.':'Restore finished: '+res.length+' item(s) replaced',bad>0);pend=null;$('bkr').textContent='';refreshBk()}
  catch(e){bkMsg('Restore failed: '+(e.message||e),true);btn.disabled=false}}
 $('bkopen').onclick=()=>{bkMsg('');$('bkr').textContent='';pend=null;$('bkd').showModal();refreshBk()};
 $('bkx').onclick=()=>$('bkd').close();
-$('bkj').onclick=async()=>{bkMsg('Preparing…');try{const snap=await makeSnapshot();if(await saveFile('nepali-tools-backup-'+stamp()+'.json',new Blob([JSON.stringify(snap)],{type:'application/json'}))){markBk(snap);bkMsg('JSON backup saved.');refreshBk()}else bkMsg('Cancelled.')}catch(e){bkMsg('Backup failed: '+(e.message||e),true)}};
-$('bkxl').onclick=async()=>{bkMsg('Preparing…');try{await loadXLSX();const snap=await makeSnapshot(),out=XLSX.write(toWorkbook(snap),{bookType:'xlsx',type:'array'});if(await saveFile('nepali-tools-backup-'+stamp()+'.xlsx',new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))){markBk(snap);bkMsg('Excel backup saved. It does not include prescription files; use JSON for those.');refreshBk()}else bkMsg('Cancelled.')}catch(e){bkMsg('Backup failed: '+(e.message||e),true)}};
+$('bkj').onclick=async()=>{bkMsg('Preparing…');busy(true);try{const snap=await makeSnapshot();if(await saveFile('nepali-tools-backup-'+stamp()+'.json',new Blob([JSON.stringify(snap)],{type:'application/json'}))){markBk(snap);bkMsg('JSON backup saved.');refreshBk()}else bkMsg('Cancelled.')}catch(e){bkMsg('Backup failed: '+(e.message||e),true)}finally{busy(false)}};
+$('bkxl').onclick=async()=>{bkMsg('Preparing…');busy(true);try{await loadXLSX();const snap=await makeSnapshot(),out=XLSX.write(toWorkbook(snap),{bookType:'xlsx',type:'array'});if(await saveFile('nepali-tools-backup-'+stamp()+'.xlsx',new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))){markBk(snap);bkMsg('Excel backup saved. It does not include prescription files; use JSON for those.');refreshBk()}else bkMsg('Cancelled.')}catch(e){bkMsg('Backup failed: '+(e.message||e),true)}finally{busy(false)}};
 $('bkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;bkMsg('Reading…');
  try{let snap;if(/\.json$/i.test(f.name)){snap=JSON.parse(await f.text());if(!snap||snap.app!=='nepali-tools-all'||!snap.tools)throw new Error('This JSON file was not made by "Back up everything". Use each tool\'s own Restore for single-tool backups.')}
   else if(/\.xlsx$/i.test(f.name)){await loadXLSX();snap=fromWorkbook(XLSX.read(await f.arrayBuffer(),{type:'array'}))}
   else throw new Error('Choose a .json or .xlsx file.');
   if(!Object.keys(snap.tools).some(k=>TOOL_NAME[k]))throw new Error('The file has nothing to restore.');
-  pend={snap,name:f.name};showPending();bkMsg('')}
+  pend={snap,name:f.name};showPending();bkMsg('');toast('Backup file read. Tick what to restore.')}
  catch(err){pend=null;$('bkr').textContent='';bkMsg(err.message||'Could not read that file.',true)}};
 
+window.addEventListener('unhandledrejection',e=>toast('Something went wrong: '+((e.reason&&e.reason.message)||e.reason||'unknown error'),1));
+window.addEventListener('error',e=>{if(!/ResizeObserver/.test(e.message||''))toast('Error: '+(e.message||'unknown'),1)});
 applyTheme();applyView();draw();
-if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('online',()=>toast('Back online'));
+addEventListener('offline',()=>toast('You are offline. Your saved data still works.',1));
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
+ navigator.serviceWorker.addEventListener('message',e=>{const d=e.data;if(d&&d.type==='np-toast')toast(d.msg,d.kind==='warn'||d.kind==='err')});
+ navigator.serviceWorker.register('sw.js').catch(()=>toast('Offline mode could not start. The tools still work online.',1));
+}
 </script>
 </body>
 </html>
