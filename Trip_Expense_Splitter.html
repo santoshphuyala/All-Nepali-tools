@@ -25,7 +25,7 @@ td.n,th.n{text-align:right;white-space:nowrap}.nw{white-space:nowrap}.mu{color:v
 .split{margin:10px 0;display:flex;flex-direction:column;gap:6px}.mrow{display:flex;gap:8px;align-items:center}.mrow label{flex-direction:row;align-items:center;color:var(--tx);font-size:14px;min-width:130px}.mrow input[type=number]{width:110px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px}.stat b{display:block;font-size:20px}
 .pd{background:rgba(250,204,21,.25)}.pdl{display:block;color:var(--ok);font-size:10px;font-weight:600}.chk{flex-direction:row;align-items:center;color:var(--tx);font-size:13px;gap:6px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{padding:4px 10px;font-size:12px}dialog p{white-space:pre-wrap}#toast button{margin-left:10px;padding:2px 10px}
-#toast{position:fixed;top:auto;right:auto;margin:0;border:0;width:max-content;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;padding:9px 14px;border-radius:10px;display:none;z-index:9;max-width:90%}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;padding:9px 14px;border-radius:10px;display:none;z-index:9;max-width:90%}
 dialog{border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);max-width:380px;width:90%}dialog input{width:100%;margin-bottom:10px}
 
 .wrap{max-width:1100px}.filt>select,.filt>input{flex:1 1 130px}.tw{-webkit-overflow-scrolling:touch}
@@ -58,7 +58,7 @@ button:disabled,input:disabled{opacity:.6}button:focus-visible,input:focus-visib
  <button class="tab" data-t="exp">Expenses</button><button class="tab" data-t="fr">Friends</button><button class="tab" data-t="sum">Summary</button><button class="tab" data-t="cur">Currencies</button><button class="tab" data-t="bk">Backup &amp; PDF</button>
 </div>
 <div id="main"></div></div>
-<div id="toast" role="status" popover="manual"></div><dialog id="dlg"></dialog>
+<div id="toast"></div><dialog id="dlg"></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
@@ -72,8 +72,8 @@ const fm=n=>(+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFract
 const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 let S=(()=>{try{const j=JSON.parse(localStorage.getItem(K));if(j&&Array.isArray(j.events)&&j.events.length)return j}catch(e){}
  const id=uid();return{cur:{NPR:1,INR:1.6,USD:135},events:[{id,name:'My Trip',friends:[],expenses:[]}],sel:id,tab:'exp',disp:BASE}})();
-let editId=null,saveFail=false;
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));saveFail=false}catch(e){if(!saveFail)toast('Could not save. Browser storage is unavailable. Export a backup.');saveFail=true}};
+let editId=null;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const E=()=>S.events.find(e=>e.id===S.sel)||S.events[0];
 const nm=(e,id)=>(e.friends.find(f=>f.id===id)||{}).name||'?';
 const norm=x=>{if(!x.payers||typeof x.payers!=='object'||Array.isArray(x.payers))x.payers={};if(!Object.keys(x.payers).length&&x.payer)x.payers={[x.payer]:x.amount||0};const p=Object.create(null);for(const k in x.payers){const key=String(k);if(key!=='')p[key]=Math.max(0,+x.payers[k]||0)}if(!Object.keys(p).length&&x.payer!=null&&x.payer!=='')p[String(x.payer)]=Math.max(0,+x.amount||0);x.payers=p;x.payer=Object.keys(p)[0];x.members=(Array.isArray(x.members)?x.members:[]).filter(i=>i!=null&&i!=='').map(String);const v=Object.create(null);if(x.vals&&typeof x.vals==='object'&&!Array.isArray(x.vals))for(const k in x.vals){const key=String(k);if(key!=='')v[key]=Math.max(0,+x.vals[k]||0)}x.vals=v;x.id=x.id==null||x.id===''?uid():String(x.id);x.date=x.date||today();x.desc=String(x.desc??'');x.cat=CATS.includes(x.cat)?x.cat:'Other';x.cur=String(x.cur||BASE).trim().toUpperCase()||BASE;x.amount=Math.max(0,+x.amount||0);x.rate=+x.rate||0;if(x.cur===BASE)x.rate=1;if(!TYPES[x.type])x.type='all';return x};
@@ -83,12 +83,8 @@ const clean=j=>{if(!j.last||typeof j.last!=='object'||Array.isArray(j.last))j.la
  const se=new Set();j.events.forEach(e=>{if(se.has(e.id))e.id=uid();se.add(e.id);const sf=new Set(),sx=new Set();e.friends.forEach(f=>{if(sf.has(f.id))f.id=uid();sf.add(f.id)});e.expenses.forEach(x=>{if(sx.has(x.id))x.id=uid();sx.add(x.id);if(x.cur===BASE)x.rate=1;else{if(!j.cur[x.cur])j.cur[x.cur]=x.rate>0?x.rate:1;if(!(x.rate>0))x.rate=j.cur[x.cur]||1}})});const lc=String(j.last.cur||'').trim().toUpperCase();j.last.cur=j.cur[lc]?lc:BASE;
  const dc=String(j.disp||'').trim().toUpperCase();j.disp=j.cur[dc]?dc:BASE;if(j.sel!=null)j.sel=String(j.sel);if(!['exp','fr','sum','cur','bk'].includes(j.tab))j.tab='exp';return j};S=clean(S);
 const payLbl=(x,e)=>{const k=Object.keys(x.payers);return k.map(i=>nm(e,i)+(k.length>1?' '+fm(x.payers[i]):'')).join(', ')};
-function toast(m,act){const t=$('#toast'),pop=()=>{try{if(t.matches(':popover-open'))t.hidePopover()}catch(_){}};t.textContent=m;
- if(act){const b=document.createElement('button');b.textContent=act[0];b.onclick=()=>{t.style.display='none';pop();act[1]()};t.appendChild(b)}
- t.style.display='block';pop();try{t.showPopover&&t.showPopover()}catch(_){}
- clearTimeout(toast.t);toast.t=setTimeout(()=>{t.style.display='none';pop()},act?6000:3200)}
-const run=fn=>{try{fn()}catch(e){toast('Something went wrong: '+((e&&e.message)||e))}};
-function modal(msg,inp){return new Promise(r=>{const d=$('#dlg');if(d.open)d.close();d.returnValue='';d.innerHTML=`<form method="dialog"><p>${esc(msg)}</p>${inp!==undefined?`<input id="di" value="${esc(inp)}" autofocus>`:''}<div class="row" style="justify-content:flex-end"><button value="n" class="g">Cancel</button><button value="y">OK</button></div></form>`;const di=$('#di');if(di)di.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();d.querySelector('button[value="y"]').click()}};d.onclose=()=>r(d.returnValue==='y'?(inp!==undefined?$('#di').value.trim():true):null);d.showModal()})}
+function toast(m,act){const t=$('#toast');t.textContent=m;if(act){const b=document.createElement('button');b.textContent=act[0];b.onclick=()=>{t.style.display='none';act[1]()};t.appendChild(b)}t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',act?6000:3200)}
+function modal(msg,inp){return new Promise(r=>{const d=$('#dlg');d.returnValue='';d.innerHTML=`<form method="dialog"><p>${esc(msg)}</p>${inp!==undefined?`<input id="di" value="${esc(inp)}" autofocus>`:''}<div class="row" style="justify-content:flex-end"><button value="n" class="g">Cancel</button><button value="y">OK</button></div></form>`;const di=$('#di');if(di)di.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();d.querySelector('button[value="y"]').click()}};d.onclose=()=>r(d.returnValue==='y'?(inp!==undefined?$('#di').value.trim():true):null);d.showModal()})}
 /* ---------- calculation ---------- */
 function shares(x,e){const n=x.amount*(x.rate||1),o=Object.create(null),v=x.vals||{},ids=x.type==='all'?e.friends.map(f=>f.id):x.members;
  if(x.type==='ratio'){const t=ids.reduce((a,i)=>a+(+v[i]||0),0)||1;ids.forEach(i=>o[i]=n*(+v[i]||0)/t)}
@@ -123,7 +119,7 @@ function rExp(e){const cs=Object.keys(S.cur);
  fillForm(e.expenses.find(x=>x.id===editId));
  $('#fcur').onchange=()=>{$('#fr').value=S.cur[$('#fcur').value];$('#fr').disabled=$('#fcur').value===BASE};
  $('#ft').onchange=()=>renderSplit($('#ft').value,[],{});
- $('#q').oninput=rList;$('#qc').onchange=rList;$('#qf').onchange=rList;$('#fsave').onclick=saveExp;$('#fclr').onclick=()=>{editId=null;fillForm();toast('Form cleared')};
+ $('#q').oninput=rList;$('#qc').onchange=rList;$('#qf').onchange=rList;$('#fsave').onclick=saveExp;$('#fclr').onclick=()=>{editId=null;fillForm()};
  $('#fmulti').onchange=()=>payUI();$('#fn').onchange=autofill;['fn','fa'].forEach(i=>$('#'+i).onkeydown=k=>{if(k.key==='Enter')saveExp()});rList()}
 function fillForm(x,asNew){const e=E(),L=S.last||{},ids=x?Object.keys(x.payers):[];editId=x&&!asNew?x.id:null;$('#ftitle').textContent=x?(asNew?'New expense (copy)':'Edit expense'):'Add expense';
  $('#fd').value=x&&!asNew?x.date:today();$('#fn').value=x?x.desc:'';$('#fc').value=x?x.cat:(L.cat||CATS[0]);
@@ -151,7 +147,7 @@ function rList(){const e=E(),q=($('#q').value||'').toLowerCase(),c=calc(e),qc=$(
  $('#list').innerHTML=rows.length?`<table><tr class="hd"><th>Date<th>Description<th>Paid by<th class="n">Amount<th>Split<th class="n">In NPR<th></tr>`+rows.map(r=>`<tr><td class="nw" data-l="Date">${esc(r.x.date)}<td data-l="Item"><span>${esc(r.x.desc)}<br><small class="mu">${esc(r.x.cat)}</small></span><td data-l="Paid by">${esc(payLbl(r.x,e))}<td class="n" data-l="Amount">${fm(r.x.amount)} ${esc(r.x.cur)}<td data-l="Split">${esc(splitLbl(r.x,e))}<td class="n" data-l="In NPR">${fm(r.n)}<td class="nw act"><button class="s g" data-ed="${esc(r.x.id)}">Edit</button> <button class="s g" data-dup="${esc(r.x.id)}">Copy</button> <button class="s d" data-del="${esc(r.x.id)}">✕</button>`).join('')+`<tr class="tt"><th colspan="5">Total<th class="n">${fm(rows.reduce((a,r)=>a+r.n,0))}<th></tr></table>`:'<p class="mu">No expenses yet.</p>'}
 function rFr(e){$('#main').innerHTML=`<div class="card"><h3>Friends in “${esc(e.name)}”</h3><div class="row"><input id="fnm" placeholder="Friend name" style="flex:1"><button id="fadd">Add friend</button></div></div>
  <div class="card"><table>${e.friends.map(f=>`<tr><td>${esc(f.name)}<td class="nw" style="text-align:right"><button class="s g" data-fren="${esc(f.id)}">Rename</button> <button class="s d" data-fdel="${esc(f.id)}">Remove</button>`).join('')||'<tr><td class="mu">No friends yet.'}</table></div>`;
- const add=()=>{const v=$('#fnm').value.trim();if(!v)return toast('Enter a friend name');if(e.friends.some(f=>f.name.toLowerCase()===v.toLowerCase()))return toast('Name already exists');e.friends.push({id:uid(),name:v});render();$('#fnm').focus();toast('Friend added: '+v+(e.expenses.some(x=>x.type==='all')?'. Common expenses are now split among '+e.friends.length+' friends':''))};
+ const add=()=>{const v=$('#fnm').value.trim();if(!v)return;if(e.friends.some(f=>f.name.toLowerCase()===v.toLowerCase()))return toast('Name already exists');e.friends.push({id:uid(),name:v});render();$('#fnm').focus()};
  $('#fadd').onclick=add;$('#fnm').onkeydown=k=>{if(k.key==='Enter')add()}}
 function rSum(e){const c=calc(e),D=S.disp,R=S.cur[D]||1,f=n=>fm(n/R),st=settle(e,c),cat={};c.rows.forEach(r=>cat[r.x.cat]=(cat[r.x.cat]||0)+r.n);
  const n=e.friends.length||1;
@@ -161,24 +157,24 @@ function rSum(e){const c=calc(e),D=S.disp,R=S.cur[D]||1,f=n=>fm(n/R),st=settle(e
  <div class="card tw"><h3>Balances</h3><table><tr><th>Friend<th class="n">Paid<th class="n">Own share<th class="n">Net<th></tr>${e.friends.map(x=>{const b=c.f[x.id].paid-c.f[x.id].share;return`<tr><td>${esc(x.name)}<td class="n">${f(c.f[x.id].paid)}<td class="n">${f(c.f[x.id].share)}<td class="n ${b>=0?'pos':'neg'}">${f(Math.abs(b))}<td>${Math.abs(b)<.005?'Settled':b>0?'Gets back':'Owes'}`}).join('')}</table></div>
  <div class="card tw"><h3>Expense-wise share per friend</h3><p class="mu" style="margin:0 0 8px"><span class="pd" style="padding:1px 6px;border-radius:4px">Highlighted</span> = friend who paid that expense (amount shown below the share)</p><table><tr><th>Expense<th class="n">Total${e.friends.map(x=>`<th class="n">${esc(x.name)}`).join('')}</tr>${c.rows.map(r=>`<tr><td>${esc(r.x.desc)}<br><small class="mu">paid by ${esc(payLbl(r.x,e))}</small><td class="n">${f(r.n)}${e.friends.map(x=>`<td class="n ${r.pay[x.id]?'pd':''}">${r.sh[x.id]?f(r.sh[x.id]):'–'}${r.pay[x.id]?`<small class="pdl">paid ${f(r.pay[x.id])}</small>`:''}`).join('')}`).join('')}<tr><th>Total<th class="n">${f(c.total)}${e.friends.map(x=>`<th class="n">${f(c.f[x.id].share)}`).join('')}</tr></table></div>
  <div class="card tw"><h3>By category</h3><table>${Object.entries(cat).map(([k,v])=>`<tr><td>${esc(k)}<td class="n">${esc(D)} ${f(v)}`).join('')||'<tr><td class="mu">No data'}</table></div>`;
- $('#disp').onchange=()=>{S.disp=$('#disp').value;render();toast('Showing amounts in '+S.disp)};
- $('#cpy').onclick=async()=>{const t=`${e.name}\nTotal: ${D} ${f(c.total)}\n\nSettlement:\n`+(st.length?st.map(s=>`${s.from} pays ${s.to}: ${D} ${f(s.amt)}`).join('\n'):'All settled')+'\n\nBalances:\n'+e.friends.map(x=>{const b=c.f[x.id].paid-c.f[x.id].share;return`${x.name}: paid ${f(c.f[x.id].paid)}, share ${f(c.f[x.id].share)}, ${b>=0?'gets back':'owes'} ${f(Math.abs(b))}`}).join('\n');try{await navigator.clipboard.writeText(t);toast('Copied to clipboard')}catch(er){toast('Clipboard is blocked here. Copy the text from the box.');modal(t)}}}
+ $('#disp').onchange=()=>{S.disp=$('#disp').value;render()};
+ $('#cpy').onclick=async()=>{const t=`${e.name}\nTotal: ${D} ${f(c.total)}\n\nSettlement:\n`+(st.length?st.map(s=>`${s.from} pays ${s.to}: ${D} ${f(s.amt)}`).join('\n'):'All settled')+'\n\nBalances:\n'+e.friends.map(x=>{const b=c.f[x.id].paid-c.f[x.id].share;return`${x.name}: paid ${f(c.f[x.id].paid)}, share ${f(c.f[x.id].share)}, ${b>=0?'gets back':'owes'} ${f(Math.abs(b))}`}).join('\n');try{await navigator.clipboard.writeText(t);toast('Copied to clipboard')}catch(er){modal(t)}}}
 function rCur(e){$('#main').innerHTML=`<div class="card"><h3>Currencies &amp; exchange rates</h3><p class="mu">Rate = how many NPR equal 1 unit of the currency. Each expense stores the rate used when it was entered, so changing a rate here affects only new expenses unless you re-apply it.</p><div class="row" style="margin-bottom:8px"><button class="g" data-capply="*">Re-apply all current rates to every existing expense</button></div>
  <table><tr><th>Code<th>NPR per 1 unit<th></tr>${Object.entries(S.cur).map(([k,v])=>`<tr><td>${esc(k)}<td>${k===BASE?'1 (default)':`<input type="number" step="any" value="${esc(v)}" data-rate="${esc(k)}" style="width:120px">`}<td class="nw">${k===BASE?'':`<button class="s g" data-capply="${esc(k)}">Re-apply to existing</button> <button class="s d" data-cdel="${esc(k)}">Remove</button>`}`).join('')}</table></div>
  <div class="card"><h3>Add currency</h3><div class="row"><input id="cc" placeholder="Code e.g. EUR" maxlength="6" style="width:130px"><input id="cr" type="number" step="any" placeholder="NPR per 1 unit" style="width:150px"><button id="cadd">Add</button></div></div>`;
- $('#cadd').onclick=()=>{const c=$('#cc').value.trim().toUpperCase(),r=parseFloat($('#cr').value);if(!/^[A-Z]{2,6}$/.test(c))return toast('Enter a valid code (letters only)');if(S.cur[c])return toast('Currency already exists');if(!(r>0))return toast('Enter a valid rate');S.cur[c]=r;render();toast('Currency added: '+c)}}
+ $('#cadd').onclick=()=>{const c=$('#cc').value.trim().toUpperCase(),r=parseFloat($('#cr').value);if(!/^[A-Z]{2,6}$/.test(c))return toast('Enter a valid code (letters only)');if(S.cur[c])return toast('Currency already exists');if(!(r>0))return toast('Enter a valid rate');S.cur[c]=r;render()}}
 function rBk(e){$('#main').innerHTML=`<div class="card"><h3>PDF summary</h3><p class="mu">Tables of every expense with each friend's share, balances and settlement. Uses the “Show in” currency from the Summary tab (${esc(S.disp)}).</p><div class="row"><button id="pdf1">PDF – this event</button><button class="g" id="pdfA">PDF – all events</button></div><div class="row" style="margin-top:10px"><select id="pf">${e.friends.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select><button class="g" id="pdfF">PDF – selected friend</button><button class="g" id="pdfE">PDF – every friend (1 page each)</button></div></div>
  <div class="card"><h3>Backup</h3><div class="row"><button id="bj">Export JSON</button><button id="bx">Export Excel</button></div></div>
  <div class="card"><h3>Restore</h3><p class="mu">Choose a .json or .xlsx backup made by this app. It replaces all current data.</p><input type="file" id="rf" accept=".json,.xlsx,.xls"></div>
  <div class="card"><h3>Reset</h3><button class="d" id="rst">Erase all data</button></div>`;
- $('#pdf1').onclick=()=>run(()=>pdf(false));$('#pdfA').onclick=()=>run(()=>pdf(true));$('#pdfF').onclick=()=>run(()=>pdfFriend($('#pf').value));$('#pdfE').onclick=()=>run(()=>pdfFriend('*'));
+ $('#pdf1').onclick=()=>pdf(false);$('#pdfA').onclick=()=>pdf(true);$('#pdfF').onclick=()=>pdfFriend($('#pf').value);$('#pdfE').onclick=()=>pdfFriend('*');
  $('#bj').onclick=()=>dl('trip-expenses-backup.json',new Blob([JSON.stringify({app:'trip-splitter',v:1,cur:S.cur,events:S.events,disp:S.disp},null,2)],{type:'application/json'}));
- $('#bx').onclick=()=>run(xl);$('#rf').onchange=ev=>{if(ev.target.files[0])imp(ev.target.files[0]);ev.target.value=''};
- $('#rst').onclick=async()=>{if(await modal('Erase ALL events, friends and expenses? This cannot be undone.')){const id=uid();S={cur:{NPR:1,INR:1.6,USD:135},events:[{id,name:'My Trip',friends:[],expenses:[]}],sel:id,tab:'exp',disp:BASE};editId=null;S=clean(S);render();toast('All data erased')}else toast('Nothing erased')}}
+ $('#bx').onclick=xl;$('#rf').onchange=ev=>{if(ev.target.files[0])imp(ev.target.files[0]);ev.target.value=''};
+ $('#rst').onclick=async()=>{if(await modal('Erase ALL events, friends and expenses? This cannot be undone.')){const id=uid();S={cur:{NPR:1,INR:1.6,USD:135},events:[{id,name:'My Trip',friends:[],expenses:[]}],sel:id,tab:'exp',disp:BASE};editId=null;S=clean(S);render()}}}
 /* ---------- files ---------- */
 async function dl(name,blob){let d=null;try{d=await window.claude.use('downloads')}catch(e){}
- if(d){try{await d.save({filename:name,data:blob});if(/backup/i.test(name))bkMark();toast('Saved: '+name);return}catch(e){if(e&&e.code==='declined')return toast('Save cancelled')}}
- try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();if(/backup/i.test(name))bkMark();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('Downloaded: '+name)}catch(e){toast('Could not save the file')}}
+ if(d){try{await d.save({filename:name,data:blob});if(/backup/i.test(name))bkMark();return}catch(e){if(e&&e.code==='declined')return}}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();if(/backup/i.test(name))bkMark();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function xl(){if(!window.XLSX)return toast('Excel library did not load');const wb=XLSX.utils.book_new(),add=(n,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(a),n);
  add('Currencies',Object.entries(S.cur).map(([c,r])=>({Code:c,RateToNPR:r})));
  add('Events',S.events.map(e=>({EventID:e.id,Event:e.name})));
@@ -187,12 +183,10 @@ function xl(){if(!window.XLSX)return toast('Excel library did not load');const w
  const sm=[],ss=[];S.events.forEach(e=>{const c=calc(e);e.friends.forEach(f=>sm.push({Event:e.name,Friend:f.name,PaidNPR:+c.f[f.id].paid.toFixed(2),ShareNPR:+c.f[f.id].share.toFixed(2),NetNPR:+(c.f[f.id].paid-c.f[f.id].share).toFixed(2)}));settle(e,c).forEach(s=>ss.push({Event:e.name,From:s.from,To:s.to,AmountNPR:+s.amt.toFixed(2)}))});
  add('Summary',sm);add('Settlement',ss);
  dl('trip-expenses-backup.xlsx',new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/octet-stream'}))}
-async function apply(d){if(!d||typeof d!=='object')return toast('Invalid backup');if(!await modal('Restore this backup? All current data will be replaced.'))return toast('Restore cancelled');
- const old=JSON.stringify(S);let n;try{n=clean({last:{},cur:d.cur,events:d.events,sel:d.sel,tab:'exp',disp:d.disp})}catch(e){return toast('That backup is damaged and could not be restored')}
- editId=null;S=n;render();toast('Backup restored',['Undo',()=>{S=clean(JSON.parse(old));render();toast('Previous data brought back')}])}
+async function apply(d){if(!d||typeof d!=='object')return toast('Invalid backup');if(!await modal('Restore this backup? All current data will be replaced.'))return;editId=null;S=clean({last:{},cur:d.cur,events:d.events,sel:d.sel,tab:'exp',disp:d.disp});toast('Backup restored');render()}
 function imp(file){const rd=new FileReader();rd.onerror=()=>toast('Could not read file');
  if(/\.json$/i.test(file.name)){rd.onload=()=>{try{const j=JSON.parse(rd.result);if(!j.events||!j.events.length||!j.cur)throw 0;apply(j)}catch(e){toast('Invalid JSON backup')}};rd.readAsText(file)}
- else{if(!window.XLSX)return toast('Excel library did not load. Check your connection.');rd.onload=()=>{try{const wb=XLSX.read(rd.result,{type:'array'}),g=n=>XLSX.utils.sheet_to_json(wb.Sheets[n]||{}),cur={};
+ else{rd.onload=()=>{try{const wb=XLSX.read(rd.result,{type:'array'}),g=n=>XLSX.utils.sheet_to_json(wb.Sheets[n]||{}),cur={};
   g('Currencies').forEach(r=>cur[String(r.Code)]=+r.RateToNPR);const ev=g('Events').map(r=>({id:String(r.EventID),name:String(r.Event),friends:[],expenses:[]})),by=id=>ev.find(e=>e.id===String(id));
   g('Friends').forEach(r=>{const e=by(r.EventID);e&&e.friends.push({id:String(r.FriendID),name:String(r.Friend)})});
   g('Expenses').forEach(r=>{const e=by(r.EventID);e&&e.expenses.push({id:String(r.ExpenseID),date:String(r.Date),desc:String(r.Description),cat:String(r.Category),payer:String(r.PaidByID),payers:r.Payers?JSON.parse(r.Payers):undefined,amount:+r.Amount,cur:String(r.Currency),rate:+r.Rate,type:String(r.SplitType),members:r.MembersID?String(r.MembersID).split(';'):[],vals:r.Values?JSON.parse(r.Values):{}})});
@@ -237,20 +231,45 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('button')
  if(D.dt!==undefined){const z=new Date();z.setDate(z.getDate()+ +D.dt);z.setMinutes(z.getMinutes()-z.getTimezoneOffset());$('#fd').value=z.toISOString().slice(0,10);return}
  if(D.cat){$('#fc').value=D.cat;return}
  if(D.capply){const all=D.capply==='*',xs=S.events.flatMap(z=>z.expenses).filter(x=>x.cur!==BASE&&(all||x.cur===D.capply)&&S.cur[x.cur]&&x.rate!==S.cur[x.cur]);if(!xs.length)return toast('Existing expenses already use the current rate');if(await modal(`Update the rate on ${xs.length} existing expense(s) in all events to the current rate${all?'s':' of '+D.capply}?`)){xs.forEach(x=>x.rate=S.cur[x.cur]);toast('Rates re-applied');render()}return}
- if(D.ed){const x=e.expenses.find(z=>z.id===D.ed);if(!x)return toast('That expense no longer exists');fillForm(x);toast('Editing “'+x.desc+'” — change it and press Save');return scrollTo(0,0)}
+ if(D.ed){fillForm(e.expenses.find(x=>x.id===D.ed));return scrollTo(0,0)}
  if(D.dup){fillForm(e.expenses.find(x=>x.id===D.dup),true);toast('Copied into the form with today’s date — change what differs and Save');return scrollTo(0,0)}
  if(D.del){const i=e.expenses.findIndex(x=>x.id===D.del);if(i<0)return;const x=e.expenses[i];e.expenses.splice(i,1);if(editId===D.del)editId=null;render();return toast('Expense deleted',['Undo',()=>{e.expenses.splice(i,0,x);render()}])}
- if(D.fren){const f=e.friends.find(x=>x.id===D.fren);if(!f)return;const v=await modal('Rename friend',f.name);if(v===null)return toast('Rename cancelled');if(!v)return toast('Name cannot be empty');if(e.friends.some(z=>z!==f&&z.name.toLowerCase()===v.toLowerCase()))return toast('Name already exists');const old=f.name;f.name=v;render();return toast('Renamed “'+old+'” to “'+v+'”')}
- if(D.fdel){if(e.expenses.some(x=>(x.payers&&Object.prototype.hasOwnProperty.call(x.payers,D.fdel))||(Array.isArray(x.members)&&x.members.includes(D.fdel))))return toast('This friend is used in expenses — edit or delete those first');const fi=e.friends.findIndex(x=>x.id===D.fdel),fo=e.friends[fi];e.friends=e.friends.filter(x=>x.id!==D.fdel);render();return toast('Removed '+(fo?fo.name:'friend')+(e.expenses.some(x=>x.type==='all')?'. Common expenses are now split among '+e.friends.length+' friend(s)':''),['Undo',()=>{if(fo){e.friends.splice(Math.min(fi,e.friends.length),0,fo);render();toast('Friend restored')}}])}
- if(D.cdel){if(S.events.some(z=>z.expenses.some(x=>x.cur===D.cdel)))return toast('Currency is used in expenses');delete S.cur[D.cdel];if(S.disp===D.cdel)S.disp=BASE;if(S.last&&S.last.cur===D.cdel)S.last.cur=BASE;render();return toast('Currency '+D.cdel+' removed')}
- if(t.id==='evnew'){const v=await modal('New event name','');if(v===null)return toast('Cancelled');if(!v)return toast('Event name cannot be empty');const id=uid();S.events.push({id,name:v,friends:[],expenses:[]});S.sel=id;editId=null;render();toast('Event created: '+v)}
- if(t.id==='evren'){const v=await modal('Rename event',e.name);if(v===null)return toast('Cancelled');if(!v)return toast('Event name cannot be empty');e.name=v;render();toast('Event renamed to “'+v+'”')}
- if(t.id==='evdel'){if(S.events.length<2)return toast('Keep at least one event');if(await modal(`Delete event “${e.name}” with all its expenses?`)){const snap=JSON.stringify(S),nm0=e.name;S.events=S.events.filter(x=>x.id!==e.id);S.sel=S.events[0].id;editId=null;render();toast('Event deleted: '+nm0,['Undo',()=>{S=clean(JSON.parse(snap));render();toast('Event restored')}])}else toast('Nothing deleted')}});
-document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='evsel'){S.sel=t.value;editId=null;render();toast('Event: '+E().name)}
+ if(D.fren){const f=e.friends.find(x=>x.id===D.fren);if(!f)return;const v=await modal('Rename friend',f.name);if(v){if(e.friends.some(z=>z!==f&&z.name.toLowerCase()===v.toLowerCase()))return toast('Name already exists');f.name=v;render()}return}
+ if(D.fdel){if(e.expenses.some(x=>(x.payers&&Object.prototype.hasOwnProperty.call(x.payers,D.fdel))||(Array.isArray(x.members)&&x.members.includes(D.fdel))))return toast('This friend is used in expenses — edit or delete those first');e.friends=e.friends.filter(x=>x.id!==D.fdel);return render()}
+ if(D.cdel){if(S.events.some(z=>z.expenses.some(x=>x.cur===D.cdel)))return toast('Currency is used in expenses');delete S.cur[D.cdel];if(S.disp===D.cdel)S.disp=BASE;if(S.last&&S.last.cur===D.cdel)S.last.cur=BASE;return render()}
+ if(t.id==='evnew'){const v=await modal('New event name','');if(v){const id=uid();S.events.push({id,name:v,friends:[],expenses:[]});S.sel=id;render()}}
+ if(t.id==='evren'){const v=await modal('Rename event',e.name);if(v){e.name=v;render()}}
+ if(t.id==='evdel'){if(S.events.length<2)return toast('Keep at least one event');if(await modal(`Delete event “${e.name}” with all its expenses?`)){S.events=S.events.filter(x=>x.id!==e.id);S.sel=S.events[0].id;editId=null;render()}}});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='evsel'){S.sel=t.value;editId=null;render()}
  if(t.dataset.rate){const r=parseFloat(t.value);if(r>0){S.cur[t.dataset.rate]=r;save();toast('Rate updated — use “Re-apply” to update old expenses')}else{toast('Invalid rate');render()}}});
-window.addEventListener('unhandledrejection',e=>toast('Something went wrong: '+((e.reason&&e.reason.message)||e.reason||'unknown error')));
-window.addEventListener('error',e=>{if(!/ResizeObserver/.test(e.message||''))toast('Error: '+(e.message||'unknown'))});
 render();npNag('trip',S.events.reduce((a,e)=>a+e.expenses.length,0)>=3,()=>{S.tab='bk';render()});
 function bkMark(){try{localStorage.setItem('np-bk-trip',String(Date.now()))}catch(e){}}
 function npNag(id,has,act,legacy){try{if(!has||sessionStorage.getItem('np-nag-'+id))return;const t=+localStorage.getItem('np-bk-'+id)||(legacy?Date.parse(legacy):0)||0,age=t?Math.floor((Date.now()-t)/864e5):null;if(age!==null&&age<14)return;const d=document.createElement('div');d.setAttribute('role','status');d.style.cssText='background:#fff3cd;color:#664d03;border:1px solid #e0c36a;border-radius:10px;padding:8px 12px;margin:8px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap';const s=document.createElement('span');s.style.flex='1 1 220px';s.textContent=(age===null?'No backup yet. ':'Last backup '+age+' days ago. ')+'Your data is stored only in this browser; clearing site data erases it.';const b=document.createElement('button'),x=document.createElement('button');b.textContent='Back up now';x.textContent='Later';b.onclick=()=>{d.remove();act()};x.onclick=()=>{try{sessionStorage.setItem('np-nag-'+id,'1')}catch(e){}d.remove()};d.append(s,b,x);document.body.prepend(d)}catch(e){}}
-</script></body></html>
+</script><script>
+/* Download bridge: works inside Android WebView (Capacitor) and toasts everywhere */
+(function(){
+function toast(msg,type,ms){var w=document.getElementById('ntoasts');if(!w){w=document.createElement('div');w.id='ntoasts';w.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483647;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none';document.body.appendChild(w)}
+var t=document.createElement('div');t.textContent=msg;t.style.cssText='background:#222;color:#fff;border-radius:10px;padding:10px 18px;font:14px sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:88vw;text-align:center';
+if(type==='err')t.style.border='1px solid #e05555';w.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(function(){t.remove()},320)},ms||3500)}
+window.ntoast=toast;
+var cap=window.Capacitor,native=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
+function saveNative(name,href){
+ fetch(href).then(function(r){return r.blob()}).then(function(b){
+  var fr=new FileReader();
+  fr.onload=function(){var b64=String(fr.result).split(',')[1]||'';
+   cap.Plugins.Filesystem.writeFile({path:name,data:b64,directory:'DOCUMENTS',recursive:true}).then(function(){
+    toast('Saved '+name+' (Documents)','ok');
+    try{cap.Plugins.Filesystem.getUri({path:name,directory:'DOCUMENTS'}).then(function(u){return cap.Plugins.Share.share({files:[u.uri||u.path],dialogTitle:'Save '+name})}).catch(function(){})}catch(e){}
+   }).catch(function(){toast('Could not save '+name,'err')})};
+  fr.onerror=function(){toast('Could not save '+name,'err')};fr.readAsDataURL(b);
+ }).catch(function(){toast('Could not save '+name,'err')})}
+document.addEventListener('click',function(e){
+ var n=e.target&&e.target.closest?e.target.closest('a[download]'):null;if(!n)return;
+ var href=n.href||n.getAttribute('href')||'';if(href.indexOf('blob:')!==0)return;
+ var name=n.getAttribute('download')||'download';
+ if(native){e.preventDefault();e.stopPropagation();saveNative(name,href)}
+ else toast('Saved '+name,'ok');
+},true);
+})();
+</script>
+</body></html>

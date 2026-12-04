@@ -194,4 +194,31 @@ try{const s=localStorage.getItem(KEY);if(s)D=clean(JSON.parse(s))}catch(e){}
 render();notify();function bkMark(){try{localStorage.setItem('np-bk-bills',String(Date.now()))}catch(e){}}
 function npNag(id,has,act,legacy){try{if(!has||sessionStorage.getItem('np-nag-'+id))return;const t=+localStorage.getItem('np-bk-'+id)||(legacy?Date.parse(legacy):0)||0,age=t?Math.floor((Date.now()-t)/864e5):null;if(age!==null&&age<14)return;const d=document.createElement('div');d.setAttribute('role','status');d.style.cssText='background:#fff3cd;color:#664d03;border:1px solid #e0c36a;border-radius:10px;padding:8px 12px;margin:8px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap';const s=document.createElement('span');s.style.flex='1 1 220px';s.textContent=(age===null?'No backup yet. ':'Last backup '+age+' days ago. ')+'Your data is stored only in this browser; clearing site data erases it.';const b=document.createElement('button'),x=document.createElement('button');b.textContent='Back up now';x.textContent='Later';b.onclick=()=>{d.remove();act()};x.onclick=()=>{try{sessionStorage.setItem('np-nag-'+id,'1')}catch(e){}d.remove()};d.append(s,b,x);document.body.prepend(d)}catch(e){}}
 npNag('bills',D.reminders.length+D.expenses.length>=3,()=>{tab='bak';render()});
-</script></body></html>
+</script><script>
+/* Download bridge: works inside Android WebView (Capacitor) and toasts everywhere */
+(function(){
+function toast(msg,type,ms){var w=document.getElementById('ntoasts');if(!w){w=document.createElement('div');w.id='ntoasts';w.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483647;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none';document.body.appendChild(w)}
+var t=document.createElement('div');t.textContent=msg;t.style.cssText='background:#222;color:#fff;border-radius:10px;padding:10px 18px;font:14px sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:88vw;text-align:center';
+if(type==='err')t.style.border='1px solid #e05555';w.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(function(){t.remove()},320)},ms||3500)}
+window.ntoast=toast;
+var cap=window.Capacitor,native=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
+function saveNative(name,href){
+ fetch(href).then(function(r){return r.blob()}).then(function(b){
+  var fr=new FileReader();
+  fr.onload=function(){var b64=String(fr.result).split(',')[1]||'';
+   cap.Plugins.Filesystem.writeFile({path:name,data:b64,directory:'DOCUMENTS',recursive:true}).then(function(){
+    toast('Saved '+name+' (Documents)','ok');
+    try{cap.Plugins.Filesystem.getUri({path:name,directory:'DOCUMENTS'}).then(function(u){return cap.Plugins.Share.share({files:[u.uri||u.path],dialogTitle:'Save '+name})}).catch(function(){})}catch(e){}
+   }).catch(function(){toast('Could not save '+name,'err')})};
+  fr.onerror=function(){toast('Could not save '+name,'err')};fr.readAsDataURL(b);
+ }).catch(function(){toast('Could not save '+name,'err')})}
+document.addEventListener('click',function(e){
+ var n=e.target&&e.target.closest?e.target.closest('a[download]'):null;if(!n)return;
+ var href=n.href||n.getAttribute('href')||'';if(href.indexOf('blob:')!==0)return;
+ var name=n.getAttribute('download')||'download';
+ if(native){e.preventDefault();e.stopPropagation();saveNative(name,href)}
+ else toast('Saved '+name,'ok');
+},true);
+})();
+</script>
+</body></html>

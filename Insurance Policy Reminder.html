@@ -152,6 +152,7 @@ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_t
 $("xf").onchange=e=>{const f=e.target.files[0];if(!f||typeof XLSX==="undefined")return;const r=new FileReader();r.onload=()=>{try{
 const wb=XLSX.read(r.result,{type:"array",cellDates:true}),js=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{raw:false});
 const imp=js.map(x=>{let d=String(x.ExpiryAD||"").trim();if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(d)){const [m,dd,y]=d.split("/");d=`${y}-${m.padStart(2,"0")}-${dd.padStart(2,"0")}`}
+if(!okD(d)){const bm=String(x.ExpiryBS||"").match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);d=bm?bs2ad(+bm[1],+bm[2],+bm[3])||"":d}
 return{id:x.ID||"p"+Date.now()+Math.random().toString(36).slice(2,6),holder:x.Holder||"",pno:String(x.PolicyNo||""),company:x.Company||"",type:x.Type||"Other",premium:x.Premium||"",phone:x.Phone||"",expiry:d,status:x.Status==="expired"?"expired":"active",renewed:x.Renewed==="Yes",notes:x.Notes||""}}).filter(p=>p.holder&&p.pno&&okD(p.expiry));
 if(!imp.length){alert("No valid rows (need Holder, Policy No and ExpiryAD as YYYY-MM-DD)");return}
 if(confirm(`Import ${imp.length} policies? OK = merge/update by ID, Cancel = abort.`)){imp.forEach(n=>{const i=P.findIndex(p=>p.id===n.id);i>=0?P[i]=n:P.push(n)});persist();toast("Excel import complete","w2")}}catch(x){alert("Could not read Excel file")}};r.readAsArrayBuffer(f);e.target.value=""};
@@ -160,4 +161,31 @@ function saveCal(){try{const c=JSON.parse($("cj").value);if(!okCal(c))throw 0;CA
 function resetCal(){if(confirm("Reset to default 2080–2090?")){CAL=DEF;sv("pr_cal",CAL);openCal();initSel()}}
 initSel();render();alertCycle(true);
 setInterval(()=>alertCycle(false),30000);setInterval(render,60000);
-</script></body></html>
+</script><script>
+/* Download bridge: works inside Android WebView (Capacitor) and toasts everywhere */
+(function(){
+function toast(msg,type,ms){var w=document.getElementById('ntoasts');if(!w){w=document.createElement('div');w.id='ntoasts';w.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483647;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none';document.body.appendChild(w)}
+var t=document.createElement('div');t.textContent=msg;t.style.cssText='background:#222;color:#fff;border-radius:10px;padding:10px 18px;font:14px sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:88vw;text-align:center';
+if(type==='err')t.style.border='1px solid #e05555';w.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(function(){t.remove()},320)},ms||3500)}
+window.ntoast=toast;
+var cap=window.Capacitor,native=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
+function saveNative(name,href){
+ fetch(href).then(function(r){return r.blob()}).then(function(b){
+  var fr=new FileReader();
+  fr.onload=function(){var b64=String(fr.result).split(',')[1]||'';
+   cap.Plugins.Filesystem.writeFile({path:name,data:b64,directory:'DOCUMENTS',recursive:true}).then(function(){
+    toast('Saved '+name+' (Documents)','ok');
+    try{cap.Plugins.Filesystem.getUri({path:name,directory:'DOCUMENTS'}).then(function(u){return cap.Plugins.Share.share({files:[u.uri||u.path],dialogTitle:'Save '+name})}).catch(function(){})}catch(e){}
+   }).catch(function(){toast('Could not save '+name,'err')})};
+  fr.onerror=function(){toast('Could not save '+name,'err')};fr.readAsDataURL(b);
+ }).catch(function(){toast('Could not save '+name,'err')})}
+document.addEventListener('click',function(e){
+ var n=e.target&&e.target.closest?e.target.closest('a[download]'):null;if(!n)return;
+ var href=n.href||n.getAttribute('href')||'';if(href.indexOf('blob:')!==0)return;
+ var name=n.getAttribute('download')||'download';
+ if(native){e.preventDefault();e.stopPropagation();saveNative(name,href)}
+ else toast('Saved '+name,'ok');
+},true);
+})();
+</script>
+</body></html>

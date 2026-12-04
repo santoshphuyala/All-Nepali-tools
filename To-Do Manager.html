@@ -268,18 +268,45 @@ let mode="";
 $("bk").onchange=()=>{const v=$("bk").value;$("bk").value="";const ts=today();
 if(v==="jx")Promise.all([getPre(),getSet(),rq(mst("readonly").get("templates")).then(v=>v||[])]).then(([presets,settings,templates])=>save(new Blob([JSON.stringify({app:"todo",version:2,exported:new Date().toISOString(),tasks,presets,settings,templates},null,1)],{type:"application/json"}),"todo-backup-"+ts+".json"));
 else if(v==="ex"){if(!window.XLSX)return alert("Excel library not loaded (check connection).");
-const rows=tasks.filter(t=>!t.trashed).map(t=>({id:t.id,title:t.title,notes:t.notes,priority:t.priority,category:normCat(t.category),due_ad:t.due,due_bs:bsTxt(t.due).replace(" BS",""),done:t.done?"yes":"no",repeat:t.repeat,alert_days:ad(t),time:t.time||"",tags:(t.tags||[]).join(", "),subtasks:(t.subs||[]).map(s=>(s.d?"[x] ":"[ ] ")+s.t).join(" | "),created:new Date(t.created).toISOString()}));
+const rows=tasks.filter(t=>!t.trashed).map(t=>({id:t.id,title:t.title,notes:t.notes,priority:t.priority,category:normCat(t.category),due_ad:t.due,due_bs:bsTxt(t.due).replace(" BS",""),done:t.done?"yes":"no",repeat:t.repeat,alert_days:ad(t),remind:t.remind==null?"":t.remind,done_at:t.doneAt?new Date(t.doneAt).toISOString():"",time:t.time||"",tags:(t.tags||[]).join(", "),subtasks:(t.subs||[]).map(s=>(s.d?"[x] ":"[ ] ")+s.t).join(" | "),created:new Date(t.created).toISOString()}));
 const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),"Tasks");XLSX.writeFile(wb,"todo-backup-"+ts+".xlsx");stampBk()}
 else if(v==="cd"){const dn=tasks.filter(t=>t.done);if(!dn.length)return alert("No completed tasks.");if(confirm("Move "+dn.length+" completed task(s) to trash?"))Promise.all(dn.map(t=>dbPut({...t,trashed:Date.now()}))).then(load)}else if(v==="et"){const tr=tasks.filter(t=>t.trashed);if(tr.length&&confirm("Permanently delete "+tr.length+" trashed task(s)?"))Promise.all(tr.map(t=>dbDel(t.id))).then(load)}else if(v==="au"){getSet().then(s=>{s.auto=s.auto===false;setSet(s);toast("Auto-create missed: "+(s.auto?"ON":"OFF"))})}else if(v==="ca"){if(!tasks.length)return;if(confirm("Delete ALL "+tasks.length+" tasks? Export a backup first.")&&confirm("This cannot be undone. Really clear everything?"))dbClr().then(load)}else if(v){mode=v;$("fi").accept=v==="ji"?".json":".xlsx,.xls";$("fi").click()}};
 $("fi").onchange=async()=>{const f=$("fi").files[0];$("fi").value="";if(!f)return;let list=[];
 try{if(mode==="ji"){const j=JSON.parse(await f.text());list=Array.isArray(j)?j:j.tasks;if(!Array.isArray(list))throw 0;if(!Array.isArray(j)){if(j.presets){await setPre({...(await getPre()),...j.presets});await loadPre()}if(j.settings)await setSet({...await getSet(),...j.settings});if(Array.isArray(j.templates))await rq(mst("readwrite").put(j.templates,"templates"));loadTp()}}
 else{const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});list=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{raw:false,defval:""}).map(r=>{
 let due=String(r.due_ad||"").trim();if(!due&&r.due_bs){const m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(r.due_bs));if(m)due=bs2ad(+m[1],+m[2],+m[3])||""}
-return{id:r.id?+r.id:undefined,title:String(r.title||""),notes:String(r.notes||""),priority:String(r.priority||"M").toUpperCase()[0],category:String(r.category||""),due,done:/^(yes|true|1)$/i.test(r.done),repeat:r.repeat||"none",alertDays:r.alert_days===""?null:+r.alert_days,time:String(r.time||""),tags:String(r.tags||"").split(",").map(x=>x.trim()).filter(Boolean),subs:String(r.subtasks||"").split("|").map(x=>x.trim()).filter(Boolean).map(x=>({t:x.replace(/^\[[ xX]\]\s*/,""),d:/^\[[xX]\]/.test(x)})),created:r.created?Date.parse(r.created)||Date.now():Date.now()}})}}
+return{id:r.id?+r.id:undefined,title:String(r.title||""),notes:String(r.notes||""),priority:String(r.priority||"M").toUpperCase()[0],category:String(r.category||""),due,done:/^(yes|true|1)$/i.test(r.done),repeat:r.repeat||"none",alertDays:r.alert_days===""||r.alert_days==null?null:+r.alert_days,...(r.remind!==""&&r.remind!=null?{remind:+r.remind}:{}),doneAt:r.done_at?Date.parse(r.done_at)||undefined:undefined,time:String(r.time||""),tags:String(r.tags||"").split(",").map(x=>x.trim()).filter(Boolean),subs:String(r.subtasks||"").split("|").map(x=>x.trim()).filter(Boolean).map(x=>({t:x.replace(/^\[[ xX]\]\s*/,""),d:/^\[[xX]\]/.test(x)})),created:r.created?Date.parse(r.created)||Date.now():Date.now()}})}}
 catch(e){return alert("Could not read that file.")}
 list=list.filter(t=>t&&t.title);if(!list.length)return alert("No tasks found in file.");
 const rep=confirm("Import "+list.length+" tasks.\nOK = replace all current tasks\nCancel = merge with current tasks");
 if(rep)await dbClr();for(const t of list){const o=mk(t);if(!rep||!t.id)delete o.id;if(!["H","M","L"].includes(o.priority))o.priority="M";await dbPut(o)}load()};
 open().then(d=>{DB=d;load().then(spawnMissed);loadPre();loadTp();chkBackup()}).catch(()=>{$("list").innerHTML='<div class="em">IndexedDB is unavailable in this browser.</div>'});
 setInterval(()=>{if(DB){alerts();spawnMissed()}},3600e3);setInterval(tick,30000);
-</script></body></html>
+</script><script>
+/* Download bridge: works inside Android WebView (Capacitor) and toasts everywhere */
+(function(){
+function toast(msg,type,ms){var w=document.getElementById('ntoasts');if(!w){w=document.createElement('div');w.id='ntoasts';w.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483647;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none';document.body.appendChild(w)}
+var t=document.createElement('div');t.textContent=msg;t.style.cssText='background:#222;color:#fff;border-radius:10px;padding:10px 18px;font:14px sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:88vw;text-align:center';
+if(type==='err')t.style.border='1px solid #e05555';w.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(function(){t.remove()},320)},ms||3500)}
+window.ntoast=toast;
+var cap=window.Capacitor,native=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
+function saveNative(name,href){
+ fetch(href).then(function(r){return r.blob()}).then(function(b){
+  var fr=new FileReader();
+  fr.onload=function(){var b64=String(fr.result).split(',')[1]||'';
+   cap.Plugins.Filesystem.writeFile({path:name,data:b64,directory:'DOCUMENTS',recursive:true}).then(function(){
+    toast('Saved '+name+' (Documents)','ok');
+    try{cap.Plugins.Filesystem.getUri({path:name,directory:'DOCUMENTS'}).then(function(u){return cap.Plugins.Share.share({files:[u.uri||u.path],dialogTitle:'Save '+name})}).catch(function(){})}catch(e){}
+   }).catch(function(){toast('Could not save '+name,'err')})};
+  fr.onerror=function(){toast('Could not save '+name,'err')};fr.readAsDataURL(b);
+ }).catch(function(){toast('Could not save '+name,'err')})}
+document.addEventListener('click',function(e){
+ var n=e.target&&e.target.closest?e.target.closest('a[download]'):null;if(!n)return;
+ var href=n.href||n.getAttribute('href')||'';if(href.indexOf('blob:')!==0)return;
+ var name=n.getAttribute('download')||'download';
+ if(native){e.preventDefault();e.stopPropagation();saveNative(name,href)}
+ else toast('Saved '+name,'ok');
+},true);
+})();
+</script>
+</body></html>
