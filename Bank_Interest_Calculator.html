@@ -1,0 +1,3200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bank Interest Calculator (BS / AD)</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f5f6f8;--card:#fff;--tx:#1a1d23;--mu:#6b7280;--bd:#e2e5ea;--pri:#1d4ed8;--ok:#047857;--bad:#b91c1c;--warn:#b45309;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1218;--card:#1a1f29;--tx:#e8eaee;--mu:#9aa3b2;--bd:#2c3340;--pri:#6c9bff;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1218;--card:#1a1f29;--tx:#e8eaee;--mu:#9aa3b2;--bd:#2c3340;--pri:#6c9bff;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+button{padding:8px 13px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+button.p{background:var(--pri);border-color:var(--pri);color:#fff}
+button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+button.d{color:var(--bad)}
+button.sm{padding:4px 8px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.res div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.res small{display:block;color:var(--mu);font-size:11px}
+.res b{font-size:16px}
+.g{color:var(--ok)}.t{color:var(--bad)}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+th{color:var(--mu);font-weight:600;font-size:12px}
+tfoot td{font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;z-index:30}
+#toast.on{opacity:1}
+footer{text-align:center;color:var(--mu);font-size:12px;padding:10px}
+.empty{text-align:center;color:var(--mu);padding:18px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1}.tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{background:var(--bg);border:1px solid var(--bd);border-radius:16px;padding:2px 4px 2px 10px;font-size:12px}.chip button{border:0;background:none;padding:0 6px;color:var(--bad)}
+.ty-Interest{color:var(--ok)}.ty-Income{color:var(--pri)}.ty-Expense{color:var(--bad)}
+h3{font-size:14px;margin:14px 0 6px}
+#bbody input,#bbody select{padding:5px 6px;min-width:80px}#bbody td{padding:3px 4px}
+#lk{position:fixed;inset:0;background:var(--bg);z-index:25;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px}#lk[hidden]{display:none}
+.badge{font-size:11px;padding:2px 8px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);color:var(--mu)}
+.bs-wrap{position:relative;display:flex;gap:4px;align-items:center}
+.bs-wrap input{flex:1;min-width:0}
+.bs-btn{padding:7px 9px;flex-shrink:0;line-height:1}
+.subhint{font-size:11px;color:var(--mu);margin-top:2px;min-height:15px}
+.bspop{position:fixed;z-index:40;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.22);width:276px}
+.bspop[hidden]{display:none}
+.bs-hd{display:flex;gap:4px;align-items:center;margin-bottom:8px}
+.bs-hd select{padding:4px 6px;font-size:12px}
+.bs-hd button{padding:4px 8px;font-size:12px}
+.bs-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12px}
+.bs-dow{font-size:10px;color:var(--mu);font-weight:600;padding:3px 0}
+.bs-day{padding:6px 0;border-radius:6px;border:1px solid transparent;background:transparent;cursor:pointer;font-size:12px}
+.bs-day:hover{background:var(--bg);border-color:var(--bd)}
+.bs-day.sel{background:var(--pri);color:#fff;font-weight:700}
+.bs-day.qend{border-color:var(--ok);color:var(--ok);font-weight:600}
+.bs-day.sel.qend{color:#fff}
+.bs-ft{display:flex;justify-content:space-between;margin-top:8px;padding-top:6px;border-top:1px solid var(--bd)}
+.bs-ft button{padding:3px 8px;font-size:11px}
+.sched-box{margin-top:12px;border-top:1px solid var(--bd);padding-top:10px}
+.sched-box table{min-width:640px;font-size:12px}
+.sched-box th,.sched-box td{padding:5px 7px}
+.pill-q{display:inline-block;padding:1px 6px;border-radius:10px;font-size:11px;background:var(--bg);border:1px solid var(--bd);color:var(--ok)}
+.pill-posted{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;background:rgba(4,120,87,.12);border:1px solid var(--ok);color:var(--ok);font-weight:600}
+.pill-warn{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;background:rgba(180,83,9,.14);border:1px solid var(--warn);color:var(--warn);font-weight:600}
+.pill-info{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;background:rgba(29,78,216,.12);border:1px solid var(--pri);color:var(--pri);font-weight:600}
+.pill-bad{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;background:rgba(185,28,28,.14);border:1px solid var(--bad);color:var(--bad);font-weight:600}
+@keyframes blinkAlert{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(185,28,28,.45)}50%{opacity:.38;box-shadow:0 0 8px 2px rgba(185,28,28,.35)}}
+.blink-alert{animation:blinkAlert 1.1s infinite;background:var(--bad);color:#fff;border-color:var(--bad);font-weight:700}
+.alert-banner{border:1px solid var(--bad);background:rgba(185,28,28,.08);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.alert-banner.warn{border-color:var(--warn);background:rgba(180,83,9,.08)}
+.tbadge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:10px;font-size:11px;background:rgba(0,0,0,.12);font-weight:700}
+.tabs button.on .tbadge{background:rgba(255,255,255,.25);color:#fff}
+.cert-btn{cursor:pointer;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:600;border:1px solid var(--bd)}
+.cert-yes{background:rgba(4,120,87,.12);color:var(--ok);border-color:var(--ok)}
+.cert-no{background:rgba(180,83,9,.14);color:var(--warn);border-color:var(--warn)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:45;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal-bg[hidden]{display:none}
+.modal-card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;max-width:520px;width:100%;box-shadow:0 16px 40px rgba(0,0,0,.3)}
+</style>
+</head>
+<body>
+<div id="lk" hidden><div style="font-size:42px">🔒</div><div>Enter PIN to open</div><input id="lkp" type="password" inputmode="numeric" autocomplete="off" maxlength="12" style="max-width:180px;text-align:center"><button class="p" id="lkb">Unlock</button><div id="lke" style="color:var(--bad);font-size:12px"></div></div>
+
+<!-- Reusable Bikram Sambat Date Picker Popover -->
+<div id="bspop" class="bspop" hidden>
+  <div class="bs-hd">
+    <button type="button" id="bsp_prev" title="Previous BS Month">◀</button>
+    <select id="bsp_m"></select>
+    <select id="bsp_y"></select>
+    <button type="button" id="bsp_next" title="Next BS Month">▶</button>
+  </div>
+  <div class="bs-grid" id="bsp_grid"></div>
+  <div class="bs-ft">
+    <button type="button" id="bsp_today">Today (BS)</button>
+    <button type="button" id="bsp_qend" title="Jump to next Quarter End (Ashwin/Poush/Chaitra/Ashadh)">Next Q-End</button>
+    <button type="button" id="bsp_close">Close</button>
+  </div>
+</div>
+
+<div class="wrap">
+<div style="font-size:13px;margin-bottom:8px"><a class="bk" href="index.html">← All tools</a></div>
+<h1>🏦 Nepali Bank Interest Calculator (Bikram Sambat)</h1>
+<datalist id="bl"></datalist>
+<datalist id="dl"></datalist>
+<div class="tabs" id="mainTabs">
+  <button class="on" data-t="p1">Calculator (BS)</button>
+  <button data-t="p3">FD Manager <span class="tbadge" id="fdCntBadge">0</span></button>
+  <button data-t="p4">Matured FDs <span class="tbadge" id="matCntBadge">0</span></button>
+  <button data-t="p2">Manual ledger</button>
+</div>
+<div id="globalFdAlerts"></div>
+<div class="row" style="margin:0 0 12px">
+  <button id="undo" disabled>↶ Undo</button>
+  <button id="lockb">🔒 Lock</button>
+  <button id="pinb">PIN</button>
+  <button id="fysb">FY Config (BS)</button>
+  <span id="dbstat" class="badge">IndexedDB</span>
+  <span id="bkmsg" style="color:var(--warn);font-size:12px"></span>
+  <button id="bkbtn" hidden>Backup now</button>
+</div>
+<div class="card" id="pinbox" hidden><div class="grid"><div id="pcw"><label>Current PIN</label><input id="pc" type="password" inputmode="numeric" maxlength="12"></div><div><label>New PIN (4-12 digits)</label><input id="pn" type="password" inputmode="numeric" maxlength="12"></div><div><label>Confirm new PIN</label><input id="pn2" type="password" inputmode="numeric" maxlength="12"></div></div><div class="row"><button class="p" id="psave">Save PIN</button><button class="d" id="prem">Remove PIN</button><button id="pclose">Close</button></div><small style="color:var(--mu)">The PIN hides the screen; data stays in IndexedDB unencrypted.</small></div>
+
+<div class="card" id="fybox" hidden>
+  <h3 style="margin-top:0">Bikram Sambat (BS) Fiscal Year Configuration (12-Month Calendar)</h3>
+  <p style="font-size:12px;color:var(--mu);margin-top:0">Configure the exact AD start/end dates and 12 BS month day-lengths (Shrawan to Ashad). Nepali Bank quarterly interest posting dates fall on <b>Ashwin End (Q1)</b>, <b>Poush End (Q2)</b>, <b>Chaitra End (Q3)</b>, and <b>Ashadh End (Q4)</b>. Defaults use FY 2083/84.</p>
+  <div class="grid">
+    <div><label>BS Fiscal Year (Start Year, e.g. 2083)</label><input id="fyc_y" type="number" min="2000" max="2199" value="2083"></div>
+    <div><label>Shrawan 1 (AD Start Date)</label><input id="fyc_s" type="date"></div>
+    <div><label>Ashad End (AD End Date)</label><input id="fyc_e" type="date"></div>
+    <div><label>Active Default FY</label><select id="fyc_def"><option value="2083">2083/84</option></select></div>
+  </div>
+  <div style="margin-top:10px">
+    <label>12 BS Month Lengths (Shrawan, Bhadra, Ashwin, Kartik, Mangsir, Poush, Magh, Falgun, Chaitra, Baisakh, Jestha, Ashad)</label>
+    <div class="grid" id="fyc_m" style="grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:6px"></div>
+  </div>
+  <div class="row">
+    <button class="p" id="fyc_save">Save FY Config</button>
+    <button id="fyc_reset">Reset to BS Defaults</button>
+    <button id="fyc_close">Close</button>
+  </div>
+</div>
+
+<div id="p1">
+<div class="card">
+  <div class="grid">
+    <div><label>Bank / Institution</label><input id="bank" list="bl" placeholder="e.g. Nabil Bank"></div>
+    <div><label>Account / Label</label><input id="label" placeholder="e.g. Fixed Deposit 1"></div>
+    <div><label>Principal (Rs.)</label><input id="principal" type="number" min="0" step="any"></div>
+    <div><label>Interest rate (% p.a.)</label><input id="rate" type="number" min="0" step="any"></div>
+    <div>
+      <label>Start Date (BS: YYYY-MM-DD)</label>
+      <div class="bs-wrap">
+        <input id="startBs" placeholder="2083-04-01" maxlength="10">
+        <button type="button" class="bs-btn" data-bsp="startBs" title="Pick BS Start Date">📅</button>
+      </div>
+      <div class="subhint" id="startAdHint">AD: —</div>
+    </div>
+    <div>
+      <label>End / Maturity Date (BS)</label>
+      <div class="bs-wrap">
+        <input id="endBs" placeholder="2084-03-31" maxlength="10">
+        <button type="button" class="bs-btn" data-bsp="endBs" title="Pick BS End Date">📅</button>
+      </div>
+      <div class="subhint" id="endAdHint">AD: —</div>
+    </div>
+    <div>
+      <label>Duration (Auto from BS Dates or Manual)</label>
+      <div style="display:flex;gap:4px">
+        <input id="period" type="number" min="0" step="any" placeholder="Days">
+        <select id="unit" style="width:auto"><option value="days" selected>Days</option><option value="months">Months</option><option value="years">Years</option></select>
+      </div>
+      <div class="subhint" id="durHint">Exact BS calendar days</div>
+    </div>
+    <div>
+      <label>Interest Posting / Compounding</label>
+      <select id="comp">
+        <option value="bs_q" selected>Nepali Bank Quarterly (Ashwin/Poush/Chaitra/Ashadh End)</option>
+        <option value="0">Simple (At Maturity)</option>
+        <option value="12">Compound Monthly</option>
+        <option value="4">Compound Quarterly (Standard)</option>
+        <option value="2">Compound Half-Yearly</option>
+        <option value="1">Compound Yearly</option>
+      </select>
+    </div>
+    <div><label>Tax on interest (%)</label><input id="tax" type="number" min="0" step="any" value="5"></div>
+  </div>
+  <div class="chips" style="margin-top:8px">
+    <span style="font-size:12px;color:var(--mu);align-self:center">Quick BS End Date:</span>
+    <button type="button" class="sm" data-bsq="next">Next Quarter End</button>
+    <button type="button" class="sm" data-bsq="ashadh">FY Ashadh End</button>
+    <button type="button" class="sm" data-bsq="3m">+3 BS Months</button>
+    <button type="button" class="sm" data-bsq="6m">+6 BS Months</button>
+    <button type="button" class="sm" data-bsq="1y">+1 BS Year</button>
+  </div>
+  <div style="margin-top:10px"><label>Notes</label><input id="notes" placeholder="Optional"></div>
+  <div class="res">
+    <div><small>Gross interest</small><b class="g" id="rg">0.00</b></div>
+    <div><small>Tax</small><b class="t" id="rt">0.00</b></div>
+    <div><small>Net interest</small><b id="rn">0.00</b></div>
+    <div><small>Net maturity amount</small><b id="rm">0.00</b></div>
+  </div>
+
+  <div class="sched-box" id="schedBox" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 style="margin:0">Nepali Bank Quarterly Interest Schedule (BS Quarter-Ends)</h3>
+      <span class="badge" id="schedBasis">365-day basis</span>
+    </div>
+    <div class="sc">
+      <table>
+        <thead>
+          <tr>
+            <th>Quarter / Period</th>
+            <th>From (BS)</th>
+            <th>To (BS)</th>
+            <th>AD Date</th>
+            <th>Days</th>
+            <th>Opening Bal.</th>
+            <th>Gross Int.</th>
+            <th>Tax</th>
+            <th>Net Int.</th>
+            <th>Closing Bal.</th>
+          </tr>
+        </thead>
+        <tbody id="schedTb"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row">
+    <button class="p" id="save">Add record</button>
+    <button id="cancel" style="display:none">Cancel edit</button>
+    <button id="clear">Clear form</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">Calculate from saved FD (BS month / quarter-end payouts)</h3>
+  <p style="font-size:12px;color:var(--mu);margin-top:0">Interest is paid on BS month-end or quarter-end (Ashwin/Poush/Chaitra/Ashadh) no matter when the FD was opened. Pick a saved FD to prefill, or enter values manually. Set "No. of periods" to override the end date, or leave blank to use the maturity date.</p>
+  <div class="grid">
+    <div><label>Saved FD</label><select id="fdcFd"><option value="">— choose saved FD —</option></select></div>
+    <div><label>Payout frequency</label><select id="fdcFreq"><option value="monthly">Monthly (every BS month-end)</option><option value="quarterly" selected>Quarterly (BS Q1–Q4 ends)</option><option value="annually">Annually (Ashadh end)</option></select></div>
+    <div><label>No. of periods (optional)</label><input id="fdcN" type="number" min="1" step="1" placeholder="e.g. 8"></div>
+    <div><label>Principal (Rs.)</label><input id="fdcPrin" type="number" min="0" step="any"></div>
+    <div><label>Rate (% p.a.)</label><input id="fdcRate" type="number" min="0" step="any"></div>
+    <div><label>Tax %</label><input id="fdcTax" type="number" min="0" step="any" value="5"></div>
+    <div><label>Start (BS)</label><div class="bs-wrap"><input id="fdcStartBs" maxlength="10"><button type="button" class="bs-btn" data-bsp="fdcStartBs" title="Pick BS Start">📅</button></div><div class="subhint" id="fdcStartAd">AD: —</div></div>
+    <div><label>End / Maturity (BS)</label><div class="bs-wrap"><input id="fdcEndBs" maxlength="10"><button type="button" class="bs-btn" data-bsp="fdcEndBs" title="Pick BS End">📅</button></div><div class="subhint" id="fdcEndAd">AD: —</div></div>
+  </div>
+  <div class="row"><button class="p" id="fdcGo">Calculate schedule</button><button id="fdcPost">Post installments to Ledger</button><button id="fdcClear">Clear</button></div>
+  <div id="fdcOut" style="margin-top:10px"></div>
+</div>
+
+<div class="card">
+  <div class="row" style="margin-top:0">
+    <input id="q" placeholder="Search bank / label / notes / BS date" style="flex:1;min-width:160px">
+    <button id="exJ">Backup JSON</button>
+    <button id="exX">Backup Excel</button>
+    <button id="imJ">Restore JSON</button>
+    <button id="imX">Restore Excel</button>
+    <button id="delAll" class="d">Delete all</button>
+  </div>
+  <input type="file" id="fJ" accept=".json,application/json" hidden>
+  <input type="file" id="fX" accept=".xlsx,.xls" hidden>
+  <div class="sc" style="margin-top:10px">
+    <table>
+      <thead><tr><th>Bank</th><th>Label</th><th>BS Period (Start → End)</th><th>Principal</th><th>Rate %</th><th>Days / Term</th><th>Type</th><th>Gross</th><th>Tax</th><th>Net</th><th>Actions</th></tr></thead>
+      <tbody id="tb"></tbody>
+      <tfoot id="tf"></tfoot>
+    </table>
+  </div>
+</div>
+</div>
+
+<div id="p2" hidden>
+<div class="card">
+ <div class="grid">
+  <div>
+    <label>Date (AD)</label>
+    <input id="ld" type="date">
+    <div class="subhint" id="ldBsHint">BS: —</div>
+    <div class="chips"><button data-qd="t" style="padding:2px 8px;font-size:12px">Today</button><button data-qd="y" style="padding:2px 8px;font-size:12px">Yesterday</button><button data-qd="m" style="padding:2px 8px;font-size:12px">Last month-end</button></div>
+    <div class="bs-wrap" style="margin-top:6px"><input id="ldBsIn" placeholder="or BS: 2083-04-01" maxlength="10" style="padding:6px 8px"><button type="button" class="bs-btn" data-bsp="ldBsIn" title="Pick BS date">📅</button></div>
+  </div>
+  <div><label>Bank (saved once, reused)</label><input id="lb" list="bl" placeholder="Bank name"></div>
+  <div><label>Type</label><select id="ly"><option>Interest</option><option>Income</option><option>Expense</option></select></div>
+  <div><label>Description</label><input id="lx" list="dl" placeholder="e.g. Q2 interest posting"><div class="chips" id="dsug"></div></div>
+  <div><label>Tax %</label><input id="lr" type="number" min="0" step="any" value="5"></div>
+  <div><label>Gross</label><input id="lg" type="number" step="any"><div class="chips" id="asug"></div></div>
+  <div><label>Tax</label><input id="lt" type="number" step="any"></div>
+  <div><label>Net</label><input id="ln" type="number" step="any"></div>
+ </div>
+ <small style="color:var(--mu)">Enter any one of Gross, Tax or Net – the other two are computed from Tax %. For income/expense, tax % defaults to 0.</small>
+ <div class="row"><button class="p" id="lsave">Add entry</button><button id="lcancel" style="display:none">Cancel edit</button><button id="lclear">Clear</button><button id="ltpl">Save as template</button><button id="lbulk">Bulk entry</button></div>
+ <div class="chips" id="tchips"></div>
+ <div class="chips" id="bchips"></div>
+</div>
+<div class="card" id="bulk" hidden><h3 style="margin-top:0">Bulk entry</h3><div class="sc"><table style="min-width:780px"><thead><tr><th>Date (AD / BS)</th><th>Bank</th><th>Type</th><th>Description</th><th>Tax %</th><th>Amount</th><th>Basis</th><th></th></tr></thead><tbody id="bbody"></tbody></table></div><div class="row"><button id="badd">Add row</button><button class="p" id="bsave">Save all</button><button id="bclose">Close</button></div>
+</div>
+<div class="card">
+ <div class="grid">
+  <div><label>Fiscal year (BS 12-Month)</label><select id="fy"></select></div>
+  <div><label>Bank</label><select id="fb"></select></div>
+  <div><label>Type</label><select id="ft"><option value="">All</option><option>Interest</option><option>Income</option><option>Expense</option></select></div>
+  <div><label>From (AD)</label><input id="ff" type="date"></div>
+  <div><label>To (AD)</label><input id="fo" type="date"></div>
+  <div><label>From (BS)</label><div class="bs-wrap"><input id="ffBs" maxlength="10" placeholder="2083-04-01"><button type="button" class="bs-btn" data-bsp="ffBs">📅</button></div></div>
+  <div><label>To (BS)</label><div class="bs-wrap"><input id="foBs" maxlength="10" placeholder="2084-03-31"><button type="button" class="bs-btn" data-bsp="foBs">📅</button></div></div>
+ </div>
+ <div class="row"><button data-qp="m">This month</button><button data-qp="p">Last month</button><button data-qp="fy2083">FY 2083/84</button><button data-qp="a">All dates</button></div>
+ <div class="row"><button class="p" id="lrep">Excel report</button><select id="lpo" style="width:auto"><option value="l">PDF: A4 landscape</option><option value="p">PDF: A4 portrait</option></select><button class="p" id="lpdf">PDF report</button><button id="lbj">Backup JSON</button><button id="lall" class="d">Delete all entries</button></div>
+ <div class="sc" style="margin-top:10px"><table style="min-width:860px"><thead><tr><th>Date (AD / BS)</th><th>Bank</th><th>Type</th><th>Description</th><th>Gross</th><th>Tax</th><th>Net</th><th>Cum. interest net</th><th></th></tr></thead><tbody id="ltb"></tbody></table></div>
+ <h3>Bank-wise interest (filtered period vs cumulative all-time)</h3>
+ <div class="sc"><table style="min-width:560px"><thead><tr><th>Bank</th><th>Gross</th><th>Tax</th><th>Net</th><th>Cumulative net (all-time)</th></tr></thead><tbody id="lsum"></tbody></table></div>
+ <h3>Posting summary</h3>
+ <div class="sc"><table style="min-width:480px"><thead><tr><th>Account</th><th>Debit</th><th>Credit</th></tr></thead><tbody id="lpost"></tbody></table></div>
+</div>
+</div>
+
+<!-- FD Renewal / Maturity Action Modal -->
+<div id="fdRenewModal" class="modal-bg" hidden>
+  <div class="modal-card">
+    <h3 style="margin-top:0" id="rnTitle">Renew or Settle Fixed Deposit</h3>
+    <p id="rnInfo" style="font-size:13px;color:var(--mu);margin-top:0"></p>
+    <div class="grid">
+      <div>
+        <label>Action</label>
+        <select id="rnAction">
+          <option value="renew_p">Renew Principal Only (Credit Interest)</option>
+          <option value="renew_m">Renew Principal + Net Interest (Compound Rollover)</option>
+          <option value="settle">Do Not Renew — Mark Matured / Settled</option>
+        </select>
+      </div>
+      <div id="rnNewFdWrap">
+        <label>New FD / Receipt No.</label>
+        <input id="rnNewNo" placeholder="Optional new FD no.">
+      </div>
+      <div id="rnStartWrap">
+        <label>New Start Date (BS)</label>
+        <div class="bs-wrap">
+          <input id="rnStartBs" maxlength="10">
+          <button type="button" class="bs-btn" data-bsp="rnStartBs">📅</button>
+        </div>
+        <div class="subhint" id="rnStartAd">AD: —</div>
+      </div>
+      <div id="rnEndWrap">
+        <label>New Maturity Date (BS)</label>
+        <div class="bs-wrap">
+          <input id="rnEndBs" maxlength="10">
+          <button type="button" class="bs-btn" data-bsp="rnEndBs">📅</button>
+        </div>
+        <div class="subhint" id="rnEndAd">AD: —</div>
+      </div>
+      <div id="rnRateWrap">
+        <label>New Interest Rate (% p.a.)</label>
+        <input id="rnRate" type="number" step="any">
+      </div>
+      <div id="rnFreqWrap">
+        <label>Interest Posting Frequency (BS)</label>
+        <select id="rnFreq">
+          <option value="quarterly">Quarterly (BS Quarter-Ends)</option>
+          <option value="monthly">Monthly (BS Month-Ends)</option>
+          <option value="annually">Annually (Ashadh End / Yearly)</option>
+          <option value="daily">Daily Accrual</option>
+        </select>
+      </div>
+    </div>
+    <div class="chips" id="rnQuickChips" style="margin-top:8px">
+      <span style="font-size:12px;color:var(--mu);align-self:center">Quick Tenure:</span>
+      <button type="button" class="sm" data-rnq="3m">+3 BS Months</button>
+      <button type="button" class="sm" data-rnq="6m">+6 BS Months</button>
+      <button type="button" class="sm" data-rnq="1y">+1 BS Year</button>
+      <button type="button" class="sm" data-rnq="2y">+2 BS Years</button>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <button type="button" id="rnCancel">Cancel</button>
+      <button type="button" class="p" id="rnConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: FD RECORD MANAGER -->
+<div id="p3" hidden>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+      <h3 style="margin:0">Fixed Deposit (FD) Record Manager</h3>
+      <span class="badge" id="fdTodayBsBadge">Today BS: —</span>
+    </div>
+    <div class="res" style="margin-top:0;margin-bottom:12px">
+      <div><small>Active FD Principal</small><b id="fdKpiPrin">0.00</b></div>
+      <div><small>Weighted Avg. Rate</small><b id="fdKpiRate">0.00%</b></div>
+      <div><small>Total Projected Gross Int.</small><b class="g" id="fdKpiGross">0.00</b></div>
+      <div><small>Total Projected Net Int.</small><b id="fdKpiNet">0.00</b></div>
+      <div><small>Alerts (&lt;30d / Expired)</small><b class="t" id="fdKpiAlert">0</b></div>
+      <div><small>Pending FD Certificates</small><b style="color:var(--warn)" id="fdKpiCert">0</b></div>
+    </div>
+
+    <div class="grid">
+      <div><label>Bank / Financial Institution</label><input id="fdBank" list="bl" placeholder="e.g. Nabil Bank"></div>
+      <div><label>FD Account / Receipt No.</label><input id="fdNo" placeholder="e.g. FD-083-1042"></div>
+      <div><label>Principal Amount (Rs.)</label><input id="fdPrin" type="number" min="0" step="any"></div>
+      <div><label>Interest Rate (% p.a.)</label><input id="fdRate" type="number" min="0" step="any" placeholder="e.g. 7.5"></div>
+      <div>
+        <label>Depositor Tax Category (TDS)</label>
+        <select id="fdTaxCat">
+          <option value="5">Individual (5% TDS)</option>
+          <option value="15">Corporate / Institutional (15% TDS)</option>
+          <option value="custom">Custom Tax %</option>
+        </select>
+      </div>
+      <div>
+        <label>Tax / TDS Rate (%)</label>
+        <input id="fdTax" type="number" min="0" max="100" step="any" value="5">
+      </div>
+      <div>
+        <label>Start Date (BS: YYYY-MM-DD)</label>
+        <div class="bs-wrap">
+          <input id="fdStartBs" placeholder="2083-04-01" maxlength="10">
+          <button type="button" class="bs-btn" data-bsp="fdStartBs" title="Pick BS Start Date">📅</button>
+        </div>
+        <div class="subhint" id="fdStartAdHint">AD: —</div>
+      </div>
+      <div>
+        <label>Maturity Date (BS: YYYY-MM-DD)</label>
+        <div class="bs-wrap">
+          <input id="fdEndBs" placeholder="2084-04-01" maxlength="10">
+          <button type="button" class="bs-btn" data-bsp="fdEndBs" title="Pick BS Maturity Date">📅</button>
+        </div>
+        <div class="subhint" id="fdEndAdHint">AD: —</div>
+      </div>
+      <div>
+        <label>Interest Posting Frequency (BS)</label>
+        <select id="fdFreq">
+          <option value="quarterly" selected>Quarterly (Ashwin/Poush/Chaitra/Ashadh End)</option>
+          <option value="monthly">Monthly (Every BS Month-End)</option>
+          <option value="annually">Annually (Ashadh End / BS Yearly)</option>
+          <option value="daily">Daily Accrual (365-day basis)</option>
+        </select>
+      </div>
+      <div>
+        <label>FD Certificate Obtained?</label>
+        <select id="fdCert">
+          <option value="yes">Yes — Certificate Obtained</option>
+          <option value="no">No — Pending Collection</option>
+        </select>
+      </div>
+      <div>
+        <label>Auto-Renew Instruction</label>
+        <select id="fdAutoRenew">
+          <option value="ask">Ask Before Renewal</option>
+          <option value="principal">Auto-Renew Principal</option>
+          <option value="maturity">Auto-Renew Principal + Interest</option>
+          <option value="none">No Auto-Renew (Credit A/c)</option>
+        </select>
+      </div>
+      <div><label>Branch / Remarks / Nominee</label><input id="fdNotes" placeholder="Optional notes / branch"></div>
+    </div>
+
+    <div class="chips" style="margin-top:8px">
+      <span style="font-size:12px;color:var(--mu);align-self:center">Quick BS Maturity:</span>
+      <button type="button" class="sm" data-fdq="3m">+3 BS Months</button>
+      <button type="button" class="sm" data-fdq="6m">+6 BS Months</button>
+      <button type="button" class="sm" data-fdq="1y">+1 BS Year</button>
+      <button type="button" class="sm" data-fdq="2y">+2 BS Years</button>
+      <button type="button" class="sm" data-fdq="5y">+5 BS Years</button>
+      <button type="button" class="sm" data-fdq="ashadh">FY Ashadh End</button>
+    </div>
+
+    <div class="res" style="margin-top:10px">
+      <div><small>Tenure (BS Days)</small><b id="fdPrevDays">0 days</b></div>
+      <div><small>Gross Interest</small><b class="g" id="fdPrevGross">0.00</b></div>
+      <div><small>TDS Amount</small><b class="t" id="fdPrevTax">0.00</b></div>
+      <div><small>Net Interest</small><b id="fdPrevNet">0.00</b></div>
+      <div><small>Net Maturity Value</small><b id="fdPrevMat">0.00</b></div>
+    </div>
+
+    <div class="row">
+      <button class="p" id="fdSave">Save FD Record</button>
+      <button id="fdCancel" style="display:none">Cancel Edit</button>
+      <button id="fdClear">Clear Form</button>
+    </div>
+  </div>
+
+  <!-- Active FD Records Table -->
+  <div class="card">
+    <div class="row" style="margin-top:0">
+      <input id="fdSearch" placeholder="Search bank / FD no. / notes / BS date" style="flex:1;min-width:170px">
+      <select id="fdFilterAlert" style="width:auto">
+        <option value="">All Active FDs</option>
+        <option value="urgent">Expiring &lt; 10 Days / Expired</option>
+        <option value="soon30">Expiring &lt; 30 Days</option>
+        <option value="nocert">Certificate Pending</option>
+        <option value="corp">Corporate (15% TDS)</option>
+        <option value="indiv">Individual (5% TDS)</option>
+      </select>
+      <button id="fdExXlsx">Export FDs Excel</button>
+    </div>
+    <div class="sc" style="margin-top:10px">
+      <table>
+        <thead>
+          <tr>
+            <th>Bank</th>
+            <th>FD No.</th>
+            <th>BS Period (Start → Maturity)</th>
+            <th>Days Left &amp; Renewal Alert</th>
+            <th>Principal</th>
+            <th>Rate %</th>
+            <th>Tax %</th>
+            <th>Posting Freq.</th>
+            <th>Gross Int.</th>
+            <th>Net Int.</th>
+            <th>Certificate</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="fdTb"></tbody>
+        <tfoot id="fdTf"></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- BS Periodical Interest Report (Per Month / Per Quarter / Per Annum) -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <h3 style="margin:0">FD Interest Report (BS Calendar: Per Month / Per Quarter / Per Annum)</h3>
+      <div class="row" style="margin-top:0">
+        <select id="fdRepMode" style="width:auto">
+          <option value="month">Per Month (BS Month-wise)</option>
+          <option value="quarter" selected>Per Quarter (BS Q1–Q4)</option>
+          <option value="annum">Per Annum (BS Fiscal Year)</option>
+        </select>
+        <select id="fdRepBank" style="width:auto"><option value="">All Banks</option></select>
+        <select id="fdRepScope" style="width:auto">
+          <option value="active">Active FDs Only</option>
+          <option value="all">Active + Matured FDs</option>
+        </select>
+        <button class="p" id="fdRepXlsx">Export Report Excel</button>
+        <button class="p" id="fdRepPostDue" title="Post every period whose AD posting date has arrived">Post all due to Ledger</button>
+      </div>
+    </div>
+    <div class="sc" style="margin-top:10px">
+      <table style="min-width:740px">
+        <thead>
+          <tr>
+            <th>BS Period</th>
+            <th>BS Date Range</th>
+            <th>AD Posting Date</th>
+            <th>FDs Count</th>
+            <th>Gross Interest</th>
+            <th>TDS Deducted</th>
+            <th>Net Interest</th>
+            <th>Ledger Action</th>
+          </tr>
+        </thead>
+        <tbody id="fdRepTb"></tbody>
+        <tfoot id="fdRepTf"></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 4: MATURED FDs -->
+<div id="p4" hidden>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <div>
+        <h3 style="margin:0">Matured &amp; Settled Fixed Deposits</h3>
+        <small style="color:var(--mu)">Archive of FDs that reached maturity, were renewed into new deposits, or settled to bank account.</small>
+      </div>
+      <div class="row" style="margin-top:0">
+        <input id="matSearch" placeholder="Search matured FD / bank / no." style="min-width:180px">
+        <button id="matExXlsx">Export Matured Excel</button>
+      </div>
+    </div>
+    <div class="sc" style="margin-top:10px">
+      <table>
+        <thead>
+          <tr>
+            <th>Bank</th>
+            <th>FD No.</th>
+            <th>BS Period (Start → Maturity)</th>
+            <th>Principal</th>
+            <th>Rate %</th>
+            <th>Tax %</th>
+            <th>Gross Int.</th>
+            <th>TDS</th>
+            <th>Net Int.</th>
+            <th>Maturity Value</th>
+            <th>Status</th>
+            <th>Certificate</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="matTb"></tbody>
+        <tfoot id="matTf"></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<footer>Developed by Santosh Phuyal</footer>
+</div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var recs=[], led=[], banks=[], tpl=[], fds=[], meta={}, lastState={}, pinVal=null, fdEditId=null, rnTargetId=null;
+var editId=null, ledEdit=null, lsrc=null, dupOk=null, pending={};
+var COMP={bs_q:'Nepali Quarterly (BS)',0:'Simple',12:'Monthly',4:'Quarterly',2:'Half-yearly',1:'Yearly'};
+var FIELDS=['bank','label','principal','rate','startBs','endBs','period','unit','comp','tax','notes'];
+
+// Bikram Sambat (BS) Calendar Data — full consensus dataset BS 2000-2199 (Baisakh-indexed month days + Baishakh-1 AD anchor per year)
+var BS_CAL_BAISAKH = {2000:[30,32,31,32,31,30,30,30,29,30,29,31],2001:[31,31,32,31,31,31,30,29,30,29,30,30],2002:[31,31,32,32,31,30,30,29,30,29,30,30],2003:[31,32,31,32,31,30,30,30,29,29,30,31],2004:[30,32,31,32,31,30,30,30,29,30,29,31],2005:[31,31,32,31,31,31,30,29,30,29,30,30],2006:[31,31,32,32,31,30,30,29,30,29,30,30],2007:[31,32,31,32,31,30,30,30,29,29,30,31],2008:[31,31,31,32,31,31,29,30,30,29,29,31],2009:[31,31,32,31,31,31,30,29,30,29,30,30],2010:[31,31,32,32,31,30,30,29,30,29,30,30],2011:[31,32,31,32,31,30,30,30,29,29,30,31],2012:[31,31,31,32,31,31,29,30,30,29,30,30],2013:[31,31,32,31,31,31,30,29,30,29,30,30],2014:[31,31,32,32,31,30,30,29,30,29,30,30],2015:[31,32,31,32,31,30,30,30,29,29,30,31],2016:[31,31,31,32,31,31,29,30,30,29,30,30],2017:[31,31,32,31,31,31,30,29,30,29,30,30],2018:[31,32,31,32,31,30,30,29,30,29,30,30],2019:[31,32,31,32,31,30,30,30,29,30,29,31],2020:[31,31,31,32,31,31,30,29,30,29,30,30],2021:[31,31,32,31,31,31,30,29,30,29,30,30],2022:[31,32,31,32,31,30,30,30,29,29,30,30],2023:[31,32,31,32,31,30,30,30,29,30,29,31],2024:[31,31,31,32,31,31,30,29,30,29,30,30],2025:[31,31,32,31,31,31,30,29,30,29,30,30],2026:[31,32,31,32,31,30,30,30,29,29,30,31],2027:[30,32,31,32,31,30,30,30,29,30,29,31],2028:[31,31,32,31,31,31,30,29,30,29,30,30],2029:[31,31,32,31,32,30,30,29,30,29,30,30],2030:[31,32,31,32,31,30,30,30,29,29,30,31],2031:[30,32,31,32,31,30,30,30,29,30,29,31],2032:[31,31,32,31,31,31,30,29,30,29,30,30],2033:[31,31,32,32,31,30,30,29,30,29,30,30],2034:[31,32,31,32,31,30,30,30,29,29,30,31],2035:[30,32,31,32,31,31,29,30,30,29,29,31],2036:[31,31,32,31,31,31,30,29,30,29,30,30],2037:[31,31,32,32,31,30,30,29,30,29,30,30],2038:[31,32,31,32,31,30,30,30,29,29,30,31],2039:[31,31,31,32,31,31,29,30,30,29,30,30],2040:[31,31,32,31,31,31,30,29,30,29,30,30],2041:[31,31,32,32,31,30,30,29,30,29,30,30],2042:[31,32,31,32,31,30,30,30,29,29,30,31],2043:[31,31,31,32,31,31,29,30,30,29,30,30],2044:[31,31,32,31,31,31,30,29,30,29,30,30],2045:[31,32,31,32,31,30,30,29,30,29,30,30],2046:[31,32,31,32,31,30,30,30,29,29,30,31],2047:[31,31,31,32,31,31,30,29,30,29,30,30],2048:[31,31,32,31,31,31,30,29,30,29,30,30],2049:[31,32,31,32,31,30,30,30,29,29,30,30],2050:[31,32,31,32,31,30,30,30,29,30,29,31],2051:[31,31,31,32,31,31,30,29,30,29,30,30],2052:[31,31,32,31,31,31,30,29,30,29,30,30],2053:[31,32,31,32,31,30,30,30,29,29,30,30],2054:[31,32,31,32,31,30,30,30,29,30,29,31],2055:[31,31,32,31,31,31,30,29,30,29,30,30],2056:[31,31,32,31,32,30,30,29,30,29,30,30],2057:[31,32,31,32,31,30,30,30,29,29,30,31],2058:[30,32,31,32,31,30,30,30,29,30,29,31],2059:[31,31,32,31,31,31,30,29,30,29,30,30],2060:[31,31,32,32,31,30,30,29,30,29,30,30],2061:[31,32,31,32,31,30,30,30,29,29,30,31],2062:[31,31,31,32,31,31,29,30,29,30,29,31],2063:[31,31,32,31,31,31,30,29,30,29,30,30],2064:[31,31,32,32,31,30,30,29,30,29,30,30],2065:[31,32,31,32,31,30,30,30,29,29,30,31],2066:[31,31,31,32,31,31,29,30,30,29,29,31],2067:[31,31,32,31,31,31,30,29,30,29,30,30],2068:[31,31,32,32,31,30,30,29,30,29,30,30],2069:[31,32,31,32,31,30,30,30,29,29,30,31],2070:[31,31,31,32,31,31,29,30,30,29,30,30],2071:[31,31,32,31,31,31,30,29,30,29,30,30],2072:[31,32,31,32,31,30,30,29,30,29,30,30],2073:[31,32,31,32,31,30,30,30,29,29,30,31],2074:[31,31,31,32,31,31,30,29,30,29,30,30],2075:[31,31,32,31,31,31,30,29,30,29,30,30],2076:[31,32,31,32,31,30,30,30,29,29,30,30],2077:[31,32,31,32,31,30,30,30,29,30,29,31],2078:[31,31,31,32,31,31,30,29,30,29,30,30],2079:[31,31,32,31,31,31,30,29,30,29,30,30],2080:[31,32,31,32,31,30,30,30,29,29,30,30],2081:[31,32,31,32,31,30,30,30,29,30,29,31],2082:[31,31,32,31,31,31,30,29,30,29,30,30],2083:[31,31,32,31,31,31,30,29,30,29,30,30],2084:[31,31,32,31,31,30,30,30,29,30,30,30],2085:[31,32,31,32,30,31,30,30,29,30,30,30],2086:[30,32,31,32,31,30,30,30,29,30,30,30],2087:[31,31,32,31,31,31,30,30,29,30,30,30],2088:[30,31,32,32,30,31,30,30,29,30,30,30],2089:[30,32,31,32,31,30,30,30,29,30,30,30],2090:[30,32,31,32,31,30,30,30,29,30,30,30],2091:[31,31,32,32,31,30,30,29,30,29,30,30],2092:[31,32,31,32,31,30,30,30,29,29,30,31],2093:[31,31,31,32,31,31,29,30,30,29,29,31],2094:[31,31,32,31,31,31,30,29,30,29,30,30],2095:[31,31,32,32,31,30,30,29,30,29,30,30],2096:[31,32,31,32,31,30,30,30,29,29,30,31],2097:[31,31,31,32,31,31,29,30,30,29,30,30],2098:[31,31,32,31,31,31,30,29,30,29,30,30],2099:[31,31,32,32,31,30,30,29,30,29,30,30],2100:[31,32,31,32,31,30,30,30,29,29,30,31],2101:[31,31,31,32,31,31,29,30,30,29,30,30],2102:[31,31,32,31,31,31,30,29,30,29,30,30],2103:[31,32,31,32,31,30,30,29,30,29,30,30],2104:[31,32,31,32,31,30,30,30,29,30,29,31],2105:[31,31,31,32,31,31,30,29,30,29,30,30],2106:[31,31,32,31,31,31,30,29,30,29,30,30],2107:[31,32,31,32,31,30,30,30,29,29,30,30],2108:[31,32,31,32,31,30,30,30,29,30,29,31],2109:[31,31,31,32,31,31,30,29,30,29,30,30],2110:[31,31,32,31,31,31,30,29,30,29,30,30],2111:[31,32,31,32,31,30,30,30,29,29,30,30],2112:[31,32,31,32,31,30,30,30,29,30,29,31],2113:[31,31,32,31,31,31,30,29,30,29,30,30],2114:[31,31,32,31,32,30,30,29,30,29,30,30],2115:[31,32,31,32,31,30,30,30,29,29,30,31],2116:[30,32,31,32,31,30,30,30,29,30,29,31],2117:[31,31,32,31,31,31,30,29,30,29,30,30],2118:[31,31,32,32,31,30,30,29,30,29,30,30],2119:[31,32,31,32,31,30,30,30,29,29,30,31],2120:[30,32,31,32,31,31,29,30,30,29,29,31],2121:[31,31,32,31,31,31,30,29,30,29,30,30],2122:[31,31,32,32,31,30,30,29,30,29,30,30],2123:[31,32,31,32,31,30,30,30,29,29,30,31],2124:[31,31,31,32,31,31,29,30,30,29,30,30],2125:[31,31,32,31,31,31,30,29,30,29,30,30],2126:[31,31,32,32,31,30,30,29,30,29,30,30],2127:[31,32,31,32,31,30,30,30,29,29,30,31],2128:[31,31,31,32,31,31,29,30,30,29,30,30],2129:[31,31,32,31,31,31,30,29,30,29,30,30],2130:[31,32,31,32,31,30,30,29,30,29,30,30],2131:[31,32,31,32,31,30,30,30,29,29,30,31],2132:[31,31,31,32,31,31,30,29,30,29,30,30],2133:[31,31,32,31,31,31,30,29,30,29,30,30],2134:[31,32,31,32,31,30,30,30,29,29,30,30],2135:[31,32,31,32,31,30,30,30,29,30,29,31],2136:[31,31,31,32,31,31,30,29,30,29,30,30],2137:[31,31,32,31,31,31,30,29,30,29,30,30],2138:[31,32,31,32,31,30,30,30,29,29,30,30],2139:[31,32,31,32,31,30,30,30,29,30,29,31],2140:[31,31,32,31,31,31,30,29,30,29,30,30],2141:[31,31,32,31,32,30,30,29,30,29,30,30],2142:[31,32,31,32,31,30,30,30,29,29,30,31],2143:[30,32,31,32,31,30,30,30,29,30,29,31],2144:[31,31,32,31,31,31,30,29,30,29,30,30],2145:[31,31,32,32,31,30,30,29,30,29,30,30],2146:[31,32,31,32,31,30,30,30,29,29,30,31],2147:[30,32,31,32,31,30,30,30,29,30,29,31],2148:[31,31,32,31,31,31,30,29,30,29,30,30],2149:[31,31,32,32,31,30,30,29,30,29,30,30],2150:[31,32,31,32,31,30,30,30,29,29,30,31],2151:[31,31,31,32,31,31,29,30,30,29,29,31],2152:[31,31,32,31,31,31,30,29,30,29,30,30],2153:[31,31,32,32,31,30,30,29,30,29,30,30],2154:[31,32,31,32,31,30,30,30,29,29,30,31],2155:[31,31,31,32,31,31,29,30,30,29,30,30],2156:[31,31,32,31,31,31,30,29,30,29,30,30],2157:[31,32,31,32,31,30,30,29,30,29,30,30],2158:[31,32,31,32,31,30,30,30,29,29,30,31],2159:[31,31,31,32,31,31,30,29,30,29,30,30],2160:[31,31,32,31,31,31,30,29,30,29,30,30],2161:[31,32,31,32,31,30,30,30,29,29,30,30],2162:[31,32,31,32,31,30,30,30,29,30,29,31],2163:[31,31,31,32,31,31,30,29,30,29,30,30],2164:[31,31,32,31,31,31,30,29,30,29,30,30],2165:[31,32,31,32,31,30,30,30,29,29,30,30],2166:[31,32,31,32,31,30,30,30,29,30,29,31],2167:[31,31,31,32,31,31,30,29,30,29,30,30],2168:[31,31,32,31,31,31,30,29,30,29,30,30],2169:[31,32,31,32,31,30,30,30,29,29,30,31],2170:[30,32,31,32,31,30,30,30,29,30,29,31],2171:[31,31,32,31,31,31,30,29,30,29,30,30],2172:[31,31,32,31,32,30,30,29,30,29,30,30],2173:[31,32,31,32,31,30,30,30,29,29,30,31],2174:[30,32,31,32,31,30,30,30,29,30,29,31],2175:[31,31,32,31,31,31,30,29,30,29,30,30],2176:[31,31,32,32,31,30,30,29,30,29,30,30],2177:[31,32,31,32,31,30,30,30,29,29,30,31],2178:[30,32,31,32,31,31,29,30,30,29,29,31],2179:[31,31,32,31,31,31,30,29,30,29,30,30],2180:[31,31,32,32,31,30,30,29,30,29,30,30],2181:[31,32,31,32,31,30,30,30,29,29,30,31],2182:[31,31,31,32,31,31,29,30,30,29,30,30],2183:[31,31,32,31,31,31,30,29,30,29,30,30],2184:[31,31,32,32,31,30,30,29,30,29,30,30],2185:[31,32,31,32,31,30,30,30,29,29,30,31],2186:[31,31,31,32,31,31,29,30,30,29,30,30],2187:[31,31,32,31,31,31,30,29,30,29,30,30],2188:[31,32,31,32,31,30,30,29,30,29,30,30],2189:[31,32,31,32,31,30,30,30,29,29,30,31],2190:[31,31,31,32,31,31,30,29,30,29,30,30],2191:[31,31,32,31,31,31,30,29,30,29,30,30],2192:[31,32,31,32,31,30,30,30,29,29,30,30],2193:[31,32,31,32,31,30,30,30,29,30,29,31],2194:[31,31,31,32,31,31,30,29,30,29,30,30],2195:[31,31,32,31,31,31,30,29,30,29,30,30],2196:[31,32,31,32,31,30,30,30,29,29,30,30],2197:[31,32,31,32,31,30,30,30,29,30,29,31],2198:[31,31,32,31,31,31,30,29,30,29,30,30],2199:[31,31,32,31,32,30,30,29,30,29,30,30]};
+var BS_FIRST_AD = {2000:'1943-04-14',2001:'1944-04-13',2002:'1945-04-13',2003:'1946-04-13',2004:'1947-04-14',2005:'1948-04-13',2006:'1949-04-13',2007:'1950-04-13',2008:'1951-04-14',2009:'1952-04-13',2010:'1953-04-13',2011:'1954-04-13',2012:'1955-04-14',2013:'1956-04-13',2014:'1957-04-13',2015:'1958-04-13',2016:'1959-04-14',2017:'1960-04-13',2018:'1961-04-13',2019:'1962-04-13',2020:'1963-04-14',2021:'1964-04-13',2022:'1965-04-13',2023:'1966-04-13',2024:'1967-04-14',2025:'1968-04-13',2026:'1969-04-13',2027:'1970-04-14',2028:'1971-04-14',2029:'1972-04-13',2030:'1973-04-13',2031:'1974-04-14',2032:'1975-04-14',2033:'1976-04-13',2034:'1977-04-13',2035:'1978-04-14',2036:'1979-04-14',2037:'1980-04-13',2038:'1981-04-13',2039:'1982-04-14',2040:'1983-04-14',2041:'1984-04-13',2042:'1985-04-13',2043:'1986-04-14',2044:'1987-04-14',2045:'1988-04-13',2046:'1989-04-13',2047:'1990-04-14',2048:'1991-04-14',2049:'1992-04-13',2050:'1993-04-13',2051:'1994-04-14',2052:'1995-04-14',2053:'1996-04-13',2054:'1997-04-13',2055:'1998-04-14',2056:'1999-04-14',2057:'2000-04-13',2058:'2001-04-14',2059:'2002-04-14',2060:'2003-04-14',2061:'2004-04-13',2062:'2005-04-14',2063:'2006-04-14',2064:'2007-04-14',2065:'2008-04-13',2066:'2009-04-14',2067:'2010-04-14',2068:'2011-04-14',2069:'2012-04-13',2070:'2013-04-14',2071:'2014-04-14',2072:'2015-04-14',2073:'2016-04-13',2074:'2017-04-14',2075:'2018-04-14',2076:'2019-04-14',2077:'2020-04-13',2078:'2021-04-14',2079:'2022-04-14',2080:'2023-04-14',2081:'2024-04-13',2082:'2025-04-14',2083:'2026-04-14',2084:'2027-04-14',2085:'2028-04-13',2086:'2029-04-14',2087:'2030-04-14',2088:'2031-04-15',2089:'2032-04-14',2090:'2033-04-14',2091:'2034-04-14',2092:'2035-04-14',2093:'2036-04-14',2094:'2037-04-14',2095:'2038-04-14',2096:'2039-04-14',2097:'2040-04-14',2098:'2041-04-14',2099:'2042-04-14',2100:'2043-04-14',2101:'2044-04-14',2102:'2045-04-14',2103:'2046-04-14',2104:'2047-04-14',2105:'2048-04-14',2106:'2049-04-14',2107:'2050-04-14',2108:'2051-04-14',2109:'2052-04-14',2110:'2053-04-14',2111:'2054-04-14',2112:'2055-04-14',2113:'2056-04-14',2114:'2057-04-14',2115:'2058-04-14',2116:'2059-04-15',2117:'2060-04-14',2118:'2061-04-14',2119:'2062-04-14',2120:'2063-04-15',2121:'2064-04-14',2122:'2065-04-14',2123:'2066-04-14',2124:'2067-04-15',2125:'2068-04-14',2126:'2069-04-14',2127:'2070-04-14',2128:'2071-04-15',2129:'2072-04-14',2130:'2073-04-14',2131:'2074-04-14',2132:'2075-04-15',2133:'2076-04-14',2134:'2077-04-14',2135:'2078-04-14',2136:'2079-04-15',2137:'2080-04-14',2138:'2081-04-14',2139:'2082-04-14',2140:'2083-04-15',2141:'2084-04-14',2142:'2085-04-14',2143:'2086-04-15',2144:'2087-04-15',2145:'2088-04-14',2146:'2089-04-14',2147:'2090-04-15',2148:'2091-04-15',2149:'2092-04-14',2150:'2093-04-14',2151:'2094-04-15',2152:'2095-04-15',2153:'2096-04-14',2154:'2097-04-14',2155:'2098-04-15',2156:'2099-04-15',2157:'2100-04-15',2158:'2101-04-15',2159:'2102-04-16',2160:'2103-04-16',2161:'2104-04-15',2162:'2105-04-15',2163:'2106-04-16',2164:'2107-04-16',2165:'2108-04-15',2166:'2109-04-15',2167:'2110-04-16',2168:'2111-04-16',2169:'2112-04-15',2170:'2113-04-16',2171:'2114-04-16',2172:'2115-04-16',2173:'2116-04-15',2174:'2117-04-16',2175:'2118-04-16',2176:'2119-04-16',2177:'2120-04-15',2178:'2121-04-16',2179:'2122-04-16',2180:'2123-04-16',2181:'2124-04-15',2182:'2125-04-16',2183:'2126-04-16',2184:'2127-04-16',2185:'2128-04-15',2186:'2129-04-16',2187:'2130-04-16',2188:'2131-04-16',2189:'2132-04-15',2190:'2133-04-16',2191:'2134-04-16',2192:'2135-04-16',2193:'2136-04-15',2194:'2137-04-16',2195:'2138-04-16',2196:'2139-04-16',2197:'2140-04-15',2198:'2141-04-16',2199:'2142-04-16'};
+var BS_MIN_Y = 2000, BS_MAX_Y = 2199;
+function bsFirstAd(y){ var s = BS_FIRST_AD[y]; if(!s) return null; var p = s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+
+var BS_MONTHS_CAL = ['Baisakh','Jestha','Ashadh','Shrawan','Bhadra','Ashwin','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'];
+var BS_MONTHS_FY  = ['Shrawan','Bhadra','Ashwin','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra','Baisakh','Jestha','Ashad'];
+
+// Shrawan-indexed FY month lengths are derived from the Baisakh-indexed table above so the two can never disagree.
+function fyMonthsFromTable(y){
+  var a = BS_CAL_BAISAKH[y], b = BS_CAL_BAISAKH[y+1];
+  if(!a || !b) return null;
+  return a.slice(3).concat(b.slice(0,3));
+}
+var FY_STARTS = {2080:'2023-07-17', 2081:'2024-07-16', 2082:'2025-07-17', 2083:'2026-07-17', 2084:'2027-07-17'};
+function buildDefaultFyConfig(){
+  var cfg = { ver: 2, activeFy: 2083, years: {} };
+  Object.keys(FY_STARTS).forEach(function(y){
+    var m = fyMonthsFromTable(+y), tot = m.reduce(function(a,b){return a+b},0);
+    var d = new Date(+FY_STARTS[y].slice(0,4), +FY_STARTS[y].slice(5,7)-1, +FY_STARTS[y].slice(8,10) + tot - 1);
+    cfg.years[y] = { start: FY_STARTS[y], end: iso(d), months: m };
+  });
+  return cfg;
+}
+// Signature of the old (inconsistent) built-in defaults, so saved copies of them can be upgraded without touching user edits.
+var OLD_DEFAULT_SIG = '{"2080":[32,31,31,30,29,30,29,30,30,31,32,31],"2081":[32,31,30,30,30,29,30,30,30,31,32,31],"2082":[32,31,30,30,30,29,30,30,30,31,31,32],"2083":[32,31,31,30,29,30,29,30,30,31,32,31],"2084":[32,31,30,30,30,29,30,30,30,31,32,31]}';
+function migrateFyCfg(fc){
+  if(!fc || !fc.years) return null;
+  if(fc.ver === 2) return fc;
+  var sig = {};
+  Object.keys(fc.years).sort().forEach(function(y){ sig[y] = fc.years[y].months; });
+  if(JSON.stringify(sig) === OLD_DEFAULT_SIG){ var d = buildDefaultFyConfig(); d.activeFy = fc.activeFy || d.activeFy; return d; }
+  fc.ver = 2; return fc;
+}
+var DEFAULT_FY_CONFIG = null;
+var fyCfg = { years: {}, activeFy: 2083 };
+
+// Get Baisakh-indexed month days for any BS year, incorporating user-configured FY month overrides
+function getBsYearMonths(bsY){
+  var base = (BS_CAL_BAISAKH[bsY] || [31,32,31,32,31,30,30,30,29,30,30,30]).slice();
+  // FY bsY overrides Shrawan(3)..Chaitra(11) of bsY
+  if(fyCfg && fyCfg.years && fyCfg.years[bsY] && Array.isArray(fyCfg.years[bsY].months)){
+    var m1 = fyCfg.years[bsY].months;
+    for(var i=0;i<9;i++) if(m1[i]>=28 && m1[i]<=33) base[i+3] = +m1[i];
+  }
+  // FY (bsY-1) overrides Baisakh(0), Jestha(1), Ashadh(2) of bsY
+  if(fyCfg && fyCfg.years && fyCfg.years[bsY-1] && Array.isArray(fyCfg.years[bsY-1].months)){
+    var m0 = fyCfg.years[bsY-1].months;
+    for(var j=0;j<3;j++) if(m0[j+9]>=28 && m0[j+9]<=33) base[j] = +m0[j+9];
+  }
+  return base;
+}
+
+function pad2(n){ return ('0'+n).slice(-2); }
+function iso(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function today(){ return iso(new Date()); }
+function stamp(){ return today(); }
+
+function parseDateParts(s){
+  var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s||'').trim());
+  if(!m) return null;
+  return { y:+m[1], m:+m[2], d:+m[3] };
+}
+function formatBs(y,m,d){ return y+'-'+pad2(m)+'-'+pad2(d); }
+
+function isValidBs(s){
+  var p = parseDateParts(s);
+  if(!p || p.y < BS_MIN_Y || p.y > BS_MAX_Y || p.m < 1 || p.m > 12) return false;
+  var maxD = getBsYearMonths(p.y)[p.m-1];
+  return p.d >= 1 && p.d <= maxD;
+}
+
+function bsToAdDate(bsStr){
+  var p = parseDateParts(bsStr);
+  if(!p || p.y < BS_MIN_Y || p.y > BS_MAX_Y || p.m < 1 || p.m > 12) return null;
+  var maxD = getBsYearMonths(p.y)[p.m-1];
+  if(p.d < 1 || p.d > maxD) return null;
+  var fa = bsFirstAd(p.y); if(!fa) return null;
+  var ym = getBsYearMonths(p.y), off = p.d - 1;
+  for(var i=0;i<p.m-1;i++) off += ym[i];
+  return new Date(fa.getFullYear(), fa.getMonth(), fa.getDate() + off);
+}
+
+function bsToAdIso(bsStr){
+  var d = bsToAdDate(bsStr);
+  return d ? iso(d) : '';
+}
+
+function adToBsStr(adStr){
+  var p = parseDateParts(adStr);
+  if(!p) return '';
+  var target = new Date(p.y, p.m-1, p.d);
+  // Binary search: latest BS year whose Baishakh-1 AD date is <= target
+  var lo = BS_MIN_Y, hi = BS_MAX_Y, y = BS_MIN_Y;
+  while(lo <= hi){
+    var mid = (lo + hi) >> 1, fa = bsFirstAd(mid);
+    if(fa && target >= fa){ y = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  // Walk year boundaries (covers user month-length overrides shifting year totals)
+  for(var guard = 0; guard < 4; guard++){
+    var faY = bsFirstAd(y); if(!faY) return '';
+    var idx = Math.round((target - faY) / 86400000);
+    var ym = getBsYearMonths(y);
+    var yDays = ym.reduce(function(a,b){return a+b},0);
+    if(idx < 0){ y--; continue; }
+    if(idx >= yDays){ y++; continue; }
+    var m = 1;
+    for(var i=0;i<12;i++){
+      if(idx >= ym[i]){ idx -= ym[i]; m++; }
+      else return formatBs(y, m, idx + 1);
+    }
+    return formatBs(y, 12, ym[11]);
+  }
+  return '';
+}
+
+function diffDaysAd(ad1, ad2){
+  if(!ad1 || !ad2) return 0;
+  return Math.round((ad2 - ad1) / 86400000);
+}
+
+function addBsMonths(bsStr, addM){
+  var p = parseDateParts(bsStr);
+  if(!p) return '';
+  var totalM = (p.y * 12 + (p.m - 1)) + addM;
+  var ny = Math.floor(totalM / 12);
+  var nm = (totalM % 12) + 1;
+  if(ny < BS_MIN_Y || ny > BS_MAX_Y) return '';
+  var maxD = getBsYearMonths(ny)[nm-1];
+  var nd = Math.min(p.d, maxD);
+  return formatBs(ny, nm, nd);
+}
+
+// Get next Nepali Bank Quarter-End (Ashwin=6, Poush=9, Chaitra=12, Ashadh=3) strictly after bsStr
+function getNextBsQuarterEnd(bsStr){
+  var p = parseDateParts(bsStr) || parseDateParts(adToBsStr(today())) || {y:2083,m:4,d:1};
+  var qMonths = [3, 6, 9, 12]; // Ashadh, Ashwin, Poush, Chaitra
+  for(var y = p.y; y <= p.y + 1; y++){
+    var ym = getBsYearMonths(y);
+    for(var i=0;i<qMonths.length;i++){
+      var qm = qMonths[i];
+      var qd = ym[qm-1];
+      var cand = formatBs(y, qm, qd);
+      if(cand > formatBs(p.y, p.m, p.d)) return cand;
+    }
+  }
+  return formatBs(p.y, 6, getBsYearMonths(p.y)[5]);
+}
+
+// Get Ashadh end of the BS fiscal year containing bsStr
+function getFyAshadhEnd(bsStr){
+  var p = parseDateParts(bsStr) || parseDateParts(adToBsStr(today())) || {y:2083,m:4,d:1};
+  var endY = (p.m >= 4) ? p.y + 1 : p.y;
+  if(endY > BS_MAX_Y) return '';
+  return formatBs(endY, 3, getBsYearMonths(endY)[2]);
+}
+
+// Build exact Nepali Bank Quarterly Schedule between startBs and endBs
+// Quarters end on Ashwin end (m=6), Poush end (m=9), Chaitra end (m=12), Ashadh end (m=3)
+function buildBsQuarterlySchedule(P, R, taxPct, startBs, endBs){
+  var adStart = bsToAdDate(startBs);
+  var adEnd = bsToAdDate(endBs);
+  if(!adStart || !adEnd || adEnd <= adStart || P <= 0) return null;
+
+  var pStart = parseDateParts(startBs);
+  var pEnd = parseDateParts(endBs);
+  var qNames = { 6:'Q1 (Ashwin End)', 9:'Q2 (Poush End)', 12:'Q3 (Chaitra End)', 3:'Q4 (Ashadh End)' };
+  var qMonths = [3, 6, 9, 12];
+
+  var boundaries = [];
+  for(var y = pStart.y; y <= pEnd.y; y++){
+    var ym = getBsYearMonths(y);
+    for(var i=0;i<qMonths.length;i++){
+      var qm = qMonths[i];
+      var qd = ym[qm-1];
+      var bBs = formatBs(y, qm, qd);
+      if(bBs > startBs && bBs < endBs){
+        var fyStartY = (qm >= 4) ? y : y - 1;
+        boundaries.push({
+          bs: bBs,
+          ad: bsToAdDate(bBs),
+          label: 'FY ' + fyStartY + '/' + String(fyStartY+1).slice(-2) + ' ' + qNames[qm]
+        });
+      }
+    }
+  }
+  // Final maturity boundary
+  var endYm = getBsYearMonths(pEnd.y);
+  var isExactQEnd = (qMonths.indexOf(pEnd.m) > -1 && pEnd.d === endYm[pEnd.m-1]);
+  var endFyY = (pEnd.m >= 4) ? pEnd.y : pEnd.y - 1;
+  boundaries.push({
+    bs: endBs,
+    ad: adEnd,
+    label: isExactQEnd
+      ? ('FY ' + endFyY + '/' + String(endFyY+1).slice(-2) + ' ' + qNames[pEnd.m])
+      : 'Maturity / Closing'
+  });
+
+  var rows = [];
+  var curBs = startBs;
+  var curAd = adStart;
+  var bal = P;
+  var totG = 0, totT = 0, totN = 0, totDays = 0;
+
+  boundaries.forEach(function(b){
+    var days = diffDaysAd(curAd, b.ad);
+    if(days <= 0) return;
+    var gross = bal * R * (days / 365);
+    var taxAmt = gross * (taxPct / 100);
+    var net = gross - taxAmt;
+    var openBal = bal;
+    bal = bal + net; // Net interest capitalized at quarter-end
+    totG += gross; totT += taxAmt; totN += net; totDays += days;
+    rows.push({
+      label: b.label,
+      fromBs: curBs,
+      toBs: b.bs,
+      toAd: iso(b.ad),
+      days: days,
+      openBal: openBal,
+      gross: gross,
+      tax: taxAmt,
+      net: net,
+      closeBal: bal
+    });
+    curBs = b.bs;
+    curAd = b.ad;
+  });
+
+  return { rows: rows, gross: totG, taxAmt: totT, net: totN, maturity: P + totN, totalDays: totDays };
+}
+
+// IndexedDB Storage Layer
+var DB_NAME = 'BankInterestCalcDB', DB_VER = 1, STORE = 'kv';
+var db = null;
+
+function openDB(){
+  return new Promise(function(resolve){
+    if(!window.indexedDB){ $('dbstat').textContent='LocalStorage (Fallback)'; resolve(null); return; }
+    var req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = function(e){
+      var d = e.target.result;
+      if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE);
+    };
+    req.onsuccess = function(e){
+      db = e.target.result;
+      $('dbstat').textContent='IndexedDB Active';
+      resolve(db);
+    };
+    req.onerror = function(){
+      $('dbstat').textContent='LocalStorage (Fallback)';
+      resolve(null);
+    };
+  });
+}
+
+function idbGet(key){
+  return new Promise(function(resolve){
+    if(!db){
+      try{ var v=localStorage.getItem(key); resolve(v?JSON.parse(v):undefined); }catch(e){ resolve(undefined); }
+      return;
+    }
+    try{
+      var tx = db.transaction(STORE, 'readonly');
+      var req = tx.objectStore(STORE).get(key);
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ resolve(undefined); };
+    }catch(e){ resolve(undefined); }
+  });
+}
+
+function idbSet(key, val){
+  return new Promise(function(resolve){
+    try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+    if(!db){ resolve(); return; }
+    try{
+      var tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(val, key);
+      tx.oncomplete = function(){ resolve(); };
+      tx.onerror = function(){ resolve(); };
+    }catch(e){ resolve(); }
+  });
+}
+
+function idbDel(key){
+  return new Promise(function(resolve){
+    try{ localStorage.removeItem(key); }catch(e){}
+    if(!db){ resolve(); return; }
+    try{
+      var tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).delete(key);
+      tx.oncomplete = function(){ resolve(); };
+      tx.onerror = function(){ resolve(); };
+    }catch(e){ resolve(); }
+  });
+}
+
+async function initStorage(){
+  await openDB();
+  async function loadKey(k, fallback){
+    var v = await idbGet(k);
+    if(v === undefined){
+      try{ var ls = localStorage.getItem(k); if(ls) v = JSON.parse(ls); }catch(e){}
+    }
+    return v !== undefined ? v : fallback;
+  }
+  recs = await loadKey('bank_interest_records_v1', []);
+  if(!Array.isArray(recs)) recs = [];
+  led = await loadKey('bank_ledger_v1', []);
+  if(!Array.isArray(led)) led = [];
+  banks = await loadKey('bank_names_v1', []);
+  if(!Array.isArray(banks)) banks = [];
+  tpl = await loadKey('bank_tpl_v1', []);
+  if(!Array.isArray(tpl)) tpl = [];
+  fds = await loadKey('bank_fds_v1', []);
+  if(!Array.isArray(fds)) fds = [];
+  meta = await loadKey('bank_meta_v1', {});
+  if(!meta || typeof meta !== 'object') meta = {};
+  lastState = await loadKey('bank_last_v1', {});
+  if(!lastState || typeof lastState !== 'object') lastState = {};
+  pinVal = await loadKey('bank_pin_v1', null);
+  var fc = migrateFyCfg(await loadKey('bank_fy_cfg_v1', null));
+  fyCfg = fc || buildDefaultFyConfig();
+  await idbSet('bank_fy_cfg_v1', fyCfg);
+
+  await Promise.all([
+    idbSet('bank_interest_records_v1', recs),
+    idbSet('bank_ledger_v1', led),
+    idbSet('bank_names_v1', banks),
+    idbSet('bank_tpl_v1', tpl),
+    idbSet('bank_fds_v1', fds),
+    idbSet('bank_meta_v1', meta),
+    idbSet('bank_last_v1', lastState)
+  ]);
+}
+
+function persist(q){
+  idbSet('bank_interest_records_v1', recs).catch(function(){toast('Could not save in IndexedDB – use Backup')});
+  if(!q) touch();
+}
+function ldSave(q){
+  Promise.all([
+    idbSet('bank_ledger_v1', led),
+    idbSet('bank_names_v1', banks),
+    idbSet('bank_tpl_v1', tpl)
+  ]).catch(function(){toast('Could not save in IndexedDB – use Backup')});
+  if(!q) touch();
+}
+
+function toast(m){var t=$('toast');t.textContent=m;t.className='on';clearTimeout(toast.h);toast.h=setTimeout(function(){t.className=''},2600)}
+function fmt(n){return (Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function r2(x){return Math.round(x*100)/100}
+function sid(v){var t=String(v==null?'':v).replace(/[^A-Za-z0-9_-]/g,'');return t||uid()}
+function pick(o,a,b){return o[a]!==undefined?o[a]:o[b]}
+
+// BS Date Picker Popover Controller
+var bspTarget = null, bspYear = 2083, bspMonth = 4; // 1-based month (1=Baisakh..12=Chaitra)
+var bspSel = '';
+
+function openBsPicker(inputId, anchorBtn){
+  bspTarget = $(inputId);
+  if(!bspTarget) return;
+  var cur = parseDateParts(bspTarget.value) || parseDateParts(adToBsStr(today())) || {y:2083,m:4,d:1};
+  bspYear = Math.min(BS_MAX_Y, Math.max(BS_MIN_Y, cur.y));
+  bspMonth = cur.m;
+  bspSel = isValidBs(bspTarget.value) ? formatBs(cur.y, cur.m, cur.d) : '';
+  renderBsPicker();
+  var pop = $('bspop');
+  pop.hidden = false;
+  var rect = anchorBtn.getBoundingClientRect();
+  var top = rect.bottom + 6;
+  var left = Math.min(window.innerWidth - 286, Math.max(10, rect.left - 210));
+  if(top + 290 > window.innerHeight) top = Math.max(10, rect.top - 295);
+  pop.style.top = top + 'px';
+  pop.style.left = left + 'px';
+}
+
+function renderBsPicker(){
+  var ySel = $('bsp_y');
+  if(!ySel.options.length){
+    var yh = '';
+    for(var y=BS_MIN_Y;y<=BS_MAX_Y;y++) yh += '<option value="'+y+'">'+y+' BS</option>';
+    ySel.innerHTML = yh;
+  }
+  ySel.value = String(bspYear);
+
+  var mSel = $('bsp_m');
+  if(!mSel.options.length){
+    mSel.innerHTML = BS_MONTHS_CAL.map(function(nm, idx){ return '<option value="'+(idx+1)+'">'+nm+'</option>'; }).join('');
+  }
+  mSel.value = String(bspMonth);
+
+  var ym = getBsYearMonths(bspYear);
+  var maxD = ym[bspMonth-1];
+  var firstAd = bsToAdDate(formatBs(bspYear, bspMonth, 1));
+  var startDow = firstAd ? firstAd.getDay() : 0;
+  var isQMonth = [3,6,9,12].indexOf(bspMonth) > -1;
+
+  var dows = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  var html = dows.map(function(w){return '<div class="bs-dow">'+w+'</div>'}).join('');
+  for(var b=0;b<startDow;b++) html += '<div></div>';
+  for(var d=1;d<=maxD;d++){
+    var ds = formatBs(bspYear, bspMonth, d);
+    var cls = 'bs-day' + (ds === bspSel ? ' sel' : '') + (isQMonth && d === maxD ? ' qend' : '');
+    var title = (isQMonth && d === maxD) ? 'Quarter End Date' : bsToAdIso(ds);
+    html += '<button type="button" class="'+cls+'" data-bsd="'+ds+'" title="'+title+'">'+d+'</button>';
+  }
+  $('bsp_grid').innerHTML = html;
+}
+
+$('bsp_prev').onclick = function(){
+  bspMonth--;
+  if(bspMonth < 1){ bspMonth = 12; bspYear = Math.max(BS_MIN_Y, bspYear - 1); }
+  renderBsPicker();
+};
+$('bsp_next').onclick = function(){
+  bspMonth++;
+  if(bspMonth > 12){ bspMonth = 1; bspYear = Math.min(BS_MAX_Y, bspYear + 1); }
+  renderBsPicker();
+};
+$('bsp_y').onchange = function(){ bspYear = +this.value; renderBsPicker(); };
+$('bsp_m').onchange = function(){ bspMonth = +this.value; renderBsPicker(); };
+$('bsp_close').onclick = function(){ $('bspop').hidden = true; };
+$('bsp_today').onclick = function(){
+  var tBs = adToBsStr(today());
+  if(tBs && bspTarget){
+    bspTarget.value = tBs;
+    bspTarget.dispatchEvent(new Event('change'));
+  }
+  $('bspop').hidden = true;
+};
+$('bsp_qend').onclick = function(){
+  var base = (bspTarget && isValidBs(bspTarget.value)) ? bspTarget.value : ($('startBs').value || adToBsStr(today()));
+  var qe = getNextBsQuarterEnd(base);
+  if(qe && bspTarget){
+    bspTarget.value = qe;
+    bspTarget.dispatchEvent(new Event('change'));
+  }
+  $('bspop').hidden = true;
+};
+$('bsp_grid').onclick = function(e){
+  var btn = e.target.closest('button[data-bsd]');
+  if(!btn || !bspTarget) return;
+  bspTarget.value = btn.dataset.bsd;
+  bspTarget.dispatchEvent(new Event('change'));
+  $('bspop').hidden = true;
+};
+
+// Fiscal Year Helpers (BS 12-Month Calendar)
+function addDaysISO(isoStr, days){
+  var p = isoStr.split('-').map(Number);
+  var dt = new Date(p[0], p[1]-1, p[2] + days);
+  return iso(dt);
+}
+function sumMonths(arr){
+  return (arr||[]).reduce(function(a,b){return a+(+b||0)}, 0);
+}
+function getFyRange(y){
+  y = +y;
+  if(fyCfg.years[y]){
+    var cfg = fyCfg.years[y];
+    var totalDays = sumMonths(cfg.months);
+    var end = cfg.end || (totalDays > 0 ? addDaysISO(cfg.start, totalDays - 1) : (y+1)+'-07-16');
+    return { start: cfg.start, end: end, months: cfg.months || fyMonthsFromTable(y) || [] };
+  }
+  var m = fyMonthsFromTable(y);
+  if(m){
+    var sBs = formatBs(y, 4, 1), eBs = formatBs(y + 1, 3, m[11]);
+    return { start: bsToAdIso(sBs), end: bsToAdIso(eBs), months: m };
+  }
+  return { start: '', end: '', months: [] };
+}
+function fyStartFromDate(s){
+  if(!/^\d{4}-\d\d-\d\d$/.test(s)) return fyCfg.activeFy || 2083;
+  var ys = Object.keys(fyCfg.years).map(Number).sort(function(a,b){return a-b});
+  for(var i=0;i<ys.length;i++){
+    var rng = getFyRange(ys[i]);
+    if(s >= rng.start && s <= rng.end) return ys[i];
+  }
+  var bs = adToBsStr(s);
+  if(bs){ var bp = parseDateParts(bs); if(bp) return bp.m >= 4 ? bp.y : bp.y - 1; }
+  var y=+s.slice(0,4), m=+s.slice(5,7), d=+s.slice(8,10);
+  var adStart = (m>7||(m===7&&d>=17))?y:y-1;
+  return adStart + 57;
+}
+function fyopts(){
+  var cur = $('fy').value;
+  var ys = led.map(function(r){return r.date}).filter(function(x){return /^\d{4}-\d\d-\d\d$/.test(x)}).map(fyStartFromDate);
+  var cfgYears = Object.keys(fyCfg.years).map(Number);
+  var allY = ys.concat(cfgYears).concat([fyCfg.activeFy || 2083]);
+  var uniq = [];
+  allY.forEach(function(y){ if(uniq.indexOf(y)<0) uniq.push(y); });
+  uniq.sort(function(a,b){return b-a});
+  var h = '<option value="">All</option>';
+  uniq.forEach(function(y){
+    var rng = getFyRange(y);
+    var days = sumMonths(rng.months);
+    h += '<option value="'+y+'"'+(String(y)===cur?' selected':'')+'>FY '+y+'/'+String(y+1).slice(-2)+' ('+rng.start+' to '+rng.end+' · '+days+'d)</option>';
+  });
+  $('fy').innerHTML = h;
+}
+function applyFyFilter(y){
+  if(!y){ $('ff').value=''; $('fo').value=''; }
+  else {
+    var rng = getFyRange(y);
+    $('ff').value = rng.start;
+    $('fo').value = rng.end;
+  }
+  syncFilterBsFields();
+  lrender();
+}
+function syncFilterBsFields(){
+  var f = $('ff').value, o = $('fo').value;
+  if($('ffBs')) $('ffBs').value = adToBsStr(f) || '';
+  if($('foBs')) $('foBs').value = adToBsStr(o) || '';
+}
+function renderFyConfigUI(){
+  var y = +$('fyc_y').value || fyCfg.activeFy || 2083;
+  var rng = getFyRange(y);
+  $('fyc_s').value = rng.start;
+  $('fyc_e').value = rng.end;
+  var mHtml = '';
+  for(var i=0;i<12;i++){
+    mHtml += '<div><label>'+BS_MONTHS_FY[i]+'</label><input type="number" class="fym_in" data-mi="'+i+'" min="28" max="33" value="'+(rng.months[i]||30)+'"></div>';
+  }
+  $('fyc_m').innerHTML = mHtml;
+
+  var cfgYears = Object.keys(fyCfg.years).map(Number).sort(function(a,b){return b-a});
+  if(cfgYears.indexOf(y)<0) cfgYears.unshift(y);
+  $('fyc_def').innerHTML = cfgYears.map(function(yr){
+    return '<option value="'+yr+'"'+(yr===fyCfg.activeFy?' selected':'')+'>FY '+yr+'/'+String(yr+1).slice(-2)+'</option>';
+  }).join('');
+}
+function syncEndFromMonths(){
+  var s = $('fyc_s').value;
+  if(!s) return;
+  var total = 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.fym_in'), function(inp){ total += (+inp.value||0); });
+  if(total > 0) $('fyc_e').value = addDaysISO(s, total - 1);
+}
+$('fysb').onclick = function(){
+  $('fybox').hidden = !$('fybox').hidden;
+  if(!$('fybox').hidden){
+    $('fyc_y').value = fyCfg.activeFy || 2083;
+    renderFyConfigUI();
+  }
+};
+$('fyc_close').onclick = function(){ $('fybox').hidden = true; };
+$('fyc_y').addEventListener('change', renderFyConfigUI);
+$('fyc_s').addEventListener('change', syncEndFromMonths);
+$('fyc_m').addEventListener('input', syncEndFromMonths);
+$('fyc_save').onclick = async function(){
+  var y = +$('fyc_y').value;
+  if(!y || y < 2000 || y > 2199){ toast('Enter a valid BS year (e.g. 2083)'); return; }
+  var s = $('fyc_s').value, e = $('fyc_e').value;
+  if(!s || !e || e < s){ toast('Check start and end dates'); return; }
+  var months = [];
+  Array.prototype.forEach.call(document.querySelectorAll('.fym_in'), function(inp){ months.push(+inp.value||30); });
+  fyCfg.years[y] = { start: s, end: e, months: months };
+  fyCfg.activeFy = +$('fyc_def').value || y;
+  await idbSet('bank_fy_cfg_v1', fyCfg);
+  fyopts();
+  $('fy').value = String(fyCfg.activeFy);
+  applyFyFilter(fyCfg.activeFy);
+  syncBsDatesToDuration();
+  preview();
+  toast('Saved BS FY '+y+'/'+String(y+1).slice(-2)+' ('+sumMonths(months)+' days)');
+  $('fybox').hidden = true;
+};
+$('fyc_reset').onclick = async function(){
+  fyCfg = buildDefaultFyConfig();
+  await idbSet('bank_fy_cfg_v1', fyCfg);
+  $('fyc_y').value = 2083;
+  renderFyConfigUI();
+  fyopts();
+  $('fy').value = '2083';
+  applyFyFilter(2083);
+  syncBsDatesToDuration();
+  preview();
+  toast('Reset BS fiscal years to defaults (FY 2083/84 active)');
+};
+
+// Synchronize BS Start/End dates with AD hints & exact day duration
+function syncBsDatesToDuration(){
+  var sBs = $('startBs').value.trim();
+  var eBs = $('endBs').value.trim();
+  var sAd = isValidBs(sBs) ? bsToAdDate(sBs) : null;
+  var eAd = isValidBs(eBs) ? bsToAdDate(eBs) : null;
+
+  $('startAdHint').textContent = sAd ? ('AD: ' + iso(sAd)) : (sBs ? 'Invalid BS date (2000–2199)' : 'AD: —');
+  $('endAdHint').textContent   = eAd ? ('AD: ' + iso(eAd)) : (eBs ? 'Invalid BS date (2000–2199)' : 'AD: —');
+
+  if(sAd && eAd){
+    var days = diffDaysAd(sAd, eAd);
+    if(days > 0){
+      $('period').value = days;
+      $('unit').value = 'days';
+      $('durHint').textContent = days + ' BS calendar days';
+    } else {
+      $('durHint').textContent = 'End date must be after start date';
+    }
+  } else {
+    $('durHint').textContent = 'Exact BS calendar days';
+  }
+}
+
+function syncDurationToEndDate(){
+  var sBs = $('startBs').value.trim();
+  if(!isValidBs(sBs)) return;
+  var n = +$('period').value || 0;
+  if(n <= 0) return;
+  var u = $('unit').value;
+  var sAd = bsToAdDate(sBs);
+  if(!sAd) return;
+  var newEndBs = '';
+  if(u === 'days'){
+    var eAd = new Date(sAd.getFullYear(), sAd.getMonth(), sAd.getDate() + Math.round(n));
+    newEndBs = adToBsStr(iso(eAd));
+  } else if(u === 'months'){
+    newEndBs = addBsMonths(sBs, Math.round(n));
+  } else if(u === 'years'){
+    newEndBs = addBsMonths(sBs, Math.round(n * 12));
+  }
+  if(newEndBs && isValidBs(newEndBs)){
+    $('endBs').value = newEndBs;
+    $('endAdHint').textContent = 'AD: ' + bsToAdIso(newEndBs);
+    var exactDays = diffDaysAd(sAd, bsToAdDate(newEndBs));
+    $('durHint').textContent = exactDays + ' BS calendar days';
+  }
+}
+
+// Calculator Core
+function calc(r){
+  var P = +r.principal || 0;
+  var R = (+r.rate || 0) / 100;
+  var taxPct = +r.tax || 0;
+  var c = r.comp;
+
+  if(c === 'bs_q'){
+    var sch = buildBsQuarterlySchedule(P, R, taxPct, r.startBs, r.endBs);
+    if(sch && sch.rows.length){
+      return { gross: sch.gross, taxAmt: sch.taxAmt, net: sch.net, maturity: sch.maturity, schedule: sch.rows, totalDays: sch.totalDays };
+    }
+    // Fallback to simple 365-day if dates not yet filled
+    var n0 = +r.period || 0, u0 = r.unit, T0 = u0==='days'?n0/365:u0==='months'?n0/12:n0;
+    var g0 = P * R * T0, tx0 = g0 * taxPct / 100;
+    return { gross: g0, taxAmt: tx0, net: g0 - tx0, maturity: P + g0 - tx0, schedule: null, totalDays: Math.round(T0*365) };
+  }
+
+  var n = +r.period || 0, u = r.unit, T = u==='days'?n/365:u==='months'?n/12:n, cn = +c || 0;
+  var g = cn === 0 ? P * R * T : P * (Math.pow(1 + R / cn, cn * T) - 1);
+  var tx = g * taxPct / 100;
+  return { gross: g, taxAmt: tx, net: g - tx, maturity: P + g - tx, schedule: null, totalDays: u==='days'?n:Math.round(T*365) };
+}
+
+function readForm(){
+  var o = {};
+  FIELDS.forEach(function(f){ o[f] = $(f).value; });
+  o.startAd = isValidBs(o.startBs) ? bsToAdIso(o.startBs) : '';
+  o.endAd   = isValidBs(o.endBs)   ? bsToAdIso(o.endBs)   : '';
+  return o;
+}
+
+function preview(){
+  var f = readForm();
+  var c = calc(f);
+  $('rg').textContent = fmt(c.gross);
+  $('rt').textContent = fmt(c.taxAmt);
+  $('rn').textContent = fmt(c.net);
+  $('rm').textContent = fmt(c.maturity);
+
+  var sbox = $('schedBox');
+  if(c.schedule && c.schedule.length){
+    sbox.hidden = false;
+    $('schedBasis').textContent = c.totalDays + ' days · 365-day basis · Net capitalized at BS Q-End';
+    $('schedTb').innerHTML = c.schedule.map(function(row){
+      return '<tr>'+
+        '<td><span class="pill-q">'+esc(row.label)+'</span></td>'+
+        '<td>'+esc(row.fromBs)+'</td>'+
+        '<td><b>'+esc(row.toBs)+'</b></td>'+
+        '<td>'+esc(row.toAd)+'</td>'+
+        '<td>'+row.days+'</td>'+
+        '<td>'+fmt(row.openBal)+'</td>'+
+        '<td class="g">'+fmt(row.gross)+'</td>'+
+        '<td class="t">'+fmt(row.tax)+'</td>'+
+        '<td><b>'+fmt(row.net)+'</b></td>'+
+        '<td>'+fmt(row.closeBal)+'</td>'+
+      '</tr>';
+    }).join('');
+  } else {
+    sbox.hidden = true;
+    $('schedTb').innerHTML = '';
+  }
+}
+
+function resetForm(keep){
+  var L = lastGet('c');
+  var defStartBs = adToBsStr(today()) || '2083-04-01';
+  FIELDS.forEach(function(f){ $(f).value = ''; });
+  $('unit').value = L.unit || 'days';
+  $('comp').value = L.comp != null ? String(L.comp) : 'bs_q';
+  $('tax').value  = L.tax  != null ? L.tax  : '5';
+  if(keep === true){
+    $('bank').value    = L.bank || '';
+    $('rate').value    = L.rate || '';
+    $('startBs').value = L.startBs || defStartBs;
+    $('endBs').value   = L.endBs || getNextBsQuarterEnd($('startBs').value);
+  } else {
+    $('startBs').value = defStartBs;
+    $('endBs').value   = getNextBsQuarterEnd(defStartBs);
+  }
+  editId = null;
+  $('save').textContent = 'Add record';
+  $('cancel').style.display = 'none';
+  syncBsDatesToDuration();
+  preview();
+}
+
+function save(){
+  var o = readForm();
+  if(!o.bank.trim() && !o.label.trim()){ toast('Enter a bank or label'); return; }
+  if(!(+o.principal > 0)){ toast('Enter a principal amount'); return; }
+  if(o.comp === 'bs_q'){
+    if(!isValidBs(o.startBs) || !isValidBs(o.endBs)){ toast('Enter valid BS Start and End dates (YYYY-MM-DD)'); return; }
+    if(o.endBs <= o.startBs){ toast('End BS date must be after Start BS date'); return; }
+  }
+  if(!(+o.period > 0)){ toast('Enter a valid period or BS start/end dates'); return; }
+
+  o.principal = +o.principal;
+  o.rate      = +o.rate || 0;
+  o.period    = +o.period;
+  o.tax       = +o.tax || 0;
+  o.comp      = o.comp === 'bs_q' ? 'bs_q' : (+o.comp || 0);
+  o.bank      = bankName(o.bank);
+  o.date      = o.startAd || today();
+
+  snap(editId ? 'Update record' : 'Add record');
+  ldSave(1);
+  if(editId){
+    var i = recs.findIndex(function(r){ return r.id === editId; });
+    if(i > -1){
+      o.id = editId;
+      if(recs[i].posted){
+        o.posted = recs[i].posted;
+        o.postedAt = recs[i].postedAt;
+        o.postedEntryIds = recs[i].postedEntryIds;
+      }
+      recs[i] = o;
+    }
+    toast('Record updated');
+  } else {
+    o.id = uid();
+    recs.push(o);
+    toast('Record added');
+  }
+  persist();
+  lastSave('c', o);
+  resetForm(true);
+  render();
+  lrender();
+  $('principal').focus();
+}
+
+function edit(id){
+  var r = recs.find(function(x){ return x.id === id; });
+  if(!r) return;
+  FIELDS.forEach(function(f){ $(f).value = r[f] == null ? '' : r[f]; });
+  if(!r.startBs && r.date) $('startBs').value = adToBsStr(r.date) || '';
+  editId = id;
+  $('save').textContent = 'Update record';
+  $('cancel').style.display = '';
+  syncBsDatesToDuration();
+  preview();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Helper: check whether a calculator record is already posted (and has active ledger entries)
+function isRecordPosted(r){
+  if(!r || !r.posted) return false;
+  if(Array.isArray(r.postedEntryIds) && r.postedEntryIds.length){
+    var active = r.postedEntryIds.some(function(eid){
+      return led.some(function(le){ return le.id === eid; });
+    });
+    if(!active){
+      r.posted = false;
+      r.postedEntryIds = [];
+      return false;
+    }
+  }
+  return true;
+}
+
+// Post saved calculator record directly to Manual Ledger (blocks duplicates & marks as Posted)
+function postRecordToManual(id){
+  var r = recs.find(function(x){ return x.id === id; });
+  if(!r) return;
+  if(isRecordPosted(r)){
+    toast('Already posted to Manual Ledger');
+    return;
+  }
+  var c = calc(r);
+  var bk = bankName(r.bank || 'Bank');
+  var baseDesc = (r.label ? r.label + ' · ' : '') + (r.startBs && r.endBs ? (r.startBs + ' to ' + r.endBs + ' BS') : (r.period + ' ' + r.unit));
+  var entriesToPost = [];
+
+  if(c.schedule && c.schedule.length > 1){
+    // Post each quarterly installment on its respective BS quarter-end AD date
+    c.schedule.forEach(function(q){
+      if(q.gross <= 0) return;
+      entriesToPost.push({
+        id: uid(),
+        srcRecId: r.id,
+        date: q.toAd || r.endAd || today(),
+        bank: bk,
+        type: 'Interest',
+        desc: (r.label ? r.label + ' · ' : '') + q.label + ' (' + q.toBs + ' BS)',
+        rate: +r.tax || 0,
+        gross: r2(q.gross),
+        tax: r2(q.tax),
+        net: r2(q.net)
+      });
+    });
+  } else {
+    var postAdDate = (isValidBs(r.endBs) ? bsToAdIso(r.endBs) : '') || r.endAd || r.date || today();
+    entriesToPost.push({
+      id: uid(),
+      srcRecId: r.id,
+      date: postAdDate,
+      bank: bk,
+      type: 'Interest',
+      desc: baseDesc || 'Interest posting',
+      rate: +r.tax || 0,
+      gross: r2(c.gross),
+      tax: r2(c.taxAmt),
+      net: r2(c.net)
+    });
+  }
+
+  if(!entriesToPost.length){ toast('Nothing to post'); return; }
+
+  // Prevent duplicate ledger entries even if record flag was cleared/re-imported
+  var hasDup = entriesToPost.some(function(cand){
+    return led.some(function(ex){
+      return ex.srcRecId === r.id || (ex.date === cand.date && ex.bank === cand.bank && ex.type === cand.type && ex.desc === cand.desc && Math.abs((+ex.gross||0) - cand.gross) < 0.01);
+    });
+  });
+  if(hasDup){
+    r.posted = true;
+    r.postedAt = r.postedAt || today();
+    persist(1);
+    render();
+    toast('Already posted in Manual Ledger — marked as Posted');
+    return;
+  }
+
+  snap('Post to manual ledger');
+  entriesToPost.forEach(function(e){ led.push(e); });
+  r.posted = true;
+  r.postedAt = today();
+  r.postedEntryIds = entriesToPost.map(function(e){ return e.id; });
+  persist(1);
+  ldSave();
+  render();
+  lrender();
+
+  switchTab('p2');
+  toast('Posted ' + entriesToPost.length + (entriesToPost.length > 1 ? ' quarterly entries' : ' entry') + ' to Manual Ledger');
+}
+
+function confirmBtn(btn,key,label,fn){
+  if(pending[key]){clearTimeout(pending[key]);pending[key]=0;fn();return}
+  var old=btn.textContent;btn.textContent=label;
+  pending[key]=setTimeout(function(){pending[key]=0;btn.textContent=old},3000);
+}
+
+function render(){
+  var q = $('q').value.toLowerCase();
+  var list = recs.filter(function(r){
+    return (r.bank+' '+r.label+' '+(r.notes||'')+' '+(r.startBs||'')+' '+(r.endBs||'')).toLowerCase().indexOf(q) > -1;
+  });
+  var tb=$('tb'),tg=0,tt=0,tn=0,tp=0;
+  if(!list.length){tb.innerHTML='<tr><td colspan="11" class="empty">No records yet</td></tr>';$('tf').innerHTML='';return}
+  tb.innerHTML = list.map(function(r){
+    var c = calc(r);
+    tg += c.gross; tt += c.taxAmt; tn += c.net; tp += +r.principal || 0;
+    var bsSpan = (r.startBs || r.endBs) ? (esc(r.startBs||'—') + ' → ' + esc(r.endBs||'—')) : esc(r.date || '—');
+    var termTxt = (r.startBs && r.endBs && c.totalDays) ? (c.totalDays + ' days') : (r.period + ' ' + esc(r.unit));
+    var posted = isRecordPosted(r);
+    var postCell = posted
+      ? '<span class="pill-posted" title="Posted to Manual Ledger'+(r.postedAt?' on '+esc(r.postedAt):'')+'">✓ Posted</span>'
+      : '<button class="sm ok" data-pm="'+r.id+'" title="Post interest to Manual Ledger">Post to Manual</button>';
+    return '<tr>'+
+      '<td>'+esc(r.bank)+'</td>'+
+      '<td>'+esc(r.label)+'</td>'+
+      '<td style="text-align:left">'+bsSpan+'</td>'+
+      '<td>'+fmt(r.principal)+'</td>'+
+      '<td>'+r.rate+'</td>'+
+      '<td>'+termTxt+'</td>'+
+      '<td>'+(COMP[r.comp]||'Simple')+'</td>'+
+      '<td class="g">'+fmt(c.gross)+'</td>'+
+      '<td class="t">'+fmt(c.taxAmt)+'</td>'+
+      '<td>'+fmt(c.net)+'</td>'+
+      '<td>'+
+        '<button class="sm" data-e="'+r.id+'">Edit</button> '+
+        '<button class="sm" data-c="'+r.id+'">Copy</button> '+
+        postCell+' '+
+        '<button class="sm d" data-d="'+r.id+'">Delete</button>'+
+      '</td>'+
+    '</tr>';
+  }).join('');
+  $('tf').innerHTML = '<tr><td colspan="3">Total ('+list.length+')</td><td>'+fmt(tp)+'</td><td colspan="3"></td><td class="g">'+fmt(tg)+'</td><td class="t">'+fmt(tt)+'</td><td>'+fmt(tn)+'</td><td></td></tr>';
+}
+
+var dlCap=null;
+if(window.claude&&window.claude.use){window.claude.use('downloads').then(function(d){dlCap=d}).catch(function(){})}
+function dl(data,name,bk){
+ var ok=function(){toast('Saved '+name);if(bk)backedUp()};
+ var fail=function(e){if(e&&e.code==='declined')return;toast('Could not save'+(e&&e.code?' ('+e.code+')':''))};
+ var blob=data instanceof Blob?data:new Blob([data]);
+ var send=function(d){return d.save({filename:name,data:blob}).then(function(r){if(r&&r.status==='saved')ok()}).catch(fail)};
+ var anchor=function(){try{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);ok()}catch(e){fail(e)}};
+ if(dlCap){send(dlCap);return}
+ if(window.claude&&window.claude.use){window.claude.use('downloads').then(function(d){if(d){dlCap=d;send(d)}else anchor()}).catch(anchor);return}
+ anchor();
+}
+
+function exJSON(){
+  dl(new Blob([JSON.stringify({
+    app:'bank-interest-calculator',
+    exported:new Date().toISOString(),
+    records:recs,
+    ledger:led,
+    banks:banks,
+    templates:tpl,
+    fds:fds,
+    fyConfig:fyCfg
+  },null,2)],{type:'application/json'}),'bank-interest-backup-'+stamp()+'.json',1);
+}
+function exXLSX(){
+  if(typeof XLSX==='undefined'){toast('Excel library not loaded');return}
+  var rows=recs.map(function(r){var c=calc(r);return{Bank:r.bank,Label:r.label,'Start BS':r.startBs||'','End BS':r.endBs||'',Principal:r.principal,'Rate %':r.rate,Period:r.period,Unit:r.unit,'Compounding':r.comp,'Tax %':r.tax,'Start date (AD)':r.date,Notes:r.notes,'Gross interest':+c.gross.toFixed(2),'Tax amount':+c.taxAmt.toFixed(2),'Net interest':+c.net.toFixed(2),'Net maturity':+c.maturity.toFixed(2)}});
+  var wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows,{header:['Bank','Label','Start BS','End BS','Principal','Rate %','Period','Unit','Compounding','Tax %','Start date (AD)','Notes','Gross interest','Tax amount','Net interest','Net maturity']}),'Interest');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(ledRows(),{header:['Date','BS Date','Bank','Type','Description','Tax %','Gross','Tax','Net']}),'Ledger');
+  try{dl(XLSX.write(wb,{bookType:'xlsx',type:'array'}),'bank-interest-backup-'+stamp()+'.xlsx',1)}catch(e){toast('Excel export failed: '+(e&&e.message||e))}
+}
+function norm(o){
+  var u=String(o.unit||'days').toLowerCase();if(['days','months','years'].indexOf(u)<0)u='days';
+  var c = o.comp === 'bs_q' ? 'bs_q' : +o.comp;
+  if(c !== 'bs_q' && [0,1,2,4,12].indexOf(c)<0) c = 'bs_q';
+  var sBs = String(o.startBs || o['Start BS'] || '');
+  var eBs = String(o.endBs || o['End BS'] || '');
+  var adD = String(o.date || o['Start date (AD)'] || o['Start date'] || '');
+  if(!sBs && adD) sBs = adToBsStr(adD);
+  return{id:sid(o.id),bank:String(o.bank||''),label:String(o.label||''),startBs:sBs,endBs:eBs,principal:+o.principal||0,rate:+o.rate||0,period:+o.period||0,unit:u,comp:c,tax:o.tax===''||o.tax==null?5:+o.tax,date:adD,notes:String(o.notes||''),posted:!!o.posted,postedAt:o.postedAt||'',postedEntryIds:Array.isArray(o.postedEntryIds)?o.postedEntryIds:[]};
+}
+function normFd(f){
+  f=f||{};var tax=+f.tax;
+  return {id:sid(f.id),bank:String(f.bank||''),fdNo:String(f.fdNo||''),principal:+f.principal||0,rate:+f.rate||0,
+    taxCat:String(f.taxCat||''),tax:isNaN(tax)?5:tax,startBs:String(f.startBs||''),endBs:String(f.endBs||''),
+    startAd:String(f.startAd||''),endAd:String(f.endAd||''),freq:['daily','monthly','quarterly','annually'].indexOf(f.freq)<0?'quarterly':f.freq,
+    cert:f.cert==='yes'?'yes':'no',autoRenew:String(f.autoRenew||'ask'),notes:String(f.notes||''),
+    status:f.status==='matured'?'matured':'active',maturedOutcome:String(f.maturedOutcome||''),settledAt:String(f.settledAt||''),
+    renewedToId:f.renewedToId?sid(f.renewedToId):'',renewedFromId:f.renewedFromId?sid(f.renewedFromId):''};
+}
+/* cross-import: FD Manager Nepal JSON backups (app:'fd-manager-nepal') */
+function nearComp(f){var per=12/Math.max(1,+f||1),best=1,bd=1e9;[12,4,2,1].forEach(function(c){var d=Math.abs(Math.log(per/c));if(d<bd){bd=d;best=c}});return best}
+function fdToBankRaw(o){
+  o=o||{};var P=+o.P||0,R=+o.r||0;if(!(P>0)||!(R>=0))return null;
+  var mo=Math.max(1,Math.round(+o.months||0));if(!isFinite(mo))return null;
+  var comp=0,fq=o.freq;
+  if(o.mode==='compound')comp=fq==='q'?'bs_q':({1:12,3:4,6:2,12:1,'0':0,'c':nearComp(o.f)}[fq]!=null?{1:12,3:4,6:2,12:1,'0':0,'c':nearComp(o.f)}[fq]:0);
+  var st=o.start,ad='';
+  if(typeof st==='number'||/^\d+(\.\d+)?$/.test(String(st||''))){var sd=new Date(Math.round((+st-25569)*864e5));ad=sd.toISOString().slice(0,10)}
+  else ad=String(st||'').slice(0,10);
+  var lbl=[o.holder,o.tag].map(function(x){return String(x||'').trim()}).filter(Boolean).join(' · ');
+  return{bank:String(o.bank||''),label:lbl||'FD import',principal:P,rate:R,period:mo,unit:'months',comp:comp,
+   tax:o.tds===''||o.tds==null?5:+o.tds,date:ad,notes:''};
+}
+function fdJsonToBankRows(d){
+  if(!d||d.app!=='fd-manager-nepal'||!Array.isArray(d.profiles))return null;
+  var src=[];d.profiles.forEach(function(p){(p.fds||[]).forEach(function(o){src.push(o)})});
+  return src.map(fdToBankRaw).filter(Boolean);
+}
+function mergeBankRows(list){
+  if(!list.length){toast('No FD records found in file');return}
+  var have={},add=0,skip=0;
+  recs.forEach(function(r){have[[r.bank,r.label,r.principal,r.rate,r.date,r.period,r.unit,r.comp].join('|')]=1});
+  list.forEach(function(r){var k=[r.bank,r.label,r.principal,r.rate,r.date,r.period,r.unit,r.comp].join('|');
+   if(have[k]){skip++;return}have[k]=1;recs.push(r);add++});
+  if(add){persist();resetForm();render()}
+  toast('Imported '+add+' FD record(s)'+(skip?', skipped '+skip+' duplicate(s)':'')+(list.length-add?', '+(list.length-add)+' invalid':'')+' from FD Manager');
+}
+function restore(list, skipSnap){
+  if(!list.length){toast('No records found in file');return}
+  if(!skipSnap) snap('Restore');
+  recs=list;persist();resetForm();render();toast('Restored '+list.length+' records');
+}
+$('fJ').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;var rd=new FileReader();
+  rd.onload=function(){try{
+    var d=JSON.parse(rd.result),a=Array.isArray(d)?d:d.records,frows=!Array.isArray(a)?fdJsonToBankRows(d):null;
+    if(frows){snap('FD JSON Restore');mergeBankRows(frows.map(norm));e.target.value='';return}
+    if(!Array.isArray(a))throw 0;
+    snap('JSON Restore');
+    if(!Array.isArray(d)&&Array.isArray(d.ledger)&&(d.ledger.length||!a.length))restoreLed(d.ledger,d.banks,true);
+    if(a.length||!Array.isArray(d.ledger))restore(a.map(norm), true);
+    if(Array.isArray(d.templates)){tpl=d.templates.map(function(t){return {id:uid(),name:String(t.name||''),bank:String(t.bank||''),type:['Interest','Income','Expense'].indexOf(t.type)<0?'Interest':t.type,desc:String(t.desc||''),rate:+t.rate||0,gross:(t.gross===''||t.gross==null)?'':(+t.gross||0)}});ldSave();trender()}
+    if(Array.isArray(d.fds)){fds=d.fds.map(normFd);fdSaveStore(1);fdRenderAll();}
+    if(d.fyConfig&&d.fyConfig.years){fyCfg=migrateFyCfg(d.fyConfig);idbSet('bank_fy_cfg_v1',fyCfg);fyopts();}
+  }catch(x){toast('Invalid JSON backup')}};
+  rd.readAsText(f);e.target.value='';
+};
+$('fX').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  if(typeof XLSX==='undefined'){toast('Excel library not loaded');return}
+  var rd=new FileReader();
+  rd.onload=function(){try{
+    var wb=XLSX.read(rd.result,{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+    snap('Excel Restore');
+    if(wb.Sheets['Ledger'])restoreLed(XLSX.utils.sheet_to_json(wb.Sheets['Ledger'],{defval:''}), banks, true);
+    if(rows.length||!wb.Sheets['Ledger'])restore(rows.map(function(r){return norm({bank:r.Bank,label:r.Label,startBs:r['Start BS'],endBs:r['End BS'],principal:r.Principal,rate:r['Rate %'],period:r.Period,unit:r.Unit,comp:r['Compounding']!=null?r['Compounding']:r['Compounding (per year, 0=simple)'],tax:r['Tax %'],date:r['Start date (AD)']||r['Start date'],notes:r.Notes})}), true);
+  }catch(x){toast('Invalid Excel file')}};
+  rd.readAsArrayBuffer(f);e.target.value='';
+};
+
+$('save').onclick=save;
+$('cancel').onclick=resetForm;
+$('clear').onclick=resetForm;
+$('exJ').onclick=exJSON;$('exX').onclick=exXLSX;
+$('imJ').onclick=function(){$('fJ').click()};$('imX').onclick=function(){$('fX').click()};
+$('q').oninput=render;
+$('delAll').onclick=function(){if(!recs.length){toast('Nothing to delete');return}confirmBtn(this,'all','Tap again to confirm',function(){snap('All records deleted');recs=[];persist();resetForm();render();$('delAll').textContent='Delete all';toast('All records deleted')})};
+$('tb').onclick=function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.e) edit(b.dataset.e);
+  else if(b.dataset.c) dupRec(b.dataset.c);
+  else if(b.dataset.pm) postRecordToManual(b.dataset.pm);
+  else if(b.dataset.d){var id=b.dataset.d;confirmBtn(b,id,'Sure?',function(){snap('Record deleted');recs=recs.filter(function(r){return r.id!==id});persist();if(editId===id)resetForm();render();toast('Record deleted')})}
+};
+
+// Calculator form listeners
+['startBs','endBs'].forEach(function(id){
+  $(id).addEventListener('input', function(){ syncBsDatesToDuration(); preview(); });
+  $(id).addEventListener('change', function(){ syncBsDatesToDuration(); preview(); });
+});
+['period','unit'].forEach(function(id){
+  $(id).addEventListener('input', function(){ syncDurationToEndDate(); preview(); });
+  $(id).addEventListener('change', function(){ syncDurationToEndDate(); preview(); });
+});
+['bank','label','principal','rate','comp','tax','notes'].forEach(function(f){
+  $(f).addEventListener('input', preview);
+  $(f).addEventListener('change', preview);
+});
+
+// Manual Ledger Logic
+function updateLedgerBsHint(){
+  var d = $('ld').value;
+  var bs = d ? adToBsStr(d) : '';
+  $('ldBsHint').textContent = bs ? ('BS: ' + bs) : 'BS: —';
+  var bi = $('ldBsIn');
+  if(bi && document.activeElement !== bi) bi.value = bs || '';
+}
+$('ld').addEventListener('input', updateLedgerBsHint);
+$('ld').addEventListener('change', updateLedgerBsHint);
+$('ldBsIn').addEventListener('input', function(){
+  var v = this.value.trim();
+  if(!isValidBs(v)) return;
+  var ad = bsToAdIso(v);
+  if(ad && $('ld').value !== ad){ $('ld').value = ad; updateLedgerBsHint(); sugg(); }
+});
+$('ldBsIn').addEventListener('change', function(){
+  var v = this.value.trim();
+  if(!isValidBs(v)) return;
+  var ad = bsToAdIso(v);
+  if(ad && $('ld').value !== ad){ $('ld').value = ad; updateLedgerBsHint(); sugg(); }
+});
+
+function bankName(n){n=String(n||'').trim();if(!n)return '';var f=banks.filter(function(b){return b.toLowerCase()===n.toLowerCase()})[0];if(f)return f;banks.push(n);banks.sort();return n}
+function val(i){var e=$(i).value;return e===''?NaN:+e}
+function lcomp(src){
+ var ids=['lg','lt','ln'];if(!src)return;var s=val(src),rt=(+$('lr').value||0)/100;
+ if(isNaN(s)){ids.forEach(function(i){if(i!==src)$(i).value=''});return}
+ var g,t,n;
+ if(src==='lg'){g=s;t=r2(g*rt);n=r2(g-t)}
+ else if(src==='ln'){g=r2(rt<1?s/(1-rt):s);t=r2(g-s);n=s}
+ else{if(rt<=0){toast('Set Tax % above 0 to compute from tax');return}t=s;g=r2(t/rt);n=r2(g-t)}
+ if(src!=='lg')$('lg').value=g;if(src!=='lt')$('lt').value=t;if(src!=='ln')$('ln').value=n;
+}
+function lreset(keep){var L=lastGet('l');['ld','lb','lx','lg','lt','ln'].forEach(function(i){$(i).value=''});$('ly').value=L.type||'Interest';$('lr').value=L.rate!=null?L.rate:5;$('ld').value=L.date||today();if(keep===true){$('lb').value=L.bank||'';$('lx').value=L.desc||''}ledEdit=null;lsrc=null;$('lsave').textContent='Add entry';$('lcancel').style.display='none';updateLedgerBsHint();}
+function lsave(){
+ var o={date:$('ld').value,bank:$('lb').value.trim(),type:$('ly').value,desc:$('lx').value.trim(),rate:+$('lr').value||0,gross:val('lg'),tax:val('lt'),net:val('ln')};
+ if(!o.date){toast('Select a date');return}
+ if(o.type==='Interest'&&!o.bank){toast('Enter bank name for interest');return}
+ if(isNaN(o.gross)||isNaN(o.net)){toast('Enter any one of gross, tax or net');return}
+ if(isNaN(o.tax))o.tax=r2(o.gross-o.net);
+ o.bank=bankName(o.bank);
+ if(!ledEdit){var dk=o.date+'|'+o.bank+'|'+o.type+'|'+o.gross;if(led.some(function(r){return r.date+'|'+r.bank+'|'+r.type+'|'+r.gross===dk})&&dupOk!==dk){dupOk=dk;toast('Same entry already exists – tap Add again to confirm');return}dupOk=null}
+ snap(ledEdit ? 'Update entry' : 'Add entry');
+ if(ledEdit){var i=led.findIndex(function(r){return r.id===ledEdit});if(i>-1){o.id=ledEdit;led[i]=o}toast('Entry updated')}else{o.id=uid();led.push(o);toast('Entry added')}
+ ldSave();lastSave('l',{type:o.type,rate:o.rate,date:o.date,bank:o.bank,desc:o.desc});lreset(true);lrender();$('lg').focus();
+}
+function ledit(id){var r=led.filter(function(x){return x.id===id})[0];if(!r)return;
+ $('ld').value=r.date;$('lb').value=r.bank;$('ly').value=r.type;$('lx').value=r.desc;$('lr').value=r.rate;$('lg').value=r.gross;$('lt').value=r.tax;$('ln').value=r.net;lsrc='lg';
+ ledEdit=id;$('lsave').textContent='Update entry';$('lcancel').style.display='';updateLedgerBsHint();window.scrollTo({top:0,behavior:'smooth'})}
+function filt(){var b=$('fb').value,t=$('ft').value,f=$('ff').value,o=$('fo').value;
+ return led.filter(function(r){return (!b||r.bank===b)&&(!t||r.type===t)&&(!f||r.date>=f)&&(!o||r.date<=o)}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0})}
+function cumMap(){var m={},run={};led.filter(function(r){return r.type==='Interest'}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0}).forEach(function(r){run[r.bank]=(run[r.bank]||0)+r.net;m[r.id]=run[r.bank]});return {m:m,run:run}}
+function repData(){
+ var rows=filt(),cm=cumMap(),bs={},P={ig:0,it:0,inn:0,inc:0,incg:0,inct:0,ex:0,exg:0,ext:0};
+ rows.forEach(function(r){
+  if(r.type==='Interest'){var s=bs[r.bank]||(bs[r.bank]={g:0,t:0,n:0});s.g+=r.gross;s.t+=r.tax;s.n+=r.net;P.ig+=r.gross;P.it+=r.tax;P.inn+=r.net}
+  else if(r.type==='Income'){P.inc+=r.net;P.incg+=r.gross;P.inct+=r.tax}
+  else{P.ex+=r.net;P.exg+=r.gross;P.ext+=r.tax}
+ });
+ var post=[];
+ if(P.inn)post.push(['Bank A/c – interest received',P.inn,0]);
+ if(P.it)post.push(['TDS / tax on interest receivable',P.it,0]);
+ if(P.ig)post.push(['Interest income',0,P.ig]);
+ if(P.incg){post.push(['Bank A/c – other income',P.inc,0]);if(P.inct)post.push(['TDS on other income',P.inct,0]);post.push(['Other income',0,P.incg])}
+ if(P.exg){post.push(['Expenses',P.exg,0]);if(P.ext)post.push(['TDS payable on expenses',0,P.ext]);post.push(['Bank A/c – expenses paid',0,P.ex])}
+ return {rows:rows,cm:cm,bs:bs,post:post};
+}
+function lrender(){
+ var cur=$('fb').value,all=banks.slice();led.forEach(function(r){if(r.bank&&all.indexOf(r.bank)<0)all.push(r.bank)});all.sort();
+ $('fb').innerHTML='<option value="">All banks</option>'+all.map(function(b){return '<option'+(b===cur?' selected':'')+'>'+esc(b)+'</option>'}).join('');
+ $('dl').innerHTML=descs().map(function(x){return '<option value="'+esc(x)+'">'}).join('');sugg();trender();fyopts();$('bl').innerHTML=banks.map(function(b){return '<option value="'+esc(b)+'">'}).join('');
+ $('bchips').innerHTML=banks.length?banks.map(function(b,i){return '<span class="chip">'+esc(b)+'<button data-rb="'+i+'" title="Remove from saved list">×</button></span>'}).join(''):'';
+ var d=repData();
+ $('ltb').innerHTML=d.rows.length?d.rows.map(function(r){
+   var bsD = adToBsStr(r.date);
+   return '<tr><td>'+esc(r.date)+(bsD?' <small style="color:var(--mu)">('+bsD+')</small>':'')+'</td><td>'+esc(r.bank)+'</td><td class="ty-'+r.type+'">'+r.type+'</td><td>'+esc(r.desc)+'</td><td>'+fmt(r.gross)+'</td><td>'+fmt(r.tax)+'</td><td>'+fmt(r.net)+'</td><td>'+(r.type==='Interest'?fmt(d.cm.m[r.id]):'')+'</td><td><button class="sm" data-le="'+r.id+'">Edit</button> <button class="sm" data-lc="'+r.id+'">Copy</button> <button class="sm d" data-ld="'+r.id+'">Delete</button></td></tr>';
+ }).join(''):'<tr><td colspan="9" class="empty">No entries</td></tr>';
+ var ks=Object.keys(d.bs).sort(),tg=0,tt=0,tn=0,tcum=0;
+ $('lsum').innerHTML=ks.length?ks.map(function(k){var s=d.bs[k];var cval=d.cm.run[k]||0;tg+=s.g;tt+=s.t;tn+=s.n;tcum+=cval;return '<tr><td>'+esc(k)+'</td><td>'+fmt(s.g)+'</td><td>'+fmt(s.t)+'</td><td>'+fmt(s.n)+'</td><td>'+fmt(cval)+'</td></tr>'}).join('')+'<tr style="font-weight:700"><td>Total (shown banks)</td><td>'+fmt(tg)+'</td><td>'+fmt(tt)+'</td><td>'+fmt(tn)+'</td><td>'+fmt(tcum)+'</td></tr>':'<tr><td colspan="5" class="empty">No interest entries</td></tr>';
+ var dr=0,cr=0;
+ $('lpost').innerHTML=d.post.length?d.post.map(function(p){dr+=p[1];cr+=p[2];return '<tr><td>'+esc(p[0])+'</td><td>'+(p[1]?fmt(p[1]):'')+'</td><td>'+(p[2]?fmt(p[2]):'')+'</td></tr>'}).join('')+'<tr style="font-weight:700"><td>Total</td><td>'+fmt(dr)+'</td><td>'+fmt(cr)+'</td></tr>':'<tr><td colspan="3" class="empty">Nothing to post</td></tr>';
+}
+function ledRows(){return led.map(function(r){return {Date:r.date,'BS Date':adToBsStr(r.date),Bank:r.bank,Type:r.type,Description:r.desc,'Tax %':r.rate,Gross:r.gross,Tax:r.tax,Net:r.net}})}
+function restoreLed(a,bk,skipSnap){
+ var n=a.map(function(o){var t=String(pick(o,'type','Type')||'Interest');if(['Interest','Income','Expense'].indexOf(t)<0)t='Interest';
+  var g=+pick(o,'gross','Gross')||0,x=+pick(o,'tax','Tax')||0,nt=pick(o,'net','Net');nt=(nt===''||nt==null)?r2(g-x):+nt;
+  var e={id:o.id?sid(o.id):uid(),date:String(pick(o,'date','Date')||''),bank:String(pick(o,'bank','Bank')||''),type:t,desc:String(pick(o,'desc','Description')||''),rate:+pick(o,'rate','Tax %')||0,gross:g,tax:x,net:nt};
+  if(o.srcRecId)e.srcRecId=sid(o.srcRecId);if(o.fdRepTag)e.fdRepTag=String(o.fdRepTag);return e});
+ if(!skipSnap) snap('Ledger restore');
+ led=n;banks=Array.isArray(bk)?bk.slice():[];n.forEach(function(r){if(r.bank&&banks.indexOf(r.bank)<0)banks.push(r.bank)});banks.sort();
+ ldSave();lreset();lrender();toast('Restored '+n.length+' ledger entries');
+}
+function lreport(){
+ if(typeof XLSX==='undefined'){toast('Excel library not loaded');return}
+ var d=repData();if(!d.rows.length){toast('No entries to report');return}
+ var fyTxt = $('fy').value ? ('FY '+$('fy').value+'/'+String(+$('fy').value+1).slice(-2)+'   ') : '';
+ var per=fyTxt+'Period: '+($('ff').value||'start')+' to '+($('fo').value||'today')+'   Bank: '+($('fb').value||'All')+'   Type: '+($('ft').value||'All');
+ var H=['S.N.','Date (AD)','Date (BS)','Bank','Type','Description','Tax %','Gross','Tax','Net','Cumulative interest net'];
+ var a=[['Bank Interest Reconciliation & Posting Report'],[per],['Generated: '+stamp()],[],H],tg=0,tt=0,tn=0;
+ d.rows.forEach(function(r,i){a.push([i+1,r.date,adToBsStr(r.date),r.bank,r.type,r.desc,r.rate,r.gross,r.tax,r.net,r.type==='Interest'?r2(d.cm.m[r.id]):'']);if(r.type==='Interest'){tg+=r.gross;tt+=r.tax;tn+=r.net}});
+ a.push([]);a.push(['','','','','','Interest total','',r2(tg),r2(tt),r2(tn),'']);
+ var w1=XLSX.utils.aoa_to_sheet(a);w1['!cols']=[{wch:6},{wch:12},{wch:12},{wch:22},{wch:10},{wch:30},{wch:8},{wch:14},{wch:12},{wch:14},{wch:20}];w1['!autofilter']={ref:'A5:K'+(5+d.rows.length)};w1['!merges']=[{s:{r:0,c:0},e:{r:0,c:10}}];
+ var b=[['Bank-wise Interest Summary'],[per],[],['Bank','Gross interest','Tax','Net interest','Cumulative net (all-time)']],sg=0,st=0,sn=0,scum=0;
+ Object.keys(d.bs).sort().forEach(function(k){var s=d.bs[k];var cval=d.cm.run[k]||0;sg+=s.g;st+=s.t;sn+=s.n;scum+=cval;b.push([k,r2(s.g),r2(s.t),r2(s.n),r2(cval)])});
+ b.push(['Total',r2(sg),r2(st),r2(sn),r2(scum)]);
+ var w2=XLSX.utils.aoa_to_sheet(b);w2['!cols']=[{wch:26},{wch:16},{wch:14},{wch:16},{wch:24}];
+ var p=[['Posting Summary'],[per],[],['Account','Debit','Credit']],dr=0,cr=0;
+ d.post.forEach(function(x){dr+=x[1];cr+=x[2];p.push([x[0],x[1]?r2(x[1]):'',x[2]?r2(x[2]):''])});p.push(['Total',r2(dr),r2(cr)]);
+ var w3=XLSX.utils.aoa_to_sheet(p);w3['!cols']=[{wch:38},{wch:16},{wch:16}];
+ var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,w1,'Ledger');XLSX.utils.book_append_sheet(wb,w2,'Bank Summary');XLSX.utils.book_append_sheet(wb,w3,'Posting');
+ try{dl(XLSX.write(wb,{bookType:'xlsx',type:'array'}),'interest-report-'+stamp()+'.xlsx')}catch(e){toast('Excel export failed: '+(e&&e.message||e))}
+}
+
+['lg','lt','ln'].forEach(function(i){$(i).addEventListener('input',function(){lsrc=i;lcomp(i)})});
+$('lr').addEventListener('input',function(){lcomp(lsrc)});
+$('ly').addEventListener('change',function(){$('lr').value=this.value==='Interest'?5:0;lcomp(lsrc)});
+['fb','ft','ff','fo'].forEach(function(i){$(i).addEventListener('change',lrender)});
+$('lsave').onclick=lsave;$('lcancel').onclick=lreset;$('lclear').onclick=lreset;$('lrep').onclick=lreport;
+$('lbj').onclick=exJSON;
+$('lall').onclick=function(){if(!led.length){toast('Nothing to delete');return}confirmBtn(this,'lall','Tap again to confirm',function(){snap('All entries deleted');led=[];recs.forEach(function(r){r.posted=false;r.postedEntryIds=[]});persist(1);ldSave();render();lreset();lrender();$('lall').textContent='Delete all entries';toast('All entries deleted')})};
+$('ltb').onclick=function(e){var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.le)ledit(b.dataset.le);else if(b.dataset.lc)ldup(b.dataset.lc);
+ else if(b.dataset.ld){var id=b.dataset.ld;confirmBtn(b,id,'Sure?',function(){snap('Entry deleted');led=led.filter(function(r){return r.id!==id});recs.forEach(function(rc){if(Array.isArray(rc.postedEntryIds)){rc.postedEntryIds=rc.postedEntryIds.filter(function(x){return x!==id});if(!rc.postedEntryIds.length)rc.posted=false;}});persist(1);ldSave();render();if(ledEdit===id)lreset();lrender();toast('Entry deleted')})}};
+$('bchips').onclick=function(e){var b=e.target.closest('button');if(!b)return;snap('Remove bank');banks.splice(+b.dataset.rb,1);ldSave();lrender();toast('Bank removed from saved list')};
+function switchTab(t){
+  Array.prototype.forEach.call(document.querySelector('.tabs').children,function(x){x.className=x.dataset.t===t?'on':''});
+  ['p1','p2','p3','p4'].forEach(function(id){ if($(id)) $(id).hidden = (id !== t); });
+}
+document.querySelector('.tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;switchTab(b.dataset.t);};
+
+function lastGet(k){return lastState[k]||{}}
+function lastSave(k,o){lastState[k]=o;idbSet('bank_last_v1',lastState)}
+function descs(){var s={};led.forEach(function(r){if(r.desc)s[r.desc]=1});return Object.keys(s).sort()}
+function lastBy(arr,fn){return arr.slice().reverse().filter(fn)[0]}
+function dupRec(id){
+  var r=recs.filter(function(x){return x.id===id})[0];
+  if(!r)return;
+  FIELDS.forEach(function(f){$(f).value=r[f]==null?'':r[f]});
+  editId=null;$('save').textContent='Add record';$('cancel').style.display='none';
+  syncBsDatesToDuration();preview();
+  window.scrollTo({top:0,behavior:'smooth'});
+  toast('Copied – change what differs, then add');
+}
+function ldup(id){
+  var r=led.filter(function(x){return x.id===id})[0];
+  if(!r)return;
+  $('ld').value=today();$('lb').value=r.bank;$('ly').value=r.type;$('lx').value=r.desc;$('lr').value=r.rate;$('lg').value=r.gross;$('lt').value=r.tax;$('ln').value=r.net;
+  lsrc='lg';ledEdit=null;$('lsave').textContent='Add entry';$('lcancel').style.display='none';
+  updateLedgerBsHint();
+  window.scrollTo({top:0,behavior:'smooth'});
+  toast('Copied with today\'s date – edit and add');
+}
+
+$('bank').addEventListener('change',function(){if(editId||$('principal').value!=='')return;var n=this.value.trim().toLowerCase(),r=lastBy(recs,function(x){return x.bank.toLowerCase()===n});if(!r)return;['rate','unit','comp','tax'].forEach(function(f){if(r[f]!=null)$(f).value=r[f]});preview();toast('Filled from your last '+r.bank+' record')});
+$('lb').addEventListener('change',function(){if(ledEdit||$('lg').value||$('lt').value||$('ln').value)return;var n=this.value.trim().toLowerCase(),r=lastBy(led,function(x){return x.bank.toLowerCase()===n});if(!r)return;$('ly').value=r.type;$('lr').value=r.rate;if(!$('lx').value)$('lx').value=r.desc;toast('Filled from last '+r.bank+' entry')});
+$('lx').addEventListener('change',function(){if(ledEdit||$('lb').value)return;var d=this.value,r=lastBy(led,function(x){return x.desc===d});if(!r)return;$('lb').value=r.bank;$('ly').value=r.type;$('lr').value=r.rate;toast('Filled from earlier entry')});
+
+function sugg(){
+ var ty=$('ly').value,bk=$('lb').value.trim().toLowerCase(),f={};
+ led.forEach(function(r){if(r.desc&&r.type===ty&&(!bk||r.bank.toLowerCase()===bk))f[r.desc]=(f[r.desc]||0)+1});
+ var top=Object.keys(f).sort(function(a,b){return f[b]-f[a]}).slice(0,5);
+ $('dsug').innerHTML=top.map(function(d){return '<button data-sd="'+esc(d)+'" style="padding:2px 8px;font-size:12px">'+esc(d)+'</button>'}).join('');
+ var d=$('lx').value.trim(),r=lastBy(led,function(x){return x.type===ty&&(!bk||x.bank.toLowerCase()===bk)&&(!d||x.desc===d)});
+ $('asug').innerHTML=(r&&bk&&!$('lg').value&&!$('lt').value&&!$('ln').value&&!ledEdit)?'<button data-sa="'+r.gross+'" style="padding:2px 8px;font-size:12px">Use last gross '+fmt(r.gross)+'</button>':'';
+}
+['lb','ly','lx','lg','lt','ln'].forEach(function(i){$(i).addEventListener('input',sugg);$(i).addEventListener('change',sugg)});
+
+// Unified delegated click listener
+document.addEventListener('click',function(e){
+  var pop = $('bspop');
+  if(!pop.hidden && !pop.contains(e.target) && !e.target.closest('[data-bsp]')){
+    pop.hidden = true;
+  }
+  var b=e.target.closest('button');if(!b)return;
+  var n=new Date();
+  if(b.dataset.bsp){
+    openBsPicker(b.dataset.bsp, b);
+  } else if(b.dataset.bsq){
+    var sBs = isValidBs($('startBs').value) ? $('startBs').value : (adToBsStr(today()) || '2083-04-01');
+    if(!isValidBs($('startBs').value)) $('startBs').value = sBs;
+    var qk = b.dataset.bsq;
+    if(qk === 'next') $('endBs').value = getNextBsQuarterEnd(sBs);
+    else if(qk === 'ashadh') $('endBs').value = getFyAshadhEnd(sBs);
+    else if(qk === '3m') $('endBs').value = addBsMonths(sBs, 3);
+    else if(qk === '6m') $('endBs').value = addBsMonths(sBs, 6);
+    else if(qk === '1y') $('endBs').value = addBsMonths(sBs, 12);
+    syncBsDatesToDuration();
+    preview();
+  } else if(b.dataset.qd){
+    $('ld').value=b.dataset.qd==='t'?today():b.dataset.qd==='y'?iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()-1)):iso(new Date(n.getFullYear(),n.getMonth(),0));
+    updateLedgerBsHint();
+  } else if(b.dataset.qp){
+    var k=b.dataset.qp;
+    if(k==='fy2083'){
+      $('fy').value='2083';
+      applyFyFilter(2083);
+      return;
+    }
+    $('fy').value='';
+    if(k==='a'){$('ff').value='';$('fo').value=''}
+    else{var o=k==='m'?0:-1;$('ff').value=iso(new Date(n.getFullYear(),n.getMonth()+o,1));$('fo').value=iso(new Date(n.getFullYear(),n.getMonth()+o+1,0))}
+    syncFilterBsFields();
+    lrender();
+  } else if(b.dataset.sd!==undefined){
+    $('lx').value=b.dataset.sd;
+    $('lx').dispatchEvent(new Event('change'));
+    sugg();
+  } else if(b.dataset.sa!==undefined){
+    $('lg').value=b.dataset.sa;
+    lsrc='lg';
+    lcomp('lg');
+    sugg();
+  }
+});
+
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing)return;var t=e.target;if(t.tagName!=='INPUT'&&t.tagName!=='SELECT')return;
+ if($('p2').contains(t)){if(['ld','lb','ly','lx','lr','lg','lt','ln'].indexOf(t.id)>-1){e.preventDefault();lsave()}}
+ else if($('p1').contains(t)&&t.id!=='q'&&t.type!=='file'){e.preventDefault();save()}});
+
+// Undo Stack
+var undoSt=[];
+function fdSaveStore(q){
+  idbSet('bank_fds_v1', fds).catch(function(){toast('Could not save FDs in IndexedDB')});
+  if(!q) touch();
+}
+function snap(l){
+  undoSt.push({l:l,recs:JSON.stringify(recs),led:JSON.stringify(led),banks:JSON.stringify(banks),tpl:JSON.stringify(tpl),fds:JSON.stringify(fds)});
+  if(undoSt.length>15)undoSt.shift();
+  undoUi();
+}
+function undoUi(){var b=$('undo');b.disabled=!undoSt.length;b.textContent='↶ Undo'+(undoSt.length?' ('+undoSt[undoSt.length-1].l+')':'')}
+$('undo').onclick=function(){
+  var s=undoSt.pop();if(!s)return;
+  recs=JSON.parse(s.recs);led=JSON.parse(s.led);banks=JSON.parse(s.banks);tpl=JSON.parse(s.tpl);if(s.fds)fds=JSON.parse(s.fds);
+  dupOk=null;
+  persist(1);ldSave(1);fdSaveStore(1);render();lrender();fdRenderAll();undoUi();toast('Undone: '+s.l);
+};
+
+// Backup Metadata
+function touch(){meta.ch=(meta.ch||0)+1;if(!meta.first)meta.first=Date.now();idbSet('bank_meta_v1',meta);bkUi()}
+function backedUp(){meta={ch:0,last:Date.now(),first:Date.now()};idbSet('bank_meta_v1',meta);bkUi()}
+function bkUi(){var ch=meta.ch||0,days=meta.last?Math.floor((Date.now()-meta.last)/864e5):null,since=meta.last||meta.first||Date.now(),old=ch>0&&(Date.now()-since)>=7*864e5;
+ if(ch>=10||old){$('bkmsg').textContent='⚠ '+ch+' changes since '+(meta.last?'last backup ('+days+' d ago)':'your last backup (none yet)');$('bkbtn').hidden=false}else{$('bkmsg').textContent='';$('bkbtn').hidden=true}}
+$('bkbtn').onclick=exJSON;
+
+$('fy').addEventListener('change',function(){
+  var y=+this.value;
+  applyFyFilter(y);
+});
+['ff','fo'].forEach(function(i){$(i).addEventListener('change',function(){$('fy').value=''})});
+['ff','fo'].forEach(function(i){
+  var bsId = i==='ff' ? 'ffBs' : 'foBs';
+  $(i).addEventListener('input',function(){var el=$(bsId);if(el&&document.activeElement!==el)el.value=adToBsStr(this.value)||''});
+});
+['ffBs','foBs'].forEach(function(id){
+  var adId = id==='ffBs' ? 'ff' : 'fo';
+  function sync(){var v=$(id).value.trim();if(!isValidBs(v))return;var ad=bsToAdIso(v);if(ad&&$(adId).value!==ad){$(adId).value=ad;$(adId).dispatchEvent(new Event('change'))}}
+  $(id).addEventListener('input',sync);
+  $(id).addEventListener('change',sync);
+});
+
+// Templates
+function tsave(){var bank=$('lb').value.trim(),ty=$('ly').value,d=$('lx').value.trim(),g=val('lg');if(!bank&&!d){toast('Enter a bank or description first');return}
+ snap('Save template');
+ var t={id:uid(),name:(bank||ty)+(d?' · '+d:''),bank:bankName(bank),type:ty,desc:d,rate:+$('lr').value||0,gross:isNaN(g)?'':g};
+ tpl=tpl.filter(function(x){return x.name!==t.name});tpl.push(t);ldSave();trender();toast('Template saved')}
+function trender(){$('tchips').innerHTML=tpl.map(function(t){return '<span class="chip"><button data-tp="'+t.id+'" style="color:var(--tx);padding:0 4px">'+esc(t.name)+(t.gross!==''?' · '+fmt(t.gross):'')+'</button><button data-td="'+t.id+'" title="Delete template">×</button></span>'}).join('')}
+$('ltpl').onclick=tsave;
+$('tchips').onclick=function(e){var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tp){var t=tpl.filter(function(x){return x.id===b.dataset.tp})[0];if(!t)return;ledEdit=null;$('lsave').textContent='Add entry';$('lcancel').style.display='none';$('ld').value=today();$('lb').value=t.bank;$('ly').value=t.type;$('lx').value=t.desc;$('lr').value=t.rate;$('lg').value=t.gross;$('lt').value='';$('ln').value='';lsrc='lg';if(t.gross!=='')lcomp('lg');sugg();updateLedgerBsHint();$('lg').focus();toast('Template loaded – check the amount, then Add')}
+ else if(b.dataset.td){snap('Template deleted');tpl=tpl.filter(function(x){return x.id!==b.dataset.td});ldSave();trender()}};
+
+// Bulk Entry
+var bulkSeq = 0;
+function brow(s){s=s||{};var tr=document.createElement('tr'),g=function(c){return tr.querySelector('.'+c)},bid='bbs'+(++bulkSeq);
+ tr.innerHTML='<td><div style="display:flex;gap:4px;align-items:center"><input type="date" class="bd" style="flex:1;min-width:125px"><div class="bs-wrap"><input class="bbs" id="'+bid+'" maxlength="10" placeholder="BS" style="width:92px;padding:5px 6px;font-size:12px"><button type="button" class="bs-btn" data-bsp="'+bid+'" style="padding:4px 7px" title="Pick BS date">📅</button></div></div></td><td><input list="bl" class="bb"></td><td><select class="by"><option>Interest</option><option>Income</option><option>Expense</option></select></td><td><input list="dl" class="bx"></td><td><input type="number" step="any" class="br" style="min-width:60px"></td><td><input type="number" step="any" class="ba"></td><td><select class="bs"><option value="g">Gross</option><option value="n">Net</option></select></td><td><button class="d">×</button></td>';
+ g('bd').value=s.date||today();g('bbs').value=s.bs||'';g('bb').value=s.bank||'';g('by').value=s.type||'Interest';g('bx').value=s.desc||'';g('br').value=s.rate!=null?s.rate:5;g('bs').value=s.basis||'g';
+ g('by').onchange=function(){g('br').value=this.value==='Interest'?5:0};
+ tr.lastElementChild.querySelector('button').onclick=function(){tr.remove()};$('bbody').appendChild(tr)}
+function bbodyBsSync(e){
+  var t=e.target;
+  if(t.classList&&t.classList.contains('bbs')){
+    var v=(t.value||'').trim();
+    if(isValidBs(v)){var ad=bsToAdIso(v),bd=t.closest('tr').querySelector('.bd');if(ad&&bd&&bd.value!==ad)bd.value=ad}
+  }
+}
+$('bbody').addEventListener('input',bbodyBsSync);
+$('bbody').addEventListener('change',bbodyBsSync);
+$('lbulk').onclick=function(){var b=$('bulk');b.hidden=!b.hidden;if(!b.hidden&&!$('bbody').children.length){var s=lastGet('l');brow(s);brow(s);brow(s)}};
+$('bclose').onclick=function(){$('bulk').hidden=true};
+$('badd').onclick=function(){
+  var l=$('bbody').lastElementChild;
+  if(!l){ brow(lastGet('l')); return; }
+  var q=function(c){return l.querySelector('.'+c).value};
+  brow({date:q('bd'),bs:q('bbs'),bank:q('bb'),type:q('by'),desc:q('bx'),rate:q('br'),basis:q('bs')});
+};
+$('bsave').onclick=function(){var out=[],bad=0;
+ Array.prototype.forEach.call($('bbody').children,function(tr,i){if(bad)return;var g=function(c){return tr.querySelector('.'+c).value},a=g('ba');if(a==='')return;
+  var bsIn=tr.querySelector('.bbs'),bsV=bsIn?String(bsIn.value||'').trim():'',adBs=isValidBs(bsV)?bsToAdIso(bsV):'';
+  var o={date:adBs||g('bd'),bank:g('bb').trim(),type:g('by'),desc:g('bx').trim(),rate:+g('br')||0},rt=o.rate/100,x=+a;
+  if(!o.date||(o.type==='Interest'&&!o.bank)||isNaN(x)){bad=i+1;return}
+  if(g('bs')==='g'){o.gross=x;o.tax=r2(x*rt);o.net=r2(x-o.tax)}else{o.gross=r2(rt<1?x/(1-rt):x);o.tax=r2(o.gross-x);o.net=x}
+  out.push(o)});
+ if(bad){toast('Row '+bad+': check date, bank and amount');return}
+ if(!out.length){toast('Enter at least one amount');return}
+ snap('Bulk entries');out.forEach(function(o){o.bank=bankName(o.bank);o.id=uid();led.push(o)});
+ var z=out[out.length-1];lastSave('l',{type:z.type,rate:z.rate,date:z.date,bank:z.bank,desc:z.desc});
+ ldSave();$('bbody').innerHTML='';$('bulk').hidden=true;lrender();toast(out.length+' entries added')};
+
+// PDF Report
+function lpdf(){
+ if(!window.jspdf||!window.jspdf.jsPDF){toast('PDF library not loaded');return}
+ var d=repData();if(!d.rows.length){toast('No entries to report');return}
+ var fyTxt = $('fy').value ? ('FY '+$('fy').value+'/'+String(+$('fy').value+1).slice(-2)+'   ') : '';
+ var per=fyTxt+'Period: '+($('ff').value||'start')+' to '+($('fo').value||'today')+'   Bank: '+($('fb').value||'All')+'   Type: '+($('ft').value||'All');
+ var ori=$('lpo').value==='p'?'portrait':'landscape',doc=new window.jspdf.jsPDF({orientation:ori,unit:'pt',format:'a4'}),pw=doc.internal.pageSize.getWidth(),foot=function(){doc.setFontSize(8);doc.text('Page '+doc.internal.getCurrentPageInfo().pageNumber,pw-40,doc.internal.pageSize.getHeight()-20,{align:'right'})},tg=0,tt=0,tn=0,R={halign:'right'};
+ doc.setFontSize(15);doc.text('Bank Interest Reconciliation & Posting Report',40,40);doc.setFontSize(9);doc.text(per,40,56);doc.text('Generated: '+stamp(),40,68);
+ var body=d.rows.map(function(r){if(r.type==='Interest'){tg+=r.gross;tt+=r.tax;tn+=r.net}return [r.date+' ('+adToBsStr(r.date)+')',r.bank,r.type,r.desc,fmt(r.gross),fmt(r.tax),fmt(r.net),r.type==='Interest'?fmt(d.cm.m[r.id]):'']});
+ body.push(['','','','Interest total',fmt(tg),fmt(tt),fmt(tn),'']);
+ doc.autoTable({startY:80,head:[['Date (AD / BS)','Bank','Type','Description','Gross','Tax','Net','Cum. interest net']],body:body,styles:{fontSize:ori==='portrait'?7:8,cellPadding:3},margin:{left:40,right:40,bottom:40},didDrawPage:foot,headStyles:{fillColor:[29,78,216]},columnStyles:{4:R,5:R,6:R,7:R}});
+ var sb=[],sg=0,st=0,sn=0,cu=0;Object.keys(d.bs).sort().forEach(function(k){var s=d.bs[k];var cval=d.cm.run[k]||0;sg+=s.g;st+=s.t;sn+=s.n;cu+=cval;sb.push([k,fmt(s.g),fmt(s.t),fmt(s.n),fmt(cval)])});
+ if(sb.length){sb.push(['Total',fmt(sg),fmt(st),fmt(sn),fmt(cu)]);doc.autoTable({startY:doc.lastAutoTable.finalY+22,head:[['Bank','Gross interest','Tax','Net interest','Cumulative net (all-time)']],body:sb,styles:{fontSize:8},headStyles:{fillColor:[4,120,87]},columnStyles:{1:R,2:R,3:R,4:R},margin:{left:40,right:40,bottom:40},didDrawPage:foot})}
+ var pb=[],dr=0,cr=0;d.post.forEach(function(x){dr+=x[1];cr+=x[2];pb.push([x[0].replace(/–/g,'-'),x[1]?fmt(x[1]):'',x[2]?fmt(x[2]):''])});
+ if(pb.length){pb.push(['Total',fmt(dr),fmt(cr)]);doc.autoTable({startY:doc.lastAutoTable.finalY+22,head:[['Posting account','Debit','Credit']],body:pb,styles:{fontSize:8},headStyles:{fillColor:[180,83,9]},columnStyles:{1:R,2:R},margin:{left:40,right:40,bottom:40},didDrawPage:foot})}
+ dl(doc.output('arraybuffer'),'interest-report-'+stamp()+'.pdf');
+}
+$('lpdf').onclick=lpdf;
+
+// PIN / Lock Screen
+function sha(s){var enc=new TextEncoder().encode('bic:'+s);return (window.crypto&&crypto.subtle)?crypto.subtle.digest('SHA-256',enc).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}):Promise.resolve('p'+s.split('').reverse().join(''))}
+function pinHash(){return pinVal}
+var idleT;function idle(){clearTimeout(idleT);if(pinHash())idleT=setTimeout(lockNow,180000)}
+function lockNow(){if(!pinHash())return false;$('lk').hidden=false;$('lkp').value='';$('lke').textContent='';setTimeout(function(){$('lkp').focus()},50);return true}
+$('lkb').onclick=function(){sha($('lkp').value).then(function(h){if(h===pinHash()){$('lk').hidden=true;idle()}else{$('lke').textContent='Wrong PIN';$('lkp').value=''}})};
+$('lkp').addEventListener('keydown',function(e){if(e.key==='Enter')$('lkb').click()});
+$('lockb').onclick=function(){if(!lockNow()){toast('Set a PIN first');$('pinbox').hidden=false;$('pcw').hidden=true}};
+$('pinb').onclick=function(){$('pinbox').hidden=!$('pinbox').hidden;$('pcw').hidden=!pinHash()};
+$('pclose').onclick=function(){$('pinbox').hidden=true};
+function pclear(){['pc','pn','pn2'].forEach(function(i){$(i).value=''});$('pinbox').hidden=true}
+$('psave').onclick=function(){var cur=pinHash(),pn=$('pn').value;
+ if(!/^\d{4,12}$/.test(pn)){toast('PIN must be 4-12 digits');return}
+ if(pn!==$('pn2').value){toast('PINs do not match');return}
+ sha($('pc').value).then(function(h){if(cur&&h!==cur){toast('Current PIN is wrong');return}
+  sha(pn).then(function(n){pinVal=n;idbSet('bank_pin_v1',n);toast(cur?'PIN changed':'PIN set');pclear();idle()})})};
+$('prem').onclick=function(){var cur=pinHash();if(!cur){toast('No PIN is set');return}
+ sha($('pc').value).then(function(h){if(h!==cur){toast('Enter your current PIN to remove it');return}pinVal=null;idbDel('bank_pin_v1');clearTimeout(idleT);pclear();toast('PIN removed')})};
+['click','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,idle,true)});
+
+
+// ============================================================================
+// FD RECORD MANAGER, BS SCHEDULE ENGINE, RENEWAL ALERTS & REPORTING MODULE
+// ============================================================================
+var FD_FREQ_LABEL = {
+  daily: 'Daily (BS)',
+  monthly: 'Monthly (BS)',
+  quarterly: 'Quarterly (BS)',
+  annually: 'Annually (BS)'
+};
+
+// Build exact BS schedule for an FD based on posting frequency:
+// 'daily' | 'monthly' (every BS month-end) | 'quarterly' (Ashwin/Poush/Chaitra/Ashadh end) | 'annually' (Ashadh end / BS year-end)
+function buildFdSchedule(fd){
+  var P = +fd.principal || 0;
+  var R = (+fd.rate || 0) / 100;
+  var taxPct = +fd.tax || 0;
+  var freq = fd.freq || 'quarterly';
+  var startBs = fd.startBs;
+  var endBs = fd.endBs;
+  var adStart = isValidBs(startBs) ? bsToAdDate(startBs) : null;
+  var adEnd   = isValidBs(endBs)   ? bsToAdDate(endBs)   : null;
+  if(!adStart || !adEnd || adEnd <= adStart || P <= 0){
+    return { rows: [], gross: 0, taxAmt: 0, net: 0, maturity: P, totalDays: 0 };
+  }
+
+  var pStart = parseDateParts(startBs);
+  var pEnd   = parseDateParts(endBs);
+  var boundaries = [];
+
+  if(freq === 'daily'){
+    var dCur = new Date(adStart.getFullYear(), adStart.getMonth(), adStart.getDate() + 1);
+    while(dCur <= adEnd){
+      var bBsStr = adToBsStr(iso(dCur));
+      boundaries.push({ bs: bBsStr, ad: new Date(dCur), label: 'Daily (' + bBsStr + ')' });
+      dCur.setDate(dCur.getDate() + 1);
+    }
+  } else if(freq === 'monthly'){
+    for(var y = pStart.y; y <= pEnd.y; y++){
+      var ym = getBsYearMonths(y);
+      for(var m = 1; m <= 12; m++){
+        var md = ym[m-1];
+        var cand = formatBs(y, m, md);
+        if(cand > startBs && cand < endBs){
+          boundaries.push({ bs: cand, ad: bsToAdDate(cand), label: BS_MONTHS_CAL[m-1] + ' ' + y + ' End' });
+        }
+      }
+    }
+    boundaries.push({ bs: endBs, ad: adEnd, label: 'Maturity (' + endBs + ')' });
+  } else if(freq === 'annually'){
+    // Nepali fiscal year-end (Ashadh end, m=3) plus final maturity
+    for(var y2 = pStart.y; y2 <= pEnd.y; y2++){
+      var ym2 = getBsYearMonths(y2);
+      var ashEnd = formatBs(y2, 3, ym2[2]);
+      if(ashEnd > startBs && ashEnd < endBs){
+        boundaries.push({ bs: ashEnd, ad: bsToAdDate(ashEnd), label: 'FY ' + (y2-1) + '/' + String(y2).slice(-2) + ' Ashadh End' });
+      }
+    }
+    boundaries.push({ bs: endBs, ad: adEnd, label: 'Maturity (' + endBs + ')' });
+  } else {
+    // Quarterly: Ashwin(6), Poush(9), Chaitra(12), Ashadh(3)
+    var qNames = { 6:'Q1 (Ashwin End)', 9:'Q2 (Poush End)', 12:'Q3 (Chaitra End)', 3:'Q4 (Ashadh End)' };
+    var qMonths = [3, 6, 9, 12];
+    for(var y3 = pStart.y; y3 <= pEnd.y; y3++){
+      var ym3 = getBsYearMonths(y3);
+      for(var qi = 0; qi < qMonths.length; qi++){
+        var qm = qMonths[qi];
+        var qd = ym3[qm-1];
+        var qBs = formatBs(y3, qm, qd);
+        if(qBs > startBs && qBs < endBs){
+          var fyY = (qm >= 4) ? y3 : y3 - 1;
+          boundaries.push({ bs: qBs, ad: bsToAdDate(qBs), label: 'FY ' + fyY + '/' + String(fyY+1).slice(-2) + ' ' + qNames[qm] });
+        }
+      }
+    }
+    var endYm = getBsYearMonths(pEnd.y);
+    var isQ = ([3,6,9,12].indexOf(pEnd.m) > -1 && pEnd.d === endYm[pEnd.m-1]);
+    var endFy = (pEnd.m >= 4) ? pEnd.y : pEnd.y - 1;
+    boundaries.push({
+      bs: endBs,
+      ad: adEnd,
+      label: isQ ? ('FY ' + endFy + '/' + String(endFy+1).slice(-2) + ' ' + qNames[pEnd.m]) : ('Maturity (' + endBs + ')')
+    });
+  }
+
+  var rows = [], curBs = startBs, curAd = adStart, totG = 0, totT = 0, totN = 0, totDays = 0;
+  boundaries.forEach(function(b){
+    var days = diffDaysAd(curAd, b.ad);
+    if(days <= 0) return;
+    // Standard FD periodic interest payout on Principal (365-day basis)
+    var gross = P * R * (days / 365);
+    var taxAmt = gross * (taxPct / 100);
+    var net = gross - taxAmt;
+    totG += gross; totT += taxAmt; totN += net; totDays += days;
+    var bp = parseDateParts(b.bs) || {y:2083,m:4,d:1};
+    var fyStart = (bp.m >= 4) ? bp.y : bp.y - 1;
+    var qIdx = (bp.m >= 4 && bp.m <= 6) ? 'Q1' : (bp.m >= 7 && bp.m <= 9) ? 'Q2' : (bp.m >= 10 && bp.m <= 12) ? 'Q3' : 'Q4';
+    rows.push({
+      fdId: fd.id,
+      bank: fd.bank,
+      fdNo: fd.fdNo,
+      label: b.label,
+      fromBs: curBs,
+      toBs: b.bs,
+      toAd: iso(b.ad),
+      bsYear: bp.y,
+      bsMonth: bp.m,
+      bsMonthKey: bp.y + '-' + pad2(bp.m),
+      bsQuarterKey: 'FY ' + fyStart + '/' + String(fyStart+1).slice(-2) + ' ' + qIdx,
+      bsFyKey: 'FY ' + fyStart + '/' + String(fyStart+1).slice(-2),
+      days: days,
+      gross: gross,
+      tax: taxAmt,
+      net: net
+    });
+    curBs = b.bs;
+    curAd = b.ad;
+  });
+
+  return { rows: rows, gross: totG, taxAmt: totT, net: totN, maturity: P + totN, totalDays: totDays };
+}
+
+// ============================================================================
+// FD-SOURCED PAYOUT SCHEDULE — interest paid on BS month-end / quarter-end /
+// Ashadh end regardless of the FD opening date (custom period supported)
+// ============================================================================
+function getNextBsMonthEnd(bsStr){
+  var p = parseDateParts(bsStr);
+  if(!p) return '';
+  var cand = formatBs(p.y, p.m, getBsYearMonths(p.y)[p.m-1]);
+  if(cand > bsStr) return cand;
+  var ny = p.m === 12 ? p.y + 1 : p.y;
+  var nm = p.m === 12 ? 1 : p.m + 1;
+  if(ny > BS_MAX_Y) return '';
+  return formatBs(ny, nm, getBsYearMonths(ny)[nm-1]);
+}
+function getNextBsAshadhEnd(bsStr){
+  var p = parseDateParts(bsStr);
+  if(!p) return '';
+  for(var y = p.y; y <= Math.min(p.y + 2, BS_MAX_Y); y++){
+    var cand = formatBs(y, 3, getBsYearMonths(y)[2]);
+    if(cand > bsStr) return cand;
+  }
+  return '';
+}
+function nextFdPeriodEnd(bsStr, freq){
+  if(freq === 'monthly') return getNextBsMonthEnd(bsStr);
+  if(freq === 'annually') return getNextBsAshadhEnd(bsStr);
+  return getNextBsQuarterEnd(bsStr);
+}
+var FDC_FREQ_LBL = { monthly:'Monthly (BS month-end)', quarterly:'Quarterly (BS Q-end)', annually:'Annually (Ashadh end)' };
+function buildFdPayoutSchedule(P, R, taxPct, startBs, endBs, freq, maxN){
+  var adStart = bsToAdDate(startBs), adEnd = bsToAdDate(endBs);
+  if(!adStart || !adEnd || adEnd <= adStart || P <= 0) return {rows:[],gross:0,taxAmt:0,net:0,totalDays:0};
+  var rows = [], curBs = startBs, curAd = adStart, totG = 0, totT = 0, totN = 0, totDays = 0;
+  var cap = maxN > 0 ? maxN : 400;
+  for(var n = 0; n < cap; n++){
+    var nb = nextFdPeriodEnd(curBs, freq);
+    if(!nb) break;
+    var last = nb >= endBs;
+    var toBs = last ? endBs : nb;
+    var toAd = last ? adEnd : bsToAdDate(nb);
+    if(!toAd || toAd <= curAd) break;
+    var days = diffDaysAd(curAd, toAd);
+    var gross = P * R * (days / 365);
+    var tax = gross * (taxPct / 100);
+    var net = gross - tax;
+    totG += gross; totT += tax; totN += net; totDays += days;
+    rows.push({
+      label: (last ? 'Maturity · ' : '') + (FDC_FREQ_LBL[freq] || freq) + ' · ' + toBs,
+      fromBs: curBs, toBs: toBs, toAd: iso(toAd), days: days,
+      gross: gross, tax: tax, net: net
+    });
+    curBs = toBs; curAd = toAd;
+    if(last) break;
+  }
+  return { rows: rows, gross: totG, taxAmt: totT, net: totN, totalDays: totDays };
+}
+var fdcLast = null;
+function fdcRead(){
+  return {
+    P: +$('fdcPrin').value || 0,
+    R: (+$('fdcRate').value || 0) / 100,
+    tax: +$('fdcTax').value || 0,
+    s: $('fdcStartBs').value.trim(),
+    e: $('fdcEndBs').value.trim(),
+    freq: $('fdcFreq').value,
+    N: +$('fdcN').value || 0
+  };
+}
+function syncFdcHints(){
+  var s = $('fdcStartBs').value.trim(), e = $('fdcEndBs').value.trim();
+  var sa = isValidBs(s) ? bsToAdDate(s) : null;
+  var ea = isValidBs(e) ? bsToAdDate(e) : null;
+  $('fdcStartAd').textContent = sa ? ('AD: ' + iso(sa)) : (s ? 'Invalid BS date' : 'AD: —');
+  $('fdcEndAd').textContent   = ea ? ('AD: ' + iso(ea))  : (e ? 'Invalid BS date' : 'AD: —');
+}
+function fdcCompute(){
+  var o = fdcRead();
+  if(!isValidBs(o.s) || !isValidBs(o.e) || o.e <= o.s || o.P <= 0){
+    fdcLast = null;
+    $('fdcOut').innerHTML = '<div class="empty" style="padding:10px">Enter valid BS start &amp; end dates and a principal amount.</div>';
+    return;
+  }
+  var c = buildFdPayoutSchedule(o.P, o.R, o.tax, o.s, o.e, o.freq, o.N);
+  fdcLast = { o: o, c: c };
+  if(!c.rows.length){
+    $('fdcOut').innerHTML = '<div class="empty" style="padding:10px">No payout periods in this range.</div>';
+    return;
+  }
+  var h = '<div class="sc"><table><thead><tr><th>Payout</th><th>From (BS)</th><th>To (BS)</th><th>AD Date</th><th>Days</th><th>Gross</th><th>Tax</th><th>Net</th></tr></thead><tbody>';
+  c.rows.forEach(function(r){
+    h += '<tr><td>'+esc(r.label)+'</td><td>'+esc(r.fromBs)+'</td><td><b>'+esc(r.toBs)+'</b></td><td>'+esc(r.toAd)+'</td><td>'+r.days+'</td><td class="g">'+fmt(r.gross)+'</td><td class="t">'+fmt(r.tax)+'</td><td><b>'+fmt(r.net)+'</b></td></tr>';
+  });
+  h += '</tbody><tfoot><tr><td colspan="5">Total ('+c.rows.length+' payout'+(c.rows.length>1?'s':'')+' · '+c.totalDays+' days)</td><td class="g">'+fmt(c.gross)+'</td><td class="t">'+fmt(c.taxAmt)+'</td><td><b>'+fmt(c.net)+'</b></td></tr></tfoot></table></div>';
+  $('fdcOut').innerHTML = h;
+}
+$('fdcFd').addEventListener('change', function(){
+  var f = fds.filter(function(x){ return x.id === this.value; })[0];
+  if(!f){ fdcCompute(); return; }
+  $('fdcPrin').value = f.principal;
+  $('fdcRate').value = f.rate;
+  $('fdcTax').value = f.tax;
+  $('fdcStartBs').value = f.startBs || '';
+  $('fdcEndBs').value = f.endBs || '';
+  syncFdcHints();
+  fdcCompute();
+});
+$('fdcGo').onclick = fdcCompute;
+$('fdcClear').onclick = function(){
+  $('fdcFd').value = '';
+  $('fdcN').value = ''; $('fdcPrin').value = ''; $('fdcRate').value = '';
+  $('fdcTax').value = '5';
+  $('fdcStartBs').value = ''; $('fdcEndBs').value = '';
+  fdcLast = null;
+  $('fdcOut').innerHTML = '';
+  syncFdcHints();
+};
+$('fdcPost').onclick = function(){
+  if(!fdcLast || !fdcLast.c.rows.length){ toast('Calculate a payout schedule first'); return; }
+  var o = fdcLast.o, c = fdcLast.c;
+  var fdSel = $('fdcFd').value ? fds.filter(function(x){ return x.id === $('fdcFd').value; })[0] : null;
+  var bk = fdSel ? fdSel.bank : 'FD / Manual';
+  var tag = 'FDCALC:' + (fdSel ? fdSel.id : 'manual') + '|' + o.s + '|' + o.e + '|' + o.freq;
+  if(led.some(function(le){ return le.fdRepTag === tag; })){
+    toast('This payout schedule is already posted to Ledger');
+    return;
+  }
+  snap('Post FD payout schedule');
+  c.rows.forEach(function(r){
+    led.push({
+      id: uid(), fdRepTag: tag, date: r.toAd, bank: bankName(bk), type: 'Interest',
+      desc: 'FD ' + (fdSel ? fdSel.fdNo : 'CALC') + ' · ' + r.label,
+      rate: o.tax, gross: r2(r.gross), tax: r2(r.tax), net: r2(r.net)
+    });
+  });
+  ldSave(); lrender();
+  toast('Posted ' + c.rows.length + ' payout(s) to Manual Ledger');
+};
+['fdcStartBs','fdcEndBs'].forEach(function(id){
+  $(id).addEventListener('input', syncFdcHints);
+  $(id).addEventListener('change', syncFdcHints);
+});
+['fdcPrin','fdcRate','fdcTax','fdcN','fdcFreq'].forEach(function(id){
+  $(id).addEventListener('input', fdcCompute);
+  $(id).addEventListener('change', fdcCompute);
+});
+
+// Compute days remaining until FD maturity (negative = already expired/past maturity)
+function getFdDaysLeft(fd){
+  var adEnd = isValidBs(fd.endBs) ? bsToAdDate(fd.endBs) : null;
+  if(!adEnd) return null;
+  var now = new Date();
+  var todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return diffDaysAd(todayMid, adEnd);
+}
+
+function getFdAlertBadge(fd){
+  var dLeft = getFdDaysLeft(fd);
+  if(dLeft === null) return '<span class="badge">Invalid Date</span>';
+  if(dLeft < 0){
+    return '<span class="pill-bad blink-alert">EXPIRED (' + Math.abs(dLeft) + 'd ago)</span> ' +
+           '<button class="sm p" data-fdrn="' + fd.id + '" title="Decide whether to renew or settle">Renew / Settle?</button>';
+  }
+  if(dLeft === 0){
+    return '<span class="pill-bad blink-alert">MATURES TODAY</span> ' +
+           '<button class="sm p" data-fdrn="' + fd.id + '">Renew / Settle?</button>';
+  }
+  if(dLeft < 10){
+    return '<span class="pill-bad blink-alert">⚠ ' + dLeft + 'd left (&lt;10d)</span> ' +
+           '<button class="sm" data-fdrn="' + fd.id + '">Renew</button>';
+  }
+  if(dLeft < 15){
+    return '<span class="pill-warn">⏰ ' + dLeft + 'd left (&lt;15d)</span>';
+  }
+  if(dLeft < 30){
+    return '<span class="pill-info">🔔 ' + dLeft + 'd left (&lt;30d)</span>';
+  }
+  return '<span class="badge">' + dLeft + ' days left</span>';
+}
+
+// Sync FD form BS dates & preview
+function syncFdFormDates(){
+  var sBs = $('fdStartBs').value.trim();
+  var eBs = $('fdEndBs').value.trim();
+  var sAd = isValidBs(sBs) ? bsToAdDate(sBs) : null;
+  var eAd = isValidBs(eBs) ? bsToAdDate(eBs) : null;
+  $('fdStartAdHint').textContent = sAd ? ('AD: ' + iso(sAd)) : (sBs ? 'Invalid BS date' : 'AD: —');
+  $('fdEndAdHint').textContent   = eAd ? ('AD: ' + iso(eAd)) : (eBs ? 'Invalid BS date' : 'AD: —');
+  fdPreview();
+}
+
+function fdPreview(){
+  var tmp = {
+    principal: +$('fdPrin').value || 0,
+    rate: +$('fdRate').value || 0,
+    tax: +$('fdTax').value || 0,
+    startBs: $('fdStartBs').value.trim(),
+    endBs: $('fdEndBs').value.trim(),
+    freq: $('fdFreq').value
+  };
+  var c = buildFdSchedule(tmp);
+  $('fdPrevDays').textContent  = (c.totalDays || 0) + ' days';
+  $('fdPrevGross').textContent = fmt(c.gross);
+  $('fdPrevTax').textContent   = fmt(c.taxAmt);
+  $('fdPrevNet').textContent   = fmt(c.net);
+  $('fdPrevMat').textContent   = fmt(c.maturity);
+}
+
+function fdResetForm(keep){
+  var defS = adToBsStr(today()) || '2083-04-01';
+  var defE = addBsMonths(defS, 12);
+  if(!keep){
+    $('fdBank').value = '';
+    $('fdNo').value = '';
+    $('fdPrin').value = '';
+    $('fdRate').value = '';
+    $('fdNotes').value = '';
+  } else {
+    $('fdNo').value = '';
+    $('fdPrin').value = '';
+  }
+  $('fdTaxCat').value = '5';
+  $('fdTax').value = '5';
+  $('fdStartBs').value = defS;
+  $('fdEndBs').value = defE;
+  $('fdFreq').value = 'quarterly';
+  $('fdCert').value = 'yes';
+  $('fdAutoRenew').value = 'ask';
+  fdEditId = null;
+  $('fdSave').textContent = 'Save FD Record';
+  $('fdCancel').style.display = 'none';
+  syncFdFormDates();
+}
+
+function fdSaveRecord(){
+  var bk = bankName($('fdBank').value);
+  var fdNo = $('fdNo').value.trim();
+  var prin = +$('fdPrin').value || 0;
+  var rate = +$('fdRate').value || 0;
+  var taxCat = $('fdTaxCat').value;
+  var tax = $('fdTax').value.trim() === '' ? NaN : +$('fdTax').value;
+  if(isNaN(tax)) tax = taxCat === '15' ? 15 : 5;
+  var sBs = $('fdStartBs').value.trim();
+  var eBs = $('fdEndBs').value.trim();
+  var freq = $('fdFreq').value;
+  var cert = $('fdCert').value;
+  var autoRenew = $('fdAutoRenew').value;
+  var notes = $('fdNotes').value.trim();
+
+  if(!bk){ toast('Enter Bank / Financial Institution'); return; }
+  if(prin <= 0){ toast('Enter Principal amount'); return; }
+  if(!isValidBs(sBs) || !isValidBs(eBs)){ toast('Enter valid BS Start and Maturity dates (YYYY-MM-DD)'); return; }
+  if(eBs <= sBs){ toast('Maturity BS date must be after Start BS date'); return; }
+
+  var obj = {
+    id: fdEditId || uid(),
+    bank: bk,
+    fdNo: fdNo || ('FD-' + Math.floor(1000 + Math.random()*9000)),
+    principal: prin,
+    rate: rate,
+    taxCat: taxCat,
+    tax: tax,
+    startBs: sBs,
+    endBs: eBs,
+    startAd: bsToAdIso(sBs),
+    endAd: bsToAdIso(eBs),
+    freq: freq,
+    cert: cert,
+    autoRenew: autoRenew,
+    notes: notes,
+    status: 'active'
+  };
+
+  snap(fdEditId ? 'Update FD Record' : 'Add FD Record');
+  if(fdEditId){
+    var idx = fds.findIndex(function(x){ return x.id === fdEditId; });
+    if(idx > -1){
+      obj.status = fds[idx].status || 'active';
+      obj.renewedToId = fds[idx].renewedToId || '';
+      obj.renewedFromId = fds[idx].renewedFromId || '';
+      if(fds[idx].maturedOutcome) obj.maturedOutcome = fds[idx].maturedOutcome;
+      if(fds[idx].settledAt) obj.settledAt = fds[idx].settledAt;
+      fds[idx] = obj;
+    } else {
+      fds.push(obj);
+    }
+    toast('FD Record updated');
+  } else {
+    fds.push(obj);
+    toast('FD Record saved');
+  }
+  ldSave(1);
+  fdSaveStore();
+  fdResetForm(true);
+  fdRenderAll();
+}
+
+function fdEdit(id){
+  var f = fds.find(function(x){ return x.id === id; });
+  if(!f) return;
+  $('fdBank').value = f.bank || '';
+  $('fdNo').value = f.fdNo || '';
+  $('fdPrin').value = f.principal || '';
+  $('fdRate').value = f.rate || '';
+  $('fdTaxCat').value = f.taxCat || (f.tax === 15 ? '15' : f.tax === 5 ? '5' : 'custom');
+  $('fdTax').value = f.tax != null ? f.tax : 5;
+  $('fdStartBs').value = f.startBs || '';
+  $('fdEndBs').value = f.endBs || '';
+  $('fdFreq').value = f.freq || 'quarterly';
+  $('fdCert').value = f.cert || 'no';
+  $('fdAutoRenew').value = f.autoRenew || 'ask';
+  $('fdNotes').value = f.notes || '';
+  fdEditId = id;
+  $('fdSave').textContent = 'Update FD Record';
+  $('fdCancel').style.display = '';
+  syncFdFormDates();
+  switchTab('p3');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function fdDuplicate(id){
+  var f = fds.find(function(x){ return x.id === id; });
+  if(!f) return;
+  $('fdBank').value = f.bank || '';
+  $('fdNo').value = (f.fdNo ? f.fdNo + '-COPY' : '');
+  $('fdPrin').value = f.principal || '';
+  $('fdRate').value = f.rate || '';
+  $('fdTaxCat').value = f.taxCat || (f.tax === 15 ? '15' : f.tax === 5 ? '5' : 'custom');
+  $('fdTax').value = f.tax != null ? f.tax : 5;
+  $('fdStartBs').value = f.startBs || '';
+  $('fdEndBs').value = f.endBs || '';
+  $('fdFreq').value = f.freq || 'quarterly';
+  $('fdCert').value = 'no';
+  $('fdAutoRenew').value = f.autoRenew || 'ask';
+  $('fdNotes').value = f.notes || '';
+  fdEditId = null;
+  $('fdSave').textContent = 'Save FD Record';
+  $('fdCancel').style.display = 'none';
+  syncFdFormDates();
+  switchTab('p3');
+  window.scrollTo({top:0,behavior:'smooth'});
+  toast('FD duplicated for quick entry — adjust FD No. / Amount & save');
+}
+
+function fdToggleCert(id){
+  var f = fds.find(function(x){ return x.id === id; });
+  if(!f) return;
+  snap('Toggle FD Certificate Status');
+  f.cert = (f.cert === 'yes') ? 'no' : 'yes';
+  fdSaveStore();
+  fdRenderAll();
+  toast(f.cert === 'yes' ? 'Marked FD Certificate as Obtained' : 'Marked FD Certificate as Pending');
+}
+
+// Open Renewal / Settlement Modal
+function openFdRenewModal(id){
+  var f = fds.find(function(x){ return x.id === id; });
+  if(!f) return;
+  rnTargetId = id;
+  var c = buildFdSchedule(f);
+  var dLeft = getFdDaysLeft(f);
+  var expTxt = dLeft < 0 ? ('Expired ' + Math.abs(dLeft) + ' days ago on ' + f.endBs + ' BS') : ('Matures on ' + f.endBs + ' BS (' + dLeft + ' days left)');
+  $('rnTitle').textContent = 'FD Expiry / Renewal Decision — ' + f.bank + ' (' + f.fdNo + ')';
+  $('rnInfo').textContent = expTxt + ' · Principal: Rs. ' + fmt(f.principal) + ' · Net Interest: Rs. ' + fmt(c.net) + ' · Maturity Value: Rs. ' + fmt(c.maturity);
+
+  $('rnAction').value = (f.autoRenew === 'maturity') ? 'renew_m' : 'renew_p';
+  $('rnNewNo').value = f.fdNo + '-R1';
+  $('rnStartBs').value = f.endBs || adToBsStr(today());
+  $('rnEndBs').value = addBsMonths($('rnStartBs').value, 12);
+  $('rnRate').value = f.rate || 0;
+  $('rnFreq').value = f.freq || 'quarterly';
+  syncRnModalUi();
+  $('fdRenewModal').hidden = false;
+}
+
+function syncRnModalUi(){
+  var act = $('rnAction').value;
+  var isRenew = (act === 'renew_p' || act === 'renew_m');
+  ['rnNewFdWrap','rnStartWrap','rnEndWrap','rnRateWrap','rnFreqWrap','rnQuickChips'].forEach(function(id){
+    $(id).style.display = isRenew ? '' : 'none';
+  });
+  $('rnStartAd').textContent = isValidBs($('rnStartBs').value) ? ('AD: ' + bsToAdIso($('rnStartBs').value)) : 'AD: —';
+  $('rnEndAd').textContent   = isValidBs($('rnEndBs').value)   ? ('AD: ' + bsToAdIso($('rnEndBs').value))   : 'AD: —';
+}
+
+$('rnAction').onchange = syncRnModalUi;
+['rnStartBs','rnEndBs'].forEach(function(id){
+  $(id).addEventListener('input', syncRnModalUi);
+  $(id).addEventListener('change', syncRnModalUi);
+});
+$('rnCancel').onclick = function(){ $('fdRenewModal').hidden = true; rnTargetId = null; };
+$('rnConfirm').onclick = function(){
+  var f = fds.find(function(x){ return x.id === rnTargetId; });
+  if(!f) return;
+  var act = $('rnAction').value;
+  var c = buildFdSchedule(f);
+
+  if(act === 'settle'){
+    snap('Mark FD Matured/Settled');
+    f.status = 'matured';
+    f.maturedOutcome = 'Settled (Not Renewed)';
+    f.settledAt = adToBsStr(today()) || today();
+    fdSaveStore();
+    $('fdRenewModal').hidden = true;
+    fdRenderAll();
+    toast('FD marked as Matured & moved to Matured FDs tab');
+    return;
+  }
+
+  var nStart = $('rnStartBs').value.trim();
+  var nEnd   = $('rnEndBs').value.trim();
+  if(!isValidBs(nStart) || !isValidBs(nEnd) || nEnd <= nStart){
+    toast('Enter valid New Start & Maturity BS dates');
+    return;
+  }
+  var newPrin = (act === 'renew_m') ? r2(f.principal + c.net) : r2(f.principal);
+  var newId = uid();
+  var newFd = {
+    id: newId,
+    bank: f.bank,
+    fdNo: $('rnNewNo').value.trim() || (f.fdNo + '-R'),
+    principal: newPrin,
+    rate: +$('rnRate').value || f.rate,
+    taxCat: f.taxCat,
+    tax: f.tax,
+    startBs: nStart,
+    endBs: nEnd,
+    startAd: bsToAdIso(nStart),
+    endAd: bsToAdIso(nEnd),
+    freq: $('rnFreq').value || f.freq,
+    cert: 'no',
+    autoRenew: f.autoRenew,
+    notes: 'Renewed from ' + f.fdNo + (act === 'renew_m' ? ' (Principal + Net Int.)' : ' (Principal only)'),
+    status: 'active',
+    renewedFromId: f.id
+  };
+
+  snap('Renew FD');
+  f.status = 'matured';
+  f.maturedOutcome = 'Renewed → ' + newFd.fdNo;
+  f.renewedToId = newId;
+  fds.push(newFd);
+  fdSaveStore();
+  $('fdRenewModal').hidden = true;
+  fdRenderAll();
+  toast('FD renewed into ' + newFd.fdNo + ' (Rs. ' + fmt(newPrin) + '); previous FD moved to Matured FDs');
+};
+
+// Render Global Urgent Alert Banner across all tabs
+function renderGlobalFdAlerts(){
+  var activeFds = fds.filter(function(f){ return (f.status || 'active') === 'active'; });
+  var expired = [], under10 = [], under15 = [], under30 = [];
+
+  activeFds.forEach(function(f){
+    var d = getFdDaysLeft(f);
+    if(d === null) return;
+    if(d <= 0) expired.push({ f:f, d:d });
+    else if(d < 10) under10.push({ f:f, d:d });
+    else if(d < 15) under15.push({ f:f, d:d });
+    else if(d < 30) under30.push({ f:f, d:d });
+  });
+
+  var box = $('globalFdAlerts');
+  if(!expired.length && !under10.length && !under15.length && !under30.length){
+    box.innerHTML = '';
+    return;
+  }
+
+  var parts = [];
+  if(expired.length){
+    parts.push('<span class="pill-bad blink-alert">🚨 ' + expired.length + ' Expired FD(s) awaiting Renewal/Settlement decision</span>');
+  }
+  if(under10.length){
+    parts.push('<span class="pill-bad blink-alert">⚠ ' + under10.length + ' FD(s) maturing in &lt;10 days</span>');
+  }
+  if(under15.length){
+    parts.push('<span class="pill-warn">⏰ ' + under15.length + ' FD(s) &lt;15 days</span>');
+  }
+  if(under30.length){
+    parts.push('<span class="pill-info">🔔 ' + under30.length + ' FD(s) &lt;30 days</span>');
+  }
+
+  var firstUrgent = (expired[0] || under10[0] || under15[0] || under30[0]);
+  var cls = (expired.length || under10.length) ? 'alert-banner' : 'alert-banner warn';
+  box.innerHTML = '<div class="' + cls + '">' +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' + parts.join(' ') + '</div>' +
+    '<div style="display:flex;gap:6px">' +
+      (firstUrgent ? '<button class="sm p" data-fdrn="' + firstUrgent.f.id + '">Review ' + esc(firstUrgent.f.fdNo) + '</button>' : '') +
+      '<button class="sm" data-gotab="p3">Open FD Manager</button>' +
+    '</div>' +
+  '</div>';
+}
+
+// Render Active FD Table & KPIs
+function renderActiveFds(){
+  var tBs = adToBsStr(today()) || '';
+  $('fdTodayBsBadge').textContent = 'Today BS: ' + (tBs || '—') + ' (' + today() + ')';
+
+  var activeAll = fds.filter(function(f){ return (f.status || 'active') === 'active'; });
+  var maturedAll = fds.filter(function(f){ return f.status === 'matured'; });
+  $('fdCntBadge').textContent = activeAll.length;
+  $('matCntBadge').textContent = maturedAll.length;
+
+  // KPIs
+  var totP = 0, wRateSum = 0, totG = 0, totN = 0, alertCnt = 0, noCertCnt = 0;
+  activeAll.forEach(function(f){
+    var c = buildFdSchedule(f);
+    totP += +f.principal || 0;
+    wRateSum += (+f.principal || 0) * (+f.rate || 0);
+    totG += c.gross;
+    totN += c.net;
+    var dl = getFdDaysLeft(f);
+    if(dl !== null && dl < 30) alertCnt++;
+    if(f.cert !== 'yes') noCertCnt++;
+  });
+  $('fdKpiPrin').textContent  = fmt(totP);
+  $('fdKpiRate').textContent  = (totP > 0 ? (wRateSum / totP).toFixed(2) : '0.00') + '%';
+  $('fdKpiGross').textContent = fmt(totG);
+  $('fdKpiNet').textContent   = fmt(totN);
+  $('fdKpiAlert').textContent = alertCnt;
+  $('fdKpiCert').textContent  = noCertCnt;
+
+  var q = $('fdSearch').value.toLowerCase();
+  var flt = $('fdFilterAlert').value;
+  var list = activeAll.filter(function(f){
+    var matchQ = (f.bank + ' ' + f.fdNo + ' ' + (f.notes||'') + ' ' + f.startBs + ' ' + f.endBs).toLowerCase().indexOf(q) > -1;
+    if(!matchQ) return false;
+    var dl = getFdDaysLeft(f);
+    if(flt === 'urgent') return dl !== null && dl < 10;
+    if(flt === 'soon30') return dl !== null && dl < 30;
+    if(flt === 'nocert') return f.cert !== 'yes';
+    if(flt === 'corp')   return +f.tax === 15;
+    if(flt === 'indiv')  return +f.tax === 5;
+    return true;
+  }).sort(function(a,b){ return a.endBs < b.endBs ? -1 : a.endBs > b.endBs ? 1 : 0; });
+
+  var tb = $('fdTb');
+  if(!list.length){
+    tb.innerHTML = '<tr><td colspan="12" class="empty">No active FD records match your filter</td></tr>';
+    $('fdTf').innerHTML = '';
+    return;
+  }
+
+  var sp = 0, sg = 0, sn = 0;
+  tb.innerHTML = list.map(function(f){
+    var c = buildFdSchedule(f);
+    sp += +f.principal || 0; sg += c.gross; sn += c.net;
+    var certHtml = f.cert === 'yes'
+      ? '<button class="cert-btn cert-yes" data-fdcert="' + f.id + '" title="Click to toggle">✓ Obtained</button>'
+      : '<button class="cert-btn cert-no" data-fdcert="' + f.id + '" title="Click to mark obtained">⏳ Pending</button>';
+    var taxLbl = (+f.tax === 15) ? '15% (Corp)' : (+f.tax === 5) ? '5% (Indiv)' : (f.tax + '%');
+    return '<tr>' +
+      '<td><b>' + esc(f.bank) + '</b></td>' +
+      '<td>' + esc(f.fdNo) + (f.notes ? '<br><small style="color:var(--mu)">' + esc(f.notes) + '</small>' : '') + '</td>' +
+      '<td style="text-align:left">' + esc(f.startBs) + ' → <b>' + esc(f.endBs) + '</b><br><small style="color:var(--mu)">' + c.totalDays + ' days</small></td>' +
+      '<td style="text-align:left">' + getFdAlertBadge(f) + '</td>' +
+      '<td>' + fmt(f.principal) + '</td>' +
+      '<td>' + f.rate + '%</td>' +
+      '<td>' + taxLbl + '</td>' +
+      '<td>' + (FD_FREQ_LABEL[f.freq] || f.freq) + '</td>' +
+      '<td class="g">' + fmt(c.gross) + '</td>' +
+      '<td><b>' + fmt(c.net) + '</b></td>' +
+      '<td>' + certHtml + '</td>' +
+      '<td>' +
+        '<button class="sm" data-fde="' + f.id + '">Edit</button> ' +
+        '<button class="sm" data-fddup="' + f.id + '" title="Duplicate FD for quick entry">Duplicate</button> ' +
+        '<button class="sm ok" data-fdrn="' + f.id + '" title="Renew or Settle FD">Renew</button> ' +
+        '<button class="sm d" data-fdd="' + f.id + '">Delete</button>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+
+  $('fdTf').innerHTML = '<tr><td colspan="4">Total Active (' + list.length + ')</td><td>' + fmt(sp) + '</td><td colspan="3"></td><td class="g">' + fmt(sg) + '</td><td>' + fmt(sn) + '</td><td colspan="2"></td></tr>';
+}
+
+// Render Matured FDs Tab
+function renderMaturedFds(){
+  var q = $('matSearch').value.toLowerCase();
+  var list = fds.filter(function(f){
+    return f.status === 'matured' && (f.bank + ' ' + f.fdNo + ' ' + (f.notes||'') + ' ' + (f.maturedOutcome||'')).toLowerCase().indexOf(q) > -1;
+  }).sort(function(a,b){ return a.endBs > b.endBs ? -1 : a.endBs < b.endBs ? 1 : 0; });
+
+  var tb = $('matTb');
+  if(!list.length){
+    tb.innerHTML = '<tr><td colspan="13" class="empty">No matured or settled FD records yet</td></tr>';
+    $('matTf').innerHTML = '';
+    return;
+  }
+
+  var sp = 0, sg = 0, st = 0, sn = 0, sm = 0;
+  tb.innerHTML = list.map(function(f){
+    var c = buildFdSchedule(f);
+    sp += +f.principal || 0; sg += c.gross; st += c.taxAmt; sn += c.net; sm += c.maturity;
+    var certHtml = f.cert === 'yes'
+      ? '<button class="cert-btn cert-yes" data-fdcert="' + f.id + '">✓ Obtained</button>'
+      : '<button class="cert-btn cert-no" data-fdcert="' + f.id + '">⏳ Pending</button>';
+    return '<tr>' +
+      '<td><b>' + esc(f.bank) + '</b></td>' +
+      '<td>' + esc(f.fdNo) + '</td>' +
+      '<td style="text-align:left">' + esc(f.startBs) + ' → ' + esc(f.endBs) + '</td>' +
+      '<td>' + fmt(f.principal) + '</td>' +
+      '<td>' + f.rate + '%</td>' +
+      '<td>' + f.tax + '%</td>' +
+      '<td class="g">' + fmt(c.gross) + '</td>' +
+      '<td class="t">' + fmt(c.taxAmt) + '</td>' +
+      '<td>' + fmt(c.net) + '</td>' +
+      '<td><b>' + fmt(c.maturity) + '</b></td>' +
+      '<td><span class="pill-posted">' + esc(f.maturedOutcome || 'Matured') + '</span></td>' +
+      '<td>' + certHtml + '</td>' +
+      '<td>' +
+        '<button class="sm" data-fddup="' + f.id + '">Duplicate</button> ' +
+        '<button class="sm" data-fdreopen="' + f.id + '" title="Move back to Active FDs">Reopen</button> ' +
+        '<button class="sm d" data-fdd="' + f.id + '">Delete</button>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+
+  $('matTf').innerHTML = '<tr><td colspan="3">Total Matured (' + list.length + ')</td><td>' + fmt(sp) + '</td><td colspan="2"></td><td class="g">' + fmt(sg) + '</td><td class="t">' + fmt(st) + '</td><td>' + fmt(sn) + '</td><td>' + fmt(sm) + '</td><td colspan="3"></td></tr>';
+}
+
+// Render Periodical Interest Report (Per Month / Per Quarter / Per Annum)
+var lastFdReportBuckets = [];
+function renderFdReport(){
+  var mode = $('fdRepMode').value; // 'month' | 'quarter' | 'annum'
+  var bkFilter = $('fdRepBank').value;
+  var scope = $('fdRepScope').value;
+
+  // Update bank dropdown
+  var bSet = {};
+  fds.forEach(function(f){ if(f.bank) bSet[f.bank] = 1; });
+  var bOpts = '<option value="">All Banks</option>' + Object.keys(bSet).sort().map(function(b){
+    return '<option' + (b === bkFilter ? ' selected' : '') + '>' + esc(b) + '</option>';
+  }).join('');
+  $('fdRepBank').innerHTML = bOpts;
+
+  var targetFds = fds.filter(function(f){
+    if(scope === 'active' && (f.status || 'active') !== 'active') return false;
+    if(bkFilter && f.bank !== bkFilter) return false;
+    return true;
+  });
+
+  var buckets = {};
+  targetFds.forEach(function(f){
+    var sch = buildFdSchedule(f);
+    sch.rows.forEach(function(r){
+      var key = mode === 'month' ? r.bsMonthKey : mode === 'annum' ? r.bsFyKey : r.bsQuarterKey;
+      var periodTitle = mode === 'month'
+        ? (BS_MONTHS_CAL[r.bsMonth - 1] + ' ' + r.bsYear + ' BS')
+        : mode === 'annum' ? r.bsFyKey : r.bsQuarterKey;
+      if(!buckets[key]){
+        buckets[key] = {
+          key: key,
+          title: periodTitle,
+          minBs: r.fromBs,
+          maxBs: r.toBs,
+          postAd: r.toAd,
+          fdIds: {},
+          gross: 0,
+          tax: 0,
+          net: 0,
+          items: []
+        };
+      }
+      var b = buckets[key];
+      if(r.fromBs < b.minBs) b.minBs = r.fromBs;
+      if(r.toBs > b.maxBs){ b.maxBs = r.toBs; b.postAd = r.toAd; }
+      b.fdIds[f.id] = 1;
+      b.gross += r.gross;
+      b.tax   += r.tax;
+      b.net   += r.net;
+      b.items.push(r);
+    });
+  });
+
+  var sortedKeys = Object.keys(buckets).sort();
+  lastFdReportBuckets = sortedKeys.map(function(k){ return buckets[k]; });
+
+  var tb = $('fdRepTb');
+  if(!lastFdReportBuckets.length){
+    tb.innerHTML = '<tr><td colspan="8" class="empty">No scheduled FD interest installments for the selected filter</td></tr>';
+    $('fdRepTf').innerHTML = '';
+    return;
+  }
+
+  var tg = 0, tt = 0, tn = 0;
+  tb.innerHTML = lastFdReportBuckets.map(function(b, idx){
+    tg += b.gross; tt += b.tax; tn += b.net;
+    var fdCount = Object.keys(b.fdIds).length;
+    var postTag = 'FD-REP:' + mode + ':' + b.key + ':' + (bkFilter || 'ALL');
+    var alreadyPosted = led.some(function(le){ return le.fdRepTag === postTag; });
+    var actCell = alreadyPosted
+      ? '<span class="pill-posted">✓ Posted</span>'
+      : '<button class="sm ok" data-fdreppost="' + idx + '" title="Post this period\'s FD interest to Manual Ledger">Post to Ledger</button>';
+    return '<tr>' +
+      '<td><b>' + esc(b.title) + '</b></td>' +
+      '<td>' + esc(b.minBs) + ' → ' + esc(b.maxBs) + '</td>' +
+      '<td>' + esc(b.postAd) + '</td>' +
+      '<td>' + fdCount + ' FD(s)</td>' +
+      '<td class="g">' + fmt(b.gross) + '</td>' +
+      '<td class="t">' + fmt(b.tax) + '</td>' +
+      '<td><b>' + fmt(b.net) + '</b></td>' +
+      '<td>' + actCell + '</td>' +
+    '</tr>';
+  }).join('');
+
+  $('fdRepTf').innerHTML = '<tr><td colspan="4">Total (' + lastFdReportBuckets.length + ' periods)</td><td class="g">' + fmt(tg) + '</td><td class="t">' + fmt(tt) + '</td><td>' + fmt(tn) + '</td><td></td></tr>';
+}
+
+function postFdBucketObj(b, mode, bkFilter){
+  var postTag = 'FD-REP:' + mode + ':' + b.key + ':' + (bkFilter || 'ALL');
+  if(led.some(function(le){ return le.fdRepTag === postTag; })) return 0;
+
+  // Group items by bank so each bank gets a clean ledger entry
+  var byBank = {};
+  b.items.forEach(function(it){
+    var bk = it.bank || 'Bank';
+    if(!byBank[bk]) byBank[bk] = { gross:0, tax:0, net:0, nos:[] };
+    byBank[bk].gross += it.gross;
+    byBank[bk].tax   += it.tax;
+    byBank[bk].net   += it.net;
+    if(byBank[bk].nos.indexOf(it.fdNo) < 0) byBank[bk].nos.push(it.fdNo);
+  });
+
+  snap('Post FD Period Interest');
+  var added = 0;
+  Object.keys(byBank).forEach(function(bk){
+    var g = byBank[bk];
+    if(g.gross <= 0) return;
+    var effRate = g.gross > 0 ? r2((g.tax / g.gross) * 100) : 5;
+    led.push({
+      id: uid(),
+      fdRepTag: postTag,
+      date: b.postAd || today(),
+      bank: bankName(bk),
+      type: 'Interest',
+      desc: 'FD Interest · ' + b.title + ' (' + g.nos.join(', ') + ')',
+      rate: effRate,
+      gross: r2(g.gross),
+      tax: r2(g.tax),
+      net: r2(g.net)
+    });
+    added++;
+  });
+  ldSave();
+  return added;
+}
+
+function postFdReportBucketToLedger(idx){
+  var b = lastFdReportBuckets[idx];
+  if(!b) return;
+  var mode = $('fdRepMode').value;
+  var bkFilter = $('fdRepBank').value;
+  var added = postFdBucketObj(b, mode, bkFilter);
+  lrender();
+  renderFdReport();
+  toast(added
+    ? ('Posted ' + added + ' bank FD interest entry(s) for ' + b.title + ' to Manual Ledger')
+    : 'Already posted to Manual Ledger');
+}
+
+function exportFdsExcel(onlyMatured){
+  if(typeof XLSX === 'undefined'){ toast('Excel library not loaded'); return; }
+  var list = fds.filter(function(f){ return onlyMatured ? f.status === 'matured' : (f.status || 'active') === 'active'; });
+  if(!list.length){ toast('No FD records to export'); return; }
+  var rows = list.map(function(f){
+    var c = buildFdSchedule(f);
+    return {
+      Bank: f.bank,
+      'FD No.': f.fdNo,
+      Status: f.status === 'matured' ? (f.maturedOutcome || 'Matured') : 'Active',
+      'Start Date (BS)': f.startBs,
+      'Maturity Date (BS)': f.endBs,
+      'Start Date (AD)': f.startAd,
+      'Maturity Date (AD)': f.endAd,
+      'Days Left': getFdDaysLeft(f),
+      Principal: f.principal,
+      'Rate %': f.rate,
+      'Tax %': f.tax,
+      'Posting Frequency': FD_FREQ_LABEL[f.freq] || f.freq,
+      'Certificate Obtained': f.cert === 'yes' ? 'Yes' : 'Pending',
+      'Gross Interest': r2(c.gross),
+      'TDS Amount': r2(c.taxAmt),
+      'Net Interest': r2(c.net),
+      'Net Maturity Value': r2(c.maturity),
+      Notes: f.notes || ''
+    };
+  });
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), onlyMatured ? 'Matured_FDs' : 'Active_FDs');
+  dl(XLSX.write(wb, {bookType:'xlsx', type:'array'}), (onlyMatured ? 'matured-fds-' : 'active-fds-') + stamp() + '.xlsx');
+}
+
+function exportFdReportExcel(){
+  if(typeof XLSX === 'undefined'){ toast('Excel library not loaded'); return; }
+  if(!lastFdReportBuckets.length){ toast('No report rows to export'); return; }
+  var mode = $('fdRepMode').value;
+  var rows = lastFdReportBuckets.map(function(b){
+    return {
+      'Report Period': b.title,
+      'BS From': b.minBs,
+      'BS To': b.maxBs,
+      'AD Posting Date': b.postAd,
+      'FD Count': Object.keys(b.fdIds).length,
+      'Gross Interest': r2(b.gross),
+      'TDS Deducted': r2(b.tax),
+      'Net Interest': r2(b.net)
+    };
+  });
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'FD_Interest_' + mode);
+  dl(XLSX.write(wb, {bookType:'xlsx', type:'array'}), 'fd-interest-report-' + mode + '-' + stamp() + '.xlsx');
+}
+
+function fdRenderAll(){
+  var fdcSel = $('fdcFd');
+  if(fdcSel){
+    var cur = fdcSel.value;
+    fdcSel.innerHTML = '<option value="">— choose saved FD —</option>' + fds.filter(function(f){
+      return (f.status || 'active') === 'active';
+    }).map(function(f){
+      return '<option value="'+f.id+'"'+(f.id===cur?' selected':'')+'>'+esc(f.bank)+' · '+esc(f.fdNo||'')+'</option>';
+    }).join('');
+    fdcSel.value = cur;
+  }
+  renderGlobalFdAlerts();
+  renderActiveFds();
+  renderMaturedFds();
+  renderFdReport();
+}
+
+// FD Event Listeners
+$('fdTaxCat').onchange = function(){
+  if(this.value === '5') $('fdTax').value = '5';
+  else if(this.value === '15') $('fdTax').value = '15';
+  fdPreview();
+};
+$('fdTax').addEventListener('input', function(){
+  var v = +this.value;
+  $('fdTaxCat').value = (v === 5) ? '5' : (v === 15) ? '15' : 'custom';
+  fdPreview();
+});
+['fdStartBs','fdEndBs'].forEach(function(id){
+  $(id).addEventListener('input', syncFdFormDates);
+  $(id).addEventListener('change', syncFdFormDates);
+});
+['fdPrin','fdRate','fdFreq'].forEach(function(id){
+  $(id).addEventListener('input', fdPreview);
+  $(id).addEventListener('change', fdPreview);
+});
+$('fdSave').onclick = fdSaveRecord;
+$('fdCancel').onclick = function(){ fdResetForm(false); };
+$('fdClear').onclick = function(){ fdResetForm(false); };
+$('fdSearch').oninput = renderActiveFds;
+$('fdFilterAlert').onchange = renderActiveFds;
+$('matSearch').oninput = renderMaturedFds;
+$('fdExXlsx').onclick = function(){ exportFdsExcel(false); };
+$('matExXlsx').onclick = function(){ exportFdsExcel(true); };
+['fdRepMode','fdRepBank','fdRepScope'].forEach(function(id){ $(id).addEventListener('change', renderFdReport); });
+$('fdRepXlsx').onclick = exportFdReportExcel;
+$('fdRepPostDue').onclick = function(){
+  var mode = $('fdRepMode').value, bkFilter = $('fdRepBank').value;
+  var todayAd = today(), posted = 0, skipped = 0, future = 0;
+  lastFdReportBuckets.forEach(function(b){
+    if(b.postAd && b.postAd > todayAd){ future++; return; }
+    var postTag = 'FD-REP:' + mode + ':' + b.key + ':' + (bkFilter || 'ALL');
+    if(led.some(function(le){ return le.fdRepTag === postTag; })){ skipped++; return; }
+    posted += postFdBucketObj(b, mode, bkFilter);
+  });
+  lrender();
+  renderFdReport();
+  toast(posted
+    ? ('Posted ' + posted + ' due period entr' + (posted>1?'ies':'y') + ' to Manual Ledger')
+    : ('No due unposted periods (' + skipped + ' already posted, ' + future + ' future)'));
+};
+
+// Delegated clicks for FD buttons across tables, modals, and quick tenure chips
+document.addEventListener('click', function(e){
+  var b = e.target.closest('button');
+  if(!b) return;
+  if(b.dataset.fdq){
+    var sBs = isValidBs($('fdStartBs').value) ? $('fdStartBs').value : (adToBsStr(today()) || '2083-04-01');
+    if(!isValidBs($('fdStartBs').value)) $('fdStartBs').value = sBs;
+    var k = b.dataset.fdq;
+    if(k === '3m') $('fdEndBs').value = addBsMonths(sBs, 3);
+    else if(k === '6m') $('fdEndBs').value = addBsMonths(sBs, 6);
+    else if(k === '1y') $('fdEndBs').value = addBsMonths(sBs, 12);
+    else if(k === '2y') $('fdEndBs').value = addBsMonths(sBs, 24);
+    else if(k === '5y') $('fdEndBs').value = addBsMonths(sBs, 60);
+    else if(k === 'ashadh') $('fdEndBs').value = getFyAshadhEnd(sBs);
+    syncFdFormDates();
+  } else if(b.dataset.rnq){
+    var rs = isValidBs($('rnStartBs').value) ? $('rnStartBs').value : (adToBsStr(today()) || '2083-04-01');
+    var rk = b.dataset.rnq;
+    if(rk === '3m') $('rnEndBs').value = addBsMonths(rs, 3);
+    else if(rk === '6m') $('rnEndBs').value = addBsMonths(rs, 6);
+    else if(rk === '1y') $('rnEndBs').value = addBsMonths(rs, 12);
+    else if(rk === '2y') $('rnEndBs').value = addBsMonths(rs, 24);
+    syncRnModalUi();
+  } else if(b.dataset.fde){
+    fdEdit(b.dataset.fde);
+  } else if(b.dataset.fddup){
+    fdDuplicate(b.dataset.fddup);
+  } else if(b.dataset.fdrn){
+    openFdRenewModal(b.dataset.fdrn);
+  } else if(b.dataset.fdcert){
+    fdToggleCert(b.dataset.fdcert);
+  } else if(b.dataset.fdreopen){
+    var rf = fds.find(function(x){ return x.id === b.dataset.fdreopen; });
+    if(rf){
+      snap('Reopen FD to Active');
+      rf.status = 'active';
+      rf.maturedOutcome = '';
+      fdSaveStore();
+      fdRenderAll();
+      toast('FD moved back to Active FDs');
+    }
+  } else if(b.dataset.fdd){
+    var did = b.dataset.fdd;
+    confirmBtn(b, 'fd_' + did, 'Sure?', function(){
+      snap('Delete FD Record');
+      fds = fds.filter(function(x){ return x.id !== did; });
+      fdSaveStore();
+      if(fdEditId === did) fdResetForm(false);
+      fdRenderAll();
+      toast('FD Record deleted');
+    });
+  } else if(b.dataset.fdreppost !== undefined){
+    postFdReportBucketToLedger(+b.dataset.fdreppost);
+  } else if(b.dataset.gotab){
+    switchTab(b.dataset.gotab);
+  }
+});
+
+// Boot sequence
+initStorage().then(function(){
+  resetForm(true);
+  render();
+  fdResetForm(false);
+  fdRenderAll();
+  lreset(true);
+  fyopts();
+  var defFy = String(fyCfg.activeFy || 2083);
+  $('fy').value = defFy;
+  applyFyFilter(defFy);
+  bkUi();
+  undoUi();
+  lockNow();
+  idle();
+});
+})();
+</script>
+<script>
+/* Download bridge: works inside Android WebView (Capacitor) and toasts everywhere */
+(function(){
+function toast(msg,type,ms){var w=document.getElementById('ntoasts');if(!w){w=document.createElement('div');w.id='ntoasts';w.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483647;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none';document.body.appendChild(w)}
+var t=document.createElement('div');t.textContent=msg;t.style.cssText='background:#222;color:#fff;border-radius:10px;padding:10px 18px;font:14px sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:88vw;text-align:center';
+if(type==='err')t.style.border='1px solid #e05555';w.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(function(){t.remove()},320)},ms||3500)}
+window.ntoast=toast;
+var cap=window.Capacitor,native=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
+function saveNative(name,href){
+ fetch(href).then(function(r){return r.blob()}).then(function(b){
+  var fr=new FileReader();
+  fr.onload=function(){var b64=String(fr.result).split(',')[1]||'';
+   cap.Plugins.Filesystem.writeFile({path:name,data:b64,directory:'DOCUMENTS',recursive:true}).then(function(){
+    toast('Saved '+name+' (Documents)','ok');
+    try{cap.Plugins.Filesystem.getUri({path:name,directory:'DOCUMENTS'}).then(function(u){return cap.Plugins.Share.share({files:[u.uri||u.path],dialogTitle:'Save '+name})}).catch(function(){})}catch(e){}
+   }).catch(function(){toast('Could not save '+name,'err')})};
+  fr.onerror=function(){toast('Could not save '+name,'err')};fr.readAsDataURL(b);
+ }).catch(function(){toast('Could not save '+name,'err')})}
+document.addEventListener('click',function(e){
+ var n=e.target&&e.target.closest?e.target.closest('a[download]'):null;if(!n)return;
+ var href=n.href||n.getAttribute('href')||'';if(href.indexOf('blob:')!==0)return;
+ var name=n.getAttribute('download')||'download';
+ if(native){e.preventDefault();e.stopPropagation();saveNative(name,href)}
+ else toast('Saved '+name,'ok');
+},true);
+})();
+</script>
+
+
+<script src="bs_cal_data.js"></script>
+
+<style>
+.bsdp-btn{margin-left:5px;padding:3px 7px;font-size:13px;line-height:1.2;border-radius:7px;border:1px solid var(--line,#bbb);background:transparent;color:inherit;cursor:pointer;vertical-align:middle}
+.bsdp-pop{position:fixed;z-index:2147483000;width:238px;padding:10px;border-radius:12px;background:var(--card,#fff);color:var(--tx,#1c1c1e);border:1px solid var(--line,#ccc);box-shadow:0 10px 34px rgba(0,0,0,.28);font-size:13px}
+.bsdp-pop .h{font-weight:700;margin-bottom:7px}
+.bsdp-pop .r{display:flex;gap:5px}
+.bsdp-pop select{flex:1;min-width:0;padding:6px 4px;font-size:13px;border-radius:8px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit}
+.bsdp-pop .ad{margin:8px 2px 0;font-size:12px;opacity:.8;min-height:15px}
+.bsdp-pop .b{display:flex;gap:6px;margin-top:9px}
+.bsdp-pop button{flex:1;padding:7px 4px;font-size:12px;border:0;border-radius:8px;background:var(--acc,#2563eb);color:#fff;cursor:pointer}
+.bsdp-pop button.g{background:transparent;color:inherit;border:1px solid var(--line,#ccc)}
+</style>
+<script>
+(function(){
+if(typeof window.bsCal2ad!=='function'||typeof window.ad2bsCal!=='function')return;
+var BSM=['Baisakh','Jestha','Ashadh','Shrawan','Bhadra','Ashwin','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'];
+var pop=null;
+function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function isoOf(y,m,d){var t=window.bsCal2ad(y,m,d);return t==null?'':new Date(t).toISOString().slice(0,10)}
+function bsOfAd(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'').trim());if(!m)return null;return window.ad2bsCal(Date.UTC(+m[1],+m[2]-1,+m[3]))}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function fire(inp){inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}
+function close(){if(pop){pop.remove();pop=null}}
+function docClick(e){if(pop&&!pop.contains(e.target))close()}
+function attach(inp){
+ if(!inp||inp.dataset.bsdp||inp.type!=='date'||inp.disabled||inp.readOnly)return;
+ if(inp.hidden||inp.classList.contains('hide'))return;
+ var p=inp.parentElement;if(p&&p.querySelector('.bs-btn'))return;
+ var b=E('button','bsdp-btn','\u{1F4C5}');b.type='button';b.title='Pick BS date (\u092c\u093f.\u0938\u0902.)';
+ b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();if(pop&&pop._i===inp)close();else open(inp,b)};
+ inp.dataset.bsdp='1';inp.after(b)
+}
+function open(inp,btn){
+ close();
+ var w=E('div','bsdp-pop');w._i=inp;
+ w.appendChild(E('div','h','\u0935\u093f.\u0938\u0902. \u092e\u093f\u0924\u093f — BS date'));
+ var r=E('div','r'),sy=E('select'),sm=E('select'),sd=E('select');
+ for(var y=2000;y<=2199;y++){var o=E('option','',y);o.value=y;sy.appendChild(o)}
+ BSM.forEach(function(n,i){var o=E('option','',n);o.value=i+1;sm.appendChild(o)});
+ r.appendChild(sy);r.appendChild(sm);r.appendChild(sd);w.appendChild(r);
+ var ad=E('div','ad');w.appendChild(ad);
+ var br=E('div','b'),set=E('button','','Set'),clr=E('button','g','','Clear'),xx=E('button','g','','\u2715');
+ set.type=clr.type=xx.type='button';br.appendChild(set);br.appendChild(clr);br.appendChild(xx);w.appendChild(br);
+ document.body.appendChild(w);pop=w;
+ function lens(){return (window.bsCalLens&&window.bsCalLens(+sy.value))||[]}
+ function fillD(){var L=lens(),dm=L[+sm.value-1]||30,keep=+sd.value||1;sd.innerHTML='';for(var d=1;d<=dm;d++){var o=E('option','',d);o.value=d;sd.appendChild(o)}sd.value=Math.min(keep,dm);upd()}
+ function upd(){var iso=isoOf(+sy.value,+sm.value,+sd.value);ad.textContent=iso?('AD \u2192 '+iso):'—'}
+ sy.onchange=fillD;sm.onchange=fillD;sd.onchange=upd;
+ var b0=bsOfAd(inp.value)||bsOfAd(todayISO());
+ if(b0){sy.value=b0.y;sm.value=b0.m;fillD();sd.value=Math.min(b0.d,sd.options.length);upd()}
+ set.onclick=function(){var iso=isoOf(+sy.value,+sm.value,+sd.value);if(!iso){ad.textContent='Invalid date';return}inp.value=iso;fire(inp);close()};
+ clr.onclick=function(){inp.value='';fire(inp);close()};
+ xx.onclick=close;
+ var rc=btn.getBoundingClientRect(),x=rc.left,y2=rc.bottom+6;
+ x=Math.min(Math.max(6,x),Math.max(6,innerWidth-w.offsetWidth-6));
+ if(y2+w.offsetHeight>innerHeight-6)y2=Math.max(6,rc.top-w.offsetHeight-6);
+ w.style.left=x+'px';w.style.top=y2+'px';
+ setTimeout(function(){document.addEventListener('mousedown',docClick,true)},0)
+}
+function scan(root){(root||document).querySelectorAll('input[type=date]').forEach(attach)}
+scan(document);
+var pend=null;
+if(window.MutationObserver)new MutationObserver(function(){clearTimeout(pend);pend=setTimeout(function(){scan(document.body)},200)}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+})();
+</script>
+
+</body>
+</html>

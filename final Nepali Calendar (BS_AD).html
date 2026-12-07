@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nepali Calendar (BS 2000–2090)</title>
+<title>Nepali Calendar (BS 2000–2199)</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f4e8c">
 <style>
@@ -91,20 +91,29 @@ html.bar #barwrap{display:flex}
  <div class="note">Defaults cover fixed-date holidays only. Moon-based festivals (Dashain, Tihar, Holi, Buddha Jayanti, Teej…) change every year: tap 🔄 Sync to download them (shown with 🔄), or add them yourself from the government notice. Holidays you add or edit are never overwritten by a sync. If you pick an English date, it is used instead of the BS month/day.</div>
 </div>
 <div class="card" id="syc"><h2>🔄 Online sync · Holidays &amp; Panchanga (तिथि)</h2>
- <div class="row"><span>BS</span><input id="sn_from" type="number" min="2000" max="2090" style="width:80px"><span>to</span><input id="sn_to" type="number" min="2000" max="2090" style="width:80px">
+ <div class="row"><span>BS</span><input id="sn_from" type="number" min="2000" max="2199" style="width:80px"><span>to</span><input id="sn_to" type="number" min="2000" max="2199" style="width:80px">
   <button id="sn_go" class="p">Sync now</button><button id="sn_clr" class="x">Clear synced data</button></div>
  <label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sn_auto"> Auto-sync current + next year when the app opens (at most once a week, online only)</label>
  <div class="sbar" id="sn_bar" hidden><div id="sn_fill"></div></div>
  <div class="note" id="sn_stat"></div><div class="slog" id="sn_log"></div>
  <div class="note">Tithi, festivals and holiday flags are saved in this browser’s IndexedDB, so the calendar works offline afterwards. Source: S4NKALP/nepali-calendar-api on GitHub (a daily-updated copy of nepalicalendar.rat32.com). It is not an official Government of Nepal publication: always confirm public holidays against the Nepal Gazette / Ministry of Home Affairs notice before using them for payroll, filings or deadlines. Local-only festivals are included as festival text.</div></div>
-<div class="card"><h2>Date converter</h2>
- <div class="row"><input id="cv" type="date"><span id="co" class="grow"></span></div></div>
+<div class="card"><h2>Date converter · मिति रूपान्तरण</h2>
+ <div class="row"><span class="note" style="min-width:52px">AD → BS</span><input id="cv" type="date" class="grow"><span id="co" class="grow"></span></div>
+ <div class="row"><span class="note" style="min-width:52px">BS → AD</span><select id="bx_y" class="grow"></select><select id="bx_m"></select><select id="bx_d"></select></div>
+ <div id="bx_o" style="margin-top:2px"></div>
+ <div class="note">Pick a date on either side — the other side updates. BS covers 2000–2199.</div></div>
+<div class="card"><h2>Age calculator · उमेर</h2>
+ <div class="row"><span class="note" style="min-width:52px">Born · AD</span><input id="ag_ad" type="date" class="grow" title="Leave empty to use the BS date below"></div>
+ <div class="row"><span class="note" style="min-width:52px">Born · BS</span><select id="ag_by" class="grow"></select><select id="ag_bm"></select><select id="ag_bd"></select></div>
+ <div class="row"><span class="note" style="min-width:52px">As of · AD</span><input id="ag_on" type="date" class="grow"><span class="note">blank = today</span></div>
+ <div class="note">The AD birth date is used when both are filled. Age is shown in BS and AD.</div>
+ <div id="ag_out"></div></div>
 <div class="card"><h2>Backup · Import / Export</h2>
  <div class="row"><button id="xj">Export JSON</button><button id="xx">Export Excel</button></div>
  <div class="row"><label class="fl">Import JSON<input id="ij" type="file" accept=".json,application/json" hidden></label><label class="fl">Import Excel<input id="ix" type="file" accept=".xlsx,.xls" hidden></label><button id="xd" class="x">Delete all data</button></div>
  <div class="note">Imports are merged with existing data (duplicates skipped). In Excel files keep BS dates as text like 2083-02-15, and keep the sheet and column names from an export.</div></div>
 
-<div class="note">Built-in data: BS 2000–2090 (AD 1943–2034). BS 2000 Baisakh 1 = 14 April 1943. Saturday and Sunday are marked as weekend holidays. Tap any date to add income, expense, reminder tasks/events (with tags and "N days before" alerts), notes, birthdays/anniversaries (repeat yearly) or shopping items (coloured dots show what a date holds). Tap 🔄 Sync to download public holidays, festivals and daily tithi (panchanga) for whole BS years — they are stored in this browser’s IndexedDB and work offline afterwards. Your own data is stored in IndexedDB too; use Export to back up. Please verify against the official Nepal government calendar. Developed by Santosh Phuyal.</div>
+<div class="note">Built-in data: BS 2000–2199 (AD 1943–2143). BS 2000 Baisakh 1 = 14 April 1943. Saturday and Sunday are marked as weekend holidays. Tap any date to add income, expense, reminder tasks/events (with tags and "N days before" alerts), notes, birthdays/anniversaries (repeat yearly) or shopping items (coloured dots show what a date holds). Tap 🔄 Sync to download public holidays, festivals and daily tithi (panchanga) for whole BS years — they are stored in this browser’s IndexedDB and work offline afterwards. Your own data is stored in IndexedDB too; use Export to back up. Please verify against the official Nepal government calendar. Developed by Santosh Phuyal.</div>
 <div id="sp" hidden>
  <div class="card"><h2>Settings · Month lengths</h2>
   <div class="row"><button id="sb">‹ Back</button><select id="sy" class="grow"></select></div>
@@ -117,9 +126,10 @@ html.bar #barwrap{display:flex}
 </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="bs_cal_data.js"></script>
 <script>
 const S="243432221213 334333212122 334432212122 343432221123 243432221213 334333212122 334432212122 343432221123 333433122113 334333212122 334432212122 343432221123 333433122122 334333212122 334432212122 343432221123 333433122122 334333212122 343432212122 343432221213 333433212122 334333212122 343432221122 343432221213 333433212122 334333212122 343432221123 243432221213 334333212122 334342212122 343432221123 243432221213 334333212122 334432212122 343432221123 243433122113 334333212122 334432212122 343432221123 333433122122 334333212122 334432212122 343432221123 333433122122 334333212122 343432212122 343432221123 333433212122 334333212122 343432221122 343432221213 333433212122 334333212122 343432221122 343432221213 334333212122 334342212122 343432221123 243432221213 334333212122 334432212122 343432221123 243433121213 334333212122 334432212122 343432221123 333433122113 334333212122 334432212122 343432221123 333433122122 334333212122 343432212122 343432221123 333433212122 334333212122 343432221122 343432221213 333433212122 334333212122 343432221122 334432221222 243432221222 334332221222 334332221222 343423221222 243432221222 334333221222 234423221222 243432221222 243432221222".split(" ");
-const Y0=2000,Y1=Y0+S.length-1,BASE=Date.UTC(1943,3,14),DAY=864e5;
+const Y0=2000,Y1=2199,BASE=Date.UTC(1943,3,14),DAY=864e5;
 const MN=[["Baisakh","बैशाख"],["Jestha","जेठ"],["Ashadh","असार"],["Shrawan","श्रावण"],["Bhadra","भाद्र"],["Ashwin","आश्विन"],["Kartik","कार्तिक"],["Mangsir","मंसिर"],["Poush","पौष"],["Magh","माघ"],["Falgun","फाल्गुन"],["Chaitra","चैत्र"]];
 const WD=[["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],["आइत","सोम","मंगल","बुध","बिहि","शुक्र","शनि"]];
 const AM=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -130,7 +140,7 @@ const sv=(k,v)=>{if(KVK.has(k)){if(DB)kvPut(k,v);else try{localStorage.setItem(k
 let OV=ld("npc_len",{}),H=ld("npc_hol",{}),np=ld("npc_np",false),dg=ld("npc_dg",false),IT=[],DB=null,SL=ld("npc_srclen",{}),SYNC=ld("npc_sync",{}),AUTO=ld("npc_auto",false),PM={};
 /* BS 2081-2083 corrected: the compact table below was wrong for them (verified day-by-day against AD dates and weekdays) */
 const PRE={2081:[31,32,31,32,31,30,30,30,29,30,29,31],2082:[31,31,32,31,31,31,30,29,30,29,30,30],2083:[31,31,32,31,31,31,30,29,30,29,30,30]};
-const def=y=>PRE[y]||[...S[y-Y0]].map(c=>+c+28);
+const def=y=>(window.bsCalLens?bsCalLens(y):null)||PRE[y]||(y-Y0<S.length?[...S[y-Y0]].map(c=>+c+28):[31,31,32,31,32,30,30,30,29,30,29,30]);
 const lens=y=>OV[y]||SL[y]||def(y);  /* manual override > synced > built-in */
 const sum=a=>a.reduce((x,y)=>x+y,0);
 function ys(y){let t=BASE;for(let i=Y0;i<y;i++)t+=sum(lens(i))*DAY;return t}
@@ -398,11 +408,48 @@ $("td").onclick=()=>{Y=today[0];M=today[1];SEL=today;render()};
 $("ms").onchange=e=>{M=+e.target.value;render()};$("ys").onchange=e=>{Y=+e.target.value;render()};
 $("lg").onclick=()=>{np=!np;sv("npc_np",np);fill();render()};
 $("nm").onclick=()=>{dg=!dg;sv("npc_dg",dg);fill();render()};
-$("cv").onchange=e=>{const p=e.target.value.split("-").map(Number),b=p[0]&&ad2bs(Date.UTC(p[0],p[1]-1,p[2]));
- $("co").textContent=b?b[2]+" "+MN[b[1]-1][0]+" "+b[0]+" BS":"Out of range"};
+/* ===== AD ↔ BS converter + age calculator ===== */
+const adDim=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+const bsDim=(y,m)=>(y>=Y0&&y<=Y1)?lens(y)[m-1]:NaN;
+const adIso=t=>{const d=new Date(t);return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate())};
+const bsStr2=(y,m,d)=>n(d)+" "+MN[m-1][L()]+" "+n(y)+" BS";
+function bsPick(ye,me,de,cb){let o="";for(let y=Y0;y<=Y1;y++)o+=`<option value="${y}">${n(y)}</option>`;ye.innerHTML=o;
+ me.innerHTML=MN.map((x,i)=>`<option value="${i+1}">${x[L()]}</option>`).join("");
+ const fd=()=>{const Ls=lens(+ye.value);let t="";for(let d=1;d<=Ls[+me.value-1];d++)t+=`<option value="${d}">${n(d)}</option>`;de.innerHTML=t};
+ ye.onchange=()=>{fd();cb&&cb()};me.onchange=()=>{fd();cb&&cb()};de.onchange=()=>cb&&cb();fd();
+ return{get:()=>[+ye.value,+me.value,+de.value],set:(y,m,d)=>{ye.value=y;me.value=m;fd();de.value=d;cb&&cb()}}}
+let BX=null,AG=null;
+function cvAd(){const p=$("cv").value.split("-").map(Number),b=p[0]&&ad2bs(Date.UTC(p[0],p[1]-1,p[2]));
+ if(!b){$("co").textContent=$("cv").value?"Out of range":"";return}
+ $("co").textContent=bsStr2(b[0],b[1],b[2])+" · "+WD[0][new Date(bs2ad(b[0],b[1],b[2])).getUTCDay()];
+ if(BX)BX.set(b[0],b[1],b[2])}
+function cvBs(){const b=BX.get(),Ls=lens(b[0]);if(b[2]>Ls[b[1]-1]){$("bx_o").textContent="Invalid day for this month";return}
+ const t=bs2ad(b[0],b[1],b[2]),u=new Date(t);$("bx_o").textContent=u.getUTCDate()+" "+AM[u.getUTCMonth()]+" "+u.getUTCFullYear()+" AD · "+WD[0][u.getUTCDay()];
+ $("cv").value=adIso(t);$("co").textContent=bsStr2(b[0],b[1],b[2])+" · "+WD[0][u.getUTCDay()]}
+function ageYMD(b,a,dim){let y=a[0]-b[0],m=a[1]-b[1],d=a[2]-b[2];
+ if(d<0){const pm=a[1]===1?12:a[1]-1,py=a[1]===1?a[0]-1:a[0];m--;d+=dim(py,pm)}
+ if(m<0){y--;m+=12}return[y,m,d]}
+function agUpd(){const on=$("ag_on").value,p=on?on.split("-").map(Number):null,t=p?null:new Date();
+ const aAd=p?[p[0],p[1],p[2]]:[t.getFullYear(),t.getMonth()+1,t.getDate()],aBs=ad2bs(Date.UTC(aAd[0],aAd[1]-1,aAd[2]));
+ let bAd=null,bBs=null,adIn=$("ag_ad").value;
+ if(adIn){const q=adIn.split("-").map(Number);bAd=[q[0],q[1],q[2]];const bb=ad2bs(Date.UTC(q[0],q[1]-1,q[2]));if(bb)bBs=[bb[0],bb[1],bb[2]]}
+ else if(AG){const g=AG.get(),Ls=lens(g[0]);if(g[2]<=Ls[g[1]-1]){bBs=g;const u=new Date(bs2ad(g[0],g[1],g[2]));bAd=[u.getUTCFullYear(),u.getUTCMonth()+1,u.getUTCDate()]}}
+ if(!aBs||!bAd||!bBs){$("ag_out").innerHTML="";return}
+ if(Date.UTC(bAd[0],bAd[1]-1,bAd[2])>Date.UTC(aAd[0],aAd[1]-1,aAd[2])){$("ag_out").innerHTML='<div class="note" style="color:var(--rd)">Birth date is after the "as of" date.</div>';return}
+ const rAd=ageYMD(bAd,aAd,adDim),rBs=ageYMD(bBs,[aBs[0],aBs[1],aBs[2]],bsDim);
+ if(rAd[0]<0||rBs[0]<0||!isFinite(rBs[2])){$("ag_out").innerHTML='<div class="note" style="color:var(--rd)">Date is outside the supported BS range (2000–2199).</div>';return}
+ const days=Math.round((Date.UTC(aAd[0],aAd[1]-1,aAd[2])-Date.UTC(bAd[0],bAd[1]-1,bAd[2]))/DAY);
+ let nb="";const ny=(bBs[1]*100+bBs[2]>aBs[1]*100+aBs[2])?aBs[0]:aBs[0]+1;
+ if(ny<=Y1){const Ls=lens(ny),nd=Math.min(bBs[2],Ls[bBs[1]-1]),u=new Date(bs2ad(ny,bBs[1],nd));
+  nb=`Next birthday: <b>${bsStr2(ny,bBs[1],nd)}</b> (${u.getUTCDate()} ${AM[u.getUTCMonth()]} ${u.getUTCFullYear()} AD)`}
+ else nb="Next birthday is beyond the supported range";
+ $("ag_out").innerHTML=`<div class="sum" style="margin-top:8px">${n(rBs[0])} ${np?"वर्ष":"yrs"} ${n(rBs[1])} ${np?"महिना":"mths"} ${n(rBs[2])} ${np?"दिन":"days"}<br><span class="note">${rAd[0]} yrs ${rAd[1]} mths ${rAd[2]} days (AD)</span></div><div class="note" style="margin-top:4px">${nb} · ${n(days.toLocaleString("en-IN"))} days old</div>`}
+function convInit(){BX=bsPick($("bx_y"),$("bx_m"),$("bx_d"),cvBs);BX.set(today[0],today[1],today[2]);
+ AG=bsPick($("ag_by"),$("ag_bm"),$("ag_bd"),agUpd);AG.set(today[0],today[1],today[2]);agUpd()}
+$("cv").onchange=cvAd;$("ag_ad").onchange=agUpd;$("ag_on").onchange=agUpd;
 function fill(){const m=MN.map((x,i)=>`<option value="${i+1}">${x[L()]}</option>`).join("");$("ms").innerHTML=m;$("hm").innerHTML=m;
  let o="";for(let y=Y0;y<=Y1;y++)o+=`<option value="${y}">${n(y)}</option>`;$("ys").innerHTML=o}
-init().then(()=>{today=calcToday();Y=today[0];M=today[1];SEL=today;fill();render();tick();syncStatus();autoSync()});
+init().then(()=>{today=calcToday();Y=today[0];M=today[1];SEL=today;fill();render();tick();syncStatus();autoSync();convInit()});
 </script><script>
 /* Download bridge: works inside Android WebView (Capacitor) and toasts everywhere */
 (function(){

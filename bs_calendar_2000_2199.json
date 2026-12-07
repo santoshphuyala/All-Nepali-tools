@@ -1,0 +1,5466 @@
+{
+  "meta": {
+    "title": "Bikram Sambat calendar month-length dataset, 2000-2199 BS",
+    "anchor_bs": "2000-01-01",
+    "anchor_ad": "1943-04-14",
+    "anchor_weekday": "Wednesday",
+    "month_names_en": [
+      "Baishakh",
+      "Jestha",
+      "Ashadh",
+      "Shrawan",
+      "Bhadra",
+      "Ashwin",
+      "Kartik",
+      "Mangsir",
+      "Poush",
+      "Magh",
+      "Falgun",
+      "Chaitra"
+    ],
+    "month_names_ne": [
+      "बैशाख",
+      "जेठ",
+      "असार",
+      "साउन",
+      "भदौ",
+      "असोज",
+      "कार्तिक",
+      "मंसिर",
+      "पुष",
+      "माघ",
+      "फाल्गुन",
+      "चैत"
+    ],
+    "weekday_names_en": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "weekday_names_ne": [
+      "आइतबार",
+      "सोमबार",
+      "मंगलबार",
+      "बुधबार",
+      "बिहीबार",
+      "शुक्रबार",
+      "शनिबार"
+    ],
+    "year_range": [
+      2000,
+      2199
+    ],
+    "tiers": {
+      "attested": "2000-2083 BS - Nepal Panchanga Nirnayak Samiti has published these years; multiple independent sources agree.",
+      "corroborated_projection": "2084 BS - two independent projections agree (Hamro Patro + nepali-datetime, per django-bikram-sambat); official ratification expected ~Magh 2083 (Jan-Feb 2027). Re-verify on publication.",
+      "projection": "2085-2099 BS - not yet determined by the Samiti; 4+ independent projections agree. Agreement between projections is not attestation.",
+      "extrapolation": "2100-2199 BS - no official or corroborated source exists; single-source extrapolation from the bikram-sambat table, chains onto the canonical 2099 (1 Baishakh 2100 = 2043-04-14 AD). The independent npdatetime astronomical computation disagrees in most years. Treat dates here as indicative only."
+    },
+    "sources": {
+      "subeshb1_Nepali-Date": "https://github.com/subeshb1/Nepali-Date (MIT), dateConfigMap 2000-2090",
+      "remotemerge_nepali-date-converter": "https://github.com/remotemerge/nepali-date-converter (MIT), years[] 1975-2099",
+      "nepali-date-pro-max": "https://github.com/l3lackcurtains/nepali-date-pro-max (MIT), Y[] 1975-2099",
+      "nepalicalendar-py": "https://github.com/nepalicalendar/nepalicalendar-py (MIT), NEPALI_MONTH_DAY_DATA 2000-2090",
+      "django-bikram-sambat": "https://github.com/anishbhimgc/django-bikram-sambat (MIT), VERIFIED_BS_MONTH_DAYS 1975-2084",
+      "nepali-datetime": "https://pypi.org/project/nepali-datetime/ (Apache-2.0), calendar_bs.csv 1975-2100",
+      "bikram-sambat": "https://pypi.org/project/bikram-sambat/ (MIT), YEAR_MONTH_DAYS_BS 1901-2199 - primary source for the 2100-2199 extension",
+      "npdatetime-astro": "https://github.com/4mritGiri/npdatetime (MIT), astronomical computation - cross-check signal for 2100-2199 only",
+      "nepal-date-kit": "https://github.com/bijaybohora/nepal-date-kit (MIT), bs-month-lengths.json - corroborates the 2100 row"
+    },
+    "built_on": "2026-12-06",
+    "extension": {
+      "range": [
+        2100,
+        2199
+      ],
+      "tier": "extrapolation",
+      "primary_source": "bikram-sambat (PyPI, MIT) YEAR_MONTH_DAYS_BS 1901-2199",
+      "chains_on": "bikram-sambat's 2091-2099 rows match this dataset's consensus exactly, so 1 Baishakh 2100 = 2043-04-14 AD and the extension joins the canonical chain without a shift",
+      "cross_check_astro": {
+        "source": "npdatetime 0.2.11 astronomical computation (snapshot in data/raw/npdatetime_astro_2100_2199.json)",
+        "stats": {
+          "exact": 6,
+          "same_total": 55,
+          "differs_total": 39,
+          "no_cross_check": 0
+        },
+        "interpretation": "the two far-future methods disagree in most years (month distribution, and year totals in a minority); this is the honest state of any 2100+ BS projection"
+      },
+      "corroboration_2100": "nepal-date-kit (data/raw/nepal-date-kit_bs-month-lengths.json) matches the 2100 row exactly; nepali-datetime's 2100 row diverges (year total 365 vs 366)",
+      "caveat": "No official BS calendar exists beyond the years the Samiti ratifies. Dates in 2100-2199 are indicative extrapolations and WILL change as the Samiti publishes; convert at your own risk."
+    }
+  },
+  "years": {
+    "2000": {
+      "month_days": [
+        30,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1943-04-14",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2001": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1944-04-13",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2002": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1945-04-13",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2003": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "1946-04-13",
+      "first_baishakh_weekday": "Friday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2004": {
+      "month_days": [
+        30,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1947-04-14",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2005": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1948-04-13",
+      "first_baishakh_weekday": "Monday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2006": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1949-04-13",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2007": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "1950-04-13",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2008": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1951-04-14",
+      "first_baishakh_weekday": "Friday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2009": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1952-04-13",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2010": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1953-04-13",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2011": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "1954-04-13",
+      "first_baishakh_weekday": "Monday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2012": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1955-04-14",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2013": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1956-04-13",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2014": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1957-04-13",
+      "first_baishakh_weekday": "Friday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2015": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "1958-04-13",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2016": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1959-04-14",
+      "first_baishakh_weekday": "Monday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2017": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1960-04-13",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2018": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1961-04-13",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2019": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "1962-04-13",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2020": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1963-04-14",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2021": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1964-04-13",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2022": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1965-04-13",
+      "first_baishakh_weekday": "Monday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2023": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "1966-04-13",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2024": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1967-04-14",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2025": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1968-04-13",
+      "first_baishakh_weekday": "Friday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2026": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "1969-04-13",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2027": {
+      "month_days": [
+        30,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1970-04-14",
+      "first_baishakh_weekday": "Monday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2028": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1971-04-14",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2029": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        32,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1972-04-13",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2030": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "1973-04-13",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2031": {
+      "month_days": [
+        30,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1974-04-14",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2032": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1975-04-14",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2033": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1976-04-13",
+      "first_baishakh_weekday": "Monday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2034": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "1977-04-13",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2035": {
+      "month_days": [
+        30,
+        32,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1978-04-14",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2036": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1979-04-14",
+      "first_baishakh_weekday": "Friday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2037": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1980-04-13",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2038": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "1981-04-13",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2039": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1982-04-14",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2040": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1983-04-14",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2041": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1984-04-13",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2042": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "1985-04-13",
+      "first_baishakh_weekday": "Friday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2043": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1986-04-14",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2044": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1987-04-14",
+      "first_baishakh_weekday": "Monday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2045": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1988-04-13",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2046": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "1989-04-13",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2047": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1990-04-14",
+      "first_baishakh_weekday": "Friday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2048": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1991-04-14",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2049": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1992-04-13",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2050": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "1993-04-13",
+      "first_baishakh_weekday": "Monday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2051": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1994-04-14",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2052": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1995-04-14",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2053": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1996-04-13",
+      "first_baishakh_weekday": "Friday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2054": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "1997-04-13",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2055": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1998-04-14",
+      "first_baishakh_weekday": "Monday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2056": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        32,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "1999-04-14",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2057": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2000-04-13",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2058": {
+      "month_days": [
+        30,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2001-04-14",
+      "first_baishakh_weekday": "Friday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2059": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2002-04-14",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2060": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2003-04-14",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2061": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2004-04-13",
+      "first_baishakh_weekday": "Monday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2062": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2005-04-14",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": false
+    },
+    "2063": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2006-04-14",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2064": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2007-04-14",
+      "first_baishakh_weekday": "Friday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2065": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2008-04-13",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2066": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2009-04-14",
+      "first_baishakh_weekday": "Monday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2067": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2010-04-14",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2068": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2011-04-14",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2069": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2012-04-13",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2070": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2013-04-14",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2071": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2014-04-14",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2072": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2015-04-14",
+      "first_baishakh_weekday": "Monday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2073": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2016-04-13",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2074": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2017-04-14",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2075": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2018-04-14",
+      "first_baishakh_weekday": "Friday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2076": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2019-04-14",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2077": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2020-04-13",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2078": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2021-04-14",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2079": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2022-04-14",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2080": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2023-04-14",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": true
+    },
+    "2081": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2024-04-13",
+      "first_baishakh_weekday": "Friday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": false
+    },
+    "2082": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2025-04-14",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": false
+    },
+    "2083": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2026-04-14",
+      "first_baishakh_weekday": "Monday",
+      "tier": "attested",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": false
+    },
+    "2084": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2027-04-14",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "corroborated_projection",
+      "sources": [
+        "django-bikram-sambat",
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": false
+    },
+    "2085": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        30,
+        31,
+        30,
+        30,
+        29,
+        30,
+        30,
+        30
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2028-04-13",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "projection",
+      "sources": [
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": false
+    },
+    "2086": {
+      "month_days": [
+        30,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2029-04-14",
+      "first_baishakh_weekday": "Friday",
+      "tier": "projection",
+      "sources": [
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": false
+    },
+    "2087": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        30,
+        29,
+        30,
+        30,
+        30
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2030-04-14",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "projection",
+      "sources": [
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": false
+    },
+    "2088": {
+      "month_days": [
+        30,
+        31,
+        32,
+        32,
+        30,
+        31,
+        30,
+        30,
+        29,
+        30,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2031-04-15",
+      "first_baishakh_weekday": "Monday",
+      "tier": "projection",
+      "sources": [
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": false
+    },
+    "2089": {
+      "month_days": [
+        30,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2032-04-14",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "projection",
+      "sources": [
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": false
+    },
+    "2090": {
+      "month_days": [
+        30,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2033-04-14",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "projection",
+      "sources": [
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "nepalicalendar-py",
+        "remotemerge_nepali-date-converter",
+        "subeshb1_Nepali-Date"
+      ],
+      "unanimous": false
+    },
+    "2091": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2034-04-14",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "projection",
+      "sources": [
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "remotemerge_nepali-date-converter"
+      ],
+      "unanimous": false
+    },
+    "2092": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2035-04-14",
+      "first_baishakh_weekday": "Friday",
+      "tier": "projection",
+      "sources": [
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "remotemerge_nepali-date-converter"
+      ],
+      "unanimous": false
+    },
+    "2093": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2036-04-14",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "projection",
+      "sources": [
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "remotemerge_nepali-date-converter"
+      ],
+      "unanimous": false
+    },
+    "2094": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2037-04-14",
+      "first_baishakh_weekday": "Monday",
+      "tier": "projection",
+      "sources": [
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "remotemerge_nepali-date-converter"
+      ],
+      "unanimous": false
+    },
+    "2095": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2038-04-14",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "projection",
+      "sources": [
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "remotemerge_nepali-date-converter"
+      ],
+      "unanimous": false
+    },
+    "2096": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2039-04-14",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "projection",
+      "sources": [
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "remotemerge_nepali-date-converter"
+      ],
+      "unanimous": false
+    },
+    "2097": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2040-04-14",
+      "first_baishakh_weekday": "Friday",
+      "tier": "projection",
+      "sources": [
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "remotemerge_nepali-date-converter"
+      ],
+      "unanimous": false
+    },
+    "2098": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2041-04-14",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "projection",
+      "sources": [
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "remotemerge_nepali-date-converter"
+      ],
+      "unanimous": false
+    },
+    "2099": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2042-04-14",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "projection",
+      "sources": [
+        "nepali-date-pro-max",
+        "nepali-datetime",
+        "remotemerge_nepali-date-converter"
+      ],
+      "unanimous": false
+    },
+    "2100": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2043-04-14",
+      "first_baishakh_weekday": "Monday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2101": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2044-04-14",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2102": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2045-04-14",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2103": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2046-04-14",
+      "first_baishakh_weekday": "Friday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2104": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2047-04-14",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2105": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2048-04-14",
+      "first_baishakh_weekday": "Monday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2106": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2049-04-14",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2107": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2050-04-14",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2108": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2051-04-14",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2109": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2052-04-14",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2110": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2053-04-14",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2111": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2054-04-14",
+      "first_baishakh_weekday": "Monday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2112": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2055-04-14",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2113": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2056-04-14",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2114": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        32,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2057-04-14",
+      "first_baishakh_weekday": "Friday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2115": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2058-04-14",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2116": {
+      "month_days": [
+        30,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2059-04-15",
+      "first_baishakh_weekday": "Monday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2117": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2060-04-14",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2118": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2061-04-14",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2119": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2062-04-14",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2120": {
+      "month_days": [
+        30,
+        32,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2063-04-15",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2121": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2064-04-14",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2122": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2065-04-14",
+      "first_baishakh_weekday": "Monday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2123": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2066-04-14",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2124": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2067-04-15",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2125": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2068-04-14",
+      "first_baishakh_weekday": "Friday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2126": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2069-04-14",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2127": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2070-04-14",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2128": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2071-04-15",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2129": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2072-04-14",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2130": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2073-04-14",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2131": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2074-04-14",
+      "first_baishakh_weekday": "Friday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2132": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2075-04-15",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2133": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2076-04-14",
+      "first_baishakh_weekday": "Monday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2134": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2077-04-14",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2135": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2078-04-14",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2136": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2079-04-15",
+      "first_baishakh_weekday": "Friday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2137": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2080-04-14",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2138": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2081-04-14",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2139": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2082-04-14",
+      "first_baishakh_weekday": "Monday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2140": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2083-04-15",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2141": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        32,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2084-04-14",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2142": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2085-04-14",
+      "first_baishakh_weekday": "Friday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2143": {
+      "month_days": [
+        30,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2086-04-15",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2144": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2087-04-15",
+      "first_baishakh_weekday": "Monday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2145": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2088-04-14",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2146": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2089-04-14",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2147": {
+      "month_days": [
+        30,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2090-04-15",
+      "first_baishakh_weekday": "Friday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "exact"
+    },
+    "2148": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2091-04-15",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2149": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2092-04-14",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2150": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2093-04-14",
+      "first_baishakh_weekday": "Monday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2151": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2094-04-15",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2152": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2095-04-15",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2153": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2096-04-14",
+      "first_baishakh_weekday": "Friday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2154": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2097-04-14",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2155": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2098-04-15",
+      "first_baishakh_weekday": "Monday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2156": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2099-04-15",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2157": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2100-04-15",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2158": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2101-04-15",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2159": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2102-04-16",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2160": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2103-04-16",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "exact"
+    },
+    "2161": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2104-04-15",
+      "first_baishakh_weekday": "Monday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2162": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2105-04-15",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2163": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2106-04-16",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2164": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2107-04-16",
+      "first_baishakh_weekday": "Friday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "exact"
+    },
+    "2165": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2108-04-15",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2166": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2109-04-15",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2167": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2110-04-16",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2168": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2111-04-16",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "exact"
+    },
+    "2169": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2112-04-15",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2170": {
+      "month_days": [
+        30,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2113-04-16",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2171": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2114-04-16",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2172": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        32,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2115-04-16",
+      "first_baishakh_weekday": "Monday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2173": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2116-04-15",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2174": {
+      "month_days": [
+        30,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2117-04-16",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2175": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2118-04-16",
+      "first_baishakh_weekday": "Friday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "exact"
+    },
+    "2176": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2119-04-16",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2177": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2120-04-15",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2178": {
+      "month_days": [
+        30,
+        32,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        29,
+        31
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2121-04-16",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2179": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2122-04-16",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "exact"
+    },
+    "2180": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2123-04-16",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2181": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2124-04-15",
+      "first_baishakh_weekday": "Friday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2182": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2125-04-16",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2183": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2126-04-16",
+      "first_baishakh_weekday": "Monday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2184": {
+      "month_days": [
+        31,
+        31,
+        32,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2127-04-16",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2185": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2128-04-15",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2186": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        29,
+        30,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2129-04-16",
+      "first_baishakh_weekday": "Friday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2187": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2130-04-16",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2188": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2131-04-16",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2189": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2132-04-15",
+      "first_baishakh_weekday": "Monday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2190": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2133-04-16",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2191": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2134-04-16",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2192": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2135-04-16",
+      "first_baishakh_weekday": "Friday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2193": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2136-04-15",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2194": {
+      "month_days": [
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2137-04-16",
+      "first_baishakh_weekday": "Monday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2195": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2138-04-16",
+      "first_baishakh_weekday": "Tuesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2196": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2139-04-16",
+      "first_baishakh_weekday": "Wednesday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2197": {
+      "month_days": [
+        31,
+        32,
+        31,
+        32,
+        31,
+        30,
+        30,
+        30,
+        29,
+        30,
+        29,
+        31
+      ],
+      "year_days": 366,
+      "first_baishakh_ad": "2140-04-15",
+      "first_baishakh_weekday": "Thursday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "differs_total"
+    },
+    "2198": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2141-04-16",
+      "first_baishakh_weekday": "Saturday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    },
+    "2199": {
+      "month_days": [
+        31,
+        31,
+        32,
+        31,
+        32,
+        30,
+        30,
+        29,
+        30,
+        29,
+        30,
+        30
+      ],
+      "year_days": 365,
+      "first_baishakh_ad": "2142-04-16",
+      "first_baishakh_weekday": "Sunday",
+      "tier": "extrapolation",
+      "sources": [
+        "bikram-sambat"
+      ],
+      "unanimous": false,
+      "cross_check_astro": "same_total"
+    }
+  }
+}

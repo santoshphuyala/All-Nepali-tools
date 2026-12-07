@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nepali Land Converter | नेपाली जग्गा नाप रूपान्तरण</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Devanagari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Clean Print Styles for Lalpurja / Valuation Summary Slip */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-slip-area, #printable-slip-area * {
+                visibility: visible;
+            }
+            #printable-slip-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #ffffff !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 16px !important;
+                margin: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#FAF9F6] text-slate-800 antialiased min-h-screen flex flex-col selection:bg-emerald-700/15 selection:text-emerald-900">
+
+    <!-- Toast Notification (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none no-print">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-sm font-medium">
+            <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span id="toast-text">Done</span>
+        </div>
+    </div>
+
+    <!-- Top Header & Navigation -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 text-[13px]"><a class="bk" href="index.html">← All tools</a></div>
+    <header class="bg-white border-b border-slate-200/90 sticky top-0 z-30 shadow-xs no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3.5">
+                <!-- App Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-800 to-slate-900 text-white flex items-center justify-center shadow-sm shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight" data-i18n="headerTitle">
+                            Nepali Land Converter
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-500 font-medium" data-i18n="headerSubtitle">
+                            नेपाली जग्गा नाप रूपान्तरण • Official Survey Standards
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Header Controls -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btn-lang-toggle"
+                        class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path>
+                        </svg>
+                        <span id="lang-toggle-text">नेपाली (०-९)</span>
+                    </button>
+
+                    <button type="button" id="btn-sample-preset"
+                        class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer" data-i18n="btnSample">
+                        Sample (1 Ropani)
+                    </button>
+
+                    <button type="button" id="btn-clear-all"
+                        class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors cursor-pointer" data-i18n="btnClearAll">
+                        Clear All
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Tab Switcher -->
+            <nav class="flex items-center gap-2 border-t border-slate-100 pt-2" aria-label="Main Tabs">
+                <button type="button" id="tab-simple"
+                    class="px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-emerald-700 text-emerald-900 bg-emerald-50/70 transition-all flex items-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                    <span data-i18n="tabSimple">Simple Converter</span>
+                </button>
+
+                <button type="button" id="tab-advanced"
+                    class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-all flex items-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                    </svg>
+                    <span data-i18n="tabAdvanced">Advanced Features</span>
+                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800">5 Tools</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- =================================================================== -->
+        <!-- TAB 1: SIMPLE CONVERTER                                             -->
+        <!-- =================================================================== -->
+        <div id="panel-simple" class="space-y-6">
+
+            <!-- Live Summary Banner -->
+            <section class="bg-slate-900 text-white rounded-2xl p-5 shadow-md border border-slate-800">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 flex-grow">
+                        <div class="bg-slate-800/75 rounded-xl p-3 border border-slate-700/70">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-300 block" data-i18n="lblRapdChain">Hill Chain (R-A-P-D)</span>
+                            <span id="summary-rapd" class="text-lg sm:text-xl font-extrabold text-white mt-0.5 block">0-0-0-0</span>
+                        </div>
+                        <div class="bg-slate-800/75 rounded-xl p-3 border border-slate-700/70">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-300 block" data-i18n="lblBkdChain">Terai Chain (B-K-D)</span>
+                            <span id="summary-bkd" class="text-lg sm:text-xl font-extrabold text-white mt-0.5 block">0-0-0</span>
+                        </div>
+                        <div class="bg-slate-800/75 rounded-xl p-3 border border-slate-700/70">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300 block" data-i18n="lblTotalSqFt">Total Sq. Feet</span>
+                            <span id="summary-sqft" class="text-lg sm:text-xl font-extrabold text-emerald-300 mt-0.5 block">0</span>
+                        </div>
+                        <div class="bg-slate-800/75 rounded-xl p-3 border border-slate-700/70">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300 block" data-i18n="lblTotalSqM">Total Sq. Meters</span>
+                            <span id="summary-sqm" class="text-lg sm:text-xl font-extrabold text-emerald-300 mt-0.5 block">0</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+                        <button type="button" id="btn-copy-results"
+                            class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                            </svg>
+                            <span data-i18n="btnCopyResults">Copy Results</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Converter Inputs + Valuation Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Left 7 Columns: Bidirectional Unit Input Cards -->
+                <div class="lg:col-span-7 space-y-5">
+
+                    <!-- 1. Hill System (पहाडी प्रणाली) -->
+                    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                        <div class="px-5 py-3.5 bg-rose-50/70 border-b border-rose-100 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>
+                                <h2 class="font-bold text-slate-900 text-base" data-i18n="hillTitle">Hill System (पहाडी प्रणाली)</h2>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                                1 Ropani = 5,476 Sq.Ft
+                            </span>
+                        </div>
+                        <div class="p-5">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                                <div>
+                                    <label for="inp-ropani" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblRopani">Ropani (रोपनी)</label>
+                                    <input type="number" id="inp-ropani" step="any" min="0" placeholder="0"
+                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 transition-all">
+                                </div>
+                                <div>
+                                    <label for="inp-aana" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblAana">Aana (आना)</label>
+                                    <input type="number" id="inp-aana" step="any" min="0" placeholder="0"
+                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 transition-all">
+                                </div>
+                                <div>
+                                    <label for="inp-paisa" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblPaisa">Paisa (पैसा)</label>
+                                    <input type="number" id="inp-paisa" step="any" min="0" placeholder="0"
+                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 transition-all">
+                                </div>
+                                <div>
+                                    <label for="inp-daam" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblDaam">Daam (दाम)</label>
+                                    <input type="number" id="inp-daam" step="any" min="0" placeholder="0"
+                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 transition-all">
+                                </div>
+                            </div>
+                            <p class="mt-3 text-xs text-slate-500">
+                                1 Ropani = 16 Aana • 1 Aana = 4 Paisa (342.25 sq.ft) • 1 Paisa = 4 Daam (85.5625 sq.ft)
+                            </p>
+                        </div>
+                    </section>
+
+                    <!-- 2. Terai System (तराई प्रणाली) -->
+                    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                        <div class="px-5 py-3.5 bg-sky-50/70 border-b border-sky-100 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-sky-700"></span>
+                                <h2 class="font-bold text-slate-900 text-base" data-i18n="teraiTitle">Terai System (तराई प्रणाली)</h2>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                                1 Bigha = 72,900 Sq.Ft
+                            </span>
+                        </div>
+                        <div class="p-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                                <div>
+                                    <label for="inp-bigha" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblBigha">Bigha (बिघा)</label>
+                                    <input type="number" id="inp-bigha" step="any" min="0" placeholder="0"
+                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 transition-all">
+                                </div>
+                                <div>
+                                    <label for="inp-kattha" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblKattha">Kattha (कट्ठा)</label>
+                                    <input type="number" id="inp-kattha" step="any" min="0" placeholder="0"
+                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 transition-all">
+                                </div>
+                                <div>
+                                    <label for="inp-dhur" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblDhur">Dhur (धुर)</label>
+                                    <input type="number" id="inp-dhur" step="any" min="0" placeholder="0"
+                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 transition-all">
+                                </div>
+                            </div>
+                            <p class="mt-3 text-xs text-slate-500">
+                                1 Bigha = 20 Kattha • 1 Kattha = 20 Dhur (3,645 sq.ft) • 1 Dhur = 182.25 sq.ft
+                            </p>
+                        </div>
+                    </section>
+
+                    <!-- 3. International Units (अन्तर्राष्ट्रिय एकाइ) -->
+                    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                        <div class="px-5 py-3.5 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-700"></span>
+                                <h2 class="font-bold text-slate-900 text-base" data-i18n="intlTitle">International Units (अन्तर्राष्ट्रिय एकाइ)</h2>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                                1 ft = 0.3048 m exact
+                            </span>
+                        </div>
+                        <div class="p-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                                <div>
+                                    <label for="inp-sqft" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblSqFt">Square Feet (वर्ग फिट)</label>
+                                    <div class="relative">
+                                        <input type="number" id="inp-sqft" step="any" min="0" placeholder="0"
+                                            class="w-full pl-3.5 pr-11 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 transition-all">
+                                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">ft²</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="inp-sqm" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblSqM">Square Meters (वर्ग मिटर)</label>
+                                    <div class="relative">
+                                        <input type="number" id="inp-sqm" step="any" min="0" placeholder="0"
+                                            class="w-full pl-3.5 pr-11 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 transition-all">
+                                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">m²</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="inp-sqyd" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblSqYd">Square Yards (वर्ग गज)</label>
+                                    <div class="relative">
+                                        <input type="number" id="inp-sqyd" step="any" min="0" placeholder="0"
+                                            class="w-full pl-3.5 pr-11 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 transition-all">
+                                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">yd²</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="mt-3 text-xs text-slate-500">
+                                1 Sq. Meter = 10.7639104167 Sq.Ft • 1 Sq. Yard = 9 Sq.Ft
+                            </p>
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- Right 5 Columns: Simple Land Valuation Card -->
+                <div class="lg:col-span-5 space-y-5">
+                    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                        <div class="px-5 py-4 bg-amber-50/80 border-b border-amber-100 flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-800 flex items-center justify-center font-extrabold text-sm">रू</span>
+                            <div>
+                                <h2 class="font-bold text-slate-900 text-base" data-i18n="valTitle">Simple Land Valuation</h2>
+                                <p class="text-xs text-slate-500" data-i18n="valSubtitle">जग्गाको अनुमानित मूल्य गणना (NPR)</p>
+                            </div>
+                        </div>
+
+                        <div class="p-5 space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label for="val-rate" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblRateNpr">Rate in NPR (दर रू.)</label>
+                                    <input type="number" id="val-rate" step="any" min="0" placeholder="e.g. 3500000"
+                                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-bold text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600 transition-all">
+                                </div>
+                                <div>
+                                    <label for="val-unit" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblRateUnit">Rate Unit (प्रति एकाइ)</label>
+                                    <select id="val-unit"
+                                        class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-semibold text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600 transition-all">
+                                        <option value="aana" selected>Per Aana (प्रति आना)</option>
+                                        <option value="ropani">Per Ropani (प्रति रोपनी)</option>
+                                        <option value="kattha">Per Kattha (प्रति कट्ठा)</option>
+                                        <option value="dhur">Per Dhur (प्रति धुर)</option>
+                                        <option value="bigha">Per Bigha (प्रति बिघा)</option>
+                                        <option value="sqft">Per Sq.Ft (प्रति वर्ग फिट)</option>
+                                        <option value="sqm">Per Sq.M (प्रति वर्ग मिटर)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Total Valuation Box -->
+                            <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-1.5">
+                                <div class="flex items-center justify-between text-xs text-slate-400">
+                                    <span data-i18n="lblTotalVal">Total Land Valuation:</span>
+                                    <span id="val-qty-label" class="font-semibold text-amber-300">0 Aana</span>
+                                </div>
+                                <div id="val-total-display" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight break-all">
+                                    रू 0
+                                </div>
+                                <div id="val-lakh-crore-text" class="text-xs text-emerald-300 font-medium">
+                                    Zero Rupees
+                                </div>
+                            </div>
+
+                            <!-- Decimal Equivalents Quick Card -->
+                            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 grid grid-cols-2 gap-3 text-xs">
+                                <div>
+                                    <span class="text-slate-500 block">Decimal Ropani / Aana:</span>
+                                    <span id="dec-hill-text" class="font-bold text-slate-800">0 Ropani (0 Aana)</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 block">Decimal Bigha / Kattha:</span>
+                                    <span id="dec-terai-text" class="font-bold text-slate-800">0 Bigha (0 Kattha)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Standard Reference Table -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h2 class="font-bold text-slate-900 text-base" data-i18n="refTableTitle">Standard Nepali Land Conversion Reference Table</h2>
+                        <p class="text-xs text-slate-500">नेपाल नापी विभागको आधिकारिक मानक (Department of Survey, Nepal)</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 font-bold text-slate-600 uppercase text-[11px] tracking-wider">
+                                <th class="py-3 px-4 sm:px-5">Unit (एकाइ)</th>
+                                <th class="py-3 px-4">System</th>
+                                <th class="py-3 px-4">Sub-Division</th>
+                                <th class="py-3 px-4 text-right">Sq. Feet (ft²)</th>
+                                <th class="py-3 px-4 text-right">Sq. Meters (m²)</th>
+                                <th class="py-3 px-4 sm:px-5 text-right">Sq. Yards (yd²)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="py-2.5 px-4 sm:px-5 font-bold text-slate-900">1 Ropani (१ रोपनी)</td>
+                                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-700">Hill</span></td>
+                                <td class="py-2.5 px-4">16 Aana = 64 Paisa = 256 Daam</td>
+                                <td class="py-2.5 px-4 text-right font-semibold">5,476.00</td>
+                                <td class="py-2.5 px-4 text-right font-semibold">508.7370</td>
+                                <td class="py-2.5 px-4 sm:px-5 text-right font-semibold">608.4444</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="py-2.5 px-4 sm:px-5 font-bold text-slate-900">1 Aana (१ आना)</td>
+                                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-700">Hill</span></td>
+                                <td class="py-2.5 px-4">4 Paisa = 16 Daam</td>
+                                <td class="py-2.5 px-4 text-right font-semibold">342.25</td>
+                                <td class="py-2.5 px-4 text-right font-semibold">31.7961</td>
+                                <td class="py-2.5 px-4 sm:px-5 text-right font-semibold">38.0278</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="py-2.5 px-4 sm:px-5 font-bold text-slate-900">1 Paisa (१ पैसा)</td>
+                                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-700">Hill</span></td>
+                                <td class="py-2.5 px-4">4 Daam (0.25 Aana)</td>
+                                <td class="py-2.5 px-4 text-right font-semibold">85.5625</td>
+                                <td class="py-2.5 px-4 text-right font-semibold">7.9490</td>
+                                <td class="py-2.5 px-4 sm:px-5 text-right font-semibold">9.5069</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="py-2.5 px-4 sm:px-5 font-bold text-slate-900">1 Daam (१ दाम)</td>
+                                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-700">Hill</span></td>
+                                <td class="py-2.5 px-4">1/256 Ropani</td>
+                                <td class="py-2.5 px-4 text-right font-semibold">21.3906</td>
+                                <td class="py-2.5 px-4 text-right font-semibold">1.9873</td>
+                                <td class="py-2.5 px-4 sm:px-5 text-right font-semibold">2.3767</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80 bg-slate-50/40">
+                                <td class="py-2.5 px-4 sm:px-5 font-bold text-slate-900">1 Bigha (१ बिघा)</td>
+                                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-50 text-sky-700">Terai</span></td>
+                                <td class="py-2.5 px-4">20 Kattha = 400 Dhur (13.3126 Ropani)</td>
+                                <td class="py-2.5 px-4 text-right font-semibold">72,900.00</td>
+                                <td class="py-2.5 px-4 text-right font-semibold">6,772.6316</td>
+                                <td class="py-2.5 px-4 sm:px-5 text-right font-semibold">8,100.0000</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80 bg-slate-50/40">
+                                <td class="py-2.5 px-4 sm:px-5 font-bold text-slate-900">1 Kattha (१ कट्ठा)</td>
+                                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-50 text-sky-700">Terai</span></td>
+                                <td class="py-2.5 px-4">20 Dhur (10.6501 Aana)</td>
+                                <td class="py-2.5 px-4 text-right font-semibold">3,645.00</td>
+                                <td class="py-2.5 px-4 text-right font-semibold">338.6316</td>
+                                <td class="py-2.5 px-4 sm:px-5 text-right font-semibold">405.0000</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80 bg-slate-50/40">
+                                <td class="py-2.5 px-4 sm:px-5 font-bold text-slate-900">1 Dhur (१ धुर)</td>
+                                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-50 text-sky-700">Terai</span></td>
+                                <td class="py-2.5 px-4">0.05 Kattha (0.5325 Aana)</td>
+                                <td class="py-2.5 px-4 text-right font-semibold">182.25</td>
+                                <td class="py-2.5 px-4 text-right font-semibold">16.9316</td>
+                                <td class="py-2.5 px-4 sm:px-5 text-right font-semibold">20.2500</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- TAB 2: ADVANCED FEATURES (5 WORKING TOOLS)                          -->
+        <!-- =================================================================== -->
+        <div id="panel-advanced" class="hidden space-y-6">
+
+            <!-- Synced Active Area Top Banner -->
+            <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 block">Current Active Plot Area (Synced with Simple Converter)</span>
+                    <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 mt-1">
+                        <span id="adv-sync-sqft" class="text-xl font-extrabold text-white">0 Sq.Ft</span>
+                        <span id="adv-sync-rapd" class="text-sm font-semibold text-rose-300">R-A-P-D: 0-0-0-0</span>
+                        <span id="adv-sync-bkd" class="text-sm font-semibold text-sky-300">B-K-D: 0-0-0</span>
+                    </div>
+                </div>
+                <button type="button" id="btn-back-to-simple"
+                    class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold rounded-xl border border-slate-700 transition-colors cursor-pointer self-start sm:self-auto">
+                    ← Back to Simple Converter
+                </button>
+            </div>
+
+            <!-- Row 1: Tool 1 & Tool 2 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+
+                <!-- TOOL 1: Plot Dimension & Irregular Shape Calculator (Lalpurja Field Tool) -->
+                <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                    <div class="px-5 py-4 bg-emerald-50/70 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Tool 1 • Lalpurja Field Measurement</span>
+                            <h2 class="font-bold text-slate-900 text-base">Plot Dimension & Irregular Shape Calculator</h2>
+                        </div>
+                        <select id="t1-unit" class="px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800">
+                            <option value="ft">Feet (फिट)</option>
+                            <option value="m">Meters (मिटर)</option>
+                        </select>
+                    </div>
+
+                    <div class="p-5 space-y-4">
+                        <!-- Mode Tabs -->
+                        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+                            <button type="button" id="t1-btn-rect"
+                                class="py-2 px-3 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-xs transition-all cursor-pointer">
+                                Mode A: 4-Sided Rectangular
+                            </button>
+                            <button type="button" id="t1-btn-tri"
+                                class="py-2 px-3 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                                Mode B: Polygon (Triangles)
+                            </button>
+                        </div>
+
+                        <!-- Mode A: 4-Sided Rectangular / Trapezoidal -->
+                        <div id="t1-panel-rect" class="space-y-3">
+                            <p class="text-xs text-slate-500">
+                                Uses Amin average side formula: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-semibold">((L₁ + L₂) / 2) × ((B₁ + B₂) / 2)</code>. Leave L₂/B₂ blank for exact rectangles.
+                            </p>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label for="t1-l1" class="block text-xs font-semibold text-slate-700 mb-1">Length 1 (L₁)</label>
+                                    <input type="number" id="t1-l1" step="any" min="0" placeholder="e.g. 50"
+                                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                                </div>
+                                <div>
+                                    <label for="t1-l2" class="block text-xs font-semibold text-slate-700 mb-1">Length 2 (L₂) <span class="text-slate-400 font-normal">(optional)</span></label>
+                                    <input type="number" id="t1-l2" step="any" min="0" placeholder="Same as L₁"
+                                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                                </div>
+                                <div>
+                                    <label for="t1-b1" class="block text-xs font-semibold text-slate-700 mb-1">Breadth 1 (B₁)</label>
+                                    <input type="number" id="t1-b1" step="any" min="0" placeholder="e.g. 34.225"
+                                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                                </div>
+                                <div>
+                                    <label for="t1-b2" class="block text-xs font-semibold text-slate-700 mb-1">Breadth 2 (B₂) <span class="text-slate-400 font-normal">(optional)</span></label>
+                                    <input type="number" id="t1-b2" step="any" min="0" placeholder="Same as B₁"
+                                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mode B: Irregular Polygon via Triangles (Heron's Formula) -->
+                        <div id="t1-panel-tri" class="hidden space-y-3">
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs text-slate-500">Enter 3 sides (A, B, C) per triangle (Heron's Formula).</p>
+                                <button type="button" id="t1-add-tri"
+                                    class="px-2.5 py-1.5 text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg cursor-pointer">
+                                    + Add Triangle
+                                </button>
+                            </div>
+                            <div id="t1-tri-container" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+                        </div>
+
+                        <!-- Result & Apply Button -->
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div>
+                                <span class="text-xs text-slate-500 block">Computed Field Area:</span>
+                                <div id="t1-res-sqft" class="text-lg font-extrabold text-slate-900">0 Sq.Ft</div>
+                                <div id="t1-res-chains" class="text-xs font-semibold text-emerald-700">R-A-P-D: 0-0-0-0 | B-K-D: 0-0-0</div>
+                            </div>
+                            <button type="button" id="t1-apply-btn"
+                                class="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer shrink-0">
+                                Apply to Main Converter →
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TOOL 2: Road Setback (Bato Katta) & Buildable Area Estimator -->
+                <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                    <div class="px-5 py-4 bg-sky-50/70 border-b border-sky-100 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">Tool 2 • Municipal Bylaws & Setback</span>
+                            <h2 class="font-bold text-slate-900 text-base">Road Setback (Bato Katta) & Buildable Area</h2>
+                        </div>
+                        <button type="button" id="t2-sync-area-btn"
+                            class="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 cursor-pointer">
+                            Use Synced Area
+                        </button>
+                    </div>
+
+                    <div class="p-5 space-y-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div>
+                                <label for="t2-gross-input" class="block text-xs font-semibold text-slate-700 mb-1">Gross Area (ft²)</label>
+                                <input type="number" id="t2-gross-input" step="any" min="0" placeholder="Auto-synced"
+                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                            </div>
+                            <div>
+                                <label for="t2-frontage" class="block text-xs font-semibold text-slate-700 mb-1">Road Frontage</label>
+                                <input type="number" id="t2-frontage" step="any" min="0" placeholder="e.g. 40"
+                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                            </div>
+                            <div>
+                                <label for="t2-depth" class="block text-xs font-semibold text-slate-700 mb-1">Setback Depth</label>
+                                <input type="number" id="t2-depth" step="any" min="0" placeholder="e.g. 13.12"
+                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                            </div>
+                            <div>
+                                <label for="t2-unit" class="block text-xs font-semibold text-slate-700 mb-1">Length Unit</label>
+                                <select id="t2-unit" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                                    <option value="ft">Feet (फिट)</option>
+                                    <option value="m">Meters (मिटर)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Quick Setback Presets -->
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                            <span class="text-slate-500 font-semibold mr-1">Setback Presets:</span>
+                            <button type="button" data-preset-val="4" data-preset-unit="m" class="t2-preset px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold cursor-pointer">4m</button>
+                            <button type="button" data-preset-val="6" data-preset-unit="m" class="t2-preset px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold cursor-pointer">6m</button>
+                            <button type="button" data-preset-val="8" data-preset-unit="m" class="t2-preset px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold cursor-pointer">8m</button>
+                            <button type="button" data-preset-val="10" data-preset-unit="ft" class="t2-preset px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold cursor-pointer">10 ft</button>
+                            <button type="button" data-preset-val="20" data-preset-unit="ft" class="t2-preset px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-semibold cursor-pointer">20 ft</button>
+                        </div>
+
+                        <!-- Ground Coverage Ratio (GCR %) Slider -->
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <label for="t2-gcr" class="font-semibold text-slate-700">Ground Coverage Ratio (GCR %):</label>
+                                <span id="t2-gcr-label" class="font-extrabold text-sky-700 text-sm">70%</span>
+                            </div>
+                            <input type="range" id="t2-gcr" min="30" max="90" step="5" value="70"
+                                class="w-full accent-sky-700 cursor-pointer">
+                            <div class="flex justify-between text-[11px] text-slate-400">
+                                <span>30%</span>
+                                <span>60% (&gt;8 Aana)</span>
+                                <span>70% (≤8 Aana)</span>
+                                <span>90%</span>
+                            </div>
+                        </div>
+
+                        <!-- Setback & Footprint Outputs -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <span class="text-slate-500 block">Gross Area</span>
+                                <span id="t2-out-gross" class="font-extrabold text-slate-900 text-sm">0 ft²</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200">
+                                <span class="text-rose-700 block">Road Deduction</span>
+                                <span id="t2-out-deduct" class="font-extrabold text-rose-900 text-sm">0 ft²</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200">
+                                <span class="text-emerald-700 block">Net Usable Area</span>
+                                <span id="t2-out-net" class="font-extrabold text-emerald-900 text-sm">0 ft²</span>
+                                <span id="t2-out-net-rapd" class="text-[11px] font-semibold text-emerald-700 block">0-0-0-0</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-sky-50/80 border border-sky-200">
+                                <span class="text-sky-700 block">Max Footprint</span>
+                                <span id="t2-out-footprint" class="font-extrabold text-sky-900 text-sm">0 ft²</span>
+                                <span class="text-[11px] text-sky-700 block">Ground Floor</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Row 2: Tool 3 (Malpot Registration Fee & Discount Estimator) -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <div class="px-5 py-4 bg-amber-50/70 border-b border-amber-100 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Tool 3 • Land Revenue Office (मालपोत कार्यालय)</span>
+                        <h2 class="font-bold text-slate-900 text-base">Malpot Registration Fee & Discount Estimator</h2>
+                    </div>
+                    <button type="button" id="t3-sync-val-btn"
+                        class="px-3 py-1.5 text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl transition-colors cursor-pointer">
+                        Sync from Simple Valuation
+                    </button>
+                </div>
+
+                <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                    <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div>
+                            <label for="t3-amount" class="block text-xs font-semibold text-slate-700 mb-1.5">Valuation Amount (रू.)</label>
+                            <input type="number" id="t3-amount" step="any" min="0" placeholder="e.g. 15000000"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                        </div>
+                        <div>
+                            <label for="t3-municipality" class="block text-xs font-semibold text-slate-700 mb-1.5">Municipality Category</label>
+                            <select id="t3-municipality" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                                <option value="5.0" selected>Metropolitan (महानगर - 5%)</option>
+                                <option value="4.5">Sub-Metropolitan (उपमहानगर - 4.5%)</option>
+                                <option value="4.0">Municipality (नगरपालिका - 4%)</option>
+                                <option value="2.0">Rural Municipality (गाउँपालिका - 2%)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="t3-discount" class="block text-xs font-semibold text-slate-700 mb-1.5">Ownership Discount</label>
+                            <select id="t3-discount" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                                <option value="0" selected>Standard Ownership (0%)</option>
+                                <option value="25">Female Ownership (महिला - 25%)</option>
+                                <option value="25">Senior Citizen / Differently Abled (25%)</option>
+                                <option value="100">Martyr Family (सहिद परिवार - 100%)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl p-4 sm:p-5 space-y-2.5">
+                        <div class="flex justify-between text-xs text-slate-400">
+                            <span>Gross Registration Tax:</span>
+                            <span id="t3-out-gross" class="font-bold text-slate-200">रू 0</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-emerald-400">
+                            <span>Ownership Discount Amount:</span>
+                            <span id="t3-out-discount">- रू 0</span>
+                        </div>
+                        <div class="pt-2.5 border-t border-slate-700 flex items-baseline justify-between">
+                            <span class="text-xs font-bold text-amber-300">Net Payable Registration Fee:</span>
+                            <span id="t3-out-net" class="text-xl font-extrabold text-white">रू 0</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Row 3: Tool 4 (Multi-Plot Kitta Adder & Land Partition Anshabanda Splitter) -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <div class="px-5 py-4 bg-indigo-50/70 border-b border-indigo-100">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Tool 4 • Kitta Consolidation & Anshabanda</span>
+                    <h2 class="font-bold text-slate-900 text-base">Multi-Plot (Kitta) Adder & Land Partition (Anshabanda) Splitter</h2>
+                </div>
+
+                <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Sub-section A: Multi-Kitta Adder -->
+                    <div class="lg:col-span-7 space-y-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-sm font-bold text-slate-900">A. Multi-Kitta Adder (कित्ता जोड)</h3>
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="t4-add-rapd-btn"
+                                    class="px-2.5 py-1.5 text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 rounded-lg cursor-pointer">
+                                    + Add R-A-P-D Row
+                                </button>
+                                <button type="button" id="t4-add-bkd-btn"
+                                    class="px-2.5 py-1.5 text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-lg cursor-pointer">
+                                    + Add B-K-D Row
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="t4-kitta-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+
+                        <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div class="space-y-0.5">
+                                <span class="text-xs font-bold text-indigo-900 block">Combined Total Area:</span>
+                                <div id="t4-kitta-total-text" class="text-sm font-extrabold text-slate-900">
+                                    0 Sq.Ft | R-A-P-D: 0-0-0-0 | B-K-D: 0-0-0
+                                </div>
+                            </div>
+                            <button type="button" id="t4-send-total-btn"
+                                class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer shrink-0">
+                                Send Total to Converter →
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sub-section B: Anshabanda Splitter -->
+                    <div class="lg:col-span-5 space-y-3.5 border-t lg:border-t-0 lg:border-l border-slate-200 pt-5 lg:pt-0 lg:pl-6">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-bold text-slate-900">B. Anshabanda Splitter (अंशबण्डा)</h3>
+                            <select id="t4-split-mode" class="px-2.5 py-1.5 bg-slate-100 border border-slate-300 rounded-lg text-xs font-bold text-slate-800">
+                                <option value="equal">Equal Shares (बराबर)</option>
+                                <option value="custom">Custom % Shares</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
+                            <label for="t4-heir-count" class="text-xs font-semibold text-slate-700">Number of Heirs (2 – 10):</label>
+                            <input type="number" id="t4-heir-count" min="2" max="10" value="3"
+                                class="w-20 px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-sm font-extrabold text-center">
+                        </div>
+
+                        <div id="t4-custom-pct-container" class="hidden space-y-2 max-h-40 overflow-y-auto pr-1"></div>
+
+                        <div id="t4-split-results" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Row 4: Tool 5 (Printable Lalpurja / Valuation Summary Slip & WhatsApp/Viber Share) -->
+            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <div class="px-5 py-4 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 no-print">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Tool 5 • Export & Field Documentation</span>
+                        <h2 class="font-bold text-slate-900 text-base">Printable Lalpurja / Valuation Summary Slip & Share</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="t5-copy-whatsapp-btn"
+                            class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer">
+                            Copy for WhatsApp / Viber
+                        </button>
+                        <button type="button" id="t5-print-btn"
+                            class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer">
+                            Print / Save PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Editable Slip Inputs -->
+                <div class="p-5 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 no-print">
+                    <div>
+                        <label for="t5-kitta" class="block text-xs font-semibold text-slate-700 mb-1">Kitta No. (कित्ता नं.)</label>
+                        <input type="text" id="t5-kitta" placeholder="e.g. 412 / Seat 102-1145"
+                            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
+                    </div>
+                    <div>
+                        <label for="t5-location" class="block text-xs font-semibold text-slate-700 mb-1">Location / Municipality</label>
+                        <input type="text" id="t5-location" placeholder="e.g. Tarakeshwar-3, Kathmandu"
+                            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
+                    </div>
+                    <div>
+                        <label for="t5-owner" class="block text-xs font-semibold text-slate-700 mb-1">Owner / Party Note</label>
+                        <input type="text" id="t5-owner" placeholder="e.g. Ram Bahadur Thapa"
+                            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
+                    </div>
+                    <div>
+                        <label for="t5-date" class="block text-xs font-semibold text-slate-700 mb-1">Date (मिति)</label>
+                        <input type="text" id="t5-date"
+                            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold">
+                    </div>
+                </div>
+
+                <!-- Printable Preview Area -->
+                <div id="printable-slip-area" class="p-6 sm:p-8 bg-white">
+                    <div class="border-2 border-slate-900 rounded-xl p-5 sm:p-6 space-y-5">
+                        <div class="border-b-2 border-slate-900 pb-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">जग्गा नापजाँच तथा मूल्याङ्कन विवरण</h3>
+                                <p class="text-xs font-semibold text-slate-500">Nepali Land Measurement & Valuation Summary Slip</p>
+                            </div>
+                            <div class="text-xs sm:text-right">
+                                <span class="text-slate-500 font-semibold">Date: </span>
+                                <span id="t5-prev-date" class="font-bold text-slate-900"></span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <div><span class="text-slate-500">Kitta No.: </span><strong id="t5-prev-kitta" class="text-slate-900">—</strong></div>
+                            <div><span class="text-slate-500">Location: </span><strong id="t5-prev-location" class="text-slate-900">—</strong></div>
+                            <div><span class="text-slate-500">Owner / Note: </span><strong id="t5-prev-owner" class="text-slate-900">—</strong></div>
+                        </div>
+
+                        <table class="w-full text-xs sm:text-sm border-collapse border border-slate-300">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-900">
+                                    <th class="border border-slate-300 px-3.5 py-2 text-left">Measurement System / Detail</th>
+                                    <th class="border border-slate-300 px-3.5 py-2 text-right">Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="border border-slate-300 px-3.5 py-2 font-semibold">Hill Chain (रोपनी - आना - पैसा - दाम)</td>
+                                    <td id="t5-prev-rapd" class="border border-slate-300 px-3.5 py-2 text-right font-extrabold">0-0-0-0</td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-slate-300 px-3.5 py-2 font-semibold">Terai Chain (बिघा - कट्ठा - धुर)</td>
+                                    <td id="t5-prev-bkd" class="border border-slate-300 px-3.5 py-2 text-right font-extrabold">0-0-0</td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-slate-300 px-3.5 py-2 font-semibold">Square Feet (वर्ग फिट)</td>
+                                    <td id="t5-prev-sqft" class="border border-slate-300 px-3.5 py-2 text-right font-bold">0 Sq.Ft</td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-slate-300 px-3.5 py-2 font-semibold">Square Meters (वर्ग मिटर)</td>
+                                    <td id="t5-prev-sqm" class="border border-slate-300 px-3.5 py-2 text-right font-bold">0 Sq.M</td>
+                                </tr>
+                                <tr class="bg-amber-50/70">
+                                    <td class="border border-slate-300 px-3.5 py-2 font-bold text-slate-900">Estimated Valuation (अनुमानित मूल्य)</td>
+                                    <td id="t5-prev-val" class="border border-slate-300 px-3.5 py-2 text-right font-extrabold text-slate-900">रू 0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p class="text-[11px] text-slate-400">
+                            Official Survey Constants: 1 Ropani = 5,476 sq.ft | 1 Bigha = 72,900 sq.ft | 1 ft = 0.3048 m exact.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10 py-5 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span>Nepali Land Measurement Converter • Built to Official Department of Survey Standards</span>
+            <span>1 Ropani = 16 Aana = 5,476 ft² • 1 Bigha = 20 Kattha = 72,900 ft²</span>
+        </div>
+    </footer>
+
+    <!-- ======================================================================= -->
+    <!-- CLEAN, MODULAR, ERROR-FREE VANILLA JAVASCRIPT                           -->
+    <!-- ======================================================================= -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            'use strict';
+
+            // -----------------------------------------------------------------
+            // 1. OFFICIAL SURVEY CONSTANTS
+            // -----------------------------------------------------------------
+            const SQFT_PER_ROPANI = 5476;
+            const SQFT_PER_AANA   = 342.25;     // 5476 / 16
+            const SQFT_PER_PAISA  = 85.5625;    // 5476 / 64
+            const SQFT_PER_DAAM   = 21.390625;  // 5476 / 256
+
+            const SQFT_PER_BIGHA  = 72900;
+            const SQFT_PER_KATTHA = 3645;       // 72900 / 20
+            const SQFT_PER_DHUR   = 182.25;     // 72900 / 400
+
+            const FT_PER_METER    = 1 / 0.3048; // Exact 1 ft = 0.3048 m
+            const SQFT_PER_SQM    = FT_PER_METER * FT_PER_METER; // 10.763910416709722
+            const SQFT_PER_SQYD   = 9;
+
+            // -----------------------------------------------------------------
+            // 2. APPLICATION STATE
+            // -----------------------------------------------------------------
+            const state = {
+                activeTab: 'simple',
+                lang: 'en', // 'en' or 'ne'
+                totalSqFt: 0,
+                valuationTotalNpr: 0,
+                t1Mode: 'rect', // 'rect' or 'tri'
+                t1Triangles: [
+                    { id: 1, a: '', b: '', c: '' }
+                ],
+                t4Kittas: [
+                    { id: 1, type: 'rapd', v1: '', v2: '', v3: '', v4: '' },
+                    { id: 2, type: 'rapd', v1: '', v2: '', v3: '', v4: '' }
+                ],
+                t4CustomPcts: [33.34, 33.33, 33.33]
+            };
+
+            let nextTriId = 2;
+            let nextKittaId = 3;
+            let toastTimer = null;
+
+            // -----------------------------------------------------------------
+            // 3. SAFE DOM & FORMATTING HELPERS
+            // -----------------------------------------------------------------
+            const $ = (id) => document.getElementById(id);
+
+            const toDevanagariDigits = (str) => {
+                const map = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+                return String(str).replace(/[0-9]/g, (d) => map[Number(d)]);
+            };
+
+            const localizeDigits = (str) => {
+                return state.lang === 'ne' ? toDevanagariDigits(str) : String(str);
+            };
+
+            const fmtNum = (val, decimals = 4) => {
+                if (!Number.isFinite(val) || Math.abs(val) < 1e-9) return localizeDigits('0');
+                const rounded = Number(val.toFixed(decimals));
+                const formatted = rounded.toLocaleString('en-US', { maximumFractionDigits: decimals });
+                return localizeDigits(formatted);
+            };
+
+            const cleanInputNum = (val, decimals = 4) => {
+                if (!Number.isFinite(val) || Math.abs(val) < 1e-9) return '';
+                return String(Number(val.toFixed(decimals)));
+            };
+
+            const formatNepaliCurrency = (amount) => {
+                if (!Number.isFinite(amount) || amount <= 0) return localizeDigits('रू 0');
+                const rounded = Math.round(amount);
+                const str = String(rounded);
+                let formatted = str;
+                if (str.length > 3) {
+                    const lastThree = str.slice(-3);
+                    const rest = str.slice(0, -3);
+                    formatted = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + lastThree;
+                }
+                return localizeDigits('रू ' + formatted);
+            };
+
+            const formatLakhCroreHint = (amount) => {
+                if (!Number.isFinite(amount) || amount <= 0) {
+                    return state.lang === 'ne' ? 'शून्य रुपैयाँ' : 'Zero Rupees';
+                }
+                const crore = amount / 10000000;
+                const lakh = amount / 100000;
+                if (crore >= 1) {
+                    return localizeDigits(`≈ ${crore.toFixed(2)} Crore (${lakh.toFixed(2)} Lakh)`);
+                }
+                if (lakh >= 1) {
+                    return localizeDigits(`≈ ${lakh.toFixed(2)} Lakh`);
+                }
+                return localizeDigits(`रू ${Math.round(amount).toLocaleString('en-US')}`);
+            };
+
+            const showToast = (msg) => {
+                const container = $('toast-container');
+                const textEl = $('toast-text');
+                if (!container || !textEl) return;
+                textEl.textContent = msg;
+                container.classList.remove('translate-y-24', 'opacity-0');
+                container.classList.add('translate-y-0', 'opacity-100');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    container.classList.remove('translate-y-0', 'opacity-100');
+                    container.classList.add('translate-y-24', 'opacity-0');
+                }, 2600);
+            };
+
+            const copyTextSafe = (text, successMsg) => {
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text)
+                        .then(() => showToast(successMsg))
+                        .catch(() => fallbackCopyText(text, successMsg));
+                } else {
+                    fallbackCopyText(text, successMsg);
+                }
+            };
+
+            const fallbackCopyText = (text, successMsg) => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(successMsg);
+                } catch (err) {
+                    showToast('Copy failed. Please copy manually.');
+                }
+                document.body.removeChild(ta);
+            };
+
+            // -----------------------------------------------------------------
+            // 4. CORE CONVERSION MATH (SQ.FT <-> R-A-P-D & B-K-D)
+            // -----------------------------------------------------------------
+            const sqFtToRAPD = (sqFt) => {
+                if (!Number.isFinite(sqFt) || sqFt <= 1e-8) {
+                    return { ropani: 0, aana: 0, paisa: 0, daam: 0 };
+                }
+                let totalDaam = sqFt / SQFT_PER_DAAM;
+                let ropani = Math.floor((totalDaam + 1e-7) / 256);
+                let remDaam = totalDaam - ropani * 256;
+
+                let aana = Math.floor((remDaam + 1e-7) / 16);
+                remDaam -= aana * 16;
+
+                let paisa = Math.floor((remDaam + 1e-7) / 4);
+                let daam = remDaam - paisa * 4;
+
+                // Clean floating-point rollover
+                if (daam >= 3.9999) { daam = 0; paisa += 1; }
+                if (paisa >= 4) { paisa = 0; aana += 1; }
+                if (aana >= 16) { aana = 0; ropani += 1; }
+                if (Math.abs(daam) < 1e-5) daam = 0;
+
+                return {
+                    ropani,
+                    aana,
+                    paisa,
+                    daam: Number(daam.toFixed(2))
+                };
+            };
+
+            const sqFtToBKD = (sqFt) => {
+                if (!Number.isFinite(sqFt) || sqFt <= 1e-8) {
+                    return { bigha: 0, kattha: 0, dhur: 0 };
+                }
+                let totalDhur = sqFt / SQFT_PER_DHUR;
+                let bigha = Math.floor((totalDhur + 1e-7) / 400);
+                let remDhur = totalDhur - bigha * 400;
+
+                let kattha = Math.floor((remDhur + 1e-7) / 20);
+                let dhur = remDhur - kattha * 20;
+
+                if (dhur >= 19.9999) { dhur = 0; kattha += 1; }
+                if (kattha >= 20) { kattha = 0; bigha += 1; }
+                if (Math.abs(dhur) < 1e-5) dhur = 0;
+
+                return {
+                    bigha,
+                    kattha,
+                    dhur: Number(dhur.toFixed(2))
+                };
+            };
+
+            const formatRAPDChain = (sqFt) => {
+                const { ropani, aana, paisa, daam } = sqFtToRAPD(sqFt);
+                return localizeDigits(`${ropani}-${aana}-${paisa}-${daam}`);
+            };
+
+            const formatBKDChain = (sqFt) => {
+                const { bigha, kattha, dhur } = sqFtToBKD(sqFt);
+                return localizeDigits(`${bigha}-${kattha}-${dhur}`);
+            };
+
+            // -----------------------------------------------------------------
+            // 5. BILINGUAL I18N DICTIONARY & UI REFRESH
+            // -----------------------------------------------------------------
+            const i18nStrings = {
+                en: {
+                    headerTitle: 'Nepali Land Converter',
+                    headerSubtitle: 'नेपाली जग्गा नाप रूपान्तरण • Official Survey Standards',
+                    btnSample: 'Sample (1 Ropani)',
+                    btnClearAll: 'Clear All',
+                    tabSimple: 'Simple Converter',
+                    tabAdvanced: 'Advanced Features',
+                    lblRapdChain: 'Hill Chain (R-A-P-D)',
+                    lblBkdChain: 'Terai Chain (B-K-D)',
+                    lblTotalSqFt: 'Total Sq. Feet',
+                    lblTotalSqM: 'Total Sq. Meters',
+                    btnCopyResults: 'Copy Results',
+                    hillTitle: 'Hill System (पहाडी प्रणाली)',
+                    lblRopani: 'Ropani (रोपनी)',
+                    lblAana: 'Aana (आना)',
+                    lblPaisa: 'Paisa (पैसा)',
+                    lblDaam: 'Daam (दाम)',
+                    teraiTitle: 'Terai System (तराई प्रणाली)',
+                    lblBigha: 'Bigha (बिघा)',
+                    lblKattha: 'Kattha (कट्ठा)',
+                    lblDhur: 'Dhur (धुर)',
+                    intlTitle: 'International Units (अन्तर्राष्ट्रिय एकाइ)',
+                    lblSqFt: 'Square Feet (वर्ग फिट)',
+                    lblSqM: 'Square Meters (वर्ग मिटर)',
+                    lblSqYd: 'Square Yards (वर्ग गज)',
+                    valTitle: 'Simple Land Valuation',
+                    valSubtitle: 'जग्गाको अनुमानित मूल्य गणना (NPR)',
+                    lblRateNpr: 'Rate in NPR (दर रू.)',
+                    lblRateUnit: 'Rate Unit (प्रति एकाइ)',
+                    lblTotalVal: 'Total Land Valuation:',
+                    refTableTitle: 'Standard Nepali Land Conversion Reference Table'
+                },
+                ne: {
+                    headerTitle: 'नेपाली जग्गा नाप रूपान्तरण',
+                    headerSubtitle: 'नापी विभागको आधिकारिक मापदण्ड अनुसार',
+                    btnSample: 'नमुना (१ रोपनी)',
+                    btnClearAll: 'सबै खाली गर्नुहोस्',
+                    tabSimple: 'साधारण रूपान्तरण',
+                    tabAdvanced: 'उन्नत सुविधाहरू',
+                    lblRapdChain: 'पहाडी एकाइ (रो-आ-पै-दा)',
+                    lblBkdChain: 'तराई एकाइ (बि-क-धु)',
+                    lblTotalSqFt: 'कुल वर्ग फिट',
+                    lblTotalSqM: 'कुल वर्ग मिटर',
+                    btnCopyResults: 'नतिजा कपी गर्नुहोस्',
+                    hillTitle: 'पहाडी प्रणाली (Hill System)',
+                    lblRopani: 'रोपनी (Ropani)',
+                    lblAana: 'आना (Aana)',
+                    lblPaisa: 'पैसा (Paisa)',
+                    lblDaam: 'दाम (Daam)',
+                    teraiTitle: 'तराई प्रणाली (Terai System)',
+                    lblBigha: 'बिघा (Bigha)',
+                    lblKattha: 'कट्ठा (Kattha)',
+                    lblDhur: 'धुर (Dhur)',
+                    intlTitle: 'अन्तर्राष्ट्रिय एकाइ (International)',
+                    lblSqFt: 'वर्ग फिट (Sq.Ft)',
+                    lblSqM: 'वर्ग मिटर (Sq.M)',
+                    lblSqYd: 'वर्ग गज (Sq.Yd)',
+                    valTitle: 'जग्गा मूल्याङ्कन क्याल्कुलेटर',
+                    valSubtitle: 'जग्गाको अनुमानित कुल मूल्य (रू.)',
+                    lblRateNpr: 'प्रति एकाइ दर (रू.)',
+                    lblRateUnit: 'एकाइ छान्नुहोस्',
+                    lblTotalVal: 'जग्गाको कुल मूल्य:',
+                    refTableTitle: 'नेपाली जग्गा नापजाँच रूपान्तरण तालिका'
+                }
+            };
+
+            const applyLanguageLabels = () => {
+                const dict = i18nStrings[state.lang];
+                document.querySelectorAll('[data-i18n]').forEach((el) => {
+                    const key = el.getAttribute('data-i18n');
+                    if (dict && dict[key]) {
+                        el.textContent = dict[key];
+                    }
+                });
+                const toggleText = $('lang-toggle-text');
+                if (toggleText) {
+                    toggleText.textContent = state.lang === 'en' ? 'नेपाली (०-९)' : 'English (0-9)';
+                }
+            };
+
+            // -----------------------------------------------------------------
+            // 6. MASTER STATE SYNCHRONIZATION ENGINE
+            // -----------------------------------------------------------------
+            const syncAllDisplays = (sourceGroup = 'all') => {
+                const sqFt = Math.max(0, Number(state.totalSqFt) || 0);
+                state.totalSqFt = sqFt;
+
+                const rapd = sqFtToRAPD(sqFt);
+                const bkd  = sqFtToBKD(sqFt);
+                const sqM  = sqFt / SQFT_PER_SQM;
+                const sqYd = sqFt / SQFT_PER_SQYD;
+
+                // Update input fields cleanly without overwriting the user's active typing group
+                if (sourceGroup !== 'hill') {
+                    if ($('inp-ropani')) $('inp-ropani').value = cleanInputNum(rapd.ropani, 0);
+                    if ($('inp-aana'))   $('inp-aana').value   = cleanInputNum(rapd.aana, 0);
+                    if ($('inp-paisa'))  $('inp-paisa').value  = cleanInputNum(rapd.paisa, 0);
+                    if ($('inp-daam'))   $('inp-daam').value   = cleanInputNum(rapd.daam, 2);
+                }
+
+                if (sourceGroup !== 'terai') {
+                    if ($('inp-bigha'))  $('inp-bigha').value  = cleanInputNum(bkd.bigha, 0);
+                    if ($('inp-kattha')) $('inp-kattha').value = cleanInputNum(bkd.kattha, 0);
+                    if ($('inp-dhur'))   $('inp-dhur').value   = cleanInputNum(bkd.dhur, 2);
+                }
+
+                if (sourceGroup !== 'sqft' && $('inp-sqft')) {
+                    $('inp-sqft').value = cleanInputNum(sqFt, 4);
+                }
+                if (sourceGroup !== 'sqm' && $('inp-sqm')) {
+                    $('inp-sqm').value = cleanInputNum(sqM, 4);
+                }
+                if (sourceGroup !== 'sqyd' && $('inp-sqyd')) {
+                    $('inp-sqyd').value = cleanInputNum(sqYd, 4);
+                }
+
+                // Update Simple Summary Banner
+                const rapdStr = formatRAPDChain(sqFt);
+                const bkdStr  = formatBKDChain(sqFt);
+                const sqFtStr = fmtNum(sqFt, 2);
+                const sqMStr  = fmtNum(sqM, 2);
+
+                if ($('summary-rapd')) $('summary-rapd').textContent = rapdStr;
+                if ($('summary-bkd'))  $('summary-bkd').textContent  = bkdStr;
+                if ($('summary-sqft')) $('summary-sqft').textContent = sqFtStr;
+                if ($('summary-sqm'))  $('summary-sqm').textContent  = sqMStr;
+
+                // Decimal equivalents
+                const decRopani = fmtNum(sqFt / SQFT_PER_ROPANI, 4);
+                const decAana   = fmtNum(sqFt / SQFT_PER_AANA, 3);
+                const decBigha  = fmtNum(sqFt / SQFT_PER_BIGHA, 4);
+                const decKattha = fmtNum(sqFt / SQFT_PER_KATTHA, 3);
+                if ($('dec-hill-text'))  $('dec-hill-text').textContent  = `${decRopani} Ropani (${decAana} Aana)`;
+                if ($('dec-terai-text')) $('dec-terai-text').textContent = `${decBigha} Bigha (${decKattha} Kattha)`;
+
+                // Sync Advanced Tab Banner
+                if ($('adv-sync-sqft')) $('adv-sync-sqft').textContent = `${sqFtStr} Sq.Ft`;
+                if ($('adv-sync-rapd')) $('adv-sync-rapd').textContent = `R-A-P-D: ${rapdStr}`;
+                if ($('adv-sync-bkd'))  $('adv-sync-bkd').textContent  = `B-K-D: ${bkdStr}`;
+
+                // Update Simple Valuation & Advanced Tools
+                updateSimpleValuation();
+                if ($('t2-gross-input') && !$('t2-gross-input').dataset.manualOverride) {
+                    $('t2-gross-input').value = cleanInputNum(sqFt, 2);
+                }
+                updateTool2Setback();
+                renderTool4Partition();
+                updateTool5Slip();
+            };
+
+            // -----------------------------------------------------------------
+            // 7. TAB 1: SIMPLE CONVERTER INPUT HANDLERS & VALUATION
+            // -----------------------------------------------------------------
+            const onHillInput = () => {
+                const r = Math.max(0, parseFloat($('inp-ropani')?.value) || 0);
+                const a = Math.max(0, parseFloat($('inp-aana')?.value)   || 0);
+                const p = Math.max(0, parseFloat($('inp-paisa')?.value)  || 0);
+                const d = Math.max(0, parseFloat($('inp-daam')?.value)   || 0);
+                state.totalSqFt = (r * SQFT_PER_ROPANI) + (a * SQFT_PER_AANA) + (p * SQFT_PER_PAISA) + (d * SQFT_PER_DAAM);
+                syncAllDisplays('hill');
+            };
+
+            const onTeraiInput = () => {
+                const b = Math.max(0, parseFloat($('inp-bigha')?.value)  || 0);
+                const k = Math.max(0, parseFloat($('inp-kattha')?.value) || 0);
+                const d = Math.max(0, parseFloat($('inp-dhur')?.value)   || 0);
+                state.totalSqFt = (b * SQFT_PER_BIGHA) + (k * SQFT_PER_KATTHA) + (d * SQFT_PER_DHUR);
+                syncAllDisplays('terai');
+            };
+
+            const onIntlInput = (unit) => {
+                if (unit === 'sqft') {
+                    const v = Math.max(0, parseFloat($('inp-sqft')?.value) || 0);
+                    state.totalSqFt = v;
+                    syncAllDisplays('sqft');
+                } else if (unit === 'sqm') {
+                    const v = Math.max(0, parseFloat($('inp-sqm')?.value) || 0);
+                    state.totalSqFt = v * SQFT_PER_SQM;
+                    syncAllDisplays('sqm');
+                } else if (unit === 'sqyd') {
+                    const v = Math.max(0, parseFloat($('inp-sqyd')?.value) || 0);
+                    state.totalSqFt = v * SQFT_PER_SQYD;
+                    syncAllDisplays('sqyd');
+                }
+            };
+
+            const updateSimpleValuation = () => {
+                const rate = Math.max(0, parseFloat($('val-rate')?.value) || 0);
+                const unit = $('val-unit')?.value || 'aana';
+                const sqFt = state.totalSqFt;
+
+                let qty = 0;
+                let unitLabel = '';
+                switch (unit) {
+                    case 'ropani': qty = sqFt / SQFT_PER_ROPANI; unitLabel = 'Ropani'; break;
+                    case 'aana':   qty = sqFt / SQFT_PER_AANA;   unitLabel = 'Aana';   break;
+                    case 'kattha': qty = sqFt / SQFT_PER_KATTHA; unitLabel = 'Kattha'; break;
+                    case 'dhur':   qty = sqFt / SQFT_PER_DHUR;   unitLabel = 'Dhur';   break;
+                    case 'bigha':  qty = sqFt / SQFT_PER_BIGHA;  unitLabel = 'Bigha';  break;
+                    case 'sqm':    qty = sqFt / SQFT_PER_SQM;    unitLabel = 'Sq.M';   break;
+                    default:       qty = sqFt;                   unitLabel = 'Sq.Ft';  break;
+                }
+
+                const totalNpr = qty * rate;
+                state.valuationTotalNpr = totalNpr;
+
+                if ($('val-qty-label')) {
+                    $('val-qty-label').textContent = `${fmtNum(qty, 3)} ${unitLabel}`;
+                }
+                if ($('val-total-display')) {
+                    $('val-total-display').textContent = formatNepaliCurrency(totalNpr);
+                }
+                if ($('val-lakh-crore-text')) {
+                    $('val-lakh-crore-text').textContent = formatLakhCroreHint(totalNpr);
+                }
+                updateTool5Slip();
+            };
+
+            // -----------------------------------------------------------------
+            // 8. TAB SWITCHER (SIMPLE CONVERTER <-> ADVANCED FEATURES)
+            // -----------------------------------------------------------------
+            const switchTab = (tabName) => {
+                state.activeTab = tabName;
+                const simplePanel = $('panel-simple');
+                const advPanel    = $('panel-advanced');
+                const simpleBtn   = $('tab-simple');
+                const advBtn      = $('tab-advanced');
+
+                if (!simplePanel || !advPanel || !simpleBtn || !advBtn) return;
+
+                if (tabName === 'simple') {
+                    simplePanel.classList.remove('hidden');
+                    advPanel.classList.add('hidden');
+
+                    simpleBtn.classList.add('border-emerald-700', 'text-emerald-900', 'bg-emerald-50/70', 'font-bold');
+                    simpleBtn.classList.remove('border-transparent', 'text-slate-600', 'font-semibold');
+
+                    advBtn.classList.remove('border-emerald-700', 'text-emerald-900', 'bg-emerald-50/70', 'font-bold');
+                    advBtn.classList.add('border-transparent', 'text-slate-600', 'font-semibold');
+                } else {
+                    simplePanel.classList.add('hidden');
+                    advPanel.classList.remove('hidden');
+
+                    advBtn.classList.add('border-emerald-700', 'text-emerald-900', 'bg-emerald-50/70', 'font-bold');
+                    advBtn.classList.remove('border-transparent', 'text-slate-600', 'font-semibold');
+
+                    simpleBtn.classList.remove('border-emerald-700', 'text-emerald-900', 'bg-emerald-50/70', 'font-bold');
+                    simpleBtn.classList.add('border-transparent', 'text-slate-600', 'font-semibold');
+
+                    syncAllDisplays('all');
+                }
+            };
+
+            // -----------------------------------------------------------------
+            // 9. ADVANCED TOOL 1: PLOT DIMENSION & IRREGULAR SHAPE CALCULATOR
+            // -----------------------------------------------------------------
+            let t1ComputedSqFt = 0;
+
+            const setTool1Mode = (mode) => {
+                state.t1Mode = mode;
+                const rectPanel = $('t1-panel-rect');
+                const triPanel  = $('t1-panel-tri');
+                const rectBtn   = $('t1-btn-rect');
+                const triBtn    = $('t1-btn-tri');
+                if (!rectPanel || !triPanel || !rectBtn || !triBtn) return;
+
+                if (mode === 'rect') {
+                    rectPanel.classList.remove('hidden');
+                    triPanel.classList.add('hidden');
+                    rectBtn.classList.add('bg-white', 'text-slate-900', 'shadow-xs', 'font-bold');
+                    rectBtn.classList.remove('text-slate-600', 'font-semibold');
+                    triBtn.classList.remove('bg-white', 'text-slate-900', 'shadow-xs', 'font-bold');
+                    triBtn.classList.add('text-slate-600', 'font-semibold');
+                } else {
+                    rectPanel.classList.add('hidden');
+                    triPanel.classList.remove('hidden');
+                    triBtn.classList.add('bg-white', 'text-slate-900', 'shadow-xs', 'font-bold');
+                    triBtn.classList.remove('text-slate-600', 'font-semibold');
+                    rectBtn.classList.remove('bg-white', 'text-slate-900', 'shadow-xs', 'font-bold');
+                    rectBtn.classList.add('text-slate-600', 'font-semibold');
+                }
+                recalcTool1();
+            };
+
+            const renderTool1Triangles = () => {
+                const container = $('t1-tri-container');
+                if (!container) return;
+                container.innerHTML = '';
+
+                state.t1Triangles.forEach((tri, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2';
+
+                    const header = document.createElement('div');
+                    header.className = 'flex items-center justify-between text-xs';
+                    header.innerHTML = `<span class="font-bold text-slate-700">Triangle #${idx + 1}</span>`;
+
+                    if (state.t1Triangles.length > 1) {
+                        const delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.className = 'text-rose-600 hover:text-rose-800 font-semibold cursor-pointer';
+                        delBtn.textContent = 'Remove';
+                        delBtn.addEventListener('click', () => {
+                            state.t1Triangles = state.t1Triangles.filter((item) => item.id !== tri.id);
+                            renderTool1Triangles();
+                            recalcTool1();
+                        });
+                        header.appendChild(delBtn);
+                    }
+
+                    const grid = document.createElement('div');
+                    grid.className = 'grid grid-cols-3 gap-2';
+
+                    ['a', 'b', 'c'].forEach((sideKey) => {
+                        const inp = document.createElement('input');
+                        inp.type = 'number';
+                        inp.step = 'any';
+                        inp.min = '0';
+                        inp.placeholder = `Side ${sideKey.toUpperCase()}`;
+                        inp.value = tri[sideKey];
+                        inp.className = 'w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold';
+                        inp.addEventListener('input', (e) => {
+                            tri[sideKey] = e.target.value;
+                            recalcTool1();
+                        });
+                        grid.appendChild(inp);
+                    });
+
+                    const status = document.createElement('div');
+                    status.id = `t1-tri-status-${tri.id}`;
+                    status.className = 'text-[11px] font-medium text-slate-500';
+
+                    row.appendChild(header);
+                    row.appendChild(grid);
+                    row.appendChild(status);
+                    container.appendChild(row);
+                });
+            };
+
+            const recalcTool1 = () => {
+                const unit = $('t1-unit')?.value || 'ft';
+                const factor = unit === 'm' ? SQFT_PER_SQM : 1;
+                let areaRawUnit = 0;
+
+                if (state.t1Mode === 'rect') {
+                    const l1 = parseFloat($('t1-l1')?.value) || 0;
+                    const l2Raw = $('t1-l2')?.value;
+                    const l2 = (l2Raw !== '' && l2Raw !== undefined && !isNaN(parseFloat(l2Raw))) ? Math.max(0, parseFloat(l2Raw)) : l1;
+
+                    const b1 = parseFloat($('t1-b1')?.value) || 0;
+                    const b2Raw = $('t1-b2')?.value;
+                    const b2 = (b2Raw !== '' && b2Raw !== undefined && !isNaN(parseFloat(b2Raw))) ? Math.max(0, parseFloat(b2Raw)) : b1;
+
+                    if (l1 > 0 && b1 > 0) {
+                        areaRawUnit = ((l1 + l2) / 2) * ((b1 + b2) / 2);
+                    }
+                } else {
+                    state.t1Triangles.forEach((tri) => {
+                        const a = parseFloat(tri.a) || 0;
+                        const b = parseFloat(tri.b) || 0;
+                        const c = parseFloat(tri.c) || 0;
+                        const statusEl = $(`t1-tri-status-${tri.id}`);
+
+                        if (a > 0 && b > 0 && c > 0) {
+                            // Triangle Inequality Check
+                            if (a + b > c && a + c > b && b + c > a) {
+                                const s = (a + b + c) / 2;
+                                const triArea = Math.sqrt(Math.max(0, s * (s - a) * (s - b) * (s - c)));
+                                areaRawUnit += triArea;
+                                if (statusEl) {
+                                    statusEl.textContent = `Valid Triangle • Area: ${fmtNum(triArea * factor, 2)} Sq.Ft`;
+                                    statusEl.className = 'text-[11px] font-semibold text-emerald-700';
+                                }
+                            } else if (statusEl) {
+                                statusEl.textContent = 'Invalid triangle sides (sum of any 2 sides must exceed 3rd side)';
+                                statusEl.className = 'text-[11px] font-semibold text-rose-600';
+                            }
+                        } else if (statusEl) {
+                            statusEl.textContent = 'Enter all 3 sides to calculate triangle area';
+                            statusEl.className = 'text-[11px] font-medium text-slate-400';
+                        }
+                    });
+                }
+
+                t1ComputedSqFt = areaRawUnit * factor;
+                if ($('t1-res-sqft')) {
+                    $('t1-res-sqft').textContent = `${fmtNum(t1ComputedSqFt, 2)} Sq.Ft`;
+                }
+                if ($('t1-res-chains')) {
+                    $('t1-res-chains').textContent = `R-A-P-D: ${formatRAPDChain(t1ComputedSqFt)} | B-K-D: ${formatBKDChain(t1ComputedSqFt)}`;
+                }
+            };
+
+            // -----------------------------------------------------------------
+            // 10. ADVANCED TOOL 2: ROAD SETBACK (BATO KATTA) & BUILDABLE AREA
+            // -----------------------------------------------------------------
+            const updateTool2Setback = () => {
+                const grossSqFt = parseFloat($('t2-gross-input')?.value) || 0;
+                const frontage  = parseFloat($('t2-frontage')?.value) || 0;
+                const depth     = parseFloat($('t2-depth')?.value) || 0;
+                const unit      = $('t2-unit')?.value || 'ft';
+                const gcrPct    = parseFloat($('t2-gcr')?.value) || 70;
+
+                if ($('t2-gcr-label')) {
+                    $('t2-gcr-label').textContent = localizeDigits(`${gcrPct}%`);
+                }
+
+                const deductSqFtRaw = frontage * depth * (unit === 'm' ? SQFT_PER_SQM : 1);
+                const deductSqFt = Math.min(grossSqFt, Math.max(0, deductSqFtRaw));
+                const netSqFt = Math.max(0, grossSqFt - deductSqFt);
+                const footprintSqFt = netSqFt * (gcrPct / 100);
+
+                if ($('t2-out-gross'))     $('t2-out-gross').textContent     = `${fmtNum(grossSqFt, 1)} ft²`;
+                if ($('t2-out-deduct'))    $('t2-out-deduct').textContent    = `${fmtNum(deductSqFt, 1)} ft²`;
+                if ($('t2-out-net'))       $('t2-out-net').textContent       = `${fmtNum(netSqFt, 1)} ft²`;
+                if ($('t2-out-net-rapd'))  $('t2-out-net-rapd').textContent  = formatRAPDChain(netSqFt);
+                if ($('t2-out-footprint')) $('t2-out-footprint').textContent = `${fmtNum(footprintSqFt, 1)} ft²`;
+            };
+
+            // -----------------------------------------------------------------
+            // 11. ADVANCED TOOL 3: MALPOT REGISTRATION FEE & DISCOUNT
+            // -----------------------------------------------------------------
+            const updateTool3Malpot = () => {
+                const amount      = Math.max(0, parseFloat($('t3-amount')?.value) || 0);
+                const ratePct     = Math.max(0, parseFloat($('t3-municipality')?.value) || 0);
+                const discountPct = Math.min(100, Math.max(0, parseFloat($('t3-discount')?.value) || 0));
+
+                const grossTax = amount * (ratePct / 100);
+                const discountAmt = grossTax * (discountPct / 100);
+                const netFee = Math.max(0, grossTax - discountAmt);
+
+                if ($('t3-out-gross'))    $('t3-out-gross').textContent    = formatNepaliCurrency(grossTax);
+                if ($('t3-out-discount')) $('t3-out-discount').textContent = `- ${formatNepaliCurrency(discountAmt)}`;
+                if ($('t3-out-net'))      $('t3-out-net').textContent      = formatNepaliCurrency(netFee);
+            };
+
+            // -----------------------------------------------------------------
+            // 12. ADVANCED TOOL 4: MULTI-KITTA ADDER & ANSHABANDA SPLITTER
+            // -----------------------------------------------------------------
+            let t4CombinedSqFt = 0;
+
+            const recalcTool4Kittas = () => {
+                let sumSqFt = 0;
+                state.t4Kittas.forEach((k) => {
+                    const v1 = Math.max(0, parseFloat(k.v1) || 0);
+                    const v2 = Math.max(0, parseFloat(k.v2) || 0);
+                    const v3 = Math.max(0, parseFloat(k.v3) || 0);
+                    const v4 = Math.max(0, parseFloat(k.v4) || 0);
+                    if (k.type === 'rapd') {
+                        sumSqFt += (v1 * SQFT_PER_ROPANI) + (v2 * SQFT_PER_AANA) + (v3 * SQFT_PER_PAISA) + (v4 * SQFT_PER_DAAM);
+                    } else {
+                        sumSqFt += (v1 * SQFT_PER_BIGHA) + (v2 * SQFT_PER_KATTHA) + (v3 * SQFT_PER_DHUR);
+                    }
+                });
+                t4CombinedSqFt = sumSqFt;
+                if ($('t4-kitta-total-text')) {
+                    $('t4-kitta-total-text').textContent =
+                        `${fmtNum(sumSqFt, 2)} Sq.Ft | R-A-P-D: ${formatRAPDChain(sumSqFt)} | B-K-D: ${formatBKDChain(sumSqFt)}`;
+                }
+            };
+
+            const renderTool4Kittas = () => {
+                const container = $('t4-kitta-list');
+                if (!container) return;
+                container.innerHTML = '';
+
+                state.t4Kittas.forEach((k, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2';
+
+                    const top = document.createElement('div');
+                    top.className = 'flex items-center justify-between text-xs';
+                    top.innerHTML = `<span class="font-bold text-slate-700">Plot / Kitta #${idx + 1} (${k.type === 'rapd' ? 'R-A-P-D' : 'B-K-D'})</span>`;
+
+                    if (state.t4Kittas.length > 1) {
+                        const remBtn = document.createElement('button');
+                        remBtn.type = 'button';
+                        remBtn.className = 'text-rose-600 hover:text-rose-800 font-semibold cursor-pointer';
+                        remBtn.textContent = 'Remove';
+                        remBtn.addEventListener('click', () => {
+                            state.t4Kittas = state.t4Kittas.filter((item) => item.id !== k.id);
+                            renderTool4Kittas();
+                            recalcTool4Kittas();
+                        });
+                        top.appendChild(remBtn);
+                    }
+
+                    const fields = k.type === 'rapd'
+                        ? [
+                            { key: 'v1', ph: 'Ropani' },
+                            { key: 'v2', ph: 'Aana' },
+                            { key: 'v3', ph: 'Paisa' },
+                            { key: 'v4', ph: 'Daam' }
+                        ]
+                        : [
+                            { key: 'v1', ph: 'Bigha' },
+                            { key: 'v2', ph: 'Kattha' },
+                            { key: 'v3', ph: 'Dhur' }
+                        ];
+
+                    const grid = document.createElement('div');
+                    grid.className = k.type === 'rapd' ? 'grid grid-cols-4 gap-2' : 'grid grid-cols-3 gap-2';
+
+                    fields.forEach((f) => {
+                        const inp = document.createElement('input');
+                        inp.type = 'number';
+                        inp.step = 'any';
+                        inp.min = '0';
+                        inp.placeholder = f.ph;
+                        inp.value = k[f.key];
+                        inp.className = 'w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold';
+                        inp.addEventListener('input', (e) => {
+                            k[f.key] = e.target.value;
+                            recalcTool4Kittas();
+                        });
+                        grid.appendChild(inp);
+                    });
+
+                    row.appendChild(top);
+                    row.appendChild(grid);
+                    container.appendChild(row);
+                });
+
+                recalcTool4Kittas();
+            };
+
+            const t4HeirCount = () => Math.min(10, Math.max(2, parseInt($('t4-heir-count')?.value, 10) || 2));
+
+            const renderTool4SplitResults = (mode, count) => {
+                const resultsBox = $('t4-split-results');
+                if (!resultsBox) return;
+                resultsBox.innerHTML = '';
+                const totalSqFt = state.totalSqFt;
+
+                if (mode === 'custom') {
+                    const pctSum = state.t4CustomPcts.reduce((acc, v) => acc + v, 0);
+                    const warn = document.createElement('div');
+                    warn.className = Math.abs(pctSum - 100) < 0.05
+                        ? 'text-[11px] font-bold text-emerald-700 px-1'
+                        : 'text-[11px] font-bold text-amber-700 px-1';
+                    warn.textContent = `Total Share Allocation: ${fmtNum(pctSum, 2)}% (Target: 100%)`;
+                    resultsBox.appendChild(warn);
+                }
+
+                for (let i = 0; i < count; i++) {
+                    const pct = mode === 'equal' ? (100 / count) : (state.t4CustomPcts[i] || 0);
+                    const shareSqFt = totalSqFt * (pct / 100);
+
+                    const card = document.createElement('div');
+                    card.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1';
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-slate-900">Heir #${i + 1} (${fmtNum(pct, 2)}%)</span>
+                            <span class="font-extrabold text-emerald-800">${fmtNum(shareSqFt, 2)} Sq.Ft</span>
+                        </div>
+                        <div class="text-slate-600 font-semibold">
+                            R-A-P-D: <span class="text-slate-900">${formatRAPDChain(shareSqFt)}</span> •
+                            B-K-D: <span class="text-slate-900">${formatBKDChain(shareSqFt)}</span>
+                        </div>
+                    `;
+                    resultsBox.appendChild(card);
+                }
+            };
+
+            const renderTool4Partition = () => {
+                const mode  = $('t4-split-mode')?.value || 'equal';
+                const count = t4HeirCount();
+                const customBox = $('t4-custom-pct-container');
+
+                // Ensure custom percentages array matches heir count
+                while (state.t4CustomPcts.length < count) {
+                    state.t4CustomPcts.push(Number((100 / count).toFixed(2)));
+                }
+                if (state.t4CustomPcts.length > count) {
+                    state.t4CustomPcts = state.t4CustomPcts.slice(0, count);
+                }
+
+                if (mode === 'custom' && customBox) {
+                    customBox.classList.remove('hidden');
+                    customBox.innerHTML = '';
+                    for (let i = 0; i < count; i++) {
+                        const row = document.createElement('div');
+                        row.className = 'flex items-center justify-between gap-2 text-xs bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200';
+                        row.innerHTML = `<span class="font-semibold text-slate-700">Heir #${i + 1} Share (%)</span>`;
+
+                        const inp = document.createElement('input');
+                        inp.type = 'number';
+                        inp.step = 'any';
+                        inp.min = '0';
+                        inp.max = '100';
+                        inp.value = state.t4CustomPcts[i];
+                        inp.className = 'w-20 px-2 py-1 bg-white border border-slate-300 rounded-md text-xs font-bold text-right';
+                        inp.addEventListener('input', (e) => {
+                            state.t4CustomPcts[i] = e.target.value === '' ? 0 : parseFloat(e.target.value);
+                            if (!Number.isFinite(state.t4CustomPcts[i])) state.t4CustomPcts[i] = 0;
+                            renderTool4SplitResults(mode, count);
+                        });
+                        row.appendChild(inp);
+                        customBox.appendChild(row);
+                    }
+                } else if (customBox) {
+                    customBox.classList.add('hidden');
+                }
+
+                renderTool4SplitResults(mode, count);
+            };
+
+            // -----------------------------------------------------------------
+            // 13. ADVANCED TOOL 5: PRINTABLE SLIP & WHATSAPP/VIBER SHARE
+            // -----------------------------------------------------------------
+            const updateTool5Slip = () => {
+                const kitta    = $('t5-kitta')?.value.trim() || '—';
+                const location = $('t5-location')?.value.trim() || '—';
+                const owner    = $('t5-owner')?.value.trim() || '—';
+                const dateVal  = $('t5-date')?.value.trim() || new Date().toLocaleDateString('en-GB');
+
+                if ($('t5-prev-kitta'))    $('t5-prev-kitta').textContent    = kitta;
+                if ($('t5-prev-location')) $('t5-prev-location').textContent = location;
+                if ($('t5-prev-owner'))    $('t5-prev-owner').textContent    = owner;
+                if ($('t5-prev-date'))     $('t5-prev-date').textContent     = localizeDigits(dateVal);
+
+                const sqFt = state.totalSqFt;
+                const sqM  = sqFt / SQFT_PER_SQM;
+                if ($('t5-prev-rapd')) $('t5-prev-rapd').textContent = formatRAPDChain(sqFt);
+                if ($('t5-prev-bkd'))  $('t5-prev-bkd').textContent  = formatBKDChain(sqFt);
+                if ($('t5-prev-sqft')) $('t5-prev-sqft').textContent = `${fmtNum(sqFt, 2)} Sq.Ft`;
+                if ($('t5-prev-sqm'))  $('t5-prev-sqm').textContent  = `${fmtNum(sqM, 2)} Sq.M`;
+                if ($('t5-prev-val'))  $('t5-prev-val').textContent  = formatNepaliCurrency(state.valuationTotalNpr);
+            };
+
+            // -----------------------------------------------------------------
+            // 14. EVENT LISTENERS REGISTRATION (ZERO INLINE HANDLERS)
+            // -----------------------------------------------------------------
+            // Header buttons & Tab switcher
+            $('tab-simple')?.addEventListener('click', () => switchTab('simple'));
+            $('tab-advanced')?.addEventListener('click', () => switchTab('advanced'));
+            $('btn-back-to-simple')?.addEventListener('click', () => switchTab('simple'));
+
+            $('btn-lang-toggle')?.addEventListener('click', () => {
+                state.lang = state.lang === 'en' ? 'ne' : 'en';
+                applyLanguageLabels();
+                syncAllDisplays('all');
+                recalcTool1();
+                recalcTool4Kittas();
+                showToast(state.lang === 'ne' ? 'नेपाली भाषा सक्रिय गरियो' : 'Switched to English');
+            });
+
+            $('btn-sample-preset')?.addEventListener('click', () => {
+                state.totalSqFt = SQFT_PER_ROPANI; // 1 Ropani = 5,476 Sq.Ft
+                if ($('t2-gross-input')) {
+                    delete $('t2-gross-input').dataset.manualOverride;
+                }
+                syncAllDisplays('all');
+                showToast('Loaded 1 Ropani (5,476 Sq.Ft)');
+            });
+
+            $('btn-clear-all')?.addEventListener('click', () => {
+                state.totalSqFt = 0;
+                if ($('val-rate')) $('val-rate').value = '';
+                if ($('t2-gross-input')) {
+                    delete $('t2-gross-input').dataset.manualOverride;
+                }
+                syncAllDisplays('all');
+                showToast('All converter fields cleared');
+            });
+
+            $('btn-copy-results')?.addEventListener('click', () => {
+                const sqFt = state.totalSqFt;
+                const sqM  = sqFt / SQFT_PER_SQM;
+                const sqYd = sqFt / SQFT_PER_SQYD;
+                const lines = [
+                    'Nepali Land Measurement Summary:',
+                    `• Hill (R-A-P-D): ${formatRAPDChain(sqFt)}`,
+                    `• Terai (B-K-D): ${formatBKDChain(sqFt)}`,
+                    `• Square Feet: ${fmtNum(sqFt, 2)} Sq.Ft`,
+                    `• Square Meters: ${fmtNum(sqM, 2)} Sq.M`,
+                    `• Square Yards: ${fmtNum(sqYd, 2)} Sq.Yd`
+                ];
+                if (state.valuationTotalNpr > 0) {
+                    lines.push(`• Valuation: ${formatNepaliCurrency(state.valuationTotalNpr)}`);
+                }
+                copyTextSafe(lines.join('\n'), 'Conversion summary copied to clipboard!');
+            });
+
+            // Simple Converter inputs
+            ['inp-ropani', 'inp-aana', 'inp-paisa', 'inp-daam'].forEach((id) => {
+                $(id)?.addEventListener('input', onHillInput);
+            });
+            ['inp-bigha', 'inp-kattha', 'inp-dhur'].forEach((id) => {
+                $(id)?.addEventListener('input', onTeraiInput);
+            });
+            $('inp-sqft')?.addEventListener('input', () => onIntlInput('sqft'));
+            $('inp-sqm')?.addEventListener('input', () => onIntlInput('sqm'));
+            $('inp-sqyd')?.addEventListener('input', () => onIntlInput('sqyd'));
+
+            // Simple Valuation inputs
+            $('val-rate')?.addEventListener('input', updateSimpleValuation);
+            $('val-unit')?.addEventListener('change', updateSimpleValuation);
+
+            // Tool 1 events
+            $('t1-btn-rect')?.addEventListener('click', () => setTool1Mode('rect'));
+            $('t1-btn-tri')?.addEventListener('click', () => setTool1Mode('tri'));
+            $('t1-unit')?.addEventListener('change', recalcTool1);
+            ['t1-l1', 't1-l2', 't1-b1', 't1-b2'].forEach((id) => {
+                $(id)?.addEventListener('input', recalcTool1);
+            });
+            $('t1-add-tri')?.addEventListener('click', () => {
+                state.t1Triangles.push({ id: nextTriId++, a: '', b: '', c: '' });
+                renderTool1Triangles();
+                recalcTool1();
+            });
+            $('t1-apply-btn')?.addEventListener('click', () => {
+                if (t1ComputedSqFt <= 0) {
+                    showToast('Please enter valid plot dimensions first');
+                    return;
+                }
+                state.totalSqFt = t1ComputedSqFt;
+                if ($('t2-gross-input')) {
+                    delete $('t2-gross-input').dataset.manualOverride;
+                }
+                syncAllDisplays('all');
+                showToast(`Applied ${fmtNum(t1ComputedSqFt, 2)} Sq.Ft to Main Converter!`);
+            });
+
+            // Tool 2 events
+            $('t2-gross-input')?.addEventListener('input', (e) => {
+                e.target.dataset.manualOverride = 'true';
+                updateTool2Setback();
+            });
+            $('t2-sync-area-btn')?.addEventListener('click', () => {
+                if ($('t2-gross-input')) {
+                    delete $('t2-gross-input').dataset.manualOverride;
+                    $('t2-gross-input').value = cleanInputNum(state.totalSqFt, 2);
+                }
+                updateTool2Setback();
+                showToast('Synced active converter area to Setback Calculator');
+            });
+            ['t2-frontage', 't2-depth', 't2-gcr'].forEach((id) => {
+                $(id)?.addEventListener('input', updateTool2Setback);
+            });
+            $('t2-unit')?.addEventListener('change', updateTool2Setback);
+            document.querySelectorAll('.t2-preset').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const val = btn.getAttribute('data-preset-val');
+                    const unit = btn.getAttribute('data-preset-unit');
+                    if ($('t2-depth')) $('t2-depth').value = val;
+                    if ($('t2-unit')) $('t2-unit').value = unit;
+                    updateTool2Setback();
+                });
+            });
+
+            // Tool 3 events
+            $('t3-amount')?.addEventListener('input', updateTool3Malpot);
+            $('t3-municipality')?.addEventListener('change', updateTool3Malpot);
+            $('t3-discount')?.addEventListener('change', updateTool3Malpot);
+            $('t3-sync-val-btn')?.addEventListener('click', () => {
+                if (state.valuationTotalNpr <= 0) {
+                    showToast('Enter a rate in Simple Valuation first');
+                    return;
+                }
+                if ($('t3-amount')) $('t3-amount').value = Math.round(state.valuationTotalNpr);
+                updateTool3Malpot();
+                showToast('Synced total valuation amount to Malpot Estimator');
+            });
+
+            // Tool 4 events
+            $('t4-add-rapd-btn')?.addEventListener('click', () => {
+                state.t4Kittas.push({ id: nextKittaId++, type: 'rapd', v1: '', v2: '', v3: '', v4: '' });
+                renderTool4Kittas();
+            });
+            $('t4-add-bkd-btn')?.addEventListener('click', () => {
+                state.t4Kittas.push({ id: nextKittaId++, type: 'bkd', v1: '', v2: '', v3: '', v4: '' });
+                renderTool4Kittas();
+            });
+            $('t4-send-total-btn')?.addEventListener('click', () => {
+                if (t4CombinedSqFt <= 0) {
+                    showToast('Enter at least one Kitta parcel first');
+                    return;
+                }
+                state.totalSqFt = t4CombinedSqFt;
+                if ($('t2-gross-input')) {
+                    delete $('t2-gross-input').dataset.manualOverride;
+                }
+                syncAllDisplays('all');
+                showToast(`Sent combined ${fmtNum(t4CombinedSqFt, 2)} Sq.Ft to Converter!`);
+            });
+            $('t4-split-mode')?.addEventListener('change', renderTool4Partition);
+            $('t4-heir-count')?.addEventListener('input', renderTool4Partition);
+
+            // Tool 5 events
+            if ($('t5-date')) {
+                $('t5-date').value = new Date().toLocaleDateString('en-GB');
+            }
+            ['t5-kitta', 't5-location', 't5-owner', 't5-date'].forEach((id) => {
+                $(id)?.addEventListener('input', updateTool5Slip);
+            });
+            $('t5-print-btn')?.addEventListener('click', () => {
+                updateTool5Slip();
+                window.print();
+            });
+            $('t5-copy-whatsapp-btn')?.addEventListener('click', () => {
+                updateTool5Slip();
+                const sqFt = state.totalSqFt;
+                const sqM  = sqFt / SQFT_PER_SQM;
+                const kitta = $('t5-kitta')?.value.trim() || 'N/A';
+                const loc   = $('t5-location')?.value.trim() || 'N/A';
+                const owner = $('t5-owner')?.value.trim() || 'N/A';
+                const date  = $('t5-date')?.value.trim() || new Date().toLocaleDateString('en-GB');
+
+                const msg = [
+                    '*जग्गा नापजाँच तथा मूल्याङ्कन विवरण*',
+                    `• Date: ${date}`,
+                    `• Kitta No.: ${kitta}`,
+                    `• Location: ${loc}`,
+                    `• Party/Note: ${owner}`,
+                    `• Hill (R-A-P-D): ${formatRAPDChain(sqFt)}`,
+                    `• Terai (B-K-D): ${formatBKDChain(sqFt)}`,
+                    `• Area (Sq.Ft): ${fmtNum(sqFt, 2)} ft²`,
+                    `• Area (Sq.M): ${fmtNum(sqM, 2)} m²`,
+                    `• Estimated Value: ${formatNepaliCurrency(state.valuationTotalNpr)}`
+                ].join('\n');
+
+                copyTextSafe(msg, 'Summary slip copied for WhatsApp / Viber!');
+            });
+
+            // -----------------------------------------------------------------
+            // 15. INITIALIZE APPLICATION STATE & RENDER
+            // -----------------------------------------------------------------
+            applyLanguageLabels();
+            renderTool1Triangles();
+            renderTool4Kittas();
+            syncAllDisplays('all');
+        });
+    </script>
+<script>
+/* Download bridge: works inside Android WebView (Capacitor) and toasts everywhere */
+(function(){
+function toast(msg,type,ms){var w=document.getElementById('ntoasts');if(!w){w=document.createElement('div');w.id='ntoasts';w.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483647;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none';document.body.appendChild(w)}
+var t=document.createElement('div');t.textContent=msg;t.style.cssText='background:#222;color:#fff;border-radius:10px;padding:10px 18px;font:14px sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:88vw;text-align:center';
+if(type==='err')t.style.border='1px solid #e05555';w.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(function(){t.remove()},320)},ms||3500)}
+window.ntoast=toast;
+var cap=window.Capacitor,native=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
+function saveNative(name,href){
+ fetch(href).then(function(r){return r.blob()}).then(function(b){
+  var fr=new FileReader();
+  fr.onload=function(){var b64=String(fr.result).split(',')[1]||'';
+   cap.Plugins.Filesystem.writeFile({path:name,data:b64,directory:'DOCUMENTS',recursive:true}).then(function(){
+    toast('Saved '+name+' (Documents)','ok');
+    try{cap.Plugins.Filesystem.getUri({path:name,directory:'DOCUMENTS'}).then(function(u){return cap.Plugins.Share.share({files:[u.uri||u.path],dialogTitle:'Save '+name})}).catch(function(){})}catch(e){}
+   }).catch(function(){toast('Could not save '+name,'err')})};
+  fr.onerror=function(){toast('Could not save '+name,'err')};fr.readAsDataURL(b);
+ }).catch(function(){toast('Could not save '+name,'err')})}
+document.addEventListener('click',function(e){
+ var n=e.target&&e.target.closest?e.target.closest('a[download]'):null;if(!n)return;
+ var href=n.href||n.getAttribute('href')||'';if(href.indexOf('blob:')!==0)return;
+ var name=n.getAttribute('download')||'download';
+ if(native){e.preventDefault();e.stopPropagation();saveNative(name,href)}
+ else toast('Saved '+name,'ok');
+},true);
+})();
+</script>
+
+
+</body>
+</html>

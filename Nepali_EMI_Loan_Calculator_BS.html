@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ne"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#003893"><title>ऋण / EMI क्यालकुलेटर (BS)</title>
+<style>
+:root{--bg:#f4f6fa;--c:#fff;--t:#1b1f2a;--m:#667085;--b:#dde1ea;--p:#c8102e;--p2:#003893;--ok:#0a7d4f}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--c:#1b2029;--t:#e8ebf2;--m:#9aa3b5;--b:#2d3441;--p:#ff5a73;--p2:#6f9bff;--ok:#4cc38a}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--t)}
+header{background:var(--p2);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+header h1{font-size:18px;margin:0}header small{opacity:.85}
+nav{display:flex;gap:4px;padding:8px 12px;overflow-x:auto;background:var(--c);border-bottom:1px solid var(--b);position:sticky;top:0;z-index:5}
+nav button{border:0;background:none;color:var(--m);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--p2);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:12px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:14px;margin-bottom:12px}
+.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+label{display:block;font-size:12px;color:var(--m);margin-bottom:3px}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--b);border-radius:8px;background:var(--bg);color:var(--t);font:inherit}
+.dp{display:flex;gap:4px}.dp select{padding:8px 4px}
+button.b{background:var(--p2);color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
+button.b.r{background:var(--p)}button.b.o{background:none;color:var(--p2);border:1px solid var(--p2)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--b);background:var(--bg);color:var(--t);padding:4px 10px;border-radius:99px;cursor:pointer;font-size:13px}
+.kpi{text-align:center}.kpi b{display:block;font-size:20px;color:var(--p2)}.kpi span{font-size:12px;color:var(--m)}
+.kpi.big b{font-size:28px;color:var(--p)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid var(--b);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{position:sticky;top:0;background:var(--c);color:var(--m)}
+.sc{overflow:auto;max-height:70vh}.bar{display:flex;height:16px;border-radius:4px;overflow:hidden;min-width:2px}
+.bar i:first-child{background:var(--p2)}.bar i:last-child{background:var(--p)}
+.hid{display:none}small.n{color:var(--m)}.warn{color:var(--p);font-size:12px}h3{margin:0 0 8px;font-size:15px}
+input[type=checkbox]{width:auto}#bk input{padding:4px;min-width:60px}#bkn{background:#fff3cd;color:#664d03;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+#stmt{display:none}@media print{body.pr>*:not(#stmt){display:none!important}body.pr #stmt{display:block;padding:8px;color:#000;background:#fff}#stmt th{background:#fff;color:#000;position:static}#stmt td,#stmt th{border-color:#999}}
+.chip.on{background:var(--p2);color:#fff}.fp{display:none}.fp.on{display:block}</style></head><body>
+<div style="padding:8px 16px 0;font-size:13px;background:var(--bg)"><a class="bk" href="index.html">← All tools</a></div>
+<header><div><h1>🇳🇵 ऋण / EMI क्यालकुलेटर</h1><small>Bikram Sambat (वि.सं.) loan planner · works offline</small></div>
+<div class="row"><label style="margin:0;color:#fff"><input type="checkbox" id="np" style="width:auto"> नेपाली अंक</label><span id="today"></span><button class="chip" id="sync">🔄 Check official calendar</button><button class="chip" id="calb">📂 Load calendar file</button><input type="file" id="calf" accept=".html,.json" class="hid"><small id="bsr"></small><small id="bsst"></small><select id="lang" style="width:auto;padding:4px"><option value="both">नेपाली + EN</option><option value="ne">नेपाली</option><option value="en">English</option></select><button class="chip hid" id="inst">📲 Install</button></div></header>
+<nav id="nav"><button data-t="calc" class="on">गणना Calculator</button><button data-t="sched">किस्ता तालिका Schedule</button><button data-t="ana">विश्लेषण Analysis</button><button data-t="fin">वित्तीय उपकरण Finance tools</button><button data-t="port">पोर्टफोलियो Portfolio</button><button data-t="saved">सुरक्षित Saved</button></nav>
+<main>
+<div id="bkn" class="hid">⚠ बैकअप गर्नुहोस् Backup reminder: no backup in the last 7 days — go to Saved → Backup JSON.</div>
+<section id="t-calc">
+<div class="card"><h3>⚡ Quick entry</h3><input id="qe" placeholder='e.g. "50 lakh 10.5% 15 years" · "1.2 crore 9% 20y" · "८ लाख १२% ५ वर्ष"'>
+<div class="row" style="margin-top:8px" id="presets"></div></div>
+<div class="card"><div class="g">
+<div><label>ऋणको नाम Loan name</label><input id="nm" value="Home Loan"></div>
+<div><label>ऋण रकम Principal (रु.)</label><input id="P" type="number" value="5000000"></div>
+<div><label>वार्षिक ब्याज दर Rate (% p.a.)</label><input id="rt" type="number" step="0.01" value="10.5"></div>
+<div><label>अवधि Years</label><input id="yrs" type="number" value="15"></div>
+<div><label>+ महिना Months</label><input id="mos" type="number" value="0"></div>
+<div><label>विधि Method</label><select id="meth"><option value="red">Reducing balance (EMI)</option><option value="flat">Flat rate</option><option value="int">Interest-only + bullet</option></select></div>
+<div><label>प्रशोधन शुल्क Fee (%)</label><input id="fee" type="number" step="0.01" value="0.5"></div>
+<div><label>सुरु मिति Start date (BS)</label><div class="dp" id="dpS"></div><small class="n" id="dpSad"></small></div>
+</div><div class="row" style="margin-top:10px"><button class="b" id="save">💾 Save loan</button><button class="b o" id="reset">Reset</button></div></div>
+<div class="card"><h3>⚙️ उन्नत विकल्प Advanced options</h3><div class="g">
+<div><label>भुक्तानी अन्तराल Payment frequency</label><select id="freq"><option value="1">Monthly</option><option value="3">Quarterly</option><option value="6">Half-yearly</option></select></div>
+<div><label>ग्रेस अवधि Grace months (interest-only)</label><input id="grace" type="number" value="0"></div>
+<div><label>वार्षिक वृद्धि Step-up EMI (% per year)</label><input id="step" type="number" step="0.1" value="0"></div>
+<div><label>दण्ड ब्याज Penal rate (% p.a.)</label><input id="penal" type="number" step="0.1" value="2"></div>
+<div><label>ब्याज गणना Interest calculation</label><label style="color:var(--t)"><input type="checkbox" id="daily"> दैनिक मौज्दात Daily balance</label></div></div>
+<h3 style="margin-top:12px">📈 फ्लोटिङ दर Floating rate changes</h3><div class="g"><div><label>लागू मिति Effective from (BS)</label><div class="dp" id="dpR"></div></div><div><label>नयाँ दर New rate (%)</label><input id="rcr" type="number" step="0.01" value="10"></div><div><label>असर Effect</label><select id="rcm"><option value="emi">Recalculate EMI (same tenure)</option><option value="tenure">Keep EMI (tenure changes)</option></select></div></div>
+<div class="row" style="margin-top:8px"><button class="b o" id="rca">+ Add rate change</button><span id="rcl" class="row"></span></div></div>
+<div class="card"><div class="g" id="kpis"></div><p class="warn" id="warn"></p></div>
+<div class="card"><h3>Principal vs Interest</h3><div class="bar" id="pibar" style="height:22px"></div><small class="n" id="pitxt"></small></div>
+</section>
+
+<section id="t-sched" class="hid"><div class="card"><div class="row" style="justify-content:space-between"><h3>किस्ता तालिका (BS dates)</h3><div class="row"><button class="b o" id="xs">⬇ Excel</button><button class="b o" id="pr">🖨 Print</button><button class="b o" id="ics">📅 Reminders (.ics)</button></div></div><p id="trk"></p><small class="n">Tick ✔ on the right to record a payment (BS date); overdue rows turn red and penal interest is added.</small><div class="sc" id="sched"></div></div></section>
+
+<section id="t-ana" class="hid">
+<div class="card"><h3>आर्थिक वर्ष अनुसार ब्याज Interest by Fiscal Year (Shrawan–Ashadh)</h3><small class="n">Useful for tax-deductible interest claims & annual accounts.</small><div class="g" style="margin-top:6px"><div><label>कटौती सीमा Max deductible interest per FY (blank = no cap)</label><input id="tcap" type="number"></div><div><label>सीमान्त कर दर Your marginal tax % (optional)</label><input id="trt" type="number" step="0.1"></div></div><div id="fy" style="margin-top:8px"></div></div>
+<div class="card"><h3>📅 Balance as of date</h3><div class="row"><div class="dp" id="dpA" style="max-width:340px"></div><small class="n" id="dpAad"></small></div><div id="asof" style="margin-top:8px"></div></div>
+<div class="card"><h3>🚀 Prepayment simulator</h3><div class="g"><div><label>Extra monthly payment (रु.)</label><input id="extra" type="number" value="5000"></div><div><label>One-time lump sum (रु.)</label><input id="lump" type="number" value="0"></div><div><label>Lump sum after month #</label><input id="lumpm" type="number" value="12"></div></div><div id="pre" style="margin-top:8px"></div></div>
+<div class="card"><h3>📊 Rate sensitivity</h3><div id="sens"></div></div>
+<div class="card"><h3>🏦 Affordability (कति ऋण लिन सकिन्छ?)</h3><div class="g"><div><label>Monthly income (रु.)</label><input id="inc" type="number" value="100000"></div><div><label>Existing EMIs (रु.)</label><input id="ex" type="number" value="0"></div><div><label>Max EMI-to-income %</label><input id="dsr" type="number" value="50"></div></div><div id="aff" style="margin-top:8px"></div></div>
+<div class="card"><h3>🔁 पुनर्वित्त Refinance / balance-transfer check</h3><small class="n">Uses the outstanding balance on the "Balance as of" date above.</small><div class="g"><div><label>नयाँ दर New rate (%)</label><input id="rfr" type="number" step="0.01" value="9.5"></div><div><label>नयाँ बैंक शुल्क New bank fee (%)</label><input id="rff" type="number" step="0.01" value="0.5"></div><div><label>पूर्व-भुक्तानी शुल्क Prepayment penalty (%)</label><input id="rfp" type="number" step="0.01" value="1"></div></div><div id="rfo" style="margin-top:8px"></div></div>
+<div class="card"><h3>🏦 बैंक तुलना Bank comparison</h3><small class="n">Same amount, tenure and method as the Calculator tab. Insurance is % p.a. of outstanding balance.</small><div class="sc" style="max-height:none"><table id="bk"></table></div><button class="b o" id="bka" style="margin:8px 0">+ Add bank</button><div class="sc" style="max-height:none" id="bkr"></div></div>
+</section>
+
+<section id="t-fin" class="hid"><div class="card"><div class="row" id="fnav"><button class="chip on" data-f="fv">भविष्य मूल्य Future value</button><button class="chip" data-f="pv">वर्तमान मूल्य Present value</button><button class="chip" data-f="ann">वार्षिकी Annuity</button><button class="chip" data-f="sip">SIP</button><button class="chip" data-f="deb">ऋणपत्र Debenture</button><button class="chip" data-f="nse">सेयर कारोबार NEPSE trade</button><button class="chip" data-f="fd">FD / RD</button><button class="chip" data-f="ret">अवकाश Retirement</button></div></div>
+<div class="card fp on" id="f-fv"><h3>भविष्य मूल्य Future value (lump sum)</h3><div class="g"><div><label>रकम Amount today (रु.)</label><input id="fvP" type="number" step="any" value="100000"></div><div><label>वार्षिक दर Rate % p.a.</label><input id="fvr" type="number" step="any" value="10"></div><div><label>अवधि Years</label><input id="fvy" type="number" step="any" value="10"></div><div><label>चक्रवृद्धि Compounding</label><select id="fvm"><option value="1">Yearly</option><option value="2">Half-yearly</option><option value="4">Quarterly</option><option value="12">Monthly</option><option value="365">Daily</option></select></div><div><label>मुद्रास्फीति Inflation %</label><input id="fvi" type="number" step="any" value="5"></div></div><div id="fvo" style="margin-top:10px"></div></div>
+<div class="card fp" id="f-pv"><h3>वर्तमान मूल्य Present value</h3><div class="g"><div><label>भविष्यको रकम Future amount (रु.)</label><input id="pvF" type="number" step="any" value="1000000"></div><div><label>छुट दर Discount rate % p.a.</label><input id="pvr" type="number" step="any" value="10"></div><div><label>अवधि Years</label><input id="pvy" type="number" step="any" value="10"></div><div><label>चक्रवृद्धि Compounding</label><select id="pvm"><option value="1">Yearly</option><option value="2">Half-yearly</option><option value="4">Quarterly</option><option value="12">Monthly</option><option value="365">Daily</option></select></div></div><div id="pvo" style="margin-top:10px"></div></div>
+<div class="card fp" id="f-ann"><h3>वार्षिकी Annuity (regular payments)</h3><div class="g"><div><label>भुक्तानी Payment per period (रु.)</label><input id="anP" type="number" step="any" value="10000"></div><div><label>वार्षिक दर Rate % p.a.</label><input id="anr" type="number" step="any" value="9"></div><div><label>अवधि Years</label><input id="any" type="number" step="any" value="10"></div><div><label>प्रति वर्ष Payments / year</label><select id="anm"><option value="12">Monthly (12)</option><option value="4">Quarterly (4)</option><option value="2">Half-yearly (2)</option><option value="1">Yearly (1)</option></select></div><div><label>प्रकार Type</label><select id="ant"><option value="0">Ordinary (end of period)</option><option value="1">Due (start of period)</option></select></div><div><label>लक्ष्य रकम Target FV (रु.)</label><input id="anT" type="number" step="any" value="5000000"></div></div><div id="ano" style="margin-top:10px"></div></div>
+<div class="card fp" id="f-sip"><h3>SIP क्यालकुलेटर (म्युचुअल फण्ड / नियमित बचत)</h3><div class="g"><div><label>मासिक SIP Monthly (रु.)</label><input id="spA" type="number" step="any" value="10000"></div><div><label>अपेक्षित प्रतिफल Return % p.a.</label><input id="spr" type="number" step="any" value="12"></div><div><label>अवधि Years</label><input id="spy" type="number" step="any" value="15"></div><div><label>वार्षिक वृद्धि Yearly step-up %</label><input id="sps" type="number" step="any" value="5"></div><div><label>सुरुको रकम Initial lump sum (रु.)</label><input id="spL" type="number" step="any" value="0"></div><div><label>मुद्रास्फीति Inflation %</label><input id="spi" type="number" step="any" value="5"></div><div><label>लाभ कर Tax on gain % (optional)</label><input id="spx" type="number" step="any" value="0"></div><div><label>लक्ष्य Goal amount (रु.)</label><input id="spT" type="number" step="any" value="10000000"></div></div><div id="spo" style="margin-top:10px"></div><div class="sc" id="spt" style="max-height:50vh"></div></div>
+<div class="card fp" id="f-deb"><h3>ऋणपत्र Debenture / bond calculator</h3><div class="g"><div><label>अंकित मूल्य Face value / unit (रु.)</label><input id="dbF" type="number" step="any" value="1000"></div><div><label>इकाई Units</label><input id="dbU" type="number" step="any" value="100"></div><div><label>कुपन दर Coupon % p.a.</label><input id="dbc" type="number" step="any" value="10"></div><div><label>ब्याज भुक्तानी Interest payment</label><select id="dbq"><option value="2">Half-yearly</option><option value="1">Yearly</option><option value="4">Quarterly</option><option value="12">Monthly</option></select></div><div><label>जारी/खरिद मिति Issue date (BS)</label><div class="dp" id="dpD"></div><small class="n" id="dpDad"></small></div><div><label>अवधि Tenure (years)</label><input id="dbt" type="number" step="any" value="7"></div><div><label>खरिद मूल्य Price (% of face)</label><input id="dbp" type="number" step="any" value="100"></div><div><label>TDS % on interest (check current IRD rate)</label><input id="dbx" type="number" step="any" value="5"></div></div><div id="dbo" style="margin-top:10px"></div><div class="sc" id="dbs" style="max-height:50vh"></div></div>
+<div class="card fp" id="f-nse"><h3>सेयर कारोबार NEPSE buy/sell calculator</h3><small class="n">Defaults: broker slab 0.36 / 0.33 / 0.31 / 0.27 / 0.24% (min Rs 10), SEBON 0.015%, DP Rs 25 — rates change, confirm with your broker. CGT for resident individuals as published: 5% (held ≤365 days), 3.75% (&gt;365 days), 10% institutions.</small><div class="g" style="margin-top:6px"><div><label>खरिद मूल्य Buy price (रु.)</label><input id="nsB" type="number" step="any" value="500"></div><div><label>कित्ता Quantity</label><input id="nsQ" type="number" step="any" value="100"></div><div><label>बिक्री मूल्य Sell price (रु.)</label><input id="nsS" type="number" step="any" value="560"></div><div><label>पुँजीगत लाभ कर CGT %</label><input id="nsR" type="number" step="any" value="5"></div><div><label>DP शुल्क (खरिद) DP on buy</label><input id="nsDb" type="number" step="any" value="25"></div><div><label>DP शुल्क (बिक्री) DP on sell</label><input id="nsDs" type="number" step="any" value="25"></div></div><div id="nso" style="margin-top:10px"></div>
+<h3 style="margin-top:14px">औसत लागत Average cost (WACC)</h3><label>One purchase per line: quantity@price (e.g. 50@480)</label><textarea id="nsW" rows="3">50@480
+100@520</textarea><div class="g" style="margin-top:6px"><div><label>बोनस Bonus shares %</label><input id="nsBn" type="number" step="any" value="0"></div></div><div id="nsa" style="margin-top:8px"></div></div>
+<div class="card fp" id="f-fd"><h3>FD म्यादी निक्षेप Fixed deposit</h3><div class="g"><div><label>रकम Deposit (रु.)</label><input id="fdP" type="number" step="any" value="1000000"></div><div><label>वार्षिक दर Rate % p.a.</label><input id="fdr" type="number" step="any" value="8"></div><div><label>अवधि Years</label><input id="fdy" type="number" step="any" value="3"></div><div><label>ब्याज चक्र Compounding</label><select id="fdm"><option value="4">Quarterly</option><option value="12">Monthly</option><option value="2">Half-yearly</option><option value="1">Yearly</option><option value="0">Simple interest at maturity</option></select></div><div><label>ब्याज कर TDS %</label><input id="fdx" type="number" step="any" value="5"></div><div><label>सुरु मिति Start date (BS)</label><div class="dp" id="dpF"></div><small class="n" id="dpFad"></small></div></div><div id="fdo" style="margin-top:10px"></div>
+<h3 style="margin-top:14px">RD मासिक निक्षेप Recurring deposit</h3><div class="g"><div><label>मासिक निक्षेप Monthly deposit (रु.)</label><input id="rdD" type="number" step="any" value="10000"></div><div><label>वार्षिक दर Rate % p.a.</label><input id="rdr" type="number" step="any" value="7.5"></div><div><label>महिना Months</label><input id="rdn" type="number" step="any" value="36"></div><div><label>कर TDS %</label><input id="rdx" type="number" step="any" value="5"></div></div><div id="rdo" style="margin-top:10px"></div><small class="n">RD assumes deposits at the start of each month with quarterly compounding; TDS is applied to total interest. Confirm exact terms with your bank.</small></div>
+<div class="card fp" id="f-ret"><h3>अवकाश योजना Retirement fund (EPF / CIT / SSF / personal)</h3><div class="g"><div><label>हालको उमेर Age now</label><input id="rtA" type="number" step="any" value="30"></div><div><label>अवकाश उमेर Retirement age</label><input id="rtR" type="number" step="any" value="58"></div><div><label>मासिक आधारभूत तलब Monthly basic salary (रु.)</label><input id="rtS" type="number" step="any" value="60000"></div><div><label>तलब वृद्धि Salary growth % / yr</label><input id="rtG" type="number" step="any" value="8"></div><div><label>कर्मचारी योगदान Employee % of basic</label><input id="rtE" type="number" step="any" value="10"></div><div><label>संस्था योगदान Employer % of basic</label><input id="rtM" type="number" step="any" value="10"></div><div><label>थप मासिक बचत Extra monthly (CIT etc.) (रु.)</label><input id="rtC" type="number" step="any" value="0"></div><div><label>प्रतिफल Return % p.a.</label><input id="rtr" type="number" step="any" value="9"></div><div><label>हालको कोष Existing balance (रु.)</label><input id="rtB" type="number" step="any" value="0"></div><div><label>मुद्रास्फीति Inflation %</label><input id="rtI" type="number" step="any" value="5"></div><div><label>पेन्सन अवधि Payout years</label><input id="rtW" type="number" step="any" value="20"></div></div><div id="rto" style="margin-top:10px"></div><small class="n">Contribution %s are inputs — use your scheme's actual rates. Return on payout phase uses the same rate.</small></div>
+</section>
+
+<section id="t-port" class="hid"><div class="card" id="port"></div></section>
+
+<section id="t-saved" class="hid">
+<div class="card"><div class="row"><input id="q" placeholder="🔍 Search saved loans" style="max-width:260px"><button class="b" id="xj">⬇ Backup JSON 🔒</button><button class="b" id="xx">⬇ Excel (all loans)</button><button class="b o" id="imp">⬆ Restore JSON</button><button class="b o" id="impx">⬆ Restore Excel</button><input type="file" id="file" accept=".json" class="hid"><input type="file" id="filex" accept=".xls,.xml" class="hid"></div></div>
+<div class="card"><div class="sc" id="list"></div></div></section>
+</main>
+<div id="stmt"></div>
+<script>
+const $=id=>document.getElementById(id),MN=['बैशाख','जेठ','असार','श्रावण','भदौ','आश्विन','कार्तिक','मंसिर','पौष','माघ','फाल्गुन','चैत्र'];
+/* ===== DATE ENGINE (swap these 3 functions to use an online API) ===== */
+const BS={2000:[30,32,31,32,31,30,30,30,29,30,29,31],2001:[31,31,32,31,31,31,30,29,30,29,30,30],2002:[31,31,32,32,31,30,30,29,30,29,30,30],2003:[31,32,31,32,31,30,30,30,29,29,30,31],2004:[30,32,31,32,31,30,30,30,29,30,29,31],2005:[31,31,32,31,31,31,30,29,30,29,30,30],2006:[31,31,32,32,31,30,30,29,30,29,30,30],2007:[31,32,31,32,31,30,30,30,29,29,30,31],2008:[31,31,31,32,31,31,29,30,30,29,29,31],2009:[31,31,32,31,31,31,30,29,30,29,30,30],2010:[31,31,32,32,31,30,30,29,30,29,30,30],2011:[31,32,31,32,31,30,30,30,29,29,30,31],2012:[31,31,31,32,31,31,29,30,30,29,30,30],2013:[31,31,32,31,31,31,30,29,30,29,30,30],2014:[31,31,32,32,31,30,30,29,30,29,30,30],2015:[31,32,31,32,31,30,30,30,29,29,30,31],2016:[31,31,31,32,31,31,29,30,30,29,30,30],2017:[31,31,32,31,31,31,30,29,30,29,30,30],2018:[31,32,31,32,31,30,30,29,30,29,30,30],2019:[31,32,31,32,31,30,30,30,29,30,29,31],2020:[31,31,31,32,31,31,30,29,30,29,30,30],2021:[31,31,32,31,31,31,30,29,30,29,30,30],2022:[31,32,31,32,31,30,30,30,29,29,30,30],2023:[31,32,31,32,31,30,30,30,29,30,29,31],2024:[31,31,31,32,31,31,30,29,30,29,30,30],2025:[31,31,32,31,31,31,30,29,30,29,30,30],2026:[31,32,31,32,31,30,30,30,29,29,30,31],2027:[30,32,31,32,31,30,30,30,29,30,29,31],2028:[31,31,32,31,31,31,30,29,30,29,30,30],2029:[31,31,32,31,32,30,30,29,30,29,30,30],2030:[31,32,31,32,31,30,30,30,29,29,30,31],2031:[30,32,31,32,31,30,30,30,29,30,29,31],2032:[31,31,32,31,31,31,30,29,30,29,30,30],2033:[31,31,32,32,31,30,30,29,30,29,30,30],2034:[31,32,31,32,31,30,30,30,29,29,30,31],2035:[30,32,31,32,31,31,29,30,30,29,29,31],2036:[31,31,32,31,31,31,30,29,30,29,30,30],2037:[31,31,32,32,31,30,30,29,30,29,30,30],2038:[31,32,31,32,31,30,30,30,29,29,30,31],2039:[31,31,31,32,31,31,29,30,30,29,30,30],2040:[31,31,32,31,31,31,30,29,30,29,30,30],2041:[31,31,32,32,31,30,30,29,30,29,30,30],2042:[31,32,31,32,31,30,30,30,29,29,30,31],2043:[31,31,31,32,31,31,29,30,30,29,30,30],2044:[31,31,32,31,31,31,30,29,30,29,30,30],2045:[31,32,31,32,31,30,30,29,30,29,30,30],2046:[31,32,31,32,31,30,30,30,29,29,30,31],2047:[31,31,31,32,31,31,30,29,30,29,30,30],2048:[31,31,32,31,31,31,30,29,30,29,30,30],2049:[31,32,31,32,31,30,30,30,29,29,30,30],2050:[31,32,31,32,31,30,30,30,29,30,29,31],2051:[31,31,31,32,31,31,30,29,30,29,30,30],2052:[31,31,32,31,31,31,30,29,30,29,30,30],2053:[31,32,31,32,31,30,30,30,29,29,30,30],2054:[31,32,31,32,31,30,30,30,29,30,29,31],2055:[31,31,32,31,31,31,30,29,30,29,30,30],2056:[31,31,32,31,32,30,30,29,30,29,30,30],2057:[31,32,31,32,31,30,30,30,29,29,30,31],2058:[30,32,31,32,31,30,30,30,29,30,29,31],2059:[31,31,32,31,31,31,30,29,30,29,30,30],2060:[31,31,32,32,31,30,30,29,30,29,30,30],2061:[31,32,31,32,31,30,30,30,29,29,30,31],2062:[31,31,31,32,31,31,29,30,29,30,29,31],2063:[31,31,32,31,31,31,30,29,30,29,30,30],2064:[31,31,32,32,31,30,30,29,30,29,30,30],2065:[31,32,31,32,31,30,30,30,29,29,30,31],2066:[31,31,31,32,31,31,29,30,30,29,29,31],2067:[31,31,32,31,31,31,30,29,30,29,30,30],2068:[31,31,32,32,31,30,30,29,30,29,30,30],2069:[31,32,31,32,31,30,30,30,29,29,30,31],2070:[31,31,31,32,31,31,29,30,30,29,30,30],2071:[31,31,32,31,31,31,30,29,30,29,30,30],2072:[31,32,31,32,31,30,30,29,30,29,30,30],2073:[31,32,31,32,31,30,30,30,29,29,30,31],2074:[31,31,31,32,31,31,30,29,30,29,30,30],2075:[31,31,32,31,31,31,30,29,30,29,30,30],2076:[31,32,31,32,31,30,30,30,29,29,30,30],2077:[31,32,31,32,31,30,30,30,29,30,29,31],2078:[31,31,31,32,31,31,30,29,30,29,30,30],2079:[31,31,32,31,31,31,30,29,30,29,30,30],2080:[31,32,31,32,31,30,30,30,29,29,30,30],2081:[31,32,31,32,31,30,30,30,29,30,29,31],2082:[31,31,32,31,31,31,30,29,30,29,30,30],2083:[31,31,32,31,31,31,30,29,30,29,30,30],2084:[31,31,32,31,31,30,30,30,29,30,30,30],2085:[31,32,31,32,30,31,30,30,29,30,30,30],2086:[30,32,31,32,31,30,30,30,29,30,30,30],2087:[31,31,32,31,31,31,30,30,29,30,30,30],2088:[30,31,32,32,30,31,30,30,29,30,30,30],2089:[30,32,31,32,31,30,30,30,29,30,30,30],2090:[30,32,31,32,31,30,30,30,29,30,30,30],2091:[31,31,32,32,31,30,30,29,30,29,30,30],2092:[31,32,31,32,31,30,30,30,29,29,30,31],2093:[31,31,31,32,31,31,29,30,30,29,29,31],2094:[31,31,32,31,31,31,30,29,30,29,30,30],2095:[31,31,32,32,31,30,30,29,30,29,30,30],2096:[31,32,31,32,31,30,30,30,29,29,30,31],2097:[31,31,31,32,31,31,29,30,30,29,30,30],2098:[31,31,32,31,31,31,30,29,30,29,30,30],2099:[31,31,32,32,31,30,30,29,30,29,30,30],2100:[31,32,31,32,31,30,30,30,29,29,30,31],2101:[31,31,31,32,31,31,29,30,30,29,30,30],2102:[31,31,32,31,31,31,30,29,30,29,30,30],2103:[31,32,31,32,31,30,30,29,30,29,30,30],2104:[31,32,31,32,31,30,30,30,29,30,29,31],2105:[31,31,31,32,31,31,30,29,30,29,30,30],2106:[31,31,32,31,31,31,30,29,30,29,30,30],2107:[31,32,31,32,31,30,30,30,29,29,30,30],2108:[31,32,31,32,31,30,30,30,29,30,29,31],2109:[31,31,31,32,31,31,30,29,30,29,30,30],2110:[31,31,32,31,31,31,30,29,30,29,30,30],2111:[31,32,31,32,31,30,30,30,29,29,30,30],2112:[31,32,31,32,31,30,30,30,29,30,29,31],2113:[31,31,32,31,31,31,30,29,30,29,30,30],2114:[31,31,32,31,32,30,30,29,30,29,30,30],2115:[31,32,31,32,31,30,30,30,29,29,30,31],2116:[30,32,31,32,31,30,30,30,29,30,29,31],2117:[31,31,32,31,31,31,30,29,30,29,30,30],2118:[31,31,32,32,31,30,30,29,30,29,30,30],2119:[31,32,31,32,31,30,30,30,29,29,30,31],2120:[30,32,31,32,31,31,29,30,30,29,29,31],2121:[31,31,32,31,31,31,30,29,30,29,30,30],2122:[31,31,32,32,31,30,30,29,30,29,30,30],2123:[31,32,31,32,31,30,30,30,29,29,30,31],2124:[31,31,31,32,31,31,29,30,30,29,30,30],2125:[31,31,32,31,31,31,30,29,30,29,30,30],2126:[31,31,32,32,31,30,30,29,30,29,30,30],2127:[31,32,31,32,31,30,30,30,29,29,30,31],2128:[31,31,31,32,31,31,29,30,30,29,30,30],2129:[31,31,32,31,31,31,30,29,30,29,30,30],2130:[31,32,31,32,31,30,30,29,30,29,30,30],2131:[31,32,31,32,31,30,30,30,29,29,30,31],2132:[31,31,31,32,31,31,30,29,30,29,30,30],2133:[31,31,32,31,31,31,30,29,30,29,30,30],2134:[31,32,31,32,31,30,30,30,29,29,30,30],2135:[31,32,31,32,31,30,30,30,29,30,29,31],2136:[31,31,31,32,31,31,30,29,30,29,30,30],2137:[31,31,32,31,31,31,30,29,30,29,30,30],2138:[31,32,31,32,31,30,30,30,29,29,30,30],2139:[31,32,31,32,31,30,30,30,29,30,29,31],2140:[31,31,32,31,31,31,30,29,30,29,30,30],2141:[31,31,32,31,32,30,30,29,30,29,30,30],2142:[31,32,31,32,31,30,30,30,29,29,30,31],2143:[30,32,31,32,31,30,30,30,29,30,29,31],2144:[31,31,32,31,31,31,30,29,30,29,30,30],2145:[31,31,32,32,31,30,30,29,30,29,30,30],2146:[31,32,31,32,31,30,30,30,29,29,30,31],2147:[30,32,31,32,31,30,30,30,29,30,29,31],2148:[31,31,32,31,31,31,30,29,30,29,30,30],2149:[31,31,32,32,31,30,30,29,30,29,30,30],2150:[31,32,31,32,31,30,30,30,29,29,30,31],2151:[31,31,31,32,31,31,29,30,30,29,29,31],2152:[31,31,32,31,31,31,30,29,30,29,30,30],2153:[31,31,32,32,31,30,30,29,30,29,30,30],2154:[31,32,31,32,31,30,30,30,29,29,30,31],2155:[31,31,31,32,31,31,29,30,30,29,30,30],2156:[31,31,32,31,31,31,30,29,30,29,30,30],2157:[31,32,31,32,31,30,30,29,30,29,30,30],2158:[31,32,31,32,31,30,30,30,29,29,30,31],2159:[31,31,31,32,31,31,30,29,30,29,30,30],2160:[31,31,32,31,31,31,30,29,30,29,30,30],2161:[31,32,31,32,31,30,30,30,29,29,30,30],2162:[31,32,31,32,31,30,30,30,29,30,29,31],2163:[31,31,31,32,31,31,30,29,30,29,30,30],2164:[31,31,32,31,31,31,30,29,30,29,30,30],2165:[31,32,31,32,31,30,30,30,29,29,30,30],2166:[31,32,31,32,31,30,30,30,29,30,29,31],2167:[31,31,31,32,31,31,30,29,30,29,30,30],2168:[31,31,32,31,31,31,30,29,30,29,30,30],2169:[31,32,31,32,31,30,30,30,29,29,30,31],2170:[30,32,31,32,31,30,30,30,29,30,29,31],2171:[31,31,32,31,31,31,30,29,30,29,30,30],2172:[31,31,32,31,32,30,30,29,30,29,30,30],2173:[31,32,31,32,31,30,30,30,29,29,30,31],2174:[30,32,31,32,31,30,30,30,29,30,29,31],2175:[31,31,32,31,31,31,30,29,30,29,30,30],2176:[31,31,32,32,31,30,30,29,30,29,30,30],2177:[31,32,31,32,31,30,30,30,29,29,30,31],2178:[30,32,31,32,31,31,29,30,30,29,29,31],2179:[31,31,32,31,31,31,30,29,30,29,30,30],2180:[31,31,32,32,31,30,30,29,30,29,30,30],2181:[31,32,31,32,31,30,30,30,29,29,30,31],2182:[31,31,31,32,31,31,29,30,30,29,30,30],2183:[31,31,32,31,31,31,30,29,30,29,30,30],2184:[31,31,32,32,31,30,30,29,30,29,30,30],2185:[31,32,31,32,31,30,30,30,29,29,30,31],2186:[31,31,31,32,31,31,29,30,30,29,30,30],2187:[31,31,32,31,31,31,30,29,30,29,30,30],2188:[31,32,31,32,31,30,30,29,30,29,30,30],2189:[31,32,31,32,31,30,30,30,29,29,30,31],2190:[31,31,31,32,31,31,30,29,30,29,30,30],2191:[31,31,32,31,31,31,30,29,30,29,30,30],2192:[31,32,31,32,31,30,30,30,29,29,30,30],2193:[31,32,31,32,31,30,30,30,29,30,29,31],2194:[31,31,31,32,31,31,30,29,30,29,30,30],2195:[31,31,32,31,31,31,30,29,30,29,30,30],2196:[31,32,31,32,31,30,30,30,29,29,30,30],2197:[31,32,31,32,31,30,30,30,29,30,29,31],2198:[31,31,32,31,31,31,30,29,30,29,30,30],2199:[31,31,32,31,32,30,30,29,30,29,30,30]};
+/* Month lengths 2000-2199 BS from bs_calendar_2000_2199.json (2000-2083 attested, 2084 corroborated, 2085-2099 projected, 2100-2199 extrapolation). */
+const SKEY='nepEmiBS_v1',OKEY='nepEmiOff_v1',CKEY='nepEmiBSchk',BASE=JSON.parse(JSON.stringify(BS));let OFF=new Set();
+try{Object.assign(BS,JSON.parse(localStorage.getItem(SKEY))||{});OFF=new Set(JSON.parse(localStorage.getItem(OKEY))||[])}catch(e){}
+const PROJ=2083,BS0=2000,AD0=Date.UTC(1943,3,14),DAY864=864e5,maxY=()=>Math.max(...Object.keys(BS).map(Number));
+const md=(y,m)=>(BS[y]||BS[maxY()])[m-1],ys=y=>(BS[y]||BS[maxY()]).reduce((a,b)=>a+b,0);
+const approx=y=>y<BS0||y>maxY()||(y>PROJ&&!OFF.has(y));
+function bs2ad(y,m,d){let n=0;for(let i=BS0;i<y;i++)n+=ys(i);for(let i=1;i<m;i++)n+=md(y,i);return new Date(AD0+(n+d-1)*DAY864)}
+function ad2bs(dt){let n=Math.round((Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate())-AD0)/DAY864),y=BS0;while(n>=ys(y)){n-=ys(y);y++}let m=1;while(n>=md(y,m)){n-=md(y,m);m++}return[y,m,n+1]}
+const RAW='https://raw.githubusercontent.com/S4NKALP/nepali-calendar-api/main/data/';
+const bsCache=()=>{try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return{}}};
+function bsSave(upd){const c=bsCache();Object.entries(upd).forEach(([y,L])=>{JSON.stringify(BASE[y])===JSON.stringify(L)?delete c[y]:c[y]=L});localStorage.setItem(SKEY,JSON.stringify(c));localStorage.setItem(OKEY,JSON.stringify([...OFF]))}
+async function apiYear(y){const R=await Promise.all(Array.from({length:12},(_,i)=>fetch(`${RAW}${y}/${i+1}.json`)));if(R.some(r=>!r.ok))return null;const L=(await Promise.all(R.map(r=>r.json()))).map(j=>j.days.filter(d=>d.n).length);return L.some(x=>x<29||x>32)?null:L}
+async function syncBS(quiet){const st=$('bsst'),upd={},chg=[],nw=[];let net=true;if(!quiet)st.textContent='Checking…';
+ try{for(let y=PROJ+1;y<=maxY();y++){if(OFF.has(y))continue;const L=await apiYear(y);if(!L)break;JSON.stringify(BS[y])!==JSON.stringify(L)?chg.push(y):nw.push(y);BS[y]=L;OFF.add(y);upd[y]=L}}catch(e){net=false}
+ if(net)localStorage.setItem(CKEY,Date.now());if(Object.keys(upd).length)bsSave(upd);
+ st.textContent=!net?(quiet?'':'Offline — could not check.'):chg.length?`⚠ Published data CHANGED for ${chg.join(', ')} — dates updated`:nw.length?`Confirmed ${nw.join(', ')} ✔`:'No newer official data yet.';
+ bsInfo();if(chg.length||nw.length)calc()}
+$('calb').onclick=()=>$('calf').click();
+$('calf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const t=await f.text(),m=t.match(/<script id="bsdata"[^>]*>([\s\S]*?)<\/script>/),D=JSON.parse(m?m[1]:t);if((D.anchor||(D.meta&&D.meta.anchor_ad))!=='1943-04-14')throw 0;const upd={},chg=[];
+ Object.entries(D.years).forEach(([k,v])=>{const y=+k,L=Array.isArray(v)?v:v.month_days;if(!Array.isArray(L))return;if(L.length!==12||L.some(x=>x<29||x>32))return;if(JSON.stringify(BS[y])!==JSON.stringify(L))chg.push(y);BS[y]=L;upd[y]=L;if(y>PROJ&&(Array.isArray(v)?(D.tiers||{})[k]:v.tier)==='attested')OFF.add(y)});
+ bsSave(upd);$('bsst').textContent=chg.length?`Calendar file loaded — changed: ${chg.slice(0,12).join(', ')}${chg.length>12?'…':''}`:'Calendar file loaded — no differences.';bsInfo();calc()}catch(x){alert('Not a valid calendar file (needs the 100-year calendar HTML/JSON, anchor 1943-04-14).')}};
+function bsInfo(){const C=[...OFF].sort(),t=+localStorage.getItem(CKEY);$('bsr').textContent=`BS: official to ${PROJ}`+(C.length?` · confirmed ${C.length>3?C[0]+'–'+C[C.length-1]:C.join(', ')}`:'')+` · later years projected`+(t?` · checked ${fa(new Date(t))}`:'')}
+/* ===== helpers ===== */
+const ND='०१२३४५६७८९';let NP=false;
+const dg=s=>NP?String(s).replace(/\d/g,x=>ND[x]):String(s);
+const fmt=(x,d=0)=>dg(Number(x).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d}));
+const rs=x=>'रु. '+fmt(x);
+const short=x=>x>=1e7?fmt(x/1e7,2)+' करोड':x>=1e5?fmt(x/1e5,2)+' लाख':fmt(x);
+const fb=a=>dg(`${a[2]} ${MN[a[1]-1]} ${a[0]}`),fa=d=>d.toISOString().slice(0,10);
+const addM=([y,m,d],k)=>{let t=m-1+k;y+=Math.floor(t/12);m=t%12+1;return[y,m,Math.min(d,md(y,m))]};
+const fyOf=([y,m])=>m>=4?`${y}/${String(y+1).slice(2)}`:`${y-1}/${String(y).slice(2)}`;
+/* date picker */
+function initDP(id,v){const el=$(id);let yo='',mo='';for(let y=BS0;y<=maxY();y++)yo+=`<option>${y}</option>`;MN.forEach((n,i)=>mo+=`<option value=${i+1}>${n}</option>`);
+el.innerHTML=`<select class=y>${yo}</select><select class=m>${mo}</select><select class=d></select>`;
+const [Y,M,D]=[...el.children],ad=$(id+'ad'),fill=()=>{const c=+D.value||1,n=md(+Y.value,+M.value);D.innerHTML=Array.from({length:n},(_, i)=>`<option>${i+1}</option>`).join('');D.value=Math.min(c,n)};
+const up=()=>{if(ad)ad.textContent='AD: '+fa(bs2ad(...getDP(id)))+(approx(+Y.value)?' (≈ approx.)':'')};
+Y.onchange=M.onchange=()=>{fill();up();calc()};D.onchange=()=>{up();calc()};el._set=v=>{Y.value=v[0];M.value=v[1];fill();D.value=v[2];up()};el._set(v)}
+const getDP=id=>[...$(id).children].map(e=>+e.value),setDP=(id,v)=>$(id)._set(v);
+/* ===== calculation ===== */
+const V=id=>+$(id).value||0,sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+let RC=[],PAID={},EDIT=null,CUR=null,LANG=localStorage.getItem('nepEmiLang')||'both';
+function build(L,o={}){
+ const f=L.freq||1,N=Math.max(1,Math.ceil(L.n/f)),g=Math.min(Math.floor((L.grace||0)/f),N-1),sp=(L.step||0)/100,ppy=12/f,A=N-g,tm=L.rcm==='tenure';
+ const rcs=(L.rc||[]).map(x=>({t:bs2ad(...x.dt).getTime(),r:x.rate}));
+ const mult=a=>Math.pow(1+sp,Math.floor((a-1)/ppy)),baseOf=(B,i,a0)=>{let d=0;for(let j=0;j<A-a0+1;j++)d+=mult(a0+j)/Math.pow(1+i,j+1);return B/d};
+ const S=[];let bal=L.P,prev=bs2ad(...L.start).getTime(),cr=null,base=0;
+ for(let k=1;k<=(tm?600:N)&&bal>0.005;k++){
+  const dt=addM(L.start,k*f),t=bs2ad(...dt).getTime();let r=L.rate;rcs.forEach(x=>{if(x.t<=t)r=x.r});
+  const i0=r/1200*f,intr=L.meth==='flat'?L.P*L.rate/1200*f:L.daily?bal*r/36500*Math.round((t-prev)/DAY864):bal*i0,a=k-g;let p=0;
+  if(L.meth==='flat')p=L.P/N;else if(L.meth==='int')p=k===N?bal:0;
+  else if(a>=1){if(!base||(r!==cr&&!tm))base=baseOf(bal,i0,a);p=base*mult(a)-intr;if(tm)p=Math.max(0,p);if(k===N&&!tm)p=bal}
+  cr=r;let x=0;if(L.meth!=='int'){x=o.extra||0;if(o.lump&&k===o.lumpM)x+=o.lump}
+  const pp=Math.min(bal,p+x),open=bal;bal-=pp;if(bal<0.005)bal=0;
+  S.push({k,dt,open,i:intr,p:pp,pay:intr+pp,bal});prev=t}
+ return S}
+const formL=()=>({P:V('P'),rate:V('rt'),n:Math.max(1,Math.round(V('yrs')*12+V('mos'))),meth:$('meth').value,start:getDP('dpS'),freq:+$('freq').value,grace:V('grace'),step:V('step'),daily:$('daily').checked,rc:RC,rcm:$('rcm').value});
+const Lof=l=>({P:l.P,rate:l.rate,n:Math.max(1,Math.round(l.yrs*12+l.mos)),meth:l.meth,start:l.start,freq:l.freq||1,grace:l.grace||0,step:l.step||0,daily:!!l.daily,rc:l.rc||[],rcm:l.rcm||'emi'});
+const todayUTC=()=>{const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())};
+function effRate(P,fee,S,f=1){let lo=0,hi=1;for(let t=0;t<60;t++){const m=(lo+hi)/2;let pv=0;S.forEach((x,k)=>pv+=x.pay/Math.pow(1+m,k+1));pv>P-fee?lo=m:hi=m}return lo*1200/f}
+function track(S,P){const t0=todayUTC(),pen=V('penal');let paidN=0,pp=0,od=0,pt=0;const R={};
+ S.forEach(x=>{const due=bs2ad(...x.dt).getTime(),pd=PAID[x.k];let late=0;
+  if(pd){paidN++;pp+=x.p;late=Math.max(0,Math.round((bs2ad(...pd.d).getTime()-due)/DAY864))}else if(due<t0){od++;late=Math.round((t0-due)/DAY864)}
+  const pn=late>0?x.pay*pen/36500*late:0;pt+=pn;R[x.k]={late,pn}});return{paidN,out:P-pp,od,pt,R}}
+function calc(){const L=formL(),P=L.P,S=build(L),ti=sum(S,x=>x.i),fee=P*V('fee')/100,first=S[0]?S[0].pay:0,end=S.length?S[S.length-1].dt:L.start;
+ CUR={L,P,S,ti,fee};
+ const K=(l,v,c='')=>`<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`;
+ $('kpis').innerHTML=K(L.meth==='int'?'ब्याज किस्ता Interest instalment':L.freq==1?'मासिक किस्ता Monthly EMI':'किस्ता Instalment',rs(first),'big')+K('कुल ब्याज Total interest',rs(ti))+K('कुल भुक्तानी Total payable',rs(P+ti))+K('शुल्क सहित लागत Cost incl. fee',rs(P+ti+fee)+`<br><small>APR≈ ${fmt(effRate(P,fee,S,L.freq),2)}%</small>`)+K('अन्तिम किस्ता Last due (BS)',fb(end))+K('ऋण रकम Loan amount',short(P));
+ $('warn').textContent=(approx(end[0])||approx(L.start[0]))?'⚠ Some dates fall in years whose BS month lengths are still projections (not yet officially published) — treat them as approximate. Use 🔄 Check official calendar later.':'';
+ const ip=P+ti?ti/(P+ti)*100:0;$('pibar').innerHTML=`<i style="width:${100-ip}%"></i><i style="width:${ip}%"></i>`;
+ $('pitxt').textContent=dg(`Principal ${fmt(100-ip,1)}% · Interest ${fmt(ip,1)}%`);
+ renderRC();renderSched();renderAna();renderBanks();renderPort();applyLang()}
+function renderRC(){RC.sort((a,b)=>bs2ad(...a.dt)-bs2ad(...b.dt));$('rcl').innerHTML=RC.map((x,i)=>`<button class="chip" data-i="${i}">${fb(x.dt)} → ${dg(x.rate)}% ✕</button>`).join('')}
+function renderSched(){const {S,P}=CUR,T=track(S,P),pen=V('penal')>0;
+ $('trk').innerHTML=`Paid भुक्तानी: <b>${dg(T.paidN)}/${dg(S.length)}</b> · Outstanding बाँकी सावाँ: <b>${rs(T.out)}</b> · Overdue ढिलो: <b style="color:var(--p)">${dg(T.od)}</b>`+(pen?` · Penalty दण्ड: <b>${rs(T.pt)}</b>`:'');
+ $('sched').innerHTML=`<table><tr><th>#</th><th>मिति (BS)</th><th>AD</th><th>सावाँ Principal</th><th>ब्याज Interest</th><th>किस्ता Instalment</th><th>बाँकी Balance</th><th>Paid ✔</th>${pen?'<th>दण्ड Penalty</th>':''}</tr>`+
+ S.map(x=>{const p=PAID[x.k],r=T.R[x.k];return`<tr${!p&&r.late>0?' style="color:var(--p)"':''}><td>${dg(x.k)}</td><td>${fb(x.dt)}</td><td>${fa(bs2ad(...x.dt))}</td><td>${fmt(x.p)}</td><td>${fmt(x.i)}</td><td>${fmt(x.pay)}</td><td>${fmt(x.bal)}</td><td><input type="checkbox" data-k="${x.k}"${p?' checked':''}>${p?` <small>${fb(p.d)}</small>`:''}</td>${pen?`<td>${r.pn?fmt(r.pn):''}</td>`:''}</tr>`}).join('')+
+ `<tr><th>Total</th><th></th><th></th><th>${fmt(sum(S,x=>x.p))}</th><th>${fmt(CUR.ti)}</th><th>${fmt(sum(S,x=>x.pay))}</th><th></th><th></th>${pen?'<th></th>':''}</tr></table>`}
+$('sched').onchange=e=>{const c=e.target,k=+c.dataset.k;if(!k)return;
+ if(c.checked){const t=ad2bs(new Date()),s=prompt('भुक्तानी मिति Paid date (BS yyyy-mm-dd)',`${t[0]}-${String(t[1]).padStart(2,'0')}-${String(t[2]).padStart(2,'0')}`),m=s&&s.match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/);
+  if(!m||+m[2]>12||+m[2]<1||+m[3]>md(+m[1],+m[2])){c.checked=false;return}PAID[k]={d:[+m[1],+m[2],+m[3]]}}else delete PAID[k];
+ if(EDIT){const A=load(),l=A.find(x=>x.id===EDIT);if(l){l.paid=PAID;store(A)}}calc()};
+const O='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),TN='  twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+const w2=n=>n<20?O[n]:TN[Math.floor(n/10)]+(n%10?'-'+O[n%10]:''),w3=n=>(n>99?O[Math.floor(n/100)]+' hundred'+(n%100?' ':''):'')+(n%100?w2(n%100):'');
+function words(n){n=Math.round(n);if(!n)return'zero';const s=[];[[1e7,'crore'],[1e5,'lakh'],[1e3,'thousand']].forEach(([v,nm])=>{const q=Math.floor(n/v);if(q){s.push(w3(q)+' '+nm);n%=v}});if(n)s.push(w3(n));return s.join(' ')}
+function renderAna(){const {L,P,S}=CUR,rate=L.rate,f=L.freq,fy={};
+ S.forEach(x=>{const k=fyOf(x.dt);(fy[k]=fy[k]||{p:0,i:0});fy[k].p+=x.p;fy[k].i+=x.i});
+ const mx=Math.max(...Object.values(fy).map(v=>v.p+v.i),1),cap=$('tcap').value===''?Infinity:V('tcap'),tr=V('trt');
+ $('fy').innerHTML=Object.entries(fy).map(([k,v])=>{const dd=Math.min(v.i,cap);return`<div class="row" style="margin:4px 0"><span style="width:80px">FY ${dg(k)}</span><div style="flex:1;min-width:120px"><div class="bar" style="width:${(v.p+v.i)/mx*100}%"><i style="width:${v.p/(v.p+v.i||1)*100}%"></i><i style="width:${v.i/(v.p+v.i||1)*100}%"></i></div></div><small class="n">P ${fmt(v.p)} · Int <b>${fmt(v.i)}</b>${cap<Infinity||tr?` · Deductible ${fmt(dd)}`:''}${tr?` · Tax saved <b style="color:var(--ok)">${fmt(dd*tr/100)}</b>`:''}</small></div>`}).join('')+'<small class="n">🟦 Principal 🟥 Interest</small>';
+ const a=bs2ad(...getDP('dpA')),done=S.filter(x=>bs2ad(...x.dt)<=a),D=done[done.length-1];
+ $('asof').innerHTML=D?`${dg(done.length)} instalments due by this date · Outstanding principal <b>${rs(D.bal)}</b> · Interest so far ${rs(sum(done,x=>x.i))} · Next ${S[done.length]?fb(S[done.length].dt):'—'}`:`No instalment due yet. Outstanding: <b>${rs(P)}</b>`;
+ if(L.meth!=='int'){const R=build(L,{extra:V('extra'),lump:V('lump'),lumpM:V('lumpm')});
+  $('pre').innerHTML=R.length?`New term <b>${dg(R.length)}</b> instalments (${dg((S.length-R.length)*f)} months earlier) · Interest saved <b style="color:var(--ok)">${rs(CUR.ti-sum(R,x=>x.i))}</b> · New last due ${fb(R[R.length-1].dt)}`:'—'}else $('pre').textContent='Not applicable for interest-only loans.';
+ $('sens').innerHTML=`<table><tr><th>Rate</th><th>Instalment</th><th>Total interest</th><th>Δ vs now</th></tr>`+[-1,-.5,0,.5,1,2].map(d=>{const S2=build({...L,rate:Math.max(0,rate+d),rc:[]});return`<tr><td>${fmt(rate+d,2)}%${d==0?' ✔':''}</td><td>${fmt(S2[0]?S2[0].pay:0)}</td><td>${fmt(sum(S2,x=>x.i))}</td><td>${d==0?'—':fmt(sum(S2,x=>x.i)-sum(build({...L,rc:[]}),x=>x.i))}</td></tr>`}).join('')+'</table>';
+ const i=rate/1200*f,N=Math.ceil(L.n/f),me=Math.max(0,V('inc')*V('dsr')/100-V('ex')),mp=me*f*(i?(1-Math.pow(1+i,-N))/i:N);
+ $('aff').innerHTML=`Max monthly EMI <b>${rs(me)}</b> → max loan <b>${rs(mp)}</b> (${short(mp)}) at ${dg(rate)}% for ${dg(L.n)} months. Current EMI is <b>${fmt(S[0]?S[0].pay/f/Math.max(V('inc'),1)*100:0,1)}%</b> of income.`;
+ const rem=S.slice(done.length),B=D?D.bal:P;
+ if(rem.length&&B>0){const st=D?D.dt:L.start,S2=build({P:B,rate:V('rfr'),n:rem.length*f,meth:'red',start:st,freq:f,grace:0,step:0,daily:L.daily}),old=sum(rem,x=>x.i),nw=sum(S2,x=>x.i),cost=B*(V('rff')+V('rfp'))/100,net=old-nw-cost,df=(rem[0].pay-S2[0].pay)/f;
+  $('rfo').innerHTML=`Balance ${rs(B)} · ${dg(rem.length)} instalments left · New instalment <b>${fmt(S2[0].pay)}</b> vs now ${fmt(rem[0].pay)}<br>Interest saved ${fmt(old-nw)} − fees/penalty ${fmt(cost)} = <b style="color:${net>0?'var(--ok)':'var(--p)'}">Net ${net>0?'saving':'loss'} ${rs(Math.abs(net))}</b> · Break-even: ${df>0?dg(Math.ceil(cost/df))+' months':'never (no EMI reduction)'}`}else $('rfo').textContent='No outstanding balance on the selected date.'}
+/* bank comparison */
+const BK='nepEmiBanks_v1';let BANKS;try{BANKS=JSON.parse(localStorage.getItem(BK))}catch(e){}
+BANKS=BANKS||[{n:'Bank A',r:10.5,f:.5,i:0,o:0},{n:'Bank B',r:11,f:.25,i:0,o:0},{n:'Bank C',r:9.9,f:1,i:.3,o:5000}];
+function banksUI(){$('bk').innerHTML='<tr><th>Bank</th><th>Rate %</th><th>Fee %</th><th>Ins % p.a.</th><th>Other fee</th><th></th></tr>'+BANKS.map((b,j)=>`<tr><td><input data-j="${j}" data-f="n" value="${X(b.n)}"></td>${['r','f','i','o'].map(c=>`<td><input type="number" step="0.01" data-j="${j}" data-f="${c}" value="${b[c]}"></td>`).join('')}<td><button class="chip" data-del="${j}">✕</button></td></tr>`).join('')}
+$('bk').oninput=e=>{const d=e.target.dataset;if(d.j===undefined)return;BANKS[d.j][d.f]=d.f==='n'?e.target.value:+e.target.value;localStorage.setItem(BK,JSON.stringify(BANKS));renderBanks()};
+$('bk').onclick=e=>{const j=e.target.dataset.del;if(j!==undefined){BANKS.splice(+j,1);localStorage.setItem(BK,JSON.stringify(BANKS));banksUI();renderBanks()}};
+$('bka').onclick=()=>{BANKS.push({n:'Bank '+(BANKS.length+1),r:10,f:.5,i:0,o:0});banksUI();renderBanks()};
+function renderBanks(){const {L,P}=CUR,R=BANKS.map(b=>{const S=build({...L,rate:b.r,rc:[]}),ti=sum(S,x=>x.i),ins=sum(S,x=>x.open*b.i/100*L.freq/12),fee=P*b.f/100+(+b.o||0)+ins;return{n:b.n,e:S[0]?S[0].pay:0,ti,fee,tot:ti+fee,apr:effRate(P,fee,S,L.freq)}}).sort((a,b)=>a.tot-b.tot);
+ $('bkr').innerHTML=`<table><tr><th>#</th><th>Bank</th><th>Instalment</th><th>Interest</th><th>Fees+Ins</th><th>Total cost</th><th>APR≈</th><th>vs best</th></tr>`+R.map((r,i)=>`<tr${i?'':' style="font-weight:600;color:var(--ok)"'}><td>${dg(i+1)}</td><td>${X(r.n)}</td><td>${fmt(r.e)}</td><td>${fmt(r.ti)}</td><td>${fmt(r.fee)}</td><td>${fmt(r.tot)}</td><td>${fmt(r.apr,2)}%</td><td>${i?'+'+fmt(r.tot-R[0].tot):'Best'}</td></tr>`).join('')+'</table>'}
+/* portfolio */
+function renderPort(){const A=load(),el=$('port');if(!A.length){el.innerHTML='<small class="n">Save loans to see the dashboard · सुरक्षित ऋण थप्नुहोस्</small>';return}
+ const t0=todayUTC(),R=A.map(l=>{const S=build(Lof(l)),pd=l.paid||{},has=Object.keys(pd).length,fut=S.filter(x=>has?!pd[x.k]:bs2ad(...x.dt).getTime()>t0),dn=S.filter(x=>has?pd[x.k]:bs2ad(...x.dt).getTime()<=t0),
+  out=has?l.P-sum(dn,x=>x.p):dn.length?dn[dn.length-1].bal:l.P,nx=fut[0];return{l,out:Math.max(0,out),emi:nx?nx.pay/(l.freq||1):0,end:S.length?S[S.length-1].dt:l.start,ri:sum(fut,x=>x.i)}}),
+ TO=sum(R,r=>r.out),TE=sum(R,r=>r.emi),inc=V('inc'),wr=TO?sum(R,r=>r.out*r.l.rate)/TO:0,last=R.reduce((a,r)=>bs2ad(...r.end)>bs2ad(...a)?r.end:a,R[0].end);
+ const K=(l,v)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`,av=[...R].sort((a,b)=>b.l.rate-a.l.rate),sn=[...R].sort((a,b)=>a.out-b.out);
+ el.innerHTML=`<div class="g">${K('कुल बाँकी Total outstanding',rs(TO))}${K('मासिक किस्ता Monthly EMIs',rs(TE))}${K('आम्दानीमा किस्ता EMI / income',inc?fmt(TE/inc*100,1)+'%':'set income in Analysis')}${K('औसत दर Weighted rate',fmt(wr,2)+'%')}${K('ऋणमुक्त मिति Debt-free by',fb(last))}${K('बाँकी ब्याज Remaining interest',rs(sum(R,r=>r.ri)))}</div>
+ <div class="sc" style="margin-top:10px"><table><tr><th>Loan</th><th>Outstanding</th><th>Rate</th><th>EMI/mo</th><th>Ends (BS)</th><th>Remaining interest</th></tr>${R.map(r=>`<tr><td>${X(r.l.name)}</td><td>${fmt(r.out)}</td><td>${fmt(r.l.rate,2)}%</td><td>${fmt(r.emi)}</td><td>${fb(r.end)}</td><td>${fmt(r.ri)}</td></tr>`).join('')}</table></div>
+ <p><b>Prepay priority (saves most interest):</b> ${av.map((r,i)=>`${dg(i+1)}. ${X(r.l.name)} (${fmt(r.l.rate,2)}%)`).join(' → ')}<br><small class="n">Snowball (smallest balance first): ${sn.map(r=>X(r.l.name)).join(' → ')}</small></p>`}
+/* ===== storage / saved loans ===== */
+const KEY='nepEmiLoans_v1',load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}},store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){alert('Storage failed: '+e)}};
+const snap=()=>({id:EDIT||Date.now().toString(36),name:$('nm').value||'Loan',P:V('P'),rate:V('rt'),yrs:V('yrs'),mos:V('mos'),meth:$('meth').value,fee:V('fee'),start:getDP('dpS'),freq:+$('freq').value,grace:V('grace'),step:V('step'),daily:$('daily').checked,penal:V('penal'),rc:RC,rcm:$('rcm').value,paid:PAID,saved:new Date().toISOString()});
+function apply(l){$('nm').value=l.name;$('P').value=l.P;$('rt').value=l.rate;$('yrs').value=l.yrs;$('mos').value=l.mos;$('meth').value=l.meth;$('fee').value=l.fee;setDP('dpS',l.start);$('freq').value=l.freq||1;$('grace').value=l.grace||0;$('step').value=l.step||0;$('daily').checked=!!l.daily;$('penal').value=l.penal??2;RC=l.rc||[];$('rcm').value=l.rcm||'emi';PAID=l.paid||{};EDIT=l.id;calc()}
+function renderList(){const q=$('q').value.toLowerCase(),A=load().filter(l=>l.name.toLowerCase().includes(q));
+ $('list').innerHTML=A.length?`<table><tr><th>Name</th><th>Amount</th><th>Rate</th><th>Term</th><th>Start (BS)</th><th>EMI</th><th></th></tr>`+A.map(l=>{const S=build(Lof(l));return`<tr><td>${X(l.name)}</td><td>${short(l.P)}</td><td>${fmt(l.rate,2)}%</td><td>${dg(l.yrs)}y ${dg(l.mos)}m</td><td>${fb(l.start)}</td><td>${fmt(S[0]?S[0].pay:0)}</td><td><button class="chip" data-a="open" data-i="${l.id}">Open</button> <button class="chip" data-a="dup" data-i="${l.id}">Copy</button> <button class="chip" data-a="del" data-i="${l.id}">🗑</button></td></tr>`}).join('')+'</table>':'<small class="n">No saved loans yet.</small>'}
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const A=load(),l=A.find(x=>x.id===b.dataset.i);
+ if(b.dataset.a==='open'){apply(l);tab('calc')}
+ if(b.dataset.a==='dup'){A.push({...l,id:Date.now().toString(36),name:l.name+' (copy)'});store(A);renderList();renderPort()}
+ if(b.dataset.a==='del'&&confirm('Delete "'+l.name+'"?')){store(A.filter(x=>x.id!==l.id));renderList();renderPort()}};
+$('save').onclick=()=>{const A=load(),s=snap(),i=A.findIndex(x=>x.id===s.id);i>=0?A[i]=s:A.push(s);EDIT=s.id;store(A);renderList();renderPort();bkChk();alert('Saved ✔')};
+$('q').oninput=renderList;
+/* ===== backup / restore / excel / encryption ===== */
+function dl(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)}
+const stamp=()=>fa(new Date()),X=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const b64=b=>{let s='';new Uint8Array(b).forEach(c=>s+=String.fromCharCode(c));return btoa(s)},ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const ckey=async(pw,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+async function enc(txt,pw){const s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));return{enc:1,app:'nepali-emi',salt:b64(s),iv:b64(iv),data:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await ckey(pw,s),new TextEncoder().encode(txt)))}}
+async function dec(o,pw){return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(o.iv)},await ckey(pw,ub(o.salt)),ub(o.data)))}
+const markBk=()=>{localStorage.setItem('nepEmiBk',Date.now());bkChk()};
+function bkChk(){const old=load().length&&Date.now()-(+localStorage.getItem('nepEmiBk')||0)>7*864e5;$('bkn').classList.toggle('hid',!old)}
+$('xj').onclick=async()=>{const pw=prompt('पासवर्ड Password to ENCRYPT backup (leave empty for plain JSON)')||'';const t=JSON.stringify({app:'nepali-emi',version:2,exported:new Date().toISOString(),loans:load(),banks:BANKS},null,1);
+ try{dl(`emi-backup-${stamp()}${pw?'-encrypted':''}.json`,pw?JSON.stringify(await enc(t,pw)):t,'application/json');markBk()}catch(e){alert('Encryption failed (needs https or localhost in some browsers).')}};
+function restore(L){const rep=confirm('OK = REPLACE all saved loans\nCancel = MERGE with existing'),cur=rep?[]:load();L.forEach(l=>{if(l&&l.name&&l.P){const i=cur.findIndex(x=>x.id===l.id);i>=0?cur[i]=l:cur.push({...l,id:l.id||Date.now().toString(36)+Math.random().toString(36).slice(2,5)})}});store(cur);renderList();renderPort();bkChk();alert('Restored '+L.length+' loan(s)')}
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=async()=>{try{let j=JSON.parse(r.result);if(j.enc){const pw=prompt('पासवर्ड Password');j=JSON.parse(await dec(j,pw))}const L=Array.isArray(j)?j:j.loans;if(!Array.isArray(L))throw 0;if(j.banks){BANKS=j.banks;localStorage.setItem(BK,JSON.stringify(BANKS));banksUI()}restore(L)}catch(x){alert('Invalid file or wrong password')}};r.readAsText(f)};
+const cell=v=>typeof v==='number'?`<Cell><Data ss:Type="Number">${v}</Data></Cell>`:`<Cell><Data ss:Type="String">${X(v)}</Data></Cell>`;
+const sheet=(n,rows)=>`<Worksheet ss:Name="${n}"><Table>${rows.map(r=>`<Row>${r.map(cell).join('')}</Row>`).join('')}</Table></Worksheet>`;
+const book=s=>`<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${s}</Workbook>`;
+const schedRows=S=>[['#','BS Date','AD Date','Opening','Principal','Interest','Installment','Balance','Fiscal Year'],...S.map(x=>[x.k,`${x.dt[0]}-${String(x.dt[1]).padStart(2,'0')}-${String(x.dt[2]).padStart(2,'0')}`,fa(bs2ad(...x.dt)),+x.open.toFixed(2),+x.p.toFixed(2),+x.i.toFixed(2),+x.pay.toFixed(2),+x.bal.toFixed(2),fyOf(x.dt)])];
+$('xs').onclick=()=>dl(`${$('nm').value||'loan'}-schedule.xls`,book(sheet('Schedule',schedRows(CUR.S))),'application/vnd.ms-excel');
+const HD=['Name','Principal','Rate %','Years','Months','Method','Fee %','Start BS','Freq','Grace','Step %','Daily','Penal %','EMI','Data'];
+$('xx').onclick=()=>{const A=load();let sh=sheet('Loans',[HD,...A.map(l=>{const S=build(Lof(l));return[l.name,l.P,l.rate,l.yrs,l.mos,l.meth,l.fee,l.start.join('-'),l.freq||1,l.grace||0,l.step||0,l.daily?'Y':'N',l.penal??2,+(S[0]?S[0].pay:0).toFixed(2),JSON.stringify(l)]})]);
+ A.forEach((l,i)=>sh+=sheet(`${i+1}-${l.name.replace(/[\\\/?*\[\]:]/g,'').slice(0,24)}`,schedRows(build(Lof(l)))));dl(`emi-loans-${stamp()}.xls`,book(sh),'application/vnd.ms-excel');markBk()};
+$('impx').onclick=()=>$('filex').click();
+$('filex').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=new DOMParser().parseFromString(await f.text(),'text/xml'),ws=[...d.getElementsByTagName('Worksheet')].find(w=>w.getAttribute('ss:Name')==='Loans');
+ const R=[...ws.getElementsByTagName('Row')].map(r=>[...r.getElementsByTagName('Data')].map(c=>c.textContent)),H=R[0],g=(r,n)=>r[H.indexOf(n)];
+ restore(R.slice(1).filter(r=>r[0]).map(r=>{let J={};try{J=JSON.parse(g(r,'Data'))}catch(x){}return{id:J.id,name:g(r,'Name'),P:+g(r,'Principal'),rate:+g(r,'Rate %'),yrs:+g(r,'Years'),mos:+g(r,'Months'),meth:g(r,'Method'),fee:+g(r,'Fee %'),start:g(r,'Start BS').split('-').map(Number),freq:+g(r,'Freq')||1,grace:+g(r,'Grace')||0,step:+g(r,'Step %')||0,daily:g(r,'Daily')==='Y',penal:+g(r,'Penal %'),rc:J.rc||[],rcm:J.rcm||'emi',paid:J.paid||{}}}))}catch(x){alert('Not a valid Excel file exported from this app (.xls with a "Loans" sheet).')}};
+/* ===== reminders (.ics) & printable statement ===== */
+$('ics').onclick=()=>{const {S}=CUR,nm=$('nm').value||'Loan',days=Math.max(0,+prompt('Remind how many days before due date?','3')||0),ts=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+ let c='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//NepEMI//EN\r\n';
+ S.filter(x=>!PAID[x.k]).forEach(x=>{c+=`BEGIN:VEVENT\r\nUID:${nm.replace(/\W/g,'')}-${x.k}-${ts}@nepemi\r\nDTSTAMP:${ts}\r\nDTSTART;VALUE=DATE:${fa(bs2ad(...x.dt)).replace(/-/g,'')}\r\nSUMMARY:EMI due Rs ${Math.round(x.pay)} - ${nm} (${x.dt.join('-')} BS)\r\nBEGIN:VALARM\r\nTRIGGER:-P${days}D\r\nACTION:DISPLAY\r\nDESCRIPTION:EMI due\r\nEND:VALARM\r\nEND:VEVENT\r\n`});
+ dl(`${nm}-reminders.ics`,c+'END:VCALENDAR\r\n','text/calendar')};
+$('pr').onclick=()=>{const {L,P,S,ti}=CUR,T=track(S,P);
+ $('stmt').innerHTML=`<h2 style="margin:0">ऋण विवरण / Loan Statement</h2><p><b>${X($('nm').value)}</b> · Prepared: ${fb(ad2bs(new Date()))} BS (${stamp()})</p><p>Principal ${rs(P)} — <i>${words(P)} rupees only</i><br>Rate ${fmt(L.rate,2)}% p.a. · Term ${dg(L.n)} months · ${L.freq==1?'Monthly':'Every '+L.freq+' months'} · Method ${L.meth} · Start ${fb(L.start)}<br>Total interest ${rs(ti)} · Total payable ${rs(P+ti)} · Paid ${dg(T.paidN)}/${dg(S.length)} · Outstanding ${rs(T.out)}</p>
+ <table><tr><th>#</th><th>BS date</th><th>AD</th><th>Principal</th><th>Interest</th><th>Instalment</th><th>Balance</th><th>Status</th></tr>${S.map(x=>`<tr><td>${dg(x.k)}</td><td>${fb(x.dt)}</td><td>${fa(bs2ad(...x.dt))}</td><td>${fmt(x.p)}</td><td>${fmt(x.i)}</td><td>${fmt(x.pay)}</td><td>${fmt(x.bal)}</td><td>${PAID[x.k]?'Paid '+fb(PAID[x.k].d):T.R[x.k].late?'Overdue':''}</td></tr>`).join('')}</table><p style="font-size:10px">Indicative schedule generated by Nepali EMI Calculator; actual bank figures may differ.</p>`;
+ document.body.classList.add('pr');window.print();setTimeout(()=>document.body.classList.remove('pr'),500)};
+/* ===== language (both / नेपाली / English) ===== */
+const RX=/^(\s*)(.*?[\u0900-\u097F][^A-Za-z]*?)\s+([A-Za-z].*?)(\s*)$/s;
+function applyLang(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentNode.closest('script,style,#stmt'))continue;if(n._o===undefined){n._o=n.nodeValue;n._m=n.nodeValue.match(RX)}const m=n._m;if(m){const v=LANG==='ne'?m[1]+m[2]+m[4]:LANG==='en'?m[1]+m[3]+m[4]:n._o;if(n.nodeValue!==v)n.nodeValue=v}}}
+/* ===== quick entry + presets ===== */
+const PRE=[['🏠 Home','Home Loan',5000000,9.5,20],['🚗 Vehicle','Vehicle Loan',3000000,11.5,7],['👤 Personal','Personal Loan',500000,13,5],['🎓 Education','Education Loan',1500000,10,10],['🏢 Business','Business Loan',10000000,11,10],['🏍 Bike','Bike Loan',400000,12.5,4]];
+$('presets').innerHTML=PRE.map((p,i)=>`<button class="chip" data-i="${i}">${p[0]}</button>`).join('');
+$('presets').onclick=e=>{const p=PRE[e.target.dataset.i];if(!p)return;$('nm').value=p[1];$('P').value=p[2];$('rt').value=p[3];$('yrs').value=p[4];$('mos').value=0;EDIT=null;RC=[];PAID={};calc()};
+function qparse(s){s=s.toLowerCase().replace(/[०-९]/g,c=>ND.indexOf(c)).replace(/,/g,'');
+ let m=s.match(/([\d.]+)\s*%/);if(m){$('rt').value=m[1];s=s.replace(m[0],' ')}
+ const T=/([\d.]+)\s*(years?|yrs?|y|वर्ष|months?|mos?|m|महिना)(?![A-Za-z\u0900-\u097F])/g;let y=0,mo=0,t;while(t=T.exec(s))/^(y|वर्ष)/.test(t[2])?y+=+t[1]:mo+=+t[1];
+ if(y||mo){$('yrs').value=y;$('mos').value=mo;s=s.replace(T,' ')}
+ m=s.match(/([\d.]+)\s*(crore|cr|करोड|lakh|lac|lakhs|लाख|k|thousand|हजार)?/);
+ if(m){const u={crore:1e7,cr:1e7,करोड:1e7,lakh:1e5,lac:1e5,lakhs:1e5,लाख:1e5,k:1e3,thousand:1e3,हजार:1e3}[m[2]]||1;$('P').value=+m[1]*u}
+ calc()}
+$('qe').onchange=()=>qparse($('qe').value);
+/* ===== finance tools ===== */
+const NT=[[5e4,.36],[5e5,.33],[2e6,.31],[1e7,.27],[Infinity,.24]],comm=v=>v>0?Math.max(10,v*NT.find(t=>v<=t[0])[1]/100):0;
+const kp=(l,v)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`,irr=cf=>{let lo=-.99,hi=10;for(let t=0;t<200;t++){const m=(lo+hi)/2;let pv=0;cf.forEach((c,k)=>pv+=c/Math.pow(1+m,k));pv>0?lo=m:hi=m}return(lo+hi)/2};
+function sipRun(A,r,y,st,L){const M=Math.round(y*12),rows=[];let bal=L,inv=L;for(let k=0;k<M;k++){const a=A*Math.pow(1+st/100,Math.floor(k/12));bal=(bal+a)*(1+r/1200);inv+=a;if((k+1)%12===0||k===M-1)rows.push({yr:Math.ceil((k+1)/12),a,inv,bal})}return{bal,inv,rows,M}}
+function renderFin(){
+ {const P=V('fvP'),r=V('fvr')/100,y=V('fvy'),m=+$('fvm').value,F=P*Math.pow(1+r/m,m*y);
+  $('fvo').innerHTML=`<div class="g">${kp('भविष्य मूल्य Future value',rs(F))}${kp('कुल लाभ Total gain',rs(F-P))}${kp('आजको क्रयशक्ति Real value today',rs(F/Math.pow(1+V('fvi')/100,y)))}${kp('प्रभावकारी दर Effective rate',fmt((Math.pow(1+r/m,m)-1)*100,2)+'%')}${kp('दोब्बर हुने समय Doubling time',r>0?fmt(Math.log(2)/(m*Math.log(1+r/m)),1)+' yrs':'—')}</div>`}
+ {const F=V('pvF'),r=V('pvr')/100,y=V('pvy'),m=+$('pvm').value,P=F/Math.pow(1+r/m,m*y);
+  $('pvo').innerHTML=`<div class="g">${kp('वर्तमान मूल्य Present value',rs(P))}${kp('छुट Discount',rs(F-P))}${kp('भविष्यको रकम Future amount',short(F))}</div><small class="n">${dg(rs(F))} after ${dg(y)} years is worth ${dg(rs(P))} today at ${dg(r*100)}%.</small>`}
+ {const pm=V('anP'),n=Math.round(V('any')*+$('anm').value),i=V('anr')/100/+$('anm').value,d=+$('ant').value,fv=pm*(i?(Math.pow(1+i,n)-1)/i:n)*(1+i*d),pv=pm*(i?(1-Math.pow(1+i,-n))/i:n)*(1+i*d),f1=fv/(pm||1),pt=V('anT')/(f1||1);
+  $('ano').innerHTML=`<div class="g">${kp('भविष्य मूल्य Future value',rs(fv))}${kp('वर्तमान मूल्य Present value',rs(pv))}${kp('कुल भुक्तानी Total paid',rs(pm*n))}${kp('ब्याज/लाभ Interest earned',rs(fv-pm*n))}${kp('लक्ष्यका लागि आवश्यक भुक्तानी Payment needed for target',rs(pt))}</div>`}
+ {const A=V('spA'),r=V('spr'),y=V('spy'),st=V('sps'),L=V('spL'),R=sipRun(A,r,y,st,L),tx=V('spx'),gain=R.bal-R.inv,net=R.bal-(gain>0?gain*tx/100:0),need=Math.max(0,(V('spT')-L*Math.pow(1+r/1200,R.M))/(sipRun(1,r,y,st,0).bal||1));
+  $('spo').innerHTML=`<div class="g">${kp('अन्तिम मूल्य Maturity value',rs(net))}${kp('लगानी Total invested',rs(R.inv))}${kp('लाभ Gain'+(tx?' (after tax)':''),rs(net-R.inv))}${kp('आजको क्रयशक्ति Real value today',rs(net/Math.pow(1+V('spi')/100,y)))}${kp('लक्ष्यका लागि मासिक SIP SIP needed for goal',rs(need))}</div>`;
+  const mx=Math.max(...R.rows.map(x=>x.bal),1);
+  $('spt').innerHTML=`<table><tr><th>Year</th><th>Monthly SIP</th><th>Invested</th><th>Value</th><th style="width:30%"></th></tr>${R.rows.map(x=>`<tr><td>${dg(x.yr)}</td><td>${fmt(x.a)}</td><td>${fmt(x.inv)}</td><td>${fmt(x.bal)}</td><td><div class="bar" style="width:${x.bal/mx*100}%"><i style="width:${x.inv/x.bal*100}%"></i><i style="width:${100-x.inv/x.bal*100}%"></i></div></td></tr>`).join('')}</table>`}
+ {const F=V('dbF'),U=V('dbU'),c=V('dbc'),q=+$('dbq').value,N=Math.max(1,Math.round(V('dbt')*q)),sp=12/q,face=F*U,inv=face*V('dbp')/100,cg=face*c/100/q,tds=V('dbx')/100,d0=getDP('dpD'),gr=[-inv],nt=[-inv],rows=[],fy={};
+  for(let k=1;k<=N;k++){const dt=addM(d0,k*sp),red=k===N?face:0;gr.push(cg+red);nt.push(cg*(1-tds)+red);rows.push({k,dt,cg,tx:cg*tds,red});const e=fy[fyOf(dt)]=fy[fyOf(dt)]||{g:0,t:0};e.g+=cg;e.t+=cg*tds}
+  const yg=irr(gr),yn=irr(nt),ni=N*cg*(1-tds);
+  $('dbo').innerHTML=`<div class="g">${kp('लगानी Investment',rs(inv))}${kp('प्रति किस्ता खुद ब्याज Net coupon / period',rs(cg*(1-tds)))}${kp('कुल खुद ब्याज Total net interest',rs(ni))}${kp('YTM (कर अघि) Pre-tax',fmt((Math.pow(1+yg,q)-1)*100,2)+'%')}${kp('YTM (कर पछि) Post-tax',fmt((Math.pow(1+yn,q)-1)*100,2)+'%')}${kp('चालु प्रतिफल Current yield',fmt(face*c/100/(inv||1)*100,2)+'%')}${kp('परिपक्वता मिति Maturity (BS)',fb(rows[N-1].dt))}${kp('कुल खुद नाफा Total net profit',rs(ni+face-inv))}</div><small class="n">YTM shown as effective annual yield. ${approx(rows[N-1].dt[0])?'⚠ Some dates use projected BS data. ':''}FY interest: ${Object.entries(fy).map(([k,v])=>`${dg(k)}: ${fmt(v.g)} (TDS ${fmt(v.t)})`).join(' · ')}</small>`;
+  $('dbs').innerHTML=`<table><tr><th>#</th><th>मिति (BS)</th><th>AD</th><th>ब्याज Gross</th><th>TDS</th><th>खुद Net</th><th>सावाँ Principal</th></tr>${rows.map(x=>`<tr><td>${dg(x.k)}</td><td>${fb(x.dt)}</td><td>${fa(bs2ad(...x.dt))}</td><td>${fmt(x.cg)}</td><td>${fmt(x.tx)}</td><td>${fmt(x.cg-x.tx)}</td><td>${x.red?fmt(x.red):''}</td></tr>`).join('')}</table>`}
+ {const q=V('nsQ'),dB=V('nsDb'),dS=V('nsDs'),bv=V('nsB')*q,bc=comm(bv),bs=bv*.00015,bt=bv+bc+bs+dB,sn=P=>{const v=P*q;return v-comm(v)-v*.00015-dS};
+  const sv=V('nsS')*q,sNet=sn(V('nsS')),gain=sNet-bt,tax=gain>0?gain*V('nsR')/100:0;let lo=0,hi=V('nsB')*3+100;for(let t=0;t<60;t++){const m=(lo+hi)/2;sn(m)<bt?lo=m:hi=m}
+  $('nso').innerHTML=`<div class="g">${kp('खरिद लागत Total buy cost',rs(bt)+`<br><small>comm ${fmt(bc,2)} · SEBON ${fmt(bs,2)} · DP ${fmt(dB)}</small>`)}${kp('बिक्री प्राप्त Sell proceeds (after fees)',rs(sNet)+`<br><small>comm ${fmt(comm(sv),2)} · SEBON ${fmt(sv*.00015,2)} · DP ${fmt(dS)}</small>`)}${kp('कर CGT',rs(tax))}${kp('खुद नाफा/नोक्सान Net profit',rs(gain-tax))}${kp('प्रतिफल Net return',fmt(bt?(gain-tax)/bt*100:0,2)+'%')}${kp('ब्रेक-इभन मूल्य Break-even sell price',rs(hi).replace('रु. ','रु. ')+' /sh')}</div>`;
+  let tq=0,tc=0;(($('nsW').value||'').match(/(\d+(?:\.\d+)?)\s*[@xX*]\s*(\d+(?:\.\d+)?)/g)||[]).forEach(l=>{const m=l.match(/(\d+(?:\.\d+)?)\s*[@xX*]\s*(\d+(?:\.\d+)?)/),v=+m[1]*+m[2];tq+=+m[1];tc+=v+comm(v)+v*.00015+dB});
+  const bn=V('nsBn')/100;$('nsa').innerHTML=tq?`कुल कित्ता Total ${dg(tq*(1+bn))} · कुल लागत ${rs(tc)} · <b>औसत लागत Avg cost ${rs(tc/(tq*(1+bn)))} per share</b> (incl. buy charges${bn?' & bonus':''})`:'Enter lines like 50@480'}
+ {const P=V('fdP'),r=V('fdr')/100,y=V('fdy'),m=+$('fdm').value,F=m?P*Math.pow(1+r/m,m*y):P*(1+r*y),gi=F-P,tx=gi*V('fdx')/100,mt=addM(getDP('dpF'),Math.round(y*12));
+  $('fdo').innerHTML=`<div class="g">${kp('परिपक्वता रकम Maturity (gross)',rs(F))}${kp('खुद रकम Net after TDS',rs(F-tx))}${kp('कुल ब्याज Gross interest',rs(gi))}${kp('TDS',rs(tx))}${kp('खुद वार्षिक प्रतिफल Net effective yield',fmt((Math.pow((P+gi-tx)/P,1/(y||1))-1)*100,2)+'%')}${kp('परिपक्वता मिति Maturity (BS)',fb(mt))}</div>`}
+ {const D=V('rdD'),r=V('rdr')/100,n=Math.round(V('rdn'));let F=0;for(let j=1;j<=n;j++)F+=D*Math.pow(1+r/4,4*(n-j+1)/12);const gi=F-D*n,tx=gi*V('rdx')/100;
+  $('rdo').innerHTML=`<div class="g">${kp('परिपक्वता Maturity (gross)',rs(F))}${kp('खुद रकम Net after TDS',rs(F-tx))}${kp('कुल जम्मा Total deposits',rs(D*n))}${kp('ब्याज Interest',rs(gi))}</div>`}
+ {const n=Math.max(0,Math.round((V('rtR')-V('rtA'))*12)),r=V('rtr')/1200;let bal=V('rtB'),sal=V('rtS');for(let k=0;k<n;k++){sal=V('rtS')*Math.pow(1+V('rtG')/100,Math.floor(k/12));bal=(bal+sal*(V('rtE')+V('rtM'))/100+V('rtC'))*(1+r)}
+  const N=Math.round(V('rtW')*12),pm=bal*(r?r/(1-Math.pow(1+r,-N)):1/(N||1)),inf=Math.pow(1+V('rtI')/100,n/12);
+  $('rto').innerHTML=`<div class="g">${kp('अवकाशमा कोष Corpus at retirement',rs(bal)+`<br><small>${short(bal)}</small>`)}${kp('आजको क्रयशक्ति Corpus in today\'s money',rs(bal/inf))}${kp('मासिक पेन्सन Monthly payout',rs(pm))}${kp('आजको मूल्यमा पेन्सन Payout in today\'s money',rs(pm/inf))}${kp('अन्तिम तलब Final monthly basic',rs(sal))}${kp('प्रतिस्थापन अनुपात Payout / final salary',fmt(sal?pm/sal*100:0,1)+'%')}</div>`}
+ applyLang()}
+$('t-fin').oninput=renderFin;
+$('fnav').onclick=e=>{const f=e.target.dataset.f;if(!f)return;document.querySelectorAll('#fnav .chip').forEach(b=>b.classList.toggle('on',b.dataset.f===f));document.querySelectorAll('.fp').forEach(x=>x.classList.toggle('on',x.id==='f-'+f))};
+/* ===== init ===== */
+function tab(t){document.querySelectorAll('main>section').forEach(x=>x.classList.toggle('hid',x.id!=='t-'+t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='saved')renderList();if(t==='port')renderPort();if(t==='fin')renderFin();applyLang()}
+$('nav').onclick=e=>e.target.dataset.t&&tab(e.target.dataset.t);
+$('np').onchange=e=>{NP=e.target.checked;calc();renderList();$('today').textContent=dg('आज: '+fb(ad2bs(new Date())))};
+$('reset').onclick=()=>{EDIT=null;RC=[];PAID={};$('nm').value='Home Loan';$('P').value=5e6;$('rt').value=10.5;$('yrs').value=15;$('mos').value=0;$('fee').value=.5;$('freq').value=1;$('grace').value=0;$('step').value=0;$('daily').checked=false;setDP('dpS',ad2bs(new Date()));calc()};
+['nm','P','rt','yrs','mos','meth','fee','extra','lump','lumpm','inc','ex','dsr','freq','grace','step','penal','daily','rcm','tcap','trt','rfr','rff','rfp'].forEach(i=>$(i).oninput=calc);
+$('rca').onclick=()=>{RC.push({dt:getDP('dpR'),rate:V('rcr')});calc()};
+$('rcl').onclick=e=>{const b=e.target.closest('button');if(b){RC.splice(+b.dataset.i,1);calc()}};
+$('lang').value=LANG;$('lang').onchange=e=>{LANG=e.target.value;localStorage.setItem('nepEmiLang',LANG);applyLang()};
+let DIP;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;$('inst').classList.remove('hid')});$('inst').onclick=()=>DIP&&DIP.prompt();
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('sync').onclick=()=>syncBS();bsInfo();const T=ad2bs(new Date());initDP('dpS',T);initDP('dpA',T);initDP('dpR',T);$('today').textContent='आज: '+fb(T);initDP('dpD',T);initDP('dpF',T);banksUI();bkChk();calc();if(navigator.onLine&&Date.now()-(+localStorage.getItem(CKEY)||0)>7*864e5)syncBS(true);
+</script><script>
+/* Download bridge: works inside Android WebView (Capacitor) and toasts everywhere */
+(function(){
+function toast(msg,type,ms){var w=document.getElementById('ntoasts');if(!w){w=document.createElement('div');w.id='ntoasts';w.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483647;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none';document.body.appendChild(w)}
+var t=document.createElement('div');t.textContent=msg;t.style.cssText='background:#222;color:#fff;border-radius:10px;padding:10px 18px;font:14px sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:88vw;text-align:center';
+if(type==='err')t.style.border='1px solid #e05555';w.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(function(){t.remove()},320)},ms||3500)}
+window.ntoast=toast;
+var cap=window.Capacitor,native=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
+function saveNative(name,href){
+ fetch(href).then(function(r){return r.blob()}).then(function(b){
+  var fr=new FileReader();
+  fr.onload=function(){var b64=String(fr.result).split(',')[1]||'';
+   cap.Plugins.Filesystem.writeFile({path:name,data:b64,directory:'DOCUMENTS',recursive:true}).then(function(){
+    toast('Saved '+name+' (Documents)','ok');
+    try{cap.Plugins.Filesystem.getUri({path:name,directory:'DOCUMENTS'}).then(function(u){return cap.Plugins.Share.share({files:[u.uri||u.path],dialogTitle:'Save '+name})}).catch(function(){})}catch(e){}
+   }).catch(function(){toast('Could not save '+name,'err')})};
+  fr.onerror=function(){toast('Could not save '+name,'err')};fr.readAsDataURL(b);
+ }).catch(function(){toast('Could not save '+name,'err')})}
+document.addEventListener('click',function(e){
+ var n=e.target&&e.target.closest?e.target.closest('a[download]'):null;if(!n)return;
+ var href=n.href||n.getAttribute('href')||'';if(href.indexOf('blob:')!==0)return;
+ var name=n.getAttribute('download')||'download';
+ if(native){e.preventDefault();e.stopPropagation();saveNative(name,href)}
+ else toast('Saved '+name,'ok');
+},true);
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>कार्यालय आयोजक | Office Organiser</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#0f2a4a;--mut:#5d6f86;--line:#d5dde7;--red:#b3153b;--blue:#1f5fa8;--ok:#1d7a4d;--warn:#b86e00;--hd:#0f2a4a}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1724;--card:#16222f;--ink:#e6edf5;--mut:#93a4ba;--line:#2a3a4d;--red:#ff5c80;--blue:#6aaeff;--ok:#4cc790;--warn:#f0b050;--hd:#0a1220}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI","Noto Sans Devanagari","Mangal",system-ui,sans-serif}
+header{background:var(--hd);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:4px solid var(--red)}
+header h1{font-size:18px;margin:0}
+header small{opacity:.75;display:block;font-weight:400}
+.today{font-size:14px;text-align:right}
+nav{display:flex;flex-wrap:wrap;gap:2px 4px;padding:6px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;color:var(--mut);padding:7px 10px;font:inherit;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--red);border-color:var(--red);font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:7px 13px;cursor:pointer}
+.btn.red{background:var(--red)}.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:3px 9px;font-size:13px}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 140px}.row>.btn{flex:0 0 auto}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal .h{text-align:center;font-size:12px;color:var(--mut);padding:4px 0}
+.cal .h:first-child{color:var(--red)}
+.day{min-height:64px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 5px;cursor:pointer;font-size:13px;display:flex;flex-direction:column;overflow:hidden}
+.day.off{opacity:.35}.day.sat .n{color:var(--red)}.day.td{border:2px solid var(--red)}.day.sel{background:var(--card);box-shadow:0 0 0 2px var(--blue)}
+.day .n{font-weight:600}.day .s{font-size:11px;color:var(--mut)}
+.dot{height:5px;border-radius:3px;margin-top:2px}.dot.m{background:var(--blue)}.dot.t{background:var(--warn)}.dot.tr{background:var(--ok)}.dot.fv{background:var(--red)}.dot.ov{background:#8a4fbf}.chips span{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:1px 8px;margin:2px;font-size:13px}.chips b{cursor:pointer;margin-left:6px;color:var(--red)}
+.item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}.item .b{flex:1;min-width:0}.item .t{font-weight:600}.item.done .t{text-decoration:line-through;color:var(--mut)}
+.meta{font-size:13px;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);margin-right:4px}
+.tag.hi{color:var(--red);border-color:var(--red)}.tag.m{color:var(--blue);border-color:var(--blue)}.tag.od{background:var(--red);color:#fff;border-color:var(--red)}
+.tog{display:inline-flex;border:1px solid rgba(255,255,255,.4);border-radius:6px;overflow:hidden}
+.tog button{background:none;border:0;color:#fff;padding:4px 10px;cursor:pointer}.tog button.on{background:var(--red)}
+dialog{border:0;border-radius:10px;padding:16px;width:min(560px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--hd);border:1px solid var(--line);color:#fff;padding:9px 16px;border-radius:6px;display:none;z-index:9;max-width:90vw}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:16px}
+.empty{color:var(--mut);padding:10px 0}
+.dot.lv{background:#2a9d8f}.dot.lt{background:#c77d0a}
+.day.hol{background:rgba(179,21,59,.09)}.day .hn,.hn{font-size:10px;color:var(--red);line-height:1.1}
+.pb{height:6px;background:var(--bg);border-radius:3px;margin:3px 0}.pb i{display:block;height:100%;background:var(--ok);border-radius:3px}
+details{margin-top:10px;border:1px solid var(--line);border-radius:6px;padding:6px 10px}summary{cursor:pointer;font-weight:600;color:var(--blue)}
+table.rp{width:100%;border-collapse:collapse;font-size:13px}table.rp th,table.rp td{border:1px solid var(--line);padding:4px 6px;text-align:right}table.rp th:first-child,table.rp td:first-child{text-align:left}table.rp tr.st td{font-weight:700;background:var(--bg)}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<div style="padding:8px 16px 0;font-size:13px"><a class="bk" href="index.html">← All tools</a></div>
+<header>
+ <h1>कार्यालय आयोजक <small>Office Organiser – बैठक र कार्य</small></h1>
+ <div class="today" id="today"></div>
+ <div class="tog" id="modeTog"><button data-m="BS">वि.सं. BS</button><button data-m="AD">ई.सं. AD</button></div>
+</header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<footer>Developed by Santosh Phuyal</footer>
+<div id="toast"></div>
+
+<dialog id="dlg">
+ <form id="frm" method="dialog">
+  <h2 id="dtitle">नयाँ</h2>
+  <div class="row"><div><label>प्रकार Type</label><select id="f_kind"><option value="meeting">बैठक Meeting</option><option value="task">कार्य Task</option><option value="training">कार्यालय तालिम Office training</option><option value="foreign">विदेश भ्रमण Foreign visit</option><option value="visit">कार्यालय भ्रमण Office visit</option><option value="leave">बिदा Leave</option><option value="letter">पत्र Letter</option></select></div>
+  <div><label>स्थिति Status</label><select id="f_status"><option value="open">बाँकी Open</option><option value="done">सम्पन्न Done</option></select></div></div>
+  <label>शीर्षक Title *</label><input id="f_title" required>
+  <div class="row"><div><label>मिति AD (ई.सं.)</label><input type="date" id="f_ad" required></div>
+  <div><label>मिति BS (वि.सं. YYYY-MM-DD)</label><input id="f_bs" placeholder="2083-08-20" maxlength="10"></div></div>
+  <div class="row"><div><label>अन्तिम मिति AD (धेरै दिन / दोहोरिने म्याद) End / Until</label><input type="date" id="f_ad2"></div><div><label>अन्तिम मिति BS End / Until</label><input id="f_bs2" placeholder="2083-08-22" maxlength="10"></div></div>
+  <label>छुट्टाछुट्टै थप दिन Extra individual days (optional)</label><div class="row"><input type="date" id="f_pick"><button type="button" class="btn ghost" id="f_addday">+ दिन थप</button></div><div class="chips" id="chips"></div>
+  <div class="row"><div><label>सुरु Start</label><input type="time" id="f_s"></div><div><label>अन्त्य End</label><input type="time" id="f_e"></div>
+  <div><label>प्राथमिकता Priority</label><select id="f_p"><option value="normal">सामान्य Normal</option><option value="high">उच्च High</option><option value="low">न्यून Low</option></select></div></div>
+  <div id="hw" class="meta" style="color:var(--red)"></div>
+  <label>स्थान / गन्तव्य / सहभागी Place / Destination / Attendees</label><input id="f_pl">
+  <label>टिप्पणी Notes</label><textarea id="f_n" rows="3"></textarea>
+  <label>दोहोरिने Repeat</label><select id="f_r"><option value="">होइन None</option><option value="d">दैनिक Daily</option><option value="w">साप्ताहिक Weekly</option><option value="m">मासिक (AD) Monthly</option></select>
+  <details id="xtra"><summary>अतिरिक्त विवरण Extra: assignee, cost, reminder, checklist, minutes, files</summary>
+  <div class="row"><div><label>जिम्मेवार / कर्मचारी Assignee</label><input id="f_who" list="plist"><datalist id="plist"></datalist></div><div><label>रिमाइन्डर Reminder (समय भए)</label><select id="f_rm"><option value="0">छैन None</option><option value="10">१० मिनेट अघि</option><option value="30">३० मिनेट अघि</option><option value="60">१ घण्टा अघि</option><option value="1440">१ दिन अघि</option></select></div></div>
+  <div class="row"><div><label>बजेट Budget (रु)</label><input type="number" min="0" id="f_b"></div><div><label>खर्च Spent (रु)</label><input type="number" min="0" id="f_sp"></div></div>
+  <div class="row"><div><label>पत्र दर्ता नं. Register no.</label><input id="f_reg"></div><div><label>जवाफ म्याद Reply by (AD)</label><input type="date" id="f_rd"></div></div>
+  <label>चेकलिस्ट Checklist (एक लाइनमा एक; सम्पन्न भए सुरुमा [x])</label><textarea id="f_chk" rows="4"></textarea>
+  <div class="row"><select id="f_tpl"><option value="">टेम्प्लेट छान्नुहोस्…</option><option value="foreign">विदेश भ्रमण</option><option value="training">तालिम</option><option value="visit">कार्यालय भ्रमण</option><option value="meeting">बैठक</option></select><button type="button" class="btn ghost" id="f_tplb">चेकलिस्टमा थप</button></div>
+  <label>बैठकको निर्णय Minutes</label><textarea id="f_min" rows="3"></textarea>
+  <label>कार्य सूची Action items → कार्य बन्छ (काम | जिम्मेवार | YYYY-MM-DD)</label><textarea id="f_act" rows="3" placeholder="प्रतिवेदन तयार गर्ने | राम | 2026-12-10"></textarea>
+  <label>संलग्न फाइल Attachments</label><div class="chips" id="f_atts"></div><input type="file" id="f_file" multiple>
+  </details>
+  <div class="row" style="margin-top:14px;justify-content:flex-end"><button type="button" class="btn ghost" id="f_cancel">रद्द Cancel</button><button class="btn red" id="f_save" value="x">सुरक्षित Save</button></div>
+ </form>
+</dialog>
+
+<script src="bs_cal_data.js"></script>
+<script>
+// ---- BS calendar data (2078-2090). Day counts per month. Can be refreshed from an API / JSON in Backup tab.
+const T={2078:[31,31,31,32,31,31,30,29,30,29,30,30],2079:[31,31,32,31,31,31,30,29,30,29,30,30],2080:[31,32,31,32,31,30,30,30,29,29,30,30],2081:[31,31,32,32,31,30,30,30,29,30,30,30],2082:[30,32,31,32,31,30,30,30,29,30,30,30],2083:[31,31,32,31,31,30,30,30,29,30,30,30],2084:[31,31,32,31,31,30,30,30,29,30,30,30],2085:[31,32,31,32,30,31,30,30,29,30,30,30],2086:[30,32,31,32,31,30,30,30,29,30,30,30],2087:[31,31,32,31,31,31,30,30,29,30,30,30],2088:[30,31,32,32,30,31,30,30,29,30,30,30],2089:[30,32,31,32,31,30,30,30,29,30,30,30],2090:[30,32,31,32,31,30,30,30,29,30,30,30]};
+const BSM=['बैशाख','जेठ','असार','श्रावण','भदौ','असोज','कार्तिक','मंसिर','पौष','माघ','फाल्गुन','चैत्र'];
+const ADM=['जनवरी','फेब्रुअरी','मार्च','अप्रिल','मे','जुन','जुलाई','अगस्ट','सेप्टेम्बर','अक्टोबर','नोभेम्बर','डिसेम्बर'];
+const WD=['आइत','सोम','मंगल','बुध','बिहि','शुक्र','शनि'];
+const TY0=window.BS_CAL_L?2000:2078;if(window.BS_CAL_L){for(let y=2000;y<=2199;y++)T[y]=window.BS_CAL_L[y].slice()}
+const REF=window.BS_CAL_L?Date.UTC(1943,3,14):Date.UTC(2021,3,14); // first BS year anchor
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const nd=s=>String(s).replace(/\d/g,d=>'०१२३४५६७८९'[d]);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const utcDays=(a,b)=>Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);
+const minY=()=>Math.min(...Object.keys(T).map(Number)),maxY=()=>Math.max(...Object.keys(T).map(Number));
+function bs2ad(y,m,d){if(!T[y]||m<1||m>12||d<1||d>T[y][m-1])return null;let n=0;for(let i=TY0;i<y;i++){if(!T[i])return null;n+=sum(T[i])}for(let i=0;i<m-1;i++)n+=T[y][i];n+=d-1;const u=new Date(REF+n*864e5);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate())}
+function ad2bs(dt){let n=Math.round((Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate())-REF)/864e5);if(n<0)return null;let y=TY0;while(T[y]&&n>=sum(T[y])){n-=sum(T[y]);y++}if(!T[y])return null;let m=0;while(n>=T[y][m]){n-=T[y][m];m++}return{y,m:m+1,d:n+1}}
+const bsStr=dt=>{const b=ad2bs(dt);return b?b.y+'-'+pad(b.m)+'-'+pad(b.d):''};
+
+window.addEventListener('error',e=>toast('त्रुटि: '+e.message));
+// ---- Storage
+const KEY='officeOrganiserV1';
+const DEFHOL=[{id:'h1',n:'नयाँ वर्ष (बैशाख १)',rec:'bs',m:1,d:1},{id:'h2',n:'गणतन्त्र दिवस (जेठ १५)',rec:'bs',m:2,d:15},{id:'h3',n:'संविधान दिवस (असोज ३)',rec:'bs',m:6,d:3},{id:'h4',n:'शहीद दिवस (माघ १६)',rec:'bs',m:10,d:16},{id:'h5',n:'प्रजातन्त्र दिवस (फागुन ७)',rec:'bs',m:11,d:7},{id:'h6',n:'अन्तर्राष्ट्रिय श्रमिक दिवस (मे १)',rec:'ad',m:5,d:1}];
+let db={items:[],set:{mode:'BS',np:true,api:'',off:[6],lastBackup:''},tbl:{},people:[],hol:DEFHOL.slice()};
+let idb=null,sq=Promise.resolve();
+const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('OfficeOrganiserDB',2);r.onupgradeneeded=()=>{const d=r.result;['items','files'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})});if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function loadDB(){idb=await openDB();const tx=idb.transaction(['items','meta']);const items=await rq(tx.objectStore('items').getAll());const set=await rq(tx.objectStore('meta').get('set'));const tbl=await rq(tx.objectStore('meta').get('tbl'));
+ if(items.length)db.items=items;if(set)db.set=Object.assign(db.set,set);if(tbl)db.tbl=tbl;const ppl=await rq(tx.objectStore('meta').get('people')),hol=await rq(tx.objectStore('meta').get('hol'));if(ppl)db.people=ppl;if(hol)db.hol=hol;
+ if(!items.length&&!set){try{const o=localStorage.getItem(KEY);if(o){const j=JSON.parse(o);db.items=j.items||[];db.set=Object.assign(db.set,j.set||{});db.tbl=j.tbl||{};save();localStorage.removeItem(KEY)}}catch(e){}}
+ Object.assign(T,db.tbl)}
+function save(){sq=sq.then(()=>new Promise(res=>{const ls=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){if(!save.w){save.w=1;toast('यो ब्राउजरमा डाटा सुरक्षित हुँदैन — JSON ब्याकअप डाउनलोड गर्नुहोस्')}}res()};if(!idb)return ls();try{const tx=idb.transaction(['items','meta'],'readwrite');const st=tx.objectStore('items');st.clear();db.items.forEach(i=>st.put(i));tx.objectStore('meta').put(db.set,'set');tx.objectStore('meta').put(db.tbl,'tbl');tx.objectStore('meta').put(db.people,'people');tx.objectStore('meta').put(db.hol,'hol');tx.oncomplete=res;tx.onerror=tx.onabort=ls}catch(e){ls()}}))}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2800)}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=s=>db.set.np?nd(s):String(s);
+
+// ---- Date display
+function fmt(isoStr,mode=db.set.mode){const d=parse(isoStr);if(mode==='BS'){const b=ad2bs(d);if(b)return N(b.d)+' '+BSM[b.m-1]+' '+N(b.y)}return N(d.getDate())+' '+ADM[d.getMonth()]+' '+N(d.getFullYear())}
+function fmtBoth(s){const o=db.set.mode==='BS'?'AD':'BS';return fmt(s)+' <span class="meta">('+fmt(s,o)+')</span>'}
+
+// ---- Recurrence expansion: returns occurrences of an item on a given ISO date
+function occurs(it,day){
+ if(it.days&&it.days.length)return it.days.includes(day);
+ if(day<it.date)return false;
+ if(it.rep){
+  if(it.d2&&it.d2>=it.date&&day>it.d2)return false;
+  if(day===it.date)return true;
+  const a=parse(it.date),b=parse(day);
+  if(it.rep==='d')return true;
+  if(it.rep==='w')return utcDays(a,b)%7===0;
+  if(it.rep==='m'){const lastDay=new Date(b.getFullYear(),b.getMonth()+1,0).getDate();return b.getDate()===Math.min(a.getDate(),lastDay)}
+  return false;
+ }
+ if(it.d2&&it.d2>it.date)return day<=it.d2;
+ return day===it.date;
+}
+const forDay=day=>db.items.filter(i=>occurs(i,day)).sort((a,b)=>(a.s||'99').localeCompare(b.s||'99'));
+
+// ---- State
+const today=iso(new Date());
+const KN={meeting:'बैठक',task:'कार्य',training:'कार्यालय तालिम',foreign:'विदेश भ्रमण',visit:'कार्यालय भ्रमण',leave:'बिदा',letter:'पत्र'};
+const KC={meeting:'m',task:'t',training:'tr',foreign:'fv',visit:'ov',leave:'lv',letter:'lt'};
+const MD=['training','foreign','visit','leave'];
+const EV=['training','foreign','visit'];
+const span=it=>{if(it.rep)return'';const n=it.days&&it.days.length?it.days.length:(it.d2&&it.d2>it.date?utcDays(parse(it.date),parse(it.d2))+1:0);return n?N(n)+' दिन':''};
+const when=it=>it.days&&it.days.length?[...it.days].sort().map(d=>fmt(d)).join(', '):fmtBoth(it.date)+(it.d2&&it.d2>it.date?(it.rep?' (म्याद: ':' – ')+fmtBoth(it.d2)+(it.rep?')':''):'');
+let tab='home',sel=today,view=null,q='',flt='open',editing=null;
+function resetView(){const d=parse(sel);if(db.set.mode==='BS'){const b=ad2bs(d)||ad2bs(new Date())||{y:minY(),m:1};view={y:b.y,m:b.m}}else view={y:d.getFullYear(),m:d.getMonth()+1}}
+resetView();
+
+const TABS=[['home','मुख्य Home'],['cal','पात्रो Calendar'],['meeting','बैठक Meetings'],['task','कार्य Tasks'],['event','तालिम/भ्रमण Training & Visits'],['leave','बिदा Leave'],['letter','पत्र Letters'],['week','साप्ताहिक Week'],['rep','प्रतिवेदन Reports'],['ppl','कर्मचारी People'],['ins','स्मार्ट Insights'],['bak','ब्याकअप Backup']];
+function renderNav(){document.getElementById('nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('');document.querySelectorAll('#modeTog button').forEach(b=>b.classList.toggle('on',b.dataset.m===db.set.mode));document.getElementById('today').innerHTML=fmt(today,'BS')+'<br><span style="opacity:.75">'+fmt(today,'AD')+' · '+WD[new Date().getDay()]+'बार</span>'}
+
+// ---- Item row
+function row(it,showDate=true){const od=(it.kind==='task'&&it.status!=='done'&&it.date<today)||(it.kind==='letter'&&it.status!=='done'&&it.rd&&it.rd<today);
+return `<div class="item ${it.status==='done'?'done':''}"><input type="checkbox" style="width:auto;margin-top:5px" ${it.status==='done'?'checked':''} data-chk="${it.id}" aria-label="सम्पन्न">
+<div class="b"><div class="t">${esc(it.title)}</div>
+<div class="meta">${showDate?when(it)+' · ':''}${it.s?esc(it.s)+(it.e?'–'+esc(it.e):'')+' · ':''}${esc(it.pl||'')}${xmeta(it)}</div>
+<div><span class="tag m">${KN[it.kind]||it.kind}</span>${span(it)?'<span class="tag">'+span(it)+'</span>':''}${it.pri==='high'?'<span class="tag hi">उच्च</span>':''}${it.rep?'<span class="tag">↻ '+({d:'दैनिक',w:'साप्ताहिक',m:'मासिक'})[it.rep]+'</span>':''}${od?'<span class="tag od">म्याद नाघ्यो</span>':''}</div>
+${it.n?`<div class="meta">${esc(it.n)}</div>`:''}${chkHtml(it)}${attHtml(it)}${it.min?`<div class="meta">📝 ${esc(it.min).slice(0,160)}</div>`:''}</div>
+<div><button class="btn sm ghost" data-edit="${it.id}">सम्पादन</button> <button class="btn sm ghost" data-del="${it.id}">मेटाउ</button></div></div>`}
+
+// ---- Views
+function home(){const up=[];for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);const k=iso(d);up.push([k,forDay(k).filter(x=>x.status!=='done')])}
+const od=db.items.filter(i=>i.kind==='task'&&i.status!=='done'&&(i.d2||i.date)<today&&!i.rep);
+const tdItems=forDay(today);
+return `${nudge()}<div class="card"><h2>⚡ छिटो थप्नुहोस् Smart quick-add</h2><div class="row"><input id="qa" placeholder="जस्तै: भोलि 2 बजे DG सँग बैठक · training 3 days next sunday · urgent report friday"><button class="btn red" id="qaBtn">थप</button><button class="btn ghost" id="bMic" data-vl="ne-NP">🎤 ने</button><button class="btn ghost" id="bMic2" data-vl="en-IN">🎤 EN</button></div><div class="meta">आज/भोलि/पर्सि, सोमबार…, 2pm, ३ दिन, तालिम, विदेश, भ्रमण, जरुरी र वि.सं. 2083-08-25 बुझ्छ।</div></div><div class="card"><div class="row"><h2 style="flex:1">आजको कार्यक्रम Today</h2><button class="btn red" data-new="${today}">+ नयाँ New</button></div>
+${tdItems.length?tdItems.map(i=>row(i,false)).join(''):'<div class="empty">आज कुनै बैठक वा कार्य छैन। No items today.</div>'}</div>
+${od.length?`<div class="card"><h2>म्याद नाघेका कार्य Overdue (${N(od.length)})</h2>${od.map(i=>row(i)).join('')}</div>`:''}
+<div class="card"><h2>आगामी ६ दिन Next 6 days</h2>${up.slice(1).map(([k,a])=>a.length?`<div class="meta" style="margin-top:8px;font-weight:600">${fmtBoth(k)}</div>${a.map(i=>row(i,false)).join('')}`:'').join('')||'<div class="empty">केही छैन। Nothing scheduled.</div>'}</div>`}
+
+function cal(){const bs=db.set.mode==='BS';let first,days,title;
+if(bs){if(!T[view.y]){view.y=Math.min(Math.max(view.y,minY()),maxY())}const f=bs2ad(view.y,view.m,1);first=f.getDay();days=T[view.y][view.m-1];title=BSM[view.m-1]+' '+N(view.y)}
+else{first=new Date(view.y,view.m-1,1).getDay();days=new Date(view.y,view.m,0).getDate();title=ADM[view.m-1]+' '+N(view.y)}
+let cells=WD.map(w=>`<div class="h">${w}</div>`).join('');for(let i=0;i<first;i++)cells+='<div></div>';
+for(let d=1;d<=days;d++){const ad=bs?bs2ad(view.y,view.m,d):new Date(view.y,view.m-1,d);const k=iso(ad);const its=forDay(k);const sec=bs?ad.getDate():(ad2bs(ad)||{}).d;
+cells+=`<div class="day ${ad.getDay()===6?'sat':''} ${k===today?'td':''} ${k===sel?'sel':''} ${dayNote(k)?'hol':''}" data-day="${k}"><span class="n">${N(d)}</span><span class="s">${sec?N(sec):''}</span>${dayNote(k)?`<span class="hn">${esc(dayNote(k))}</span>`:''}${its.slice(0,3).map(i=>`<div class="dot ${KC[i.kind]||'m'}" title="${esc(i.title)}"></div>`).join('')}</div>`}
+const its=forDay(sel);
+return `<div class="card"><div class="row"><button class="btn ghost" data-nav="-1">‹</button><h2 style="flex:3;text-align:center;margin:0">${title}</h2><button class="btn ghost" data-nav="1">›</button><button class="btn ghost" data-nav="0">आज Today</button></div>
+<div class="cal" style="margin-top:10px">${cells}</div><div class="meta" style="margin-top:6px">${bs?'सानो अंक: ई.सं. गते':'सानो अंक: वि.सं. गते'} · नीलो=बैठक · सुन्तला=कार्य · हरियो=तालिम · रातो=विदेश भ्रमण · बैगनी=कार्यालय भ्रमण</div></div>
+<div class="card"><div class="row"><h2 style="flex:1">${fmtBoth(sel)}${dayNote(sel)?' · <span style="color:var(--red)">'+esc(dayNote(sel))+'</span>':''}</h2><button class="btn red" data-new="${sel}">+ थप्नुहोस् Add</button></div>${its.length?its.map(i=>row(i,false)).join(''):'<div class="empty">यस दिन केही छैन।</div>'}</div>`}
+
+function list(kind){let a=db.items.filter(i=>kind==='event'?EV.includes(i.kind):i.kind===kind);
+if(flt==='open')a=a.filter(i=>i.status!=='done');else if(flt==='done')a=a.filter(i=>i.status==='done');
+if(fp)a=a.filter(i=>(i.who||'')===fp);
+if(q){const s=q.toLowerCase();a=a.filter(i=>(i.title+' '+(i.pl||'')+' '+(i.n||'')).toLowerCase().includes(s))}
+a.sort((x,y)=>(x.date+(x.s||'')).localeCompare(y.date+(y.s||'')));
+return `<div class="card"><div class="row"><input id="q" placeholder="खोज्नुहोस् Search" value="${esc(q)}"><select id="flt"><option value="open" ${flt==='open'?'selected':''}>बाँकी Open</option><option value="done" ${flt==='done'?'selected':''}>सम्पन्न Done</option><option value="all" ${flt==='all'?'selected':''}>सबै All</option></select><select id="fp"><option value="">सबै जना All people</option>${[...new Set([...db.people.map(p=>p.name),...db.items.map(i=>i.who).filter(Boolean)])].map(n=>`<option ${fp===n?'selected':''}>${esc(n)}</option>`).join('')}</select><button class="btn red" data-new="${today}" data-kind="${kind}">+ नयाँ New</button></div>
+${a.length?a.map(i=>row(i)).join(''):'<div class="empty">केही भेटिएन। Nothing found.</div>'}</div>`}
+
+function bak(){
+return `<div class="card"><h2>ब्याकअप Backup / Restore</h2><p class="meta">डाटा यसै ब्राउजरको IndexedDB डाटाबेसमा सुरक्षित हुन्छ। नियमित ब्याकअप लिनुहोस् (JSON / Excel / Word)। Excel .xlsx का लागि पहिलो पटक इन्टरनेट चाहिन्छ; नभए .xls बन्छ।</p>
+<div class="row"><button class="btn" id="bJson">JSON ब्याकअप डाउनलोड</button><button class="btn ghost" id="bXlsx">Excel डाउनलोड</button><button class="btn ghost" id="bDoc">Word डाउनलोड</button><button class="btn ghost" id="bIcs">📅 कैलेन्डर (.ics)</button><button class="btn ghost" id="bImp">ब्याकअप फर्काउनुहोस् (Restore)</button></div>
+<input type="file" id="file" accept=".json,.xlsx,.xls,.csv,.doc,.html" hidden>
+<label><input type="checkbox" id="merge" style="width:auto"> पुरानो डाटा नमेटी मर्ज गर्नुहोस् Merge instead of replace</label></div>
+<div class="card"><h2>वि.सं. पात्रो सिङ्क Calendar sync</h2><p class="meta">उपलब्ध वर्ष: ${minY()}–${maxY()} (पात्रो नपुगे यहीँबाट अद्यावधिक गर्नुहोस्)। API ले <code>{"2091":[30,32,...12 वटा]}</code> वा <code>[{"year":2091,"months":[...]}]</code> ढाँचा फर्काउनुपर्छ। Sankalpa आदि open-source API को URL यहाँ राख्नुहोस्।</p>
+<div class="row"><input id="api" placeholder="https://.../bs-calendar.json" value="${esc(db.set.api)}"><button class="btn" id="bSync">सिङ्क Sync</button></div>
+<label>वा JSON टाँस्नुहोस् Or paste JSON</label><textarea id="paste" rows="3" placeholder='{"2091":[30,32,31,32,31,30,30,30,29,30,30,30]}'></textarea>
+<div class="row" style="margin-top:8px"><button class="btn ghost" id="bPaste">लागू गर्नुहोस् Apply</button><button class="btn ghost" id="bReset">आफ्नो पात्रो हटाउनुहोस् Reset</button></div></div>
+<div class="card"><h2>🗓 बिदा र कार्यालय दिन Holidays</h2><div class="meta">साप्ताहिक बिदा:</div><div class="row">${WD.map((w,i)=>`<label style="flex:0 0 auto;margin:0"><input type="checkbox" style="width:auto" data-off="${i}" ${(db.set.off||[]).includes(i)?'checked':''}> ${w}</label>`).join('')}</div>
+<div class="row" style="margin-top:8px"><input id="hn" placeholder="बिदाको नाम (जस्तै दशैं)"><input type="date" id="hd"><select id="ht"><option value="once">एक पटक</option><option value="bs">हरेक वर्ष (वि.सं. मिति)</option><option value="ad">हरेक वर्ष (ई.सं. मिति)</option></select><button class="btn" id="hAdd">थप</button></div>
+<div class="meta">पूर्व-थपिएका स्थिर मितिका बिदा जाँच गर्नुहोस्। दशैं/तिहार/होली जस्ता चन्द्र पात्रोका पर्व हरेक वर्ष "एक पटक" थप्नुहोस्।</div>
+${db.hol.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(h=>`<div class="item"><div class="b">${esc(h.n)}<div class="meta">${holDesc(h)}</div></div><button class="btn sm ghost" data-hdel="${h.id}">मेटाउ</button></div>`).join('')}</div>
+<div class="card"><h2>सेटिङ Settings</h2><label><input type="checkbox" id="npd" style="width:auto" ${db.set.np?'checked':''}> नेपाली अंक प्रयोग गर्नुहोस् Nepali digits</label>
+<div class="row" style="margin-top:10px"><button class="btn ghost" id="bNotif">🔔 रिमाइन्डर सूचना खोल्नुहोस्</button><button class="btn ghost" id="bInst">📲 एपको रूपमा इन्स्टल</button></div>
+<div class="meta">रिमाइन्डर एप खुला हुँदा मात्र बज्छ; फोनमा सधैं अलार्म चाहिए .ics फोन क्यालेन्डरमा खोल्नुहोस्। इन्स्टल https मा होस्ट गरेको फाइलमा मात्र चल्छ। संलग्न फाइल JSON ब्याकअपमा पर्दैनन्।</div>
+<div class="row" style="margin-top:10px"><button class="btn red" id="bClear">सबै डाटा मेटाउनुहोस् Delete all data</button></div></div>`}
+
+function render(){renderNav();const a=document.getElementById('app');a.innerHTML=tab==='home'?home():tab==='cal'?cal():tab==='bak'?bak():tab==='ins'?ins():tab==='week'?weekV():tab==='rep'?repV():tab==='ppl'?pplV():list(tab)}
+
+// ---- Dialog
+const $=id=>document.getElementById(id);const dlg=$('dlg');
+function openForm(id,date,kind,time){editing=id||null;const it=id?db.items.find(x=>x.id===id):{kind:kind==='event'?'training':(kind||'meeting'),status:'open',date:date||today,pri:'normal',s:time||''};
+$('dtitle').textContent=id?'सम्पादन Edit':'नयाँ New';$('f_kind').value=it.kind;$('f_status').value=it.status||'open';$('f_title').value=it.title||'';$('f_ad').value=it.date;$('f_bs').value=bsStr(parse(it.date));$('f_ad2').value=it.d2||'';$('f_bs2').value=it.d2?bsStr(parse(it.d2)):'';pick=(it.days||[]).slice();chips();$('f_s').value=it.s||'';$('f_e').value=it.e||'';$('f_p').value=it.pri||'normal';$('f_pl').value=it.pl||'';$('f_n').value=it.n||'';$('f_r').value=it.rep||'';$('f_who').value=it.who||'';$('f_rm').value=it.rm||0;$('f_b').value=it.b||'';$('f_sp').value=it.sp||'';$('f_reg').value=it.reg||'';$('f_rd').value=it.rd||'';$('f_chk').value=chkText(it);$('f_min').value=it.min||'';$('f_act').value='';curAtt=(it.att||[]).slice();newFiles=[];rmAtt=[];attChips();$('f_file').value='';$('plist').innerHTML=db.people.map(x=>`<option value="${esc(x.name)}">`).join('');holHint();$('xtra').open=!!(it.who||it.b||it.sp||it.reg||(it.chk&&it.chk.length)||it.min||curAtt.length||it.rm);dlg.showModal();$('f_title').focus()}
+$('f_ad').addEventListener('change',()=>{if($('f_ad').value)$('f_bs').value=bsStr(parse($('f_ad').value))});
+$('f_bs').addEventListener('input',()=>{$('f_bs').setCustomValidity('');const m=$('f_bs').value.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m){const d=bs2ad(+m[1],+m[2],+m[3]);if(d)$('f_ad').value=iso(d);else $('f_bs').setCustomValidity('अमान्य वि.सं. मिति (उपलब्ध '+minY()+'–'+maxY()+')')}});
+$('f_cancel').onclick=()=>{curAtt=[];newFiles=[];rmAtt=[];attChips();dlg.close()};
+let pick=[];
+function chips(){const base=$('f_ad').value;const list=pick.filter(d=>d!==base).sort();$('chips').innerHTML=list.map(d=>`<span>${fmt(d)}<b data-rm="${d}">×</b></span>`).join('')}
+$('f_ad').addEventListener('change',chips);
+$('f_ad2').addEventListener('change',()=>{$('f_bs2').value=$('f_ad2').value?bsStr(parse($('f_ad2').value)):''});
+$('f_bs2').addEventListener('input',()=>{$('f_bs2').setCustomValidity('');const m=$('f_bs2').value.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m){const d=bs2ad(+m[1],+m[2],+m[3]);if(d)$('f_ad2').value=iso(d);else $('f_bs2').setCustomValidity('अमान्य वि.सं. मिति (उपलब्ध '+minY()+'–'+maxY()+')')}});
+$('f_addday').onclick=()=>{const v=$('f_pick').value;if(v&&!pick.includes(v)){pick.push(v);chips()}$('f_pick').value=''};
+$('frm').addEventListener('submit',e=>{e.preventDefault();if(!$('f_ad').value){toast('मिति आवश्यक छ');return}
+const o={kind:$('f_kind').value,status:$('f_status').value,title:$('f_title').value.trim(),date:$('f_ad').value,s:$('f_s').value,e:$('f_e').value,pri:$('f_p').value,pl:$('f_pl').value.trim(),n:$('f_n').value.trim(),rep:$('f_r').value,d2:$('f_ad2').value||'',days:[],who:$('f_who').value.trim(),rm:+$('f_rm').value||0,b:+$('f_b').value||0,sp:+$('f_sp').value||0,reg:$('f_reg').value.trim(),rd:$('f_rd').value,min:$('f_min').value.trim(),chk:parseChk($('f_chk').value),att:curAtt.slice()};
+if(o.s&&o.e&&o.e<o.s){toast('अन्त्य समय सुरुभन्दा अघि हुन सक्दैन');return}
+if(o.d2&&o.d2<o.date){toast('अन्तिम मिति सुरुभन्दा अघि हुन सक्दैन');return}
+const extraDays=pick.filter(d=>d!==o.date);
+if(extraDays.length){const a=[...new Set([o.date,...extraDays])].sort();o.days=a;o.date=a[0];o.d2=a[a.length-1];o.rep=''}
+let st=o;if(editing){st=db.items.find(x=>x.id===editing);Object.assign(st,o)}else{o.id=uid();db.items.push(o)}
+if(st.status==='done'){if(!st.doneAt)st.doneAt=today}else st.doneAt='';attachNew(st);makeActions(st);
+save();dlg.close();sel=o.date;toast('सुरक्षित भयो Saved');const wn=[];const cc=conflicts(st.date).find(p=>p.some(x=>x.id===st.id));if(cc)wn.push('समय मिल्यो: '+cc[0].title+' / '+cc[1].title);if(dayNote(st.date)&&!['task','letter'].includes(st.kind))wn.push(dayNote(st.date)+' को दिन');if(wn.length)setTimeout(()=>toast('⚠ '+wn.join(' · ')),2900);render()});
+
+// ---- Backup helpers
+function dl(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+const stamp=()=>iso(new Date());
+function applyTable(obj){let n=0;const put=(y,m)=>{y=+y;if(Array.isArray(m)&&m.length===12&&m.every(v=>v>=29&&v<=32)&&y>=2078){T[y]=m;db.tbl[y]=m;n++}};
+if(Array.isArray(obj))obj.forEach(r=>put(r.year||r.y,r.months||r.days||r.m));else Object.keys(obj).forEach(k=>put(k,obj[k]));
+if(n){save();toast(N(n)+' वर्षको पात्रो अद्यावधिक भयो')}else toast('मान्य पात्रो डाटा भेटिएन');render()}
+
+// ---- Smart features (offline, rule-based)
+const DAYN=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const hm=x=>pad(Math.floor(x/60))+':'+pad(x%60);
+const timed=day=>forDay(day).filter(i=>i.s&&i.kind!=='task'&&i.status!=='done').map(i=>({i,a:mins(i.s),b:i.e?mins(i.e):mins(i.s)+60}));
+function conflicts(day){const a=timed(day),o=[];for(let x=0;x<a.length;x++)for(let y=x+1;y<a.length;y++)if(a[x].a<a[y].b&&a[y].a<a[x].b)o.push([a[x].i,a[y].i]);return o}
+function freeSlots(day){const a=timed(day).sort((p,q)=>p.a-q.a);let cur=600;const o=[];a.forEach(z=>{if(z.a-cur>=30)o.push([cur,z.a]);cur=Math.max(cur,z.b)});if(1020-cur>=30)o.push([cur,1020]);return o}
+function score(t){let s={high:30,normal:10,low:0}[t.pri]??10;const r=[];const df=utcDays(parse(today),parse(t.date));if(df<0){s+=40+Math.min(-df*2,20);r.push('म्याद नाघेको '+N(-df)+' दिन')}else if(df===0){s+=25;r.push('आज म्याद')}else if(df<=2){s+=12;r.push(N(df)+' दिनमा म्याद')}if(t.pri==='high')r.push('उच्च प्राथमिकता');return{s,r:r.join(' · ')||'सामान्य'}}
+function quickParse(raw){let s=raw.replace(/[०-९]/g,c=>'०१२३४५६७८९'.indexOf(c)).toLowerCase(),m;let d=new Date();d.setHours(0,0,0,0);
+ if(m=s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/)){const y=+m[1];const x=y>2060?bs2ad(y,+m[2],+m[3]):new Date(y,+m[2]-1,+m[3]);if(x)d=x}
+ else if(/भोलि|tomorrow|tmrw/.test(s))d.setDate(d.getDate()+1);
+ else if(/पर्सि|day after/.test(s))d.setDate(d.getDate()+2);
+ else if(!/आज|today/.test(s)){const e=s.match(/\b(sun|mon|tue|wed|thu|fri|sat)(day|sday|nesday|rsday|urday)?\b/);let w=e?['sun','mon','tue','wed','thu','fri','sat'].indexOf(e[1]):['आइतबार','सोमबार','मंगलबार','बुधबार','बिहीबार','शुक्रबार','शनिबार'].findIndex(x=>s.includes(x));if(w>=0)d.setDate(d.getDate()+((w-d.getDay()+7)%7||7))}
+ let st='';if(m=s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm|बजे)/)){let h=+m[1];if(m[3]==='pm'&&h<12)h+=12;else if(m[3]==='am'&&h===12)h=0;else if(m[3]==='बजे'&&h<7)h+=12;st=pad(h)+':'+(m[2]||'00')}else if(m=s.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/))st=pad(+m[1])+':'+m[2];
+ const kind=/तालिम|training|workshop/.test(s)?'training':/विदेश|foreign|abroad/.test(s)?'foreign':/भ्रमण|visit/.test(s)?'visit':/बिदा|leave/.test(s)?'leave':/पत्र|letter/.test(s)?'letter':/बैठक|meeting|call|भेट|zoom/.test(s)?'meeting':'task';
+ let k=1;if(MD.includes(kind)&&(m=s.match(/(\d{1,2})\s*(days?|दिन)/)))k=Math.min(+m[1],60);
+ const d2=new Date(d);d2.setDate(d2.getDate()+k-1);
+ return{id:uid(),kind,status:'open',title:raw.trim(),date:iso(d),d2:k>1?iso(d2):'',days:[],s:st,e:'',pri:/urgent|जरुरी|अत्यावश्यक|\bhigh\b|asap/.test(s)?'high':'normal',pl:'',n:'',rep:'',doneAt:'',who:'',rm:0,b:0,sp:0,reg:'',rd:'',min:'',chk:[],att:[]}}
+function quickAdd(){const v=$('qa').value.trim();if(!v)return;const o=quickParse(v);db.items.push(o);save();sel=o.date;toast('थपियो: '+KN[o.kind]+' · '+fmt(o.date)+(o.s?' '+N(o.s):'')+(o.d2?' ('+span(o)+')':''));const c=conflicts(o.date).find(p=>p.some(x=>x.id===o.id));if(c)setTimeout(()=>toast('⚠ समय मिल्यो: '+c[0].title+' / '+c[1].title),2900);render()}
+function copyAgenda(){const tx=['कार्यालय एजेन्डा – '+fmt(today,'BS')+' / '+fmt(today,'AD')].concat(forDay(today).map(i=>'• '+(i.s?i.s+' ':'')+'['+KN[i.kind]+'] '+i.title+(i.pl?' @ '+i.pl:'')+(i.status==='done'?' ✔':''))).join('\n');(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>toast('एजेन्डा कपी भयो'),()=>{const a=document.createElement('textarea');a.value=tx;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('एजेन्डा कपी भयो')}catch(e){toast('कपी गर्न सकिएन')}a.remove()})}
+document.addEventListener('keydown',e=>{if(e.target.id==='qa'&&e.key==='Enter'){e.preventDefault();quickAdd()}});
+function ins(){const tasks=db.items.filter(i=>i.kind==='task'),open=tasks.filter(i=>i.status!=='done'),od=open.filter(i=>(i.d2||i.date)<today&&!i.rep);
+ const wk=tasks.filter(i=>i.doneAt&&i.doneAt>=DAYN(-6)).length,rate=tasks.length?Math.round(100*(tasks.length-open.length)/tasks.length):0;
+ const focus=open.map(t=>({t,...score(t)})).sort((a,b)=>b.s-a.s).slice(0,5);
+ const days=[];for(let n=0;n<14;n++){const k=DAYN(n);days.push({k,n:forDay(k).filter(i=>i.status!=='done').length,hrs:timed(k).reduce((x,z)=>x+(z.b-z.a),0)/60,c:conflicts(k)})}
+ const cf=days.flatMap(d=>d.c.map(c=>({k:d.k,c}))),maxH=Math.max(4,...days.map(d=>d.hrs));
+ const up=db.items.filter(i=>EV.includes(i.kind)&&i.status!=='done'&&i.date>=today&&i.date<=DAYN(30)).sort((a,b)=>a.date.localeCompare(b.date));
+ const tips=[];
+ if(od.length)tips.push('📌 '+N(od.length)+' वटा कार्यको म्याद नाघेको छ — आजै पुरानोबाट सक्नुहोस् वा नयाँ मिति तोक्नुहोस्।');
+ if(cf.length)tips.push('⚠ आगामी १४ दिनमा '+N(cf.length)+' ठाउँमा समय मिलेको छ — एउटा बैठक सार्नुहोस्।');
+ days.filter(d=>d.hrs>=5).forEach(d=>tips.push('⏱ '+fmt(d.k)+' मा '+N(d.hrs.toFixed(1))+' घण्टा बैठक छ — काम गर्ने समय नहुन सक्छ, केही बैठक सार्नुहोस्।'));
+ up.filter(i=>utcDays(parse(today),parse(i.date))<=7).forEach(i=>tips.push('✈ '+KN[i.kind]+' «'+esc(i.title)+'» '+fmt(i.date)+' बाट सुरु — पत्र, बजेट र सहभागी तयारी जाँच गर्नुहोस्।'));
+ if(open.length>3&&open.filter(i=>i.pri==='high').length/open.length>.5)tips.push('🎯 आधाभन्दा बढी कार्य "उच्च" छन् — प्राथमिकता पुनः मिलाउनुहोस्।');
+ const fs=freeSlots(today);if(fs.length&&open.length)tips.push('🕒 आज खाली समय: '+fs.map(x=>N(hm(x[0])+'–'+hm(x[1]))).join(', ')+' — फोकस कार्य यहीँ राख्नुहोस्।');
+ const lt=db.items.filter(i=>i.kind==='letter'&&i.status!=='done'&&i.rd);const lo=lt.filter(i=>i.rd<today),ls=lt.filter(i=>i.rd>=today&&i.rd<=DAYN(3));
+ if(lo.length)tips.push('✉ '+N(lo.length)+' वटा पत्रको जवाफ म्याद नाघेको छ।');if(ls.length)tips.push('✉ '+N(ls.length)+' वटा पत्रको जवाफ ३ दिनभित्र दिनुपर्छ।');
+ const hv=days.filter(d=>dayNote(d.k)&&d.n>0);if(hv.length)tips.push('🗓 बिदाको दिन तालिका परेका: '+hv.map(d=>fmt(d.k).replace(/ [0-9०-९]{4}$/,'')).join(', ')+' — मिति मिलाउनुहोस्।');
+ if(!tips.length)tips.push('✅ सबै ठीक देखियो। राम्रो काम!');
+ const box=(v,l)=>`<div style="flex:1 1 90px;text-align:center"><div style="font-size:24px;font-weight:700;color:var(--red)">${N(v)}</div><div class="meta">${l}</div></div>`;
+ return `<div class="card"><div class="row"><h2 style="flex:1">स्मार्ट विश्लेषण Smart insights</h2><button class="btn ghost" id="bCopy">आजको एजेन्डा कपी</button></div><div class="meta">तपाईंका डाटाबाट अफलाइन नियममा आधारित सुझाव (इन्टरनेट वा बाह्य AI प्रयोग हुँदैन)।</div>
+ <div class="row" style="margin-top:10px">${box(open.length,'बाँकी कार्य')}${box(od.length,'म्याद नाघेको')}${box(wk,'यो हप्ता सम्पन्न')}${box(rate+'%','कुल सम्पन्नता')}</div></div>
+ <div class="card"><h2>💡 सुझाव Suggestions</h2>${tips.map(t=>`<div class="item"><div class="b">${t}</div></div>`).join('')}</div>
+ <div class="card"><h2>🎯 आजको फोकस Top priorities</h2>${focus.length?focus.map(f=>`<div class="item"><div class="b"><div class="t">${esc(f.t.title)}</div><div class="meta">${f.r} · अंक ${N(f.s)}</div></div><button class="btn sm ghost" data-edit="${f.t.id}">खोल्नुहोस्</button></div>`).join(''):'<div class="empty">बाँकी कार्य छैन।</div>'}</div>
+ <div class="card"><h2>📊 आगामी १४ दिनको कार्यभार Workload</h2>${days.map(d=>`<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><span class="meta" style="width:88px">${fmt(d.k).replace(/ [0-9०-९]{4}$/,'')}</span><div style="flex:1;background:var(--bg);height:10px;border-radius:5px"><div style="width:${Math.round(d.hrs/maxH*100)}%;height:100%;border-radius:5px;background:${d.hrs>=5?'var(--red)':'var(--blue)'}"></div></div><span class="meta" style="width:84px;text-align:right">${N(d.hrs.toFixed(1))} घं · ${N(d.n)}</span></div>`).join('')}</div>
+ ${cf.length?`<div class="card"><h2>⚠ समय मिलेका बैठक Conflicts</h2>${cf.map(x=>`<div class="item"><div class="b"><div class="t">${esc(x.c[0].title)} ⇄ ${esc(x.c[1].title)}</div><div class="meta">${fmtBoth(x.k)}</div></div></div>`).join('')}</div>`:''}
+ ${up.length?`<div class="card"><h2>✈ आगामी तालिम / भ्रमण (३० दिन)</h2>${up.map(i=>row(i)).join('')}</div>`:''}`}
+
+// ---- Excel / Word helpers
+const COLS=[['id','ID'],['kind','Type'],['title','Title'],['date','Start (AD)'],['d2','End (AD)'],['days','Picked days'],['s','Start time'],['e','End time'],['status','Status'],['pri','Priority'],['pl','Place'],['n','Notes'],['rep','Repeat'],['who','Assignee'],['b','Budget'],['sp','Spent'],['rm','Reminder (min)'],['reg','Register no'],['rd','Reply by'],['min','Minutes'],['chk','Checklist'],['bs','Start (BS)']];
+const toRows=()=>db.items.map(i=>({id:i.id,kind:i.kind,title:i.title,date:i.date,d2:i.d2||'',days:(i.days||[]).join(','),s:i.s||'',e:i.e||'',status:i.status,pri:i.pri,pl:i.pl||'',n:i.n||'',rep:i.rep||'',who:i.who||'',b:i.b||'',sp:i.sp||'',rm:i.rm||'',reg:i.reg||'',rd:i.rd||'',min:i.min||'',chk:(i.chk||[]).map(c=>(c.d?'[x] ':'')+c.t).join(' ; '),bs:bsStr(parse(i.date))}));
+const tableHtml=()=>'<table border="1"><tr>'+COLS.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr>'+toRows().map(r=>'<tr>'+COLS.map(c=>'<td>'+esc(r[c[0]])+'</td>').join('')+'</tr>').join('')+'</table>';
+const wrapHtml=(t,h)=>'﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><title>Office Organiser</title><style>td,th{font-size:11pt;padding:3px}table{border-collapse:collapse}</style></head><body><h3>'+(h||'कार्यालय आयोजक – ब्याकअप '+stamp())+'</h3><p>Developed by Santosh Phuyal</p>'+t+'</bo'+'dy></html>';
+const nz=v=>{if(!v)return'';v=String(v).trim();if(/^\d{4}-\d\d-\d\d/.test(v))return v.slice(0,10);const d=new Date(v);return isNaN(d)?'':iso(d)};
+const VALID_PRI=['high','normal','low'];
+const VALID_REP=['','d','w','m'];
+function normItem(r){if(!r||!r.title||!nz(r.date))return null;const dy=(Array.isArray(r.days)?r.days:String(r.days||'').split(/[,;\s]+/)).map(nz).filter(Boolean);return{id:r.id||uid(),kind:KN[r.kind]?r.kind:'meeting',status:r.status==='done'?'done':'open',title:String(r.title),date:nz(r.date),d2:nz(r.d2),days:dy,s:r.s||'',e:r.e||'',pri:VALID_PRI.includes(r.pri)?r.pri:'normal',pl:r.pl||'',n:r.n||'',rep:VALID_REP.includes(r.rep)?r.rep:'',doneAt:r.doneAt||'',who:r.who||'',rm:+r.rm||0,b:+r.b||0,sp:+r.sp||0,reg:r.reg||'',rd:nz(r.rd),min:r.min||'',chk:Array.isArray(r.chk)?r.chk:String(r.chk||'').split(/\s*;\s*/).filter(Boolean).map(l=>({t:l.replace(/^\[x\]\s*/i,''),d:/^\[x\]/i.test(l)})),att:Array.isArray(r.att)?r.att:[]}}
+function importItems(list,tbl,extra){const clean=list.map(normItem).filter(Boolean);if(!clean.length){toast('मान्य डाटा भेटिएन');return}const merge=!!($('merge')&&$('merge').checked);if(merge){const ids=new Set(db.items.map(x=>x.id));clean.forEach(i=>{if(!ids.has(i.id))db.items.push(i)})}else db.items=clean;if(tbl){if(!merge){db.tbl={}}Object.assign(db.tbl,tbl);Object.assign(T,tbl)}if(extra){if(Array.isArray(extra.people)){if(!merge)db.people=[];extra.people.forEach(p=>{if(p&&p.name&&!db.people.some(x=>x.name===p.name))db.people.push(p)})}if(Array.isArray(extra.hol)){if(!merge)db.hol=[];extra.hol.forEach(h=>{if(h&&h.id&&!db.hol.some(x=>x.id===h.id))db.hol.push(h)})}if(Array.isArray(extra.off))db.set.off=extra.off;if(extra.set&&typeof extra.set==='object'){const{mode,np,api,off}=extra.set;if(mode==='BS'||mode==='AD')db.set.mode=mode;if(typeof np==='boolean')db.set.np=np;if(typeof api==='string')db.set.api=api;if(Array.isArray(off))db.set.off=off}}save();resetView();toast(N(clean.length)+' वटा फर्काइयो');render()}
+function parseHtmlTable(txt){const doc=new DOMParser().parseFromString(txt,'text/html');const t=[...doc.querySelectorAll('table')].find(x=>x.rows.length>1);if(!t)throw 0;const h=[...t.rows[0].cells].map(c=>c.textContent.trim());return[...t.rows].slice(1).map(r=>{const o={};[...r.cells].forEach((c,i)=>{const col=COLS.find(x=>x[1]===h[i]);if(col)o[col[0]]=c.textContent.trim()});return o})}
+async function restoreFile(f){const ex=f.name.toLowerCase().split('.').pop();try{
+ if(ex==='json'){const d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw 0;importItems(d.items,d.tbl,{people:d.people,hol:d.hol,off:d.off,set:d.set})}
+ else if(['xlsx','xls','csv'].includes(ex)&&window.XLSX){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{raw:false,defval:''});importItems(rows.map(r=>{const o={};COLS.forEach(([k,l])=>o[k]=r[l]??r[k]??'');return o}))}
+ else importItems(parseHtmlTable(await f.text()))
+}catch(x){toast('अमान्य वा नपढिने फाइल. यही एपले बनाएको JSON/Excel/Word प्रयोग गर्नुहोस्')}}
+
+// ---- v4 features: holidays, reminders, ICS, checklist, files, reports, people, week
+let fp='',fy=null,curAtt=[],newFiles=[],rmAtt=[],dip=null;
+const npr=n=>N(Number(n||0).toLocaleString('en-IN'));
+function holName(day){const dt=parse(day),b=ad2bs(dt);for(const h of db.hol){if(h.rec==='bs'&&b&&b.m===h.m&&b.d===h.d)return h.n;if(h.rec==='ad'&&dt.getMonth()+1===h.m&&dt.getDate()===h.d)return h.n;if(!h.rec&&h.date===day)return h.n}return''}
+const dayNote=day=>holName(day)||((db.set.off||[]).includes(parse(day).getDay())?'साप्ताहिक बिदा':'');
+const holDesc=h=>h.rec==='bs'?BSM[h.m-1]+' '+N(h.d)+' (हरेक वर्ष वि.सं.)':h.rec==='ad'?N(h.d)+' '+ADM[h.m-1]+' (हरेक वर्ष)':fmt(h.date);
+function addHol(){const n=$('hn').value.trim(),d=$('hd').value,t=$('ht').value;if(!n||!d){toast('नाम र मिति राख्नुहोस्');return}const dt=parse(d),h={id:uid(),n,rec:t==='once'?'':t,date:d};if(t==='bs'){const b=ad2bs(dt);if(!b){toast('यो मितिको वि.सं. उपलब्ध छैन');return}h.m=b.m;h.d=b.d}else{h.m=dt.getMonth()+1;h.d=dt.getDate()}db.hol.push(h);save();toast('बिदा थपियो');render()}
+function holHint(){const d=$('f_ad').value,n=d?dayNote(d):'';$('hw').textContent=n?'⚠ '+n+' — कार्यालय बिदा':''}
+$('f_ad').addEventListener('change',holHint);$('f_bs').addEventListener('input',()=>setTimeout(holHint,0));
+const parseChk=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>({t:l.replace(/^\[[xX ]?\]\s*/,''),d:/^\[x\]/i.test(l)}));
+const chkText=it=>(it.chk||[]).map(c=>(c.d?'[x] ':'')+c.t).join('\n');
+const TPL={foreign:['अनुमति/स्वीकृति पत्र','राहदानी / भिसा','टिकट बुकिङ','बजेट र पेश्की','सहभागी विवरण','प्रतिवेदन तयारी'],training:['स्थल बुकिङ','सहभागी सूची','सामग्री / स्टेशनरी','खाजा / चियापान','प्रमाणपत्र','मूल्याङ्कन फारम'],visit:['पत्राचार','यातायात','सहभागी सूची','एजेन्डा','प्रतिवेदन'],meeting:['एजेन्डा तयार','सहभागीलाई सूचना','कार्यकक्ष / लिङ्क','निर्णय लेख्ने']};
+function addTpl(){const k=$('f_tpl').value;if(!k)return;const c=$('f_chk').value.trim();$('f_chk').value=(c?c+'\n':'')+TPL[k].join('\n')}
+function chkHtml(it){const c=it.chk||[];if(!c.length)return'';const n=c.filter(x=>x.d).length;return `<div class="meta">☑ ${N(n)}/${N(c.length)}</div><div class="pb"><i style="width:${Math.round(100*n/c.length)}%"></i></div>`+c.map((x,k)=>`<label style="display:block;margin:0;font-size:13px;color:var(--ink)"><input type="checkbox" style="width:auto" data-ck="${it.id}:${k}" ${x.d?'checked':''}> ${esc(x.t)}</label>`).join('')}
+const attHtml=it=>(it.att||[]).map(a=>`<span class="tag" style="cursor:pointer" data-dl="${a.id}">📎 ${esc(a.name)}</span>`).join('');
+const xmeta=it=>(it.who?' · 👤 '+esc(it.who):'')+(it.sp||it.b?' · रु '+npr(it.sp)+(it.b?' / '+npr(it.b):''):'')+(it.reg?' · दर्ता '+esc(it.reg):'')+(it.rd?' · जवाफ म्याद '+fmt(it.rd):'')+(it.rm&&it.s?' · ⏰':'');
+const fput=f=>idb?rq(idb.transaction('files','readwrite').objectStore('files').put(f)):Promise.reject();
+const fdel=id=>idb?rq(idb.transaction('files','readwrite').objectStore('files').delete(id)):Promise.reject();
+function attChips(){$('f_atts').innerHTML=curAtt.map(a=>`<span>${esc(a.name)}<b data-rma="${a.id}">×</b></span>`).join('')+newFiles.map(f=>`<span>＋ ${esc(f.name)}</span>`).join('')}
+$('f_file').addEventListener('change',()=>{newFiles=[...newFiles,...$('f_file').files];$('f_file').value='';attChips()});
+function attachNew(st){st.att=st.att||[];newFiles.forEach(f=>{const id=uid();st.att.push({id,name:f.name});fput({id,name:f.name,type:f.type,blob:f}).catch(()=>toast('फाइल सुरक्षित भएन'))});newFiles=[];rmAtt.forEach(id=>fdel(id).catch(()=>{}));rmAtt=[]}
+async function dlFile(id){try{const f=await rq(idb.transaction('files').objectStore('files').get(id));if(!f)throw 0;const u=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(e){toast('फाइल भेटिएन')}}
+function makeActions(src){const L=$('f_act').value.split('\n').map(x=>x.trim()).filter(Boolean);let n=0;L.forEach(l=>{const[a,w,d]=l.split('|').map(x=>x.trim());if(!a)return;db.items.push({id:uid(),kind:'task',status:'open',title:a,date:nz(d)||src.date,d2:'',days:[],s:'',e:'',pri:'normal',pl:'',n:'कार्य सूची: '+src.title,rep:'',doneAt:'',who:w||'',rm:0,b:0,sp:0,reg:'',rd:'',min:'',chk:[],att:[]});n++});$('f_act').value='';if(n)setTimeout(()=>toast(N(n)+' वटा कार्य बनाइयो'),1500)}
+function addPerson(){const n=$('pn').value.trim();if(!n)return;db.people.push({id:uid(),name:n,post:$('pp').value.trim(),ph:$('pph').value.trim()});save();render()}
+function pplV(){return `<div class="card"><h2>कर्मचारी Staff / contacts</h2><div class="row"><input id="pn" placeholder="नाम"><input id="pp" placeholder="पद"><input id="pph" placeholder="फोन"><button class="btn red" id="pAdd">थप</button></div></div><div class="card">${db.people.length?db.people.map(p=>{const o=db.items.filter(i=>i.who===p.name&&i.status!=='done'&&i.kind==='task').length,l=db.items.filter(i=>i.who===p.name&&i.kind==='leave').length;return `<div class="item"><div class="b"><div class="t">${esc(p.name)}</div><div class="meta">${esc(p.post||'')} ${esc(p.ph||'')} · बाँकी कार्य ${N(o)} · बिदा ${N(l)}</div></div><button class="btn sm ghost" data-pdel="${p.id}">मेटाउ</button></div>`}).join(''):'<div class="empty">कर्मचारी थपिएको छैन। थपेपछि "जिम्मेवार" मा छान्न सकिन्छ।</div>'}</div>`}
+function nudge(){const lb=db.set.lastBackup,dd=lb?utcDays(parse(lb),parse(today)):999;if(!db.items.length||dd<7)return'';return `<div class="card" style="border-color:var(--warn)">💾 ${lb?N(dd)+' दिनदेखि':'अहिलेसम्म'} ब्याकअप लिइएको छैन। <button class="btn sm" id="bNow">JSON ब्याकअप</button></div>`}
+const mark=()=>{db.set.lastBackup=today;save()};
+function backupJson(){mark();dl('office-organiser-backup-'+stamp()+'.json',JSON.stringify({app:'office-organiser',v:2,items:db.items,tbl:db.tbl,people:db.people,hol:db.hol,off:db.set.off,set:{mode:db.set.mode,np:db.set.np,api:db.set.api,off:db.set.off}},null,1),'application/json');toast('ब्याकअप डाउनलोड भयो');render()}
+function tickReminders(){const now=new Date(),dk=iso(now),nm=now.getHours()*60+now.getMinutes();db.items.forEach(it=>{if(!it.rm||!it.s||it.status==='done')return;const big=it.rm>=1440,dd=big?DAYN(1):dk;if(!occurs(it,dd))return;const k=it.id+dd,st=mins(it.s);if(fired.has(k))return;if(!(big?nm>=st:(nm>=st-it.rm&&nm<=st)))return;fired.add(k);const msg=(big?'भोलि ':'छिट्टै ')+KN[it.kind]+': '+it.title+' ('+it.s+')';toast('⏰ '+msg);try{if('Notification' in window&&Notification.permission==='granted')new Notification('कार्यालय आयोजक',{body:msg})}catch(e){}})}
+const fired=new Set();
+function askNotif(){if(!('Notification' in window))return toast('यो ब्राउजरमा सूचना उपलब्ध छैन');Notification.requestPermission().then(p=>toast(p==='granted'?'सूचना खुल्यो':'सूचना अनुमति पाइएन'))}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
+function doInstall(){if(dip){dip.prompt();dip=null}else toast('इन्स्टलका लागि फाइल https वेबसाइटमा होस्ट हुनुपर्छ')}
+function voice(l){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('यो ब्राउजरमा आवाज इनपुट उपलब्ध छैन');const r=new SR();r.lang=l||'ne-NP';toast('🎤 बोल्नुहोस्…');r.onresult=e=>{$('qa').value=e.results[0][0].transcript;$('qa').focus()};r.onerror=()=>toast('आवाज पहिचान भएन');r.start()}
+const icsEsc=t=>String(t||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m);
+const icsD=x=>x.replace(/-/g,'');
+function exportIcs(){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Office Organiser//NE','CALSCALE:GREGORIAN'];
+ const ev=(it,sfx,day,endDay)=>{L.push('BEGIN:VEVENT','UID:'+it.id+sfx+'@office-organiser','DTSTAMP:'+icsD(today)+'T000000Z');
+  if(it.s&&(!endDay||it.rep)){L.push('DTSTART:'+icsD(day)+'T'+it.s.replace(':','')+'00','DTEND:'+icsD(day)+'T'+(it.e||hm(Math.min(mins(it.s)+60,1439))).replace(':','')+'00')}else{const n=parse(endDay||day);n.setDate(n.getDate()+1);L.push('DTSTART;VALUE=DATE:'+icsD(day),'DTEND;VALUE=DATE:'+icsD(iso(n)))}
+  L.push('SUMMARY:'+icsEsc('['+KN[it.kind]+'] '+it.title));const ds=[it.who&&'जिम्मेवार: '+it.who,it.n].filter(Boolean).join('\n');if(ds)L.push('DESCRIPTION:'+icsEsc(ds));if(it.pl)L.push('LOCATION:'+icsEsc(it.pl));
+  if(!sfx&&it.rep){let rr='FREQ='+{d:'DAILY',w:'WEEKLY',m:'MONTHLY'}[it.rep];if(it.d2&&it.d2>=it.date)rr+=';UNTIL='+icsD(it.d2)+'T235959Z';L.push('RRULE:'+rr)}
+  if(it.rm&&it.s)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(it.title),'TRIGGER:-PT'+it.rm+'M','END:VALARM');L.push('END:VEVENT')};
+ db.items.forEach(it=>{if(it.status==='done'&&it.kind==='task')return;if(it.days&&it.days.length)it.days.forEach((d,k)=>ev(it,'-'+k,d));else if(it.d2&&it.d2>it.date)ev(it,'',it.date,it.d2);else ev(it,'',it.date)});
+ L.push('END:VCALENDAR');dl('office-organiser-'+stamp()+'.ics',L.join('\r\n'),'text/calendar');toast('ICS डाउनलोड भयो — फोन / Google Calendar मा खोल्नुहोस्')}
+const FM=['श्रावण','भदौ','असोज','कार्तिक','मंसिर','पौष','माघ','फाल्गुन','चैत्र','बैशाख','जेठ','असार'];
+const RH=['महिना','बैठक','तालिम','भ्रमण','विदेश','बिदा','पत्र','कार्य सम्पन्न','खर्च (रु)'];
+function fyList(){const o=[];for(let y=minY();y<maxY();y++)if(T[y]&&T[y+1])o.push(y);return o}
+function repRows(){const ys=fyList();if(!ys.length)return null;if(!fy||!ys.includes(fy)){const b=ad2bs(new Date());fy=b?(b.m>=4?b.y:b.y-1):ys[0];if(!ys.includes(fy))fy=ys[ys.length-1]}
+ const rows=[],tot=Array(8).fill(0),tri=[Array(8).fill(0),Array(8).fill(0),Array(8).fill(0)];
+ for(let k=0;k<12;k++){const y=k<9?fy:fy+1,m=k<9?k+4:k-8,a=iso(bs2ad(y,m,1)),z=iso(bs2ad(y,m,T[y][m-1]));const inR=i=>i.date>=a&&i.date<=z,c=kd=>db.items.filter(i=>i.kind===kd&&inR(i)).length;
+  const v=[c('meeting'),c('training'),c('visit'),c('foreign'),c('leave'),c('letter'),db.items.filter(i=>i.kind==='task'&&i.status==='done'&&(i.doneAt||i.date)>=a&&(i.doneAt||i.date)<=z).length,db.items.filter(inR).reduce((x,i)=>x+(+i.sp||0),0)];
+  rows.push({cells:[FM[k]+' '+y,...v],sub:false});v.forEach((x,j)=>{tot[j]+=x;tri[Math.floor(k/4)][j]+=x});
+  if(k%4===3)rows.push({cells:['त्रैमासिक '+(Math.floor(k/4)+1)+' जम्मा',...tri[Math.floor(k/4)]],sub:true})}
+ return{rows,tot,ys}}
+function repV(){const d=repRows();if(!d)return '<div class="card">पात्रो डाटा उपलब्ध छैन।</div>';
+ const tr=r=>`<tr class="${r.sub?'st':''}">`+r.cells.map((x,i)=>`<td>${i===0?esc(x):(i===8?npr(x):N(x))}</td>`).join('')+'</tr>';
+ return `<div class="card"><div class="row"><h2 style="flex:2">आर्थिक वर्ष प्रतिवेदन Fiscal year (श्रावण–असार)</h2><select id="fysel">${d.ys.map(y=>`<option value="${y}" ${y===fy?'selected':''}>${N(y)}/${N(String(y+1).slice(2))}</option>`).join('')}</select></div>
+ <div style="overflow-x:auto"><table class="rp"><tr>${RH.map(h=>`<th>${h}</th>`).join('')}</tr>${d.rows.map(tr).join('')}<tr class="st"><td>वार्षिक जम्मा</td>${d.tot.map((x,i)=>`<td>${i===7?npr(x):N(x)}</td>`).join('')}</tr></table></div>
+ <div class="row" style="margin-top:10px"><button class="btn" id="bRepW">Word डाउनलोड</button><button class="btn ghost" id="bRepX">Excel डाउनलोड</button></div><div class="meta">आइटमको सुरु मितिका आधारमा गनिएको; कार्य सम्पन्न "सम्पन्न मिति" अनुसार; खर्च "खर्च" फिल्डको योग।</div></div>`}
+function exportReport(kind){const d=repRows();if(!d)return;const flat=d.rows.map(r=>r.cells);
+ const html='<table border="1"><tr>'+RH.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+flat.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'<tr><td>वार्षिक जम्मा</td>'+d.tot.map(x=>'<td>'+x+'</td>').join('')+'</tr></table>';
+ const h='आर्थिक वर्ष '+fy+'/'+String(fy+1).slice(2)+' प्रतिवेदन';
+ if(kind==='doc')dl('report-'+fy+'.doc',wrapHtml(html,h),'application/msword');
+ else if(window.XLSX){const aoa=[RH].concat(flat,[['वार्षिक जम्मा',...d.tot]]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'Report');XLSX.writeFile(wb,'report-'+fy+'.xlsx')}
+ else{dl('report-'+fy+'.xls',wrapHtml(html,h),'application/vnd.ms-excel');toast('इन्टरनेट नभएकाले .xls बन्यो')}}
+function weekV(){const d=parse(sel);d.setDate(d.getDate()-d.getDay());const ds=[];for(let i=0;i<7;i++){const x=new Date(d);x.setDate(d.getDate()+i);ds.push(iso(x))}
+ const sh=k=>fmt(k).replace(/ [0-9०-९]{4}$/,''),cell='display:block;margin:1px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer';
+ let g=`<div style="overflow-x:auto"><div style="display:grid;grid-template-columns:44px repeat(7,minmax(92px,1fr));min-width:700px;gap:2px;font-size:12px"><div></div>`+ds.map((k,i)=>`<div style="text-align:center;font-weight:600;color:${dayNote(k)?'var(--red)':'inherit'}">${WD[i]}<br>${sh(k)}${dayNote(k)?'<br><span class="hn">'+esc(dayNote(k))+'</span>':''}</div>`).join('');
+ g+=`<div class="meta">दिनभर</div>`+ds.map(k=>`<div style="background:var(--bg);border-radius:4px;padding:2px;min-height:26px" data-wk="${k}|">${forDay(k).filter(i=>!i.s).map(i=>`<div class="tag m" style="${cell}" data-edit="${i.id}">${esc(i.title)}</div>`).join('')}</div>`).join('');
+ for(let h=8;h<=18;h++)g+=`<div class="meta">${N(pad(h))}:००</div>`+ds.map(k=>`<div style="background:var(--card);border:1px solid var(--line);border-radius:4px;min-height:40px;padding:1px" data-wk="${k}|${pad(h)}:00">${forDay(k).filter(i=>i.s&&+i.s.slice(0,2)===h).map(i=>`<div class="tag ${i.kind==='meeting'?'m':''}" style="${cell};${i.status==='done'?'opacity:.5':''}" data-edit="${i.id}" title="${esc(i.title)}">${esc(i.s)} ${esc(i.title)}</div>`).join('')}</div>`).join('');
+ g+=`</div></div>`;
+ return `<div class="card"><div class="row"><button class="btn ghost" data-wnav="-1">‹ अघिल्लो</button><h2 style="flex:2;text-align:center;margin:0">${fmt(ds[0])} – ${fmt(ds[6])}</h2><button class="btn ghost" data-wnav="1">अर्को ›</button><button class="btn ghost" data-wnav="0">यो हप्ता</button></div><div class="meta" style="margin:6px 0">खाली खानामा थिचेर नयाँ बैठक थप्नुहोस् (०८:००–१८:००); आइटम थिचेर सम्पादन गर्नुहोस्।</div>${g}</div>`}
+
+// ---- Events
+document.addEventListener('click',async e=>{const t=e.target;
+if(t.dataset.rm){pick=pick.filter(x=>x!==t.dataset.rm);chips();return}
+if(t.dataset.rma){curAtt=curAtt.filter(a=>a.id!==t.dataset.rma);rmAtt.push(t.dataset.rma);attChips();return}
+if(t.dataset.ck){const[i,k]=t.dataset.ck.split(':');const it=db.items.find(x=>x.id===i);it.chk[+k].d=!it.chk[+k].d;save();render();return}
+if(t.dataset.dl){dlFile(t.dataset.dl);return}
+if(t.dataset.hdel){db.hol=db.hol.filter(h=>h.id!==t.dataset.hdel);save();render();return}
+if(t.dataset.pdel){db.people=db.people.filter(p=>p.id!==t.dataset.pdel);save();render();return}
+if(t.dataset.edit){openForm(t.dataset.edit);return}
+if(t.dataset.wk){const[d,tm]=t.dataset.wk.split('|');openForm(null,d,'meeting',tm);return}
+if(t.dataset.wnav!==undefined){const v=+t.dataset.wnav;if(v===0)sel=today;else{const d=parse(sel);d.setDate(d.getDate()+7*v);sel=iso(d)}render();return}
+if(t.dataset.m){db.set.mode=t.dataset.m;save();resetView();render();return}
+if(t.dataset.t){tab=t.dataset.t;q='';render();return}
+if(t.dataset.new!==undefined){openForm(null,t.dataset.new,t.dataset.kind||(tab==='task'?'task':'meeting'));return}
+if(t.dataset.del){if(confirm('यो मेटाउने?')){((db.items.find(x=>x.id===t.dataset.del)||{}).att||[]).forEach(a=>fdel(a.id).catch(()=>{}));db.items=db.items.filter(x=>x.id!==t.dataset.del);save();toast('मेटियो');render()}return}
+if(t.dataset.day){sel=t.dataset.day;render();return}
+if(t.dataset.nav!==undefined){const v=+t.dataset.nav;if(v===0){sel=today;resetView()}else{view.m+=v;if(view.m>12){view.m=1;view.y++}if(view.m<1){view.m=12;view.y--}if(db.set.mode==='BS'&&!T[view.y]){view.y-=v;view.m=v>0?12:1;toast('यो वर्षको पात्रो छैन। Backup ट्याबबाट सिङ्क गर्नुहोस्')}}render();return}
+const id=t.id;
+if(id==='qaBtn')quickAdd();if(id==='bCopy')copyAgenda();if(id==='f_tplb')addTpl();if(id==='bIcs')exportIcs();if(id==='bMic'||id==='bMic2')voice(t.dataset.vl);if(id==='hAdd')addHol();if(id==='pAdd')addPerson();if(id==='bNotif')askNotif();if(id==='bInst')doInstall();if(id==='bRepW')exportReport('doc');if(id==='bRepX')exportReport('xls');
+if(id==='bJson'||id==='bNow')backupJson();
+if(id==='bXlsx'){mark();const rows=toRows().map(r=>{const o={};COLS.forEach(([k,l])=>o[l]=r[k]);return o});if(window.XLSX){const ws=XLSX.utils.json_to_sheet(rows,{header:COLS.map(c=>c[1])});const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Items');XLSX.writeFile(wb,'office-organiser-'+stamp()+'.xlsx')}else{dl('office-organiser-'+stamp()+'.xls',wrapHtml(tableHtml()),'application/vnd.ms-excel');toast('इन्टरनेट नभएकाले .xls बन्यो')}}
+if(id==='bDoc'){mark();dl('office-organiser-'+stamp()+'.doc',wrapHtml(tableHtml()),'application/msword');toast('Word फाइल डाउनलोड भयो')}
+if(id==='bImp')$('file').click();
+if(id==='bSync'){const u=$('api').value.trim();if(!u){toast('API URL राख्नुहोस्');return}db.set.api=u;save();try{toast('सिङ्क हुँदैछ…');const r=await fetch(u);if(!r.ok)throw 0;applyTable(await r.json())}catch(x){toast('सिङ्क असफल: URL/CORS/इन्टरनेट जाँच्नुहोस्, वा JSON टाँस्नुहोस्')}}
+if(id==='bPaste'){try{applyTable(JSON.parse($('paste').value))}catch(x){toast('अमान्य JSON')}}
+if(id==='bReset'){if(confirm('थपिएको पात्रो हटाउने?')){db.tbl={};save();location.reload()}}
+if(id==='bClear'){if(confirm('सबै बैठक र कार्य मेटिनेछन्। निश्चित?')){db.items.forEach(i=>(i.att||[]).forEach(a=>fdel(a.id).catch(()=>{})));db.items=[];save();toast('सबै मेटियो');render()}}
+});
+document.addEventListener('change',e=>{const t=e.target;
+if(t.dataset.chk){const it=db.items.find(x=>x.id===t.dataset.chk);it.status=t.checked?'done':'open';it.doneAt=t.checked?today:'';save();render()}
+if(t.id==='flt'){flt=t.value;render()}if(t.id==='fp'){fp=t.value;render()}if(t.id==='fysel'){fy=+t.value;render()}if(t.dataset.off!==undefined){const i=+t.dataset.off,a=db.set.off||[];db.set.off=t.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);save();render()}
+if(t.id==='npd'){db.set.np=t.checked;save();render()}
+if(t.id==='file'&&t.files[0]){restoreFile(t.files[0]);t.value=''}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const p=e.target.selectionStart;render();const n=$('q');n.focus();n.setSelectionRange(p,p)}});
+
+(async()=>{try{await loadDB()}catch(e){idb=null;try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j){db.items=j.items||[];db.set=Object.assign(db.set,j.set||{});db.tbl=j.tbl||{};Object.assign(T,db.tbl)}}catch(x){}toast('IndexedDB उपलब्ध छैन, वैकल्पिक भण्डारण प्रयोग भयो')}resetView();render();tickReminders();setInterval(tickReminders,30000);
+// Today's reminder
+setTimeout(()=>{const n=forDay(today).filter(x=>x.status!=='done').length;if(n)toast('आज '+N(n)+' वटा बैठक/कार्य बाँकी छन्')},600);
+})();
+</script>
+<script>
+/* Download bridge: works inside Android WebView (Capacitor) and toasts everywhere */
+(function(){
+function toast(msg,type,ms){var w=document.getElementById('ntoasts');if(!w){w=document.createElement('div');w.id='ntoasts';w.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483647;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none';document.body.appendChild(w)}
+var t=document.createElement('div');t.textContent=msg;t.style.cssText='background:#222;color:#fff;border-radius:10px;padding:10px 18px;font:14px sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:88vw;text-align:center';
+if(type==='err')t.style.border='1px solid #e05555';w.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(function(){t.remove()},320)},ms||3500)}
+window.ntoast=toast;
+var cap=window.Capacitor,native=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
+function saveNative(name,href){
+ fetch(href).then(function(r){return r.blob()}).then(function(b){
+  var fr=new FileReader();
+  fr.onload=function(){var b64=String(fr.result).split(',')[1]||'';
+   cap.Plugins.Filesystem.writeFile({path:name,data:b64,directory:'DOCUMENTS',recursive:true}).then(function(){
+    toast('Saved '+name+' (Documents)','ok');
+    try{cap.Plugins.Filesystem.getUri({path:name,directory:'DOCUMENTS'}).then(function(u){return cap.Plugins.Share.share({files:[u.uri||u.path],dialogTitle:'Save '+name})}).catch(function(){})}catch(e){}
+   }).catch(function(){toast('Could not save '+name,'err')})};
+  fr.onerror=function(){toast('Could not save '+name,'err')};fr.readAsDataURL(b);
+ }).catch(function(){toast('Could not save '+name,'err')})}
+document.addEventListener('click',function(e){
+ var n=e.target&&e.target.closest?e.target.closest('a[download]'):null;if(!n)return;
+ var href=n.href||n.getAttribute('href')||'';if(href.indexOf('blob:')!==0)return;
+ var name=n.getAttribute('download')||'download';
+ if(native){e.preventDefault();e.stopPropagation();saveNative(name,href)}
+ else toast('Saved '+name,'ok');
+},true);
+})();
+</script>
+
+
+
+<style>
+.bsdp-btn{margin-left:5px;padding:3px 7px;font-size:13px;line-height:1.2;border-radius:7px;border:1px solid var(--line,#bbb);background:transparent;color:inherit;cursor:pointer;vertical-align:middle}
+.bsdp-pop{position:fixed;z-index:2147483000;width:238px;padding:10px;border-radius:12px;background:var(--card,#fff);color:var(--tx,#1c1c1e);border:1px solid var(--line,#ccc);box-shadow:0 10px 34px rgba(0,0,0,.28);font-size:13px}
+.bsdp-pop .h{font-weight:700;margin-bottom:7px}
+.bsdp-pop .r{display:flex;gap:5px}
+.bsdp-pop select{flex:1;min-width:0;padding:6px 4px;font-size:13px;border-radius:8px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit}
+.bsdp-pop .ad{margin:8px 2px 0;font-size:12px;opacity:.8;min-height:15px}
+.bsdp-pop .b{display:flex;gap:6px;margin-top:9px}
+.bsdp-pop button{flex:1;padding:7px 4px;font-size:12px;border:0;border-radius:8px;background:var(--acc,#2563eb);color:#fff;cursor:pointer}
+.bsdp-pop button.g{background:transparent;color:inherit;border:1px solid var(--line,#ccc)}
+</style>
+<script>
+(function(){
+if(typeof window.bsCal2ad!=='function'||typeof window.ad2bsCal!=='function')return;
+var BSM=['Baisakh','Jestha','Ashadh','Shrawan','Bhadra','Ashwin','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'];
+var pop=null;
+function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function isoOf(y,m,d){var t=window.bsCal2ad(y,m,d);return t==null?'':new Date(t).toISOString().slice(0,10)}
+function bsOfAd(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'').trim());if(!m)return null;return window.ad2bsCal(Date.UTC(+m[1],+m[2]-1,+m[3]))}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function fire(inp){inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}
+function close(){if(pop){pop.remove();pop=null}}
+function docClick(e){if(pop&&!pop.contains(e.target))close()}
+function attach(inp){
+ if(!inp||inp.dataset.bsdp||inp.type!=='date'||inp.disabled||inp.readOnly)return;
+ if(inp.hidden||inp.classList.contains('hide'))return;
+ var p=inp.parentElement;if(p&&p.querySelector('.bs-btn'))return;
+ var b=E('button','bsdp-btn','\u{1F4C5}');b.type='button';b.title='Pick BS date (\u092c\u093f.\u0938\u0902.)';
+ b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();if(pop&&pop._i===inp)close();else open(inp,b)};
+ inp.dataset.bsdp='1';inp.after(b)
+}
+function open(inp,btn){
+ close();
+ var w=E('div','bsdp-pop');w._i=inp;
+ w.appendChild(E('div','h','\u0935\u093f.\u0938\u0902. \u092e\u093f\u0924\u093f — BS date'));
+ var r=E('div','r'),sy=E('select'),sm=E('select'),sd=E('select');
+ for(var y=2000;y<=2199;y++){var o=E('option','',y);o.value=y;sy.appendChild(o)}
+ BSM.forEach(function(n,i){var o=E('option','',n);o.value=i+1;sm.appendChild(o)});
+ r.appendChild(sy);r.appendChild(sm);r.appendChild(sd);w.appendChild(r);
+ var ad=E('div','ad');w.appendChild(ad);
+ var br=E('div','b'),set=E('button','','Set'),clr=E('button','g','','Clear'),xx=E('button','g','','\u2715');
+ set.type=clr.type=xx.type='button';br.appendChild(set);br.appendChild(clr);br.appendChild(xx);w.appendChild(br);
+ document.body.appendChild(w);pop=w;
+ function lens(){return (window.bsCalLens&&window.bsCalLens(+sy.value))||[]}
+ function fillD(){var L=lens(),dm=L[+sm.value-1]||30,keep=+sd.value||1;sd.innerHTML='';for(var d=1;d<=dm;d++){var o=E('option','',d);o.value=d;sd.appendChild(o)}sd.value=Math.min(keep,dm);upd()}
+ function upd(){var iso=isoOf(+sy.value,+sm.value,+sd.value);ad.textContent=iso?('AD \u2192 '+iso):'—'}
+ sy.onchange=fillD;sm.onchange=fillD;sd.onchange=upd;
+ var b0=bsOfAd(inp.value)||bsOfAd(todayISO());
+ if(b0){sy.value=b0.y;sm.value=b0.m;fillD();sd.value=Math.min(b0.d,sd.options.length);upd()}
+ set.onclick=function(){var iso=isoOf(+sy.value,+sm.value,+sd.value);if(!iso){ad.textContent='Invalid date';return}inp.value=iso;fire(inp);close()};
+ clr.onclick=function(){inp.value='';fire(inp);close()};
+ xx.onclick=close;
+ var rc=btn.getBoundingClientRect(),x=rc.left,y2=rc.bottom+6;
+ x=Math.min(Math.max(6,x),Math.max(6,innerWidth-w.offsetWidth-6));
+ if(y2+w.offsetHeight>innerHeight-6)y2=Math.max(6,rc.top-w.offsetHeight-6);
+ w.style.left=x+'px';w.style.top=y2+'px';
+ setTimeout(function(){document.addEventListener('mousedown',docClick,true)},0)
+}
+function scan(root){(root||document).querySelectorAll('input[type=date]').forEach(attach)}
+scan(document);
+var pend=null;
+if(window.MutationObserver)new MutationObserver(function(){clearTimeout(pend);pend=setTimeout(function(){scan(document.body)},200)}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+})();
+</script>
+
+</body>
+</html>

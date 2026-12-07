@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TDS र VAT क्याल्कुलेटर</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--tx:#1b2030;--mu:#667085;--bd:#dde1ea;--pri:#c8102e;--pri2:#003893;--ok:#0a7a4b;--hl:#eef3ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141b;--card:#1c2030;--tx:#eef0f6;--mu:#9aa3b8;--bd:#2f364a;--pri:#ff5d73;--pri2:#7aa2ff;--ok:#4ade9b;--hl:#232b45;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12141b;--card:#1c2030;--tx:#eef0f6;--mu:#9aa3b8;--bd:#2f364a;--pri:#ff5d73;--pri2:#7aa2ff;--ok:#4ade9b;--hl:#232b45;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Noto Sans Devanagari","Mukta",system-ui,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:1.25rem;margin:4px 0 2px;color:var(--pri)}
+.sub{color:var(--mu);font-size:.85rem;margin:0 0 14px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--pri2);color:#fff;border-color:var(--pri2)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:.85rem;color:var(--mu);margin:10px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--tx);font-size:.95rem}
+.chk input{width:auto}
+.res div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--bd)}
+.res div:last-child{border:0}
+.res .net{background:var(--hl);border-radius:10px;padding:12px;margin-top:8px;font-weight:700;font-size:1.15rem;color:var(--ok)}
+.res small{color:var(--mu);display:block;font-weight:400;font-size:.75rem}
+.btn{padding:10px 14px;border:0;border-radius:10px;background:var(--pri2);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.btn.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.btn.d{background:transparent;color:var(--pri);border:1px solid var(--bd);padding:8px 10px}
+.rr{display:grid;grid-template-columns:1fr 86px 44px;gap:6px;margin-bottom:6px}
+.note{font-size:.8rem;color:var(--mu);margin:8px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:.9rem;opacity:0;pointer-events:none;transition:.2s}
+.toast.s{opacity:1}
+footer{text-align:center;color:var(--mu);font-size:.8rem;margin:18px 0 8px}
+[hidden]{display:none!important}
+#adv .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#adv .g3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}
+#adv .chk{margin:0}#adv h3{font-size:1rem;margin:0 0 6px}
+.it{border:1px dashed var(--bd);border-radius:10px;padding:8px;margin-bottom:8px}.r3{display:grid;grid-template-columns:1fr 1.3fr auto auto;gap:6px;margin-top:6px;align-items:center}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.words{font-size:.8rem;color:var(--mu);margin-top:8px}
+.tb>div{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--bd);font-size:.85rem}.tb b{white-space:nowrap}
+#adv input,#adv select{min-width:0}#adv .g3,#adv .r3{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)}#adv .r3{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto auto}
+#adv .tabs{flex-wrap:wrap}#adv .tabs button{font-size:.8rem;padding:8px 2px;min-width:30%}
+.sg{display:flex;justify-content:space-between;gap:8px;margin-top:48px;font-size:.8rem}.sg span{border-top:1px solid var(--tx);padding-top:4px;flex:1;text-align:center}
+@media print{.w>:not(#adv),.toast{display:none!important}#adv>:not(#avch){display:none!important}#avch{border:0}.no{display:none!important}}
+</style>
+</head>
+<body>
+<div class="w">
+<div style="font-size:13px;margin-bottom:8px"><a class="bk" href="index.html">← All tools</a></div>
+<h1>TDS र VAT क्याल्कुलेटर</h1>
+<p class="sub">TDS &amp; VAT Calculator for Nepali sellers</p>
+<div class="tabs"><button id="t1" class="on">गणना Calculator</button><button id="t3">उन्नत सुविधा</button><button id="t2">सेटिङ Settings</button></div>
+
+<section id="calc">
+<div class="card">
+<label for="amt">रकम (रु.) Amount</label>
+<input id="amt" type="number" inputmode="decimal" min="0" placeholder="0.00">
+<label for="mode">रकमको प्रकार Amount type</label>
+<select id="mode"><option value="ex">VAT बाहेक (Excl. VAT)</option><option value="in">VAT सहित (Incl. VAT)</option></select>
+<label class="chk"><input id="vatOn" type="checkbox" checked> VAT लाग्ने (VAT applicable)</label>
+<label for="tdsType">TDS को प्रकार TDS type</label>
+<select id="tdsType"></select>
+<div class="row">
+<div><label for="tdsRate">TDS दर % (बदल्न सकिने)</label><input id="tdsRate" type="number" inputmode="decimal" step="0.01" min="0"></div>
+<div><label for="vatRate">VAT दर %</label><input id="vatRate" type="number" readonly></div>
+</div>
+</div>
+<div class="card res" id="res"></div>
+<p class="note">TDS VAT बाहेकको रकममा गणना गरिन्छ। Net payable = बिल जम्मा − TDS।</p>
+</section>
+
+<section id="set" hidden>
+<div class="card">
+<label for="sVat">VAT दर % (VAT rate)</label>
+<input id="sVat" type="number" step="0.01" min="0">
+<label>TDS दरहरू (नाम र दर) TDS rates</label>
+<div id="list"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+<button class="btn g" id="add">+ थप्नुहोस्</button>
+<button class="btn" id="save">सेभ गर्नुहोस्</button>
+<button class="btn g" id="reset">पूर्वनिर्धारित</button>
+</div>
+<p class="note">आर्थिक ऐन अनुसार दर परिवर्तन भए यहाँबाट अपडेट गर्नुहोस्। पूर्वनिर्धारित दरहरू सांकेतिक हुन्; प्रयोग गर्नु अघि हालको आर्थिक ऐन वा IRD बाट पुष्टि गर्नुहोस्। सेटिङ यही ब्राउजरमा सेभ हुन्छ।</p>
+</div>
+</section>
+<section id="adv" hidden>
+<p class="note" style="margin:0 0 10px">उन्नत सुविधा: बहु-आइटम बिल, उल्टो गणना, बि.सं. मिति, आर्थिक वर्षअनुसार दर, बिल इतिहास र रुपैयाँ शब्दमा।</p>
+<div class="tabs"><button id="at1" class="on">गणना</button><button id="at2">इतिहास</button><button id="at3">प्रोफाइल</button><button id="at4">पार्टी</button><button id="at5">रिपोर्ट</button><button id="at6">ब्याकअप</button></div>
+<div class="card" id="avch" hidden></div>
+<section id="ap1">
+<div class="card">
+<div class="g2"><div><label>पार्टीको नाम</label><input id="apn" list="apl" autocomplete="off"><datalist id="apl"></datalist></div><div><label>PAN</label><input id="app" inputmode="numeric"></div></div>
+<div class="g2"><div><label>बिल नं.</label><input id="abn"></div><div><label>पार्टी (Party)</label><select id="areg"><option value="1">VAT दर्ता भएको</option><option value="0">VAT दर्ता नभएको</option></select></div></div>
+<label>मिति (बि.सं.) <span id="afyl"></span></label>
+<div class="g3"><input id="aby" type="number" value="2083" aria-label="वर्ष"><select id="abm" aria-label="महिना"></select><input id="abd" type="number" min="1" max="32" placeholder="गते"></div>
+<div class="g2"><div><label>बिलको प्रकार</label><select id="aty"><option value="p">खरिद (भुक्तानी)</option><option value="s">बिक्री</option></select></div><div><label>भुक्तानी म्याद (ई.सं.)</label><input id="adue" type="date"></div></div>
+</div>
+<div class="card">
+<h3>आइटमहरू</h3><div id="aitems"></div>
+<div class="acts"><button class="btn g" id="aaddi">+ आइटम थप्नुहोस्</button></div>
+<label>रकमको प्रकार</label>
+<select id="amode"><option value="ex">VAT बाहेक (Excl. VAT)</option><option value="in">VAT सहित (Incl. VAT)</option></select>
+<label class="chk" style="margin-top:12px"><input id="aretOn" type="checkbox"> रिटेन्सन मनी कट्टा (Retention money)</label>
+<div id="aretBox" hidden><label>रिटेन्सन % (५% वा आफ्नै)</label><input id="aretP" type="number" inputmode="decimal" step="0.01" min="0" value="5"></div>
+</div>
+<div class="card res" id="ares"></div>
+<div class="acts" style="margin:-4px 0 12px"><button class="btn" id="asavb">बिल सेभ गर्नुहोस्</button><button class="btn g" id="avb">भाउचर</button></div>
+<div class="card">
+<h3>उल्टो गणना (Reverse)</h3>
+<p class="note" style="margin:0 0 6px">हातमा आउनुपर्ने खुद रकमबाट बिल रकम निकाल्नुहोस्।</p>
+<div class="g3"><input id="arn" type="number" inputmode="decimal" placeholder="खुद रकम"><select id="art"></select><label class="chk"><input id="arv" type="checkbox" checked> VAT</label></div>
+<div class="res" id="arres"></div>
+</div>
+<p class="note">TDS VAT बाहेकको रकममा गणना हुन्छ। दर मितिको आर्थिक वर्ष अनुसार छानिन्छ।</p>
+</section>
+
+<section id="ap2" hidden>
+<div class="card"><div class="g3"><input id="aq" placeholder="खोज्नुहोस्"><select id="afy"></select><select id="ast"><option value="">सबै</option><option value="0">पेन्डिङ</option><option value="1">आंशिक</option><option value="2">भुक्तानी</option></select></div></div>
+<div class="card"><div class="tb" id="abl"></div></div>
+</section>
+
+<section id="ap3" hidden>
+<div class="card">
+<label>आर्थिक वर्ष (दर प्रोफाइल)</label>
+<select id="asp"></select>
+<div class="acts"><input id="anfy" placeholder="जस्तै 2084/85" style="flex:1"><button class="btn g" id="aaddp">प्रोफाइल थप्नुहोस्</button><button class="btn d" id="adelp">हटाउनुहोस्</button></div>
+<label>VAT दर %</label><input id="asVat" type="number" step="0.01" min="0">
+<label>TDS दरहरू</label><div id="alist"></div>
+<div class="g2"><div><label>VAT दर्ता भएको पार्टीको पूर्वनिर्धारित</label><select id="asreg"></select></div><div><label>दर्ता नभएको पार्टीको पूर्वनिर्धारित</label><select id="asun"></select></div></div>
+<div class="acts"><button class="btn g" id="aadd">+ दर थप्नुहोस्</button><button class="btn" id="asave">सेभ</button><button class="btn g" id="areset">पूर्वनिर्धारित</button></div>
+<p class="note">आर्थिक ऐन परिवर्तन भए नयाँ आर्थिक वर्षको प्रोफाइल थपेर दर अपडेट गर्नुहोस्; पुराना बिलले पुरानै दर प्रयोग गर्छन्। पूर्वनिर्धारित दरहरू सांकेतिक हुन्, हालको आर्थिक ऐन वा IRD बाट पुष्टि गर्नुहोस्। डाटा यही ब्राउजरमा सेभ हुन्छ।</p>
+</div>
+</section>
+<section id="ap4" hidden><div class="card"><h3>पार्टी सूची</h3>
+<div class="g2"><input id="pln" placeholder="पार्टीको नाम"><input id="plp" inputmode="numeric" placeholder="PAN (९ अङ्क)"></div>
+<label>VAT दर्ता</label><select id="plr"><option value="1">दर्ता भएको</option><option value="0">दर्ता नभएको</option></select>
+<div class="acts"><button class="btn" id="pladd">सेभ</button></div><div class="tb" id="pll" style="margin-top:8px"></div>
+<p class="note">पार्टीको नाम गणना ट्याबमा हाल्दा PAN र VAT दर्ता आफैँ भरिन्छ।</p></div></section>
+<section id="ap5" hidden>
+<div class="card"><h3>मासिक VAT सारांश</h3><div class="tb" id="rv1"></div></div>
+<div class="card"><h3>TDS जम्मा गर्ने सूची (खरिद बिल)</h3><div class="tb" id="rt1"></div></div>
+<div class="card"><h3>रिटेन्सन ट्र्याकर</h3><div class="tb" id="rr1"></div></div></section>
+<section id="ap6" hidden><div class="card"><h3>ब्याकअप / Excel</h3>
+<textarea id="bkt" rows="7" style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:12px monospace"></textarea>
+<div class="acts"><button class="btn g" id="bkj">ब्याकअप तयार</button><button class="btn g" id="bkx">Excel पाठ तयार</button><button class="btn" id="bkc">कपी</button><button class="btn g" id="bkr">रिस्टोर</button></div>
+<p class="note">ब्याकअप: "ब्याकअप तयार" थिची कपी गरी Notes वा फाइलमा राख्नुहोस्। रिस्टोर गर्न त्यही पाठ यहाँ टाँसेर "रिस्टोर" थिच्नुहोस्। Excel: "Excel पाठ तयार" थिची कपी गरेर Excel मा पेस्ट गर्नुहोस्। रिस्टोरले हालका बिल र पार्टी बदल्छ।</p></div></section>
+</section>
+<footer>Developed by Santosh Phuyal</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DEF={vat:13,rates:[
+{n:"ठेक्का / वस्तु तथा सेवा आपूर्ति (VAT दर्ता)",r:1.5},
+{n:"सेवा शुल्क (VAT दर्ता नभएको)",r:15},
+{n:"कमिसन",r:15},
+{n:"घरभाडा",r:10},
+{n:"ब्याज",r:5},
+{n:"अन्य (Custom)",r:0}]};
+const K="tdsvat_cfg_v1";
+let cfg=JSON.parse(JSON.stringify(DEF));
+try{const s=localStorage.getItem(K);if(s){const p=JSON.parse(s);if(p&&p.rates&&p.rates.length)cfg=p}}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const f=n=>"रु. "+n.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("s");setTimeout(()=>t.classList.remove("s"),2000)}
+function fillTypes(keep){
+  const sel=$("tdsType");sel.innerHTML="";
+  cfg.rates.forEach((x,i)=>{const o=document.createElement("option");o.value=i;o.textContent=x.n+" ("+x.r+"%)";sel.appendChild(o)});
+  if(keep!=null&&keep<cfg.rates.length)sel.value=keep;
+  $("tdsRate").value=cfg.rates[sel.value||0].r;
+  $("vatRate").value=cfg.vat;
+}
+function calc(){
+  const a=parseFloat($("amt").value)||0,vr=cfg.vat/100,tr=(parseFloat($("tdsRate").value)||0)/100;
+  const vOn=$("vatOn").checked;
+  let base=a;
+  if(vOn&&$("mode").value==="in")base=a/(1+vr);
+  const vat=vOn?base*vr:0,total=base+vat,tds=base*tr,net=total-tds;
+  $("res").innerHTML=
+   `<div><span>VAT बाहेकको रकम<small>Taxable amount</small></span><b>${f(base)}</b></div>`+
+   `<div><span>VAT रकम (${vOn?cfg.vat:0}%)<small>VAT amount</small></span><b>${f(vat)}</b></div>`+
+   `<div><span>बिल जम्मा<small>Invoice total</small></span><b>${f(total)}</b></div>`+
+   `<div><span>TDS रकम (${$("tdsRate").value||0}%)<small>TDS deducted</small></span><b>${f(tds)}</b></div>`+
+   `<div class="net"><span>खुद भुक्तानी योग्य<small>Net payable after TDS</small></span><b>${f(net)}</b></div>`;
+}
+function rows(){
+  const l=$("list");l.innerHTML="";
+  cfg.rates.forEach((x,i)=>{
+    const d=document.createElement("div");d.className="rr";
+    d.innerHTML=`<input value="${esc(x.n)}" data-i="${i}" data-k="n" aria-label="नाम"><input type="number" step="0.01" min="0" value="${x.r}" data-i="${i}" data-k="r" aria-label="दर"><button class="btn d" data-del="${i}" aria-label="हटाउनुहोस्">✕</button>`;
+    l.appendChild(d);
+  });
+  $("sVat").value=cfg.vat;
+}
+function tab(n){
+  $("calc").hidden=n!==1;$("set").hidden=n!==2;$("adv").hidden=n!==3;
+  [1,2,3].forEach(i=>$("t"+i).classList.toggle("on",i===n));
+  if(n===2)rows();else if(n===1){fillTypes($("tdsType").value);calc()}else if(window.advShow)window.advShow();
+}
+[1,2,3].forEach(i=>$("t"+i).onclick=()=>tab(i));
+$("tdsType").onchange=()=>{$("tdsRate").value=cfg.rates[$("tdsType").value].r;calc()};
+["amt","mode","vatOn","tdsRate"].forEach(id=>$(id).addEventListener("input",calc));
+$("list").addEventListener("input",e=>{
+  const i=e.target.dataset.i,k=e.target.dataset.k;if(i==null)return;
+  cfg.rates[i][k]=k==="r"?(parseFloat(e.target.value)||0):e.target.value;
+});
+$("list").addEventListener("click",e=>{
+  const d=e.target.dataset.del;if(d==null)return;
+  if(cfg.rates.length<=1){toast("कम्तीमा एउटा दर चाहिन्छ");return}
+  cfg.rates.splice(+d,1);rows();
+});
+$("add").onclick=()=>{cfg.rates.push({n:"नयाँ दर",r:0});rows()};
+$("sVat").addEventListener("input",e=>{cfg.vat=parseFloat(e.target.value)||0});
+$("save").onclick=()=>{
+  const kept=cfg.rates.filter(x=>x.n.trim());if(!kept.length){toast("कम्तीमा एउटा दर चाहिन्छ");return}cfg.rates=kept;
+  try{localStorage.setItem(K,JSON.stringify(cfg));toast("सेटिङ सेभ भयो ✓")}
+  catch(e){toast("सेभ गर्न सकिएन; यो सत्रमा मात्र लागू हुन्छ")}
+  rows();
+};
+$("reset").onclick=()=>{
+  cfg=JSON.parse(JSON.stringify(DEF));
+  try{localStorage.removeItem(K)}catch(e){}
+  rows();toast("पूर्वनिर्धारित दर फर्कियो");
+};
+fillTypes(0);calc();
+(function(){
+
+const MN="बैशाख जेठ असार श्रावण भदौ असोज कार्तिक मंसिर पौष माघ फाल्गुन चैत्र".split(" ");
+const DR=()=>({vat:13,rates:[{n:"ठेक्का / वस्तु तथा सेवा आपूर्ति (VAT दर्ता)",r:1.5},{n:"सेवा शुल्क (VAT दर्ता नभएको)",r:15},{n:"कमिसन",r:15},{n:"घरभाडा",r:10},{n:"ब्याज",r:5},{n:"अन्य (Custom)",r:0}]});
+const DC=()=>({cur:"2083/84",reg:0,unreg:1,profiles:{"2083/84":JSON.parse(JSON.stringify(cfg))}});
+let acfg=DC(),bills=[],its=[{d:"",a:"",v:1,t:0}],last=null;
+let aSaved=false,adirty=false;try{const s=localStorage.getItem("tdsvat_cfg_v2");if(s){const p=JSON.parse(s);if(p&&p.profiles&&p.profiles[p.cur]){acfg=p;aSaved=true}}}catch(e){}
+try{bills=JSON.parse(localStorage.getItem("tdsvat_bills")||"[]")}catch(e){}
+if(!Array.isArray(bills))bills=[];
+const f=n=>"रु. "+n.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("s");setTimeout(()=>t.classList.remove("s"),2200)}
+function persist(){try{localStorage.setItem("tdsvat_cfg_v2",JSON.stringify(acfg));return true}catch(e){return false}}
+function saveBills(){try{localStorage.setItem("tdsvat_bills",JSON.stringify(bills))}catch(e){toast("बिल सेभ गर्न सकिएन")}}
+const fyOf=(y,m)=>{const s=m>=3?y:y-1;return s+"/"+String(s+1).slice(-2)};
+const curFy=()=>{const y=+$("aby").value;return y?fyOf(y,+$("abm").value):acfg.cur};
+const P=fy=>acfg.profiles[fy]||acfg.profiles[acfg.cur];
+const opts=(rs,sel)=>rs.map((x,i)=>`<option value="${i}"${i==sel?" selected":""}>${esc(x.n)} (${x.r}%)</option>`).join("");
+// words
+const O=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"],T=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+const h2=n=>n<20?O[n]:T[n/10|0]+(n%10?" "+O[n%10]:"");
+const h3=n=>(n>99?O[n/100|0]+" Hundred"+(n%100?" ":""):"")+(n%100?h2(n%100):"");
+function words(n){
+  let r=Math.floor(n+1e-9),p=Math.round((n-r)*100);if(p>=100){r++;p=0}
+  if(r<0)return"";
+  const u=[[Math.floor(r/1e7),"Crore"],[Math.floor(r%1e7/1e5),"Lakh"],[Math.floor(r%1e5/1e3),"Thousand"],[r%1e3,""]];
+  let s=u.filter(x=>x[0]).map(x=>h3(x[0])+(x[1]?" "+x[1]:"")).join(" ")||"Zero";
+  return"Rupees "+s+(p?" and "+h2(p)+" Paisa":"")+" Only"}
+// items
+function ritems(){
+  const pr=P(curFy());
+  $("aitems").innerHTML=its.map((x,i)=>{if(x.t>=pr.rates.length)x.t=0;
+    return`<div class="it" data-i="${i}"><input data-k="d" placeholder="विवरण" value="${esc(x.d)}"><div class="r3"><input data-k="a" type="number" inputmode="decimal" placeholder="रकम" value="${esc(x.a)}"><select data-k="t">${opts(pr.rates,x.t)}</select><label class="chk"><input data-k="v" type="checkbox"${x.v?" checked":""}> VAT</label><button class="btn d" data-del="${i}" aria-label="हटाउनुहोस्">✕</button></div></div>`}).join("");
+  $("art").innerHTML=opts(pr.rates,$("art").value||0);
+}
+function calc(){
+  const fy=curFy(),pr=P(fy),vr=pr.vat/100,inc=$("amode").value==="in";
+  let b=0,v=0,t=0;
+  its.forEach(x=>{const a=parseFloat(x.a)||0,base=x.v&&inc?a/(1+vr):a;b+=base;v+=x.v?base*vr:0;t+=base*(pr.rates[x.t]||pr.rates[0]).r/100});
+  const rp=$("aretOn").checked?(parseFloat($("aretP").value)||0):0,ret=b*rp/100,tot=b+v,net=tot-t-ret;
+  last={fy,b,v,t,tot,net,ret};
+  $("afyl").textContent="— आ.व. "+fy+(acfg.profiles[fy]?"":" (प्रोफाइल छैन, "+acfg.cur+" को दर)");
+  $("ares").innerHTML=`<div><span>VAT बाहेकको रकम<small>Taxable amount</small></span><b>${f(b)}</b></div><div><span>VAT रकम (${pr.vat}%)<small>VAT amount</small></span><b>${f(v)}</b></div><div><span>बिल जम्मा<small>Invoice total</small></span><b>${f(tot)}</b></div><div><span>TDS रकम<small>TDS deducted</small></span><b>${f(t)}</b></div>${ret?`<div><span>रिटेन्सन मनी (${rp}%)<small>Retention held</small></span><b>${f(ret)}</b></div>`:""}<div class="net"><span>खुद भुक्तानी योग्य<small>Net payable after TDS</small></span><b>${f(net)}</b></div><div class="words" style="display:block;border:0">${nw(net)}<br>${words(net)}</div>`;
+  rev();
+}
+function rev(){
+  const pr=P(curFy()),n=parseFloat($("arn").value)||0,vr=$("arv").checked?pr.vat/100:0,tr=(pr.rates[$("art").value]||pr.rates[0]).r/100,rr=$("aretOn").checked?(parseFloat($("aretP").value)||0)/100:0,d=1+vr-tr-rr;
+  if(!n||d<=0){$("arres").innerHTML="";return}
+  const b=n/d;
+  $("arres").innerHTML=`<div><span>VAT बाहेकको रकम</span><b>${f(b)}</b></div><div><span>VAT</span><b>${f(b*vr)}</b></div><div><span>बिल जम्मा</span><b>${f(b*(1+vr))}</b></div><div><span>TDS</span><b>${f(b*tr)}</b></div>${rr?`<div><span>रिटेन्सन</span><b>${f(b*rr)}</b></div>`:""}`;
+}
+$("aitems").addEventListener("input",e=>{
+  const k=e.target.dataset.k,it=e.target.closest(".it");if(!k||!it)return;
+  const x=its[+it.dataset.i];x[k]=k==="v"?(e.target.checked?1:0):k==="t"?+e.target.value:e.target.value;calc()});
+$("aitems").addEventListener("click",e=>{const d=e.target.dataset.del;if(d==null)return;
+  if(its.length<2){toast("कम्तीमा एउटा आइटम चाहिन्छ");return}its.splice(+d,1);ritems();calc()});
+$("aretOn").addEventListener("input",()=>{$("aretBox").hidden=!$("aretOn").checked});
+$("aaddi").onclick=()=>{its.push({d:"",a:"",v:1,t:$("areg").value==="1"?acfg.reg:acfg.unreg});ritems();calc()};
+$("areg").onchange=()=>{const t=$("areg").value==="1"?acfg.reg:acfg.unreg;its.forEach(x=>x.t=t);ritems();calc()};
+["aby","abm"].forEach(id=>$(id).addEventListener("input",()=>{ritems();calc()}));
+["amode","arn","art","arv","aretOn","aretP"].forEach(id=>$(id).addEventListener("input",calc));
+$("asavb").onclick=()=>{
+  if(!last||last.tot<=0){toast("पहिले रकम हाल्नुहोस्");return}
+  const y=+$("aby").value,m=+$("abm").value;if(!y){toast("मिति हाल्नुहोस्");return}
+  const pn9=$("app").value.trim();if(pn9&&!/^\d{9}$/.test(pn9)){toast("PAN ९ अङ्कको हुनुपर्छ");return}bills.unshift({id:Date.now(),p:$("apn").value.trim(),pan:$("app").value.trim(),no:$("abn").value.trim(),y,m,d:$("abd").value,fy:last.fy,b:last.b,v:last.v,t:last.t,r:last.ret,net:last.net,ty:$("aty").value,due:$("adue").value,st:0});
+  saveBills();toast("बिल सेभ भयो ✓")};
+// settings
+function sett(){
+  const pr=acfg.profiles[acfg.cur];
+  $("asp").innerHTML=Object.keys(acfg.profiles).sort().map(k=>`<option${k==acfg.cur?" selected":""}>${k}</option>`).join("");
+  $("asVat").value=pr.vat;
+  $("alist").innerHTML=pr.rates.map((x,i)=>`<div class="rr"><input value="${esc(x.n)}" data-i="${i}" data-k="n"><input type="number" step="0.01" min="0" value="${x.r}" data-i="${i}" data-k="r"><button class="btn d" data-del="${i}">✕</button></div>`).join("");
+  $("asreg").innerHTML=opts(pr.rates,acfg.reg);$("asun").innerHTML=opts(pr.rates,acfg.unreg)}
+$("asp").onchange=()=>{acfg.cur=$("asp").value;sett()};
+$("alist").addEventListener("input",e=>{adirty=true;const i=e.target.dataset.i,k=e.target.dataset.k;if(i==null)return;acfg.profiles[acfg.cur].rates[i][k]=k==="r"?(parseFloat(e.target.value)||0):e.target.value});
+$("alist").addEventListener("click",e=>{const d=e.target.dataset.del;if(d==null)return;adirty=true;const rs=acfg.profiles[acfg.cur].rates;
+  if(rs.length<2){toast("कम्तीमा एउटा दर चाहिन्छ");return}rs.splice(+d,1);acfg.reg=Math.min(acfg.reg,rs.length-1);acfg.unreg=Math.min(acfg.unreg,rs.length-1);sett()});
+$("aadd").onclick=()=>{adirty=true;acfg.profiles[acfg.cur].rates.push({n:"नयाँ दर",r:0});sett()};
+$("asVat").addEventListener("input",e=>{adirty=true;acfg.profiles[acfg.cur].vat=parseFloat(e.target.value)||0});
+$("asreg").onchange=()=>{adirty=true;acfg.reg=+$("asreg").value};$("asun").onchange=()=>{adirty=true;acfg.unreg=+$("asun").value};
+$("aaddp").onclick=()=>{const k=$("anfy").value.trim();
+  const mm=k.match(/^(\d{4})\/(\d{2})$/);if(!mm||(+mm[1]+1)%100!==+mm[2]){toast("ढाँचा: 2084/85");return}
+  if(acfg.profiles[k]){toast("प्रोफाइल पहिल्यै छ");return}
+  adirty=true;acfg.profiles[k]=JSON.parse(JSON.stringify(acfg.profiles[acfg.cur]));acfg.cur=k;$("anfy").value="";sett();toast("प्रोफाइल थपियो; दर अपडेट गर्नुहोस्")};
+$("adelp").onclick=()=>{if(Object.keys(acfg.profiles).length<2){toast("कम्तीमा एउटा प्रोफाइल चाहिन्छ");return}
+  adirty=true;delete acfg.profiles[acfg.cur];acfg.cur=Object.keys(acfg.profiles).sort().pop();sett()};
+$("asave").onclick=()=>{const ok=persist();if(ok){aSaved=true;adirty=false}toast(ok?"सेटिङ सेभ भयो ✓":"सेभ गर्न सकिएन; यो सत्रमा मात्र लागू हुन्छ")};
+$("areset").onclick=()=>{acfg=DC();aSaved=false;adirty=false;try{localStorage.removeItem("tdsvat_cfg_v2")}catch(e){}sett();toast("पूर्वनिर्धारित दर फर्कियो")};
+function tab(n){
+  [1,2,3,4,5,6].forEach(i=>{$("ap"+i).hidden=i!==n;$("at"+i).classList.toggle("on",i===n)});
+  if(n===1){ritems();calc()}if(n===2)hist();if(n===3)sett();if(n===4)plist();if(n===5)rpt();if(n===6)$("bkt").value=""}
+[1,2,3,4,5,6].forEach(i=>$("at"+i).onclick=()=>tab(i));
+
+const NW="शून्य एक दुई तीन चार पाँच छ सात आठ नौ दश एघार बाह्र तेह्र चौध पन्ध्र सोह्र सत्र अठार उन्नाइस बीस एक्काइस बाइस तेइस चौबीस पच्चीस छब्बीस सत्ताइस अठ्ठाइस उनन्तीस तीस एकतीस बत्तीस तेत्तीस चौँतीस पैँतीस छत्तीस सैँतीस अठतीस उनन्चालीस चालीस एकचालीस बयालीस त्रिचालीस चवालीस पैंतालीस छयालीस सतचालीस अठचालीस उनन्चास पचास एकाउन्न बाउन्न त्रिपन्न चौवन्न पचपन्न छपन्न सन्ताउन्न अन्ठाउन्न उनान्साठी साठी एकसट्ठी बैसट्ठी त्रिसट्ठी चौँसट्ठी पैँसट्ठी छयसट्ठी सतसट्ठी अठसट्ठी उनन्सत्तरी सत्तरी एकहत्तर बहत्तर त्रिहत्तर चौहत्तर पचहत्तर छयहत्तर सतहत्तर अठहत्तर उनासी असी एकासी बयासी त्रियासी चौरासी पचासी छयासी सतासी अठासी उनान्नब्बे नब्बे एकान्नब्बे बयान्नब्बे त्रियान्नब्बे चौरान्नब्बे पन्चान्नब्बे छयान्नब्बे सन्तान्नब्बे अन्ठान्नब्बे उनान्सय".split(" ");
+function nw(n){let r=Math.floor(n+1e-9),p=Math.round((n-r)*100);if(p>=100){r++;p=0}if(r<0)return"";
+ const u=[[Math.floor(r/1e7),"करोड"],[Math.floor(r%1e7/1e5),"लाख"],[Math.floor(r%1e5/1e3),"हजार"],[Math.floor(r%1e3/100),"सय"],[r%100,""]];
+ const s=u.filter(x=>x[0]).map(x=>(NW[x[0]]||x[0])+(x[1]?" "+x[1]:"")).join(" ")||"शून्य";
+ return"रुपैयाँ "+s+(p?" र "+NW[p]+" पैसा":"")+" मात्र"}
+let parties=[];try{parties=JSON.parse(localStorage.getItem("tdsvat_parties")||"[]")}catch(e){}if(!Array.isArray(parties))parties=[];
+const saveP=()=>{try{localStorage.setItem("tdsvat_parties",JSON.stringify(parties))}catch(e){toast("पार्टी सेभ गर्न सकिएन")}};
+const none='<p class="note">अहिले केही छैन।</p>';
+function plist(){$("pll").innerHTML=parties.map((x,i)=>`<div><span>${esc(x.n)}<small class="sub" style="display:block">PAN ${esc(x.pan||"—")} · ${x.reg?"VAT दर्ता भएको":"VAT दर्ता नभएको"}</small></span><button class="btn d" data-pd="${i}">✕</button></div>`).join("")||none;$("apl").innerHTML=parties.map(x=>`<option value="${esc(x.n)}">`).join("")}
+$("pladd").onclick=()=>{const n=$("pln").value.trim(),pa=$("plp").value.trim();if(!n){toast("नाम हाल्नुहोस्");return}if(pa&&!/^\d{9}$/.test(pa)){toast("PAN ९ अङ्कको हुनुपर्छ");return}const q={n,pan:pa,reg:+$("plr").value},i=parties.findIndex(x=>x.n==n);if(i<0)parties.push(q);else parties[i]=q;saveP();$("pln").value=$("plp").value="";plist();toast("पार्टी सेभ भयो ✓")};
+$("pll").addEventListener("click",e=>{const d=e.target.dataset.pd;if(d==null)return;parties.splice(+d,1);saveP();plist()});
+$("apn").addEventListener("input",()=>{const x=parties.find(q=>q.n==$("apn").value.trim());if(x){$("app").value=x.pan;$("areg").value=x.reg?"1":"0";$("areg").dispatchEvent(new Event("change"))}});
+function vch(x){const d=$("avch");d.hidden=false;const R=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
+ d.innerHTML=`<h3 style="text-align:center">भुक्तानी भाउचर</h3><div class="tb">${R("पार्टी",esc(x.p||"—"))}${R("PAN",esc(x.pan||"—"))}${R("बिल नं.",esc(x.no||"—"))}${R("मिति (बि.सं.)",x.y+" "+(MN[x.m]||x.m)+" "+esc(x.d||""))}${R("आ.व. / प्रकार",x.fy+" · "+(x.ty=="s"?"बिक्री":"खरिद"))}${R("VAT बाहेकको रकम",f(x.b))}${R("VAT",f(x.v))}${R("TDS",f(x.t))}${x.r?R("रिटेन्सन मनी",f(x.r)):""}${R("खुद भुक्तानी",f(x.net))}</div><p class="words">${nw(x.net)}</p><div class="sg"><span>तयार गर्ने</span><span>जाँच गर्ने</span><span>स्वीकृत गर्ने</span></div><div class="acts no"><button class="btn g" id="vcx">बन्द गर्नुहोस्</button></div><p class="note no">PDF/प्रिन्टका लागि पेजको Export → PDF प्रयोग गर्नुहोस्।</p>`;
+ d.scrollIntoView({behavior:"smooth"})}
+$("avch").addEventListener("click",e=>{if(e.target.id==="vcx")$("avch").hidden=true});
+$("avb").onclick=()=>{if(!last||last.tot<=0){toast("पहिले रकम हाल्नुहोस्");return}vch({p:$("apn").value.trim(),pan:$("app").value.trim(),no:$("abn").value.trim(),y:+$("aby").value,m:+$("abm").value,d:$("abd").value,fy:last.fy,b:last.b,v:last.v,t:last.t,r:last.ret,net:last.net,ty:$("aty").value})};
+function hist(){
+ const q=$("aq").value.trim().toLowerCase(),fy=$("afy").value,st=$("ast").value,td=new Date().toISOString().slice(0,10);
+ $("afy").innerHTML='<option value="">सबै आ.व.</option>'+[...new Set(bills.map(x=>x.fy))].sort().map(k=>`<option${k==fy?" selected":""}>${k}</option>`).join("");
+ const L=bills.filter(x=>(!q||(x.p+" "+x.no+" "+x.pan).toLowerCase().includes(q))&&(!fy||x.fy==fy)&&(st===""||(x.st||0)==st));
+ $("abl").innerHTML=L.map(x=>{const od=(x.st||0)<2&&x.due&&x.due<td;return`<div style="display:block${od?";color:var(--pri)":""}"><b>${esc(x.p||"—")}</b> ${x.no?"#"+esc(x.no):""} · ${f(x.net)}<br><span class="sub">${x.y} ${MN[x.m]||x.m} · ${x.ty=="s"?"बिक्री":"खरिद"} · VAT ${f(x.v)} · TDS ${f(x.t)}${x.r?" · रिटेन्सन "+f(x.r):""}${od?" · म्याद नाघ्यो":""}</span><div class="acts"><select data-s="${x.id}" style="width:auto"><option value="0">पेन्डिङ</option><option value="1"${x.st==1?" selected":""}>आंशिक</option><option value="2"${x.st==2?" selected":""}>भुक्तानी</option></select><button class="btn g" data-v="${x.id}">भाउचर</button><button class="btn d" data-b="${x.id}">✕</button></div></div>`}).join("")||none}
+$("abl").addEventListener("click",e=>{const b=e.target.dataset.b,v=e.target.dataset.v;if(b){bills=bills.filter(x=>x.id!=b);saveBills();hist()}if(v){const x=bills.find(q=>q.id==v);if(x)vch(x)}});
+$("abl").addEventListener("change",e=>{const s=e.target.dataset.s;if(!s)return;const x=bills.find(q=>q.id==s);if(x){x.st=+e.target.value;saveBills();hist()}});
+["aq","afy","ast"].forEach(id=>$(id).addEventListener("input",hist));
+function rpt(){
+ const m={};bills.forEach(x=>{const k=x.y*12+x.m,s=m[k]=m[k]||{y:x.y,m:x.m,sv:0,pv:0,t:0,P:{}};if(x.ty=="s")s.sv+=x.v;else{s.pv+=x.v;if(x.t){s.t+=x.t;const n=x.p||"—";s.P[n]=(s.P[n]||0)+x.t}}});
+ const ks=Object.keys(m).sort((a,b)=>b-a);
+ $("rv1").innerHTML=ks.map(k=>{const s=m[k],n=s.sv-s.pv;return`<div><span>${s.y} ${MN[s.m]}<small class="sub" style="display:block">बिक्री VAT ${f(s.sv)} · खरिद VAT ${f(s.pv)}</small></span><b>${n>=0?"तिर्नुपर्ने ":"क्रेडिट "}${f(Math.abs(n))}</b></div>`}).join("")||none;
+ $("rt1").innerHTML=ks.filter(k=>m[k].t).map(k=>{const s=m[k];return`<div style="display:block"><b>${s.y} ${MN[s.m]}: ${f(s.t)}</b><br><span class="sub">म्याद: ${MN[(s.m+1)%12]} २५ गतेसम्म (सामान्यतया)</span><br>${Object.entries(s.P).map(([a,b])=>esc(a)+" — "+f(b)).join("<br>")}</div>`}).join("")||none;
+ const R=bills.filter(x=>x.r),pend=R.filter(x=>!x.rel).reduce((a,x)=>a+x.r,0);
+ $("rr1").innerHTML=R.length?`<div><b>बाँकी रिटेन्सन</b><b>${f(pend)}</b></div>`+R.map(x=>`<div><span>${esc(x.p||"—")} ${x.no?"#"+esc(x.no):""}<small class="sub" style="display:block">${x.y} ${MN[x.m]} · ${f(x.r)}</small></span><label class="chk"><input type="checkbox" data-rl="${x.id}"${x.rel?" checked":""}> फुकुवा</label></div>`).join(""):none}
+$("rr1").addEventListener("change",e=>{const i=e.target.dataset.rl;if(!i)return;const x=bills.find(q=>q.id==i);if(x){x.rel=e.target.checked;saveBills();rpt()}});
+$("bkj").onclick=()=>{$("bkt").value=JSON.stringify({v:1,acfg,bills,parties,cfg})};
+$("bkx").onclick=()=>{const H=["BS Date","FY","Type","Party","PAN","Bill No","Taxable","VAT","TDS","Retention","Net","Status","Due"];$("bkt").value=[H,...bills.map(x=>[x.y+"-"+(x.m+1)+"-"+(x.d||""),x.fy,x.ty=="s"?"Sales":"Purchase",x.p,x.pan,x.no,(+x.b||0).toFixed(2),(+x.v||0).toFixed(2),(+x.t||0).toFixed(2),(+x.r||0).toFixed(2),(+x.net||0).toFixed(2),["Pending","Partial","Paid"][x.st||0],x.due||""])].map(r=>r.join("\t")).join("\n")};
+$("bkc").onclick=()=>{const t=$("bkt");t.select();try{navigator.clipboard.writeText(t.value).then(()=>toast("कपी भयो"),()=>{document.execCommand("copy");toast("कपी भयो")})}catch(e){document.execCommand("copy")}};
+$("bkr").onclick=()=>{try{const d=JSON.parse($("bkt").value);if(!d||!Array.isArray(d.bills))throw 0;bills=d.bills;parties=Array.isArray(d.parties)?d.parties:[];
+ if(d.acfg&&d.acfg.profiles&&d.acfg.profiles[d.acfg.cur]){acfg=d.acfg;aSaved=true;persist()}
+ if(d.cfg&&Array.isArray(d.cfg.rates)&&d.cfg.rates.length&&typeof d.cfg.vat=="number"){cfg.vat=d.cfg.vat;cfg.rates=d.cfg.rates;try{localStorage.setItem("tdsvat_cfg_v1",JSON.stringify(cfg))}catch(e){}}
+ saveBills();saveP();plist();last=null;const on=[1,2,3,4,5,6].find(i=>!$("ap"+i).hidden);if(on)tab(on);toast("रिस्टोर भयो ✓")}catch(e){toast("ब्याकअप ढाँचा मिलेन")}};
+plist();
+$("abm").innerHTML=MN.map((m,i)=>`<option value="${i}"${i==8?" selected":""}>${m}</option>`).join("");
+$("areg").value="1";its[0].t=acfg.reg;
+ritems();calc();
+
+window.advShow=function(){if(!aSaved&&!adirty)acfg=DC();ritems();calc()};
+})();
+</script>
+<script>
+/* Download bridge: works inside Android WebView (Capacitor) and toasts everywhere */
+(function(){
+function toast(msg,type,ms){var w=document.getElementById('ntoasts');if(!w){w=document.createElement('div');w.id='ntoasts';w.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483647;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none';document.body.appendChild(w)}
+var t=document.createElement('div');t.textContent=msg;t.style.cssText='background:#222;color:#fff;border-radius:10px;padding:10px 18px;font:14px sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:88vw;text-align:center';
+if(type==='err')t.style.border='1px solid #e05555';w.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(function(){t.remove()},320)},ms||3500)}
+window.ntoast=toast;
+var cap=window.Capacitor,native=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
+function saveNative(name,href){
+ fetch(href).then(function(r){return r.blob()}).then(function(b){
+  var fr=new FileReader();
+  fr.onload=function(){var b64=String(fr.result).split(',')[1]||'';
+   cap.Plugins.Filesystem.writeFile({path:name,data:b64,directory:'DOCUMENTS',recursive:true}).then(function(){
+    toast('Saved '+name+' (Documents)','ok');
+    try{cap.Plugins.Filesystem.getUri({path:name,directory:'DOCUMENTS'}).then(function(u){return cap.Plugins.Share.share({files:[u.uri||u.path],dialogTitle:'Save '+name})}).catch(function(){})}catch(e){}
+   }).catch(function(){toast('Could not save '+name,'err')})};
+  fr.onerror=function(){toast('Could not save '+name,'err')};fr.readAsDataURL(b);
+ }).catch(function(){toast('Could not save '+name,'err')})}
+document.addEventListener('click',function(e){
+ var n=e.target&&e.target.closest?e.target.closest('a[download]'):null;if(!n)return;
+ var href=n.href||n.getAttribute('href')||'';if(href.indexOf('blob:')!==0)return;
+ var name=n.getAttribute('download')||'download';
+ if(native){e.preventDefault();e.stopPropagation();saveNative(name,href)}
+ else toast('Saved '+name,'ok');
+},true);
+})();
+</script>
+
+
+</body>
+</html>

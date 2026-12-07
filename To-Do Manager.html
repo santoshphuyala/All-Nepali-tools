@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>To-Do Manager</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="bs_cal_data.js"></script>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#6b7385;--bd:#dfe3ea;--ac:#2f6fed;--rd:#d93f3f;--or:#e08a00;--gr:#2e9b5a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--card:#1e232c;--tx:#e8ebf1;--mut:#97a0b3;--bd:#323947;--ac:#6a9bff;--rd:#ff6b6b;--or:#ffb340;--gr:#4cc882;color-scheme:dark}}
@@ -105,7 +106,8 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",
 const MN=["Baisakh","Jestha","Ashadh","Shrawan","Bhadra","Ashwin","Kartik","Mangsir","Poush","Magh","Falgun","Chaitra"];
 /* BS calendar data: 2080–2090. Anchor: 2080-01-01 BS = 2023-04-14 AD. Verify/extend as needed. */
 const BSD={2080:[31,32,31,32,31,30,30,30,29,29,30,30],2081:[31,31,32,32,31,30,30,30,29,30,30,30],2082:[30,32,31,32,31,30,30,30,29,30,30,30],2083:[31,31,32,31,31,30,30,30,29,30,30,30],2084:[31,31,32,31,31,30,30,30,29,30,30,30],2085:[31,32,31,32,30,31,30,30,29,30,30,30],2086:[30,32,31,32,31,30,30,30,29,30,30,30],2087:[31,31,32,31,31,31,30,30,29,30,30,30],2088:[30,31,32,32,30,31,30,30,29,30,30,30],2089:[30,32,31,32,31,30,30,30,29,30,30,30],2090:[30,32,31,32,31,30,30,30,29,30,30,30]};
-const Y0=2080,Y1=2090,BASE=Date.UTC(2023,3,14),DAY=864e5;
+if(window.BS_CAL_L){for(let y=2000;y<=2199;y++)BSD[y]=window.BS_CAL_L[y].slice()}
+const Y0=window.BS_CAL_L?2000:2080,Y1=window.BS_CAL_L?2199:2090,BASE=window.BS_CAL_L?Date.UTC(1943,3,14):Date.UTC(2023,3,14),DAY=864e5;
 const p2=n=>String(n).padStart(2,"0");
 const isoU=ms=>{const d=new Date(ms);return d.getUTCFullYear()+"-"+p2(d.getUTCMonth()+1)+"-"+p2(d.getUTCDate())};
 const uOf=iso=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||"");return m?Date.UTC(+m[1],+m[2]-1,+m[3]):NaN};
