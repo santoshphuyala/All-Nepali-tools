@@ -97,12 +97,12 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-size:11px
 
 <div class="prof"><select id="pSel"></select><input id="pName" class="hide" placeholder="Profile name, then Enter"><button class="btn ghost" id="pRen">✎</button><button class="btn ghost" id="pAdd">＋ Profile</button><button class="btn ghost hide" id="pDel">Delete</button></div>
 <div id="alerts"></div>
-<div class="tabs"><button class="on" data-t="list">My FDs</button><button data-t="mat">Matured</button><button data-t="ins">Insights</button><button data-t="add">Add / Calculate</button><button data-t="set">Settings</button></div>
+<div class="tabs"><button class="on" data-t="list">My FDs</button><button data-t="mat">Matured</button><button data-t="ins">Insights</button><button data-t="post">Interest Posting</button><button data-t="add">Add / Calculate</button><button data-t="set">Settings</button></div>
 
 <div id="listWrap"><div class="tools"><button class="btn ghost" id="exJ">⬇ Export JSON</button><button class="btn ghost" id="exX">⬇ Export Excel</button><button class="btn ghost" id="imp">⬆ Import JSON / Excel</button><button class="btn ghost" id="shAll">📤 Share summary</button><button class="btn ghost" id="pdf">📄 PDF report</button><button class="btn ghost" id="rep">📊 Reports</button><button class="btn ghost" id="dedup">🧹 Remove duplicates</button><button class="btn ghost" id="bulk">🧮 Bulk edit</button><button class="btn ghost" id="clr">Clear all</button></div><input type="file" id="file" accept=".json,.xlsx,.xls,.csv" class="hide"><div class="note" id="msg" style="margin:0 0 12px"></div><div id="bk"></div><div id="fbar" class="hide" style="margin-bottom:12px"><div style="display:flex;gap:8px"><input id="q" placeholder="Search bank, holder, tag, amount…" style="flex:1;min-width:0"><select id="srt" style="width:auto;flex:0 0 auto;padding:8px 10px"><option value="end">Maturity</option><option value="P">Principal</option><option value="bank">Bank A–Z</option><option value="new">Recently added</option></select></div><div class="chips" id="chips"></div></div><div id="rem"></div><div id="list"></div></div>
 
 <div id="matWrap" class="hide"><div class="tools"><button class="btn ghost" id="exMat">🗂️ Matured register (.txt)</button></div><div class="note" id="matMsg" style="margin:0 0 12px">Completed FD history for audit — matured, closed early and renewed records.</div><div id="matList"></div></div>
-<div id="insights" class="hide"></div><div id="settings" class="hide"></div><div id="modal" class="modal hide"></div><div id="add" class="hide"><div class="editing hide" id="eb"></div><div id="quick"></div><div id="tplBar"></div>
+<div id="insights" class="hide"></div><div id="postWrap" class="hide"><div class="tools" style="flex-wrap:wrap"><select id="pFd" style="flex:1;min-width:120px"></select><select id="pFy" style="width:auto"></select><select id="pDur" style="width:auto"><option value="m">Monthly</option><option value="q">Quarterly · Q1–Q4</option><option value="a">Annual</option><option value="r">Manual BS dates</option></select><select id="pCtx" style="width:auto"></select><select id="pSt" style="width:auto"><option value="">All statuses</option><option value="pend">Pending</option><option value="ok">Matched</option><option value="diff">Difference</option><option value="rec">Recorded</option></select></div><div class="tools" id="pMan" style="flex-wrap:wrap;display:none"><span class="note" style="align-self:center;margin:0">BS start</span><select id="pSy" class="pdY"></select><select id="pSm" class="pdM"></select><select id="pSd" class="pdD"></select><span class="note" style="align-self:center;margin:0">end</span><select id="pEy" class="pdY"></select><select id="pEm" class="pdM"></select><select id="pEd" class="pdD"></select><span class="note" id="pAd" style="align-self:center;margin:0"></span></div><div class="tools"><button class="btn ghost" id="pAll">Post All</button><button class="btn ghost" id="pQ1">Post Q1</button><button class="btn ghost" id="pQ2">Post Q2</button><button class="btn ghost" id="pQ3">Post Q3</button><button class="btn ghost" id="pQ4">Post Q4</button><button class="btn ghost" id="pXls">⬇ Excel</button><button class="btn ghost" id="pPdf">📄 PDF</button></div><div class="stats" id="pSum" style="margin:12px 0"></div><div class="note" id="postMsg" style="margin:0 0 10px"></div><div id="postList"></div></div><div id="settings" class="hide"></div><div id="modal" class="modal hide"></div><div id="add" class="hide"><div class="editing hide" id="eb"></div><div id="quick"></div><div id="tplBar"></div>
  <div class="card"><div class="grid">
   <div><label>Bank / Institution</label><input id="bank" list="banks" autocomplete="off" placeholder="e.g. Nabil Bank"><datalist id="banks"></datalist></div>
   <div><label>Label / Holder</label><input id="holder" placeholder="e.g. Personal"></div>
@@ -239,10 +239,10 @@ $('#list').addEventListener('click',e=>{
   if(b.dataset.cpz){dupFD(b.dataset.cpz)}
   if(b.dataset.del){if(b.dataset.sure){const od=b.dataset.del;fds=fds.filter(x=>String(x.id)!==od);idbDel(od);persist();render()}else{b.dataset.sure=1;b.textContent='Tap again to confirm'}}
 });
-$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#listWrap').classList.toggle('hide',b.dataset.t!=='list');$('#matWrap').classList.toggle('hide',b.dataset.t!=='mat');$('#add').classList.toggle('hide',b.dataset.t!=='add');$('#insights').classList.toggle('hide',b.dataset.t!=='ins');if(b.dataset.t==='ins')renderIns();$('#settings').classList.toggle('hide',b.dataset.t!=='set');if(b.dataset.t==='set')renderSet();if(b.dataset.t==='mat')renderMat()});
+$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#listWrap').classList.toggle('hide',b.dataset.t!=='list');$('#matWrap').classList.toggle('hide',b.dataset.t!=='mat');$('#add').classList.toggle('hide',b.dataset.t!=='add');$('#insights').classList.toggle('hide',b.dataset.t!=='ins');if(b.dataset.t==='ins')renderIns();$('#settings').classList.toggle('hide',b.dataset.t!=='set');if(b.dataset.t==='set')renderSet();if(b.dataset.t==='mat')renderMat();$('#postWrap').classList.toggle('hide',b.dataset.t!=='post');if(b.dataset.t==='post')renderPost()});
 $$('#add input,#add select').forEach(el=>{el.addEventListener('input',preview);el.addEventListener('change',preview)});
 $('#save').onclick=()=>{const o=readForm();if(!valid(o)){alert('Please enter principal, rate, term and start date.');return}
-  remember(o);if(editId!=null){const old=fds.find(x=>x.id===editId);o.id=editId;if(old){if(old.closed)o.closed=true;if(old.renewed)o.renewed=true;o.rcv=old.rcv;o.settled=old.settled;o.certGot=old.certGot;o.certFile=old.certFile}fds=fds.map(x=>x.id===editId?o:x);setEdit(null)}else{if(fds.some(x=>dupKey(x)===dupKey(o))&&!confirm('An identical FD is already saved. Save anyway?'))return;o.id=uid();fds.push(o);if(renewFrom!=null){const z=fds.find(x=>x.id===renewFrom);if(z)z.renewed=true;renewFrom=null}}persist();render();$('.tabs button[data-t=list]').click();window.scrollTo(0,0)};
+  remember(o);if(editId!=null){const old=fds.find(x=>x.id===editId);o.id=editId;if(old){if(old.closed)o.closed=true;if(old.renewed)o.renewed=true;o.rcv=old.rcv;o.settled=old.settled;o.certGot=old.certGot;o.certFile=old.certFile;if(old.psts)o.psts=old.psts;if(old.pstsM2)o.pstsM2=old.pstsM2}fds=fds.map(x=>x.id===editId?o:x);setEdit(null)}else{if(fds.some(x=>dupKey(x)===dupKey(o))&&!confirm('An identical FD is already saved. Save anyway?'))return;o.id=uid();fds.push(o);if(renewFrom!=null){const z=fds.find(x=>x.id===renewFrom);if(z)z.renewed=true;renewFrom=null}}persist();render();$('.tabs button[data-t=list]').click();window.scrollTo(0,0)};
 /* ---------- BS engine ---------- */
 const BSN=['Baisakh','Jestha','Ashadh','Shrawan','Bhadra','Ashwin','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'],
 BSP=['बैशाख','जेष्ठ','आषाढ','श्रावण','भदौ','आश्विन','कार्तिक','मंसिर','पौष','माघ','फाल्गुन','चैत्र'];
@@ -338,33 +338,38 @@ $('#exX').onclick=()=>{
   fds.forEach(o=>{const c=calc(o);
     (c.mon||[]).forEach(z=>M.push({Bank:o.bank,Holder:o.holder,Month:BSN[z.k%12],Year:Y0+Math.floor(z.k/12),Days:z.days,Interest:+z.int.toFixed(2)}));A.push({ID:o.src||String(o.id),Bank:o.bank,Holder:o.holder,Tag:o.tag||'',Principal:o.P,'Rate %':o.r,Months:o.months,'Start Date':o.start,'Start Date (BS)':bst(o.start),'TDS %':o.tds,Mode:o.mode,Basis:o.basis||'simple','Frequency (months)':o.freq==='q'?'q':o.f>0?o.f:0,'Maturity Date':iso(c.end),'Maturity Date (BS)':bst(iso(c.end)),'Gross Interest':+c.gross.toFixed(2),'TDS Amount':+c.tax.toFixed(2),'Net Interest':+c.net.toFixed(2),'Total at Maturity':+c.total.toFixed(2),Status:o.closed?'Closed':o.renewed?'Renewed':'Active',Remind:o.remind===false?'No':'Yes','Certificate / FD no':o.cert||'','Branch':o.branch||'','Nominee':o.nominee||'','Certificate status':o.certGot?'Received':'Pending','Certificate file':o.certFile?o.certFile.name+' ('+(o.certFile.size/1024).toFixed(0)+' KB)':'','Received payouts':(o.rcv||[]).length,'Interest received':+((o.rcv||[]).reduce((s,r)=>s+(r.net||0),0)).toFixed(2)});
     c.rows.forEach((x,i)=>S.push({Bank:o.bank,Holder:o.holder,'#':i+1,Date:iso(x.d),'Date (BS)':bst(iso(x.d)),Days:x.days||'',Interest:+x.int.toFixed(2),TDS:+x.t.toFixed(2),Net:+x.net.toFixed(2)}))});
+  const PS=[];fds.forEach(o=>{(o.psts||[]).forEach(p=>PS.push({Bank:o.bank,Holder:o.holder||'','Period (BS)':p.per||'','Actual amount':p.act==null?'':p.act,'Credit date':p.dt||'','Expected (manual)':p.exp||'','Note':p.note||'',Type:(p.k||'').indexOf('p:r:')===0?'Manual range':((p.k||'').indexOf('p:q:')===0?'Quarter':((p.k||'').indexOf('p:a:')===0?'Annual':'Month'))}))});
   const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(A),'FDs');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S),'Payout Schedule');if(M.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(M),'BS Month-wise');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(A),'FDs');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S),'Payout Schedule');if(M.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(M),'BS Month-wise');if(PS.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(PS),'Interest Postings');
   saveFile('fd-records-'+iso(new Date())+'.xlsx',XLSX.write(wb,{type:'array',bookType:'xlsx'}));
 };
-function normDate(v){
+function normDate(v,hint){
   if(typeof v==='number'){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
-  const s=String(v||'').trim();const mm=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(mm)return +mm[1]>=Y0?(bs2adISO(+mm[1],+mm[2],+mm[3])||null):s.slice(0,10);const dm=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(dm)return dm[3]+'-'+dm[2].padStart(2,'0')+'-'+dm[1].padStart(2,'0');const d=new Date(s);return isNaN(d)?null:iso(d);
+  const s=String(v||'').trim();const mm=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(mm){const y=+mm[1];return hint==='bs'&&y>=Y0&&y<Y0+BSD.length?(bs2adISO(y,+mm[2],+mm[3])||null):s.slice(0,10)}const dm=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(dm)return dm[3]+'-'+dm[2].padStart(2,'0')+'-'+dm[1].padStart(2,'0');const d=new Date(s);return isNaN(d)?null:iso(d);
 }
 function norm(r){
   if(!r||typeof r!=='object')return null;
   const m={};for(const k in r)m[k.toLowerCase().replace(/[^a-z]/g,'')]=r[k];
   const pick=(...a)=>{for(const x of a)if(m[x]!==undefined&&m[x]!=='')return m[x]};
+  const pickK=(...a)=>{for(const x of a)if(m[x]!==undefined&&m[x]!=='')return x};
+  const sk=pickK('start','startdate','startdatebs','startbs');
   const o={bank:String(pick('bank','bankinstitution')||'Fixed deposit').trim(),holder:String(pick('holder','accountholder','label','labelholder')||'').trim(),tag:String(pick('tag','category')||'').trim(),
     P:parseFloat(pick('p','principal','principalnpr','amount')),r:parseFloat(pick('r','rate','ratepa')),months:pick('months','term')!==undefined?parseInt(pick('months','term')):Math.round((parseFloat(pick('duration'))||0)*(/year/i.test(String(pick('durationunit')||''))?12:1)),
-    start:normDate(pick('start','startdate','startdatebs')),tds:parseFloat(pick('tds','tdspercent')),mode:/comp/i.test(String(pick('mode')))?'compound':'payout',basis:/^(bs|actual)/i.test(String(pick('basis')||''))?'bs':'simple'};
+    start:normDate(sk?m[sk]:'',sk&&/bs$/.test(sk)?'bs':'ad'),tds:parseFloat(pick('tds','tdspercent')),mode:/comp/i.test(String(pick('mode')))?'compound':'payout',basis:/^(bs|actual)/i.test(String(pick('basis')||''))?'bs':'simple'};
   if(isNaN(o.tds))o.tds=5;o.tds=Math.min(100,Math.max(0,o.tds));
   const fr=pick('freq','frequency','frequencymonths'),isq=fr===undefined||/^q/i.test(String(fr));let f=parseInt(pick('f','freq','frequency','frequencymonths'));if(isNaN(f))f=3;
   o.f=f<=0?0:f;o.freq=isq?'q':[1,3,6,12].includes(f)?String(f):f<=0?'0':'c';if(isq)o.basis='bs';
   if(r.closed===true)o.closed=true;if(r.renewed===true)o.renewed=true;if(r.remind===false)o.remind=false;const st=String(pick('status')||'');if(/^closed/i.test(st))o.closed=true;if(/^renewed/i.test(st))o.renewed=true;if(/^(no|false|0)$/i.test(String(pick('remind')==null?'':pick('remind'))))o.remind=false;const sid=pick('id','src');if(sid!==undefined)o.src=String(r.src||sid);
   o.cert=String(pick('cert','certno','certificate','fdnumber','certificatefdno','fdno')||'').trim();o.branch=String(pick('branch')||'').trim();o.nominee=String(pick('nominee')||'').trim();
   if(Array.isArray(r.rcv))o.rcv=r.rcv.filter(x=>x&&typeof x.k==='string');if(r.settled&&typeof r.settled==='object')o.settled=r.settled;
+  if(Array.isArray(r.psts))o.psts=r.psts.filter(p=>p&&typeof p==='object'&&p.k).map(p=>{const av=p.act===''||p.act==null?null:parseFloat(p.act);return{k:String(p.k),per:String(p.per||''),act:isNaN(av)?null:av,dt:String(p.dt||''),note:String(p.note||'')}});
   if(r.certGot===true)o.certGot=true;if(r.certFile&&typeof r.certFile==='object'&&r.certFile.name)o.certFile={name:String(r.certFile.name),mime:r.certFile.mime||'application/octet-stream',size:r.certFile.size||0};return valid(o)?o:null;
 }
 $('#imp').onclick=()=>$('#file').click();
 /* remove duplicate FD records: identical in every field except id */
 const dupList=()=>{const seen=new Map(),dups=[];fds.forEach(o=>{const k=dupKey(o),k0=seen.get(k);
-  if(k0){(o.rcv||[]).forEach(r=>{if(!(k0.rcv||[]).some(x=>x.k===r.k)){(k0.rcv=k0.rcv||[]).push(r)}});if(o.settled&&!k0.settled)k0.settled=o.settled;if(o.certFile&&!k0.certFile){k0.certFile=o.certFile;k0.certGot=!!o.certGot;if(o.certFile.b64)k0.certFile={...o.certFile};idbGet(String(o.id)).then(cf=>{if(cf&&cf.blob)return idbPut(String(k0.id),cf)}).catch(()=>{})}dups.push(o)}
+  if(k0){(o.rcv||[]).forEach(r=>{if(!(k0.rcv||[]).some(x=>x.k===r.k)){(k0.rcv=k0.rcv||[]).push(r)}});if(o.settled&&!k0.settled)k0.settled=o.settled;(o.psts||[]).forEach(p=>{if(!(k0.psts||[]).some(x=>x.k===p.k)){(k0.psts=k0.psts||[]).push(p)}});if(o.certFile&&!k0.certFile){k0.certFile=o.certFile;k0.certGot=!!o.certGot;if(o.certFile.b64)k0.certFile={...o.certFile};idbGet(String(o.id)).then(cf=>{if(cf&&cf.blob)return idbPut(String(k0.id),cf)}).catch(()=>{})}dups.push(o)}
   else seen.set(k,o)});return{keep:[...seen.values()],dups}};
 $('#dedup').onclick=e=>{const b=e.target,{dups}=dupList();
   if(!dups.length){msg('No duplicates found.');return}
@@ -534,7 +539,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 /* rollover */
 function startRenew(id,wi){
   const o=fds.find(x=>String(x.id)===String(id));if(!o)return;const c=calc(o);
-  closeModal();setForm({...o,P:Math.round((o.P+(wi?c.net:0))*100)/100,start:iso(c.end)});setEdit(null);renewFrom=o.id;
+  closeModal();const cp={...o,P:Math.round((o.P+(wi?c.net:0))*100)/100,start:iso(c.end)};delete cp.psts;setForm(cp);setEdit(null);renewFrom=o.id;
   $('#eb').textContent='🔁 Renewing: '+o.bank+(wi?' (principal + net interest)':'');$('#eb').classList.remove('hide');$('#save').textContent='Save renewal';$('#cancel').classList.remove('hide');
   $('.tabs button[data-t=add]').click();window.scrollTo(0,0);
 }
@@ -616,13 +621,19 @@ $('#file').onchange=e=>{
   rd.onload=()=>{try{
     let T={a:0,dd:0,bad:0};
     if(isJ){const j=JSON.parse(rd.result);
+      const fdTool=j&&(j.tools&&j.tools.fd?j.tools.fd:null);
+      const profs=j&&j.profiles?j.profiles:(fdTool&&fdTool.profiles)||null;
       if(j&&j.app==='bank-interest-calculator')T=merge(fds,bankImportRows(j));
-      else if(j.profiles){j.profiles.forEach(p=>{let pr=PROFS.find(x=>x.name===p.name);if(!pr){pr={id:'p'+Date.now()+Math.floor(Math.random()*1e3),name:p.name||'Imported'};PROFS.push(pr)}
+      else if(profs){profs.forEach(p=>{let pr=PROFS.find(x=>x.name===p.name);if(!pr){pr={id:'p'+Date.now()+Math.floor(Math.random()*1e3),name:p.name||'Imported'};PROFS.push(pr)}
         let arr=fds;if(pr.id!==PID){try{arr=JSON.parse(localStorage.getItem(kOf(pr.id))||'[]')}catch(x){arr=[]}}
         const r=merge(arr,p.fds||[]);T.a+=r.a;T.dd+=r.dd;T.bad+=r.bad;if(pr.id!==PID)localStorage.setItem(kOf(pr.id),JSON.stringify(arr))});
-        (j.templates||[]).forEach(t=>{if(t&&t.name&&!TPL.some(x=>x.name===t.name))TPL.push(t)});saveTpl();saveProfs()}
+        const tpl=(j.templates||(fdTool&&fdTool.templates))||[];tpl.forEach(t=>{if(t&&t.name&&!TPL.some(x=>x.name===t.name))TPL.push(t)});saveTpl();saveProfs()}
       else T=merge(fds,Array.isArray(j)?j:(j.fds||[]))}
-    else{const wb=XLSX.read(rd.result,{type:'array'});T=merge(fds,XLSX.utils.sheet_to_json(wb.Sheets['FDs']||wb.Sheets['FD_Records']||wb.Sheets[wb.SheetNames[0]],{defval:''}))}
+    else{const wb=XLSX.read(rd.result,{type:'array'});const rows=XLSX.utils.sheet_to_json(wb.Sheets['FDs']||wb.Sheets['FD_Records']||wb.Sheets[wb.SheetNames[0]],{defval:''});
+      const groups=new Map();rows.forEach(r=>{const pid=String(r.profile||r.Profile||'').trim();if(!groups.has(pid))groups.set(pid,[]);groups.get(pid).push(r)});
+      groups.forEach((rs,pid)=>{const pr=PROFS.find(p=>p.id===pid);let arr=fds,other=false;
+        if(pr&&pr.id!==PID){other=true;try{arr=JSON.parse(localStorage.getItem(kOf(pr.id))||'[]')}catch(x){arr=[]}}
+        const r2=merge(arr,rs);T.a+=r2.a;T.dd+=r2.dd;T.bad+=r2.bad;if(other)localStorage.setItem(kOf(pr.id),JSON.stringify(arr))})}
     persist();renderProfs();renderTpl();render();
     msg('Imported '+T.a+' record(s)'+(T.dd?', skipped '+T.dd+' duplicate(s)':'')+(T.bad?', '+T.bad+' invalid row(s) ignored':'')+'.');
   }catch(err){msg('Could not read that file. Use a JSON or Excel file exported from this app.')}};
@@ -656,6 +667,225 @@ $('#pdf').onclick=async()=>{
   flush();
   await saveFile('fd-report-'+iso(T)+(ne?'-ne':'')+'.pdf',d.output('arraybuffer'));
 };
+/* ---------- Interest posting reconciliation (BS fiscal year) ---------- */
+const midx=(y,m)=>(y-Y0)*12+m-1;
+const ymOf=k=>({y:Y0+Math.floor(k/12),m:k%12+1});
+const FYM=[4,5,6,7,8,9,10,11,12,1,2,3];
+const FYK=(fy,i)=>{const m=FYM[i];return midx(m<=3?fy+1:fy,m)};
+const FYQ=[[0,1,2],[3,4,5],[6,7,8],[9,10,11]];
+const FYLabel=fy=>fy+'/'+String((fy+1)%100).padStart(2,'0');
+const BSNM=(y,m)=>BSN[m-1]+' '+y;
+const PST={pend:'Pending',ok:'Matched',diff:'Difference',rec:'Recorded'};
+function pStat(r){if(r.act===null||r.act===undefined)return'pend';return r.exp>0?(Math.abs(r.act-r.exp)<=1?'ok':'diff'):'rec'}
+const pmsg=t=>{$('#postMsg').textContent=t||''};
+/* per-BS-month gross interest accrual map (month idx -> {int}) */
+function monthAccrual(o){
+  const out={};
+  if(o.basis==='bs'){const c=calcBS(o);if(c&&c.mon){c.mon.forEach(z=>{if(z.int)out[z.k]={int:z.int}});return out}}
+  const c=calc(o)||{rows:[]};let prev=ad2bs(o.start);
+  c.rows.forEach(x=>{const cb=ad2bs(iso(x.d));if(!cb)return;
+    const i1=midx(cb.y,cb.m),i0=prev?midx(prev.y,prev.m):i1,span=Math.max(1,i1-i0);
+    for(let k=i0+1;k<=i1;k++){const a=out[k]||(out[k]={int:0});a.int+=x.int/span}
+    prev=cb});
+  return out;
+}
+function periodExpected(o,spec,acc){
+  const R={gross:0,tax:0,net:0},add=(k,f)=>{const a=acc[k];if(!a||!a.int)return;const g=a.int*(f==null?1:f);R.gross+=g;R.tax+=g*(o.tds||5)/100};
+  if(spec.g==='m')add(spec.k);
+  else if(spec.g==='q')FYQ[spec.q-1].forEach(i=>add(FYK(spec.fy,i)));
+  else if(spec.g==='a')for(let i=0;i<12;i++)add(FYK(spec.fy,i));
+  else if(spec.g==='r'&&spec.s&&spec.e){
+    const s0=bsDay({y:spec.s[0],m:spec.s[1],d:spec.s[2]}),e0=bsDay({y:spec.e[0],m:spec.e[1],d:spec.e[2]});
+    for(let k=0;k<NM;k++){const ms=MS[k],me=MS[k+1]-1;if(me<s0||ms>e0)continue;const ov=Math.min(e0,me)-Math.max(s0,ms)+1;if(ov>0)add(k,ov/(me-ms+1))}
+  }
+  R.net=R.gross-R.tax;return R;
+}
+const specKey=s=>s.g==='m'?'p:m:'+ymOf(s.k).y+'-'+String(ymOf(s.k).m).padStart(2,'0'):s.g==='q'?'p:q:'+s.fy+'-'+s.q:s.g==='a'?'p:a:'+s.fy:'p:r:'+s.s.join('-')+'_'+s.e.join('-');
+function specLabel(s){
+  if(s.g==='m'){const b=ymOf(s.k);return BSNM(b.y,b.m)}
+  if(s.g==='q')return 'Q'+s.q+' · FY '+FYLabel(s.fy);
+  if(s.g==='a')return 'FY '+FYLabel(s.fy);
+  return s.s[2]+' '+BSN[s.s[1]-1]+' '+s.s[0]+' – '+s.e[2]+' '+BSN[s.e[1]-1]+' '+s.e[0]+' BS';
+}
+function specEndAD(s){
+  if(s.g==='m'){const b=ymOf(s.k);return bs2adISO(b.y,b.m,bsDim(b.y,b.m))}
+  if(s.g==='q'||s.g==='a'){const k=FYK(s.fy,s.g==='q'?FYQ[s.q-1][2]:11),b=ymOf(k);return bs2adISO(b.y,b.m,bsDim(b.y,b.m))}
+  if(s.g==='r')return bs2adISO(s.e[0],s.e[1],s.e[2]);
+  return'';
+}
+function manSpec(){
+  const s=[+$('#pSy').value,+$('#pSm').value,+$('#pSd').value],e=[+$('#pEy').value,+$('#pEm').value,+$('#pEd').value];
+  if(s[0]<Y0||s[0]>=Y0+BSD.length||e[0]<Y0||e[0]>=Y0+BSD.length)return null;
+  if(s[1]<1||s[1]>12||e[1]<1||e[1]>12)return null;
+  if(!(s[2]>=1&&s[2]<=bsDim(s[0],s[1])&&e[2]>=1&&e[2]<=bsDim(e[0],e[1])))return null;
+  const s0=bsDay({y:s[0],m:s[1],d:s[2]}),e0=bsDay({y:e[0],m:e[1],d:e[2]});
+  if(!(s0>=0&&e0>=0&&e0>=s0))return null;
+  return{g:'r',s,e,ord:0};
+}
+function curSpecs(){
+  const fy=+$('#pFy').value,dur=$('#pDur').value,ctx=$('#pCtx').value;
+  if(!fy)return[];
+  if(dur==='a')return[{g:'a',fy,ord:0}];
+  if(dur==='q')return[{g:'q',fy,q:Math.min(4,Math.max(1,+ctx||1)),ord:Math.min(4,Math.max(1,+ctx||1))-1}];
+  if(dur==='r'){const sp=manSpec();return sp?[sp]:[]}
+  const ms=[];for(let i=0;i<12;i++){const k=FYK(fy,i),b=ymOf(k);ms.push({g:'m',k,ord:i,per:b.y+'-'+String(b.m).padStart(2,'0')})}
+  if(ctx&&ctx!=='all'){const hit=ms.find(x=>x.per===ctx);return hit?[hit]:[]}
+  return ms;
+}
+const allSpecs=()=>{const d=$('#pDur').value,fy=+$('#pFy').value;if(!fy)return[];
+  if(d==='a')return[{g:'a',fy,ord:0}];
+  if(d==='q')return[1,2,3,4].map(q=>({g:'q',fy,q,ord:q-1}));
+  if(d==='r')return[];
+  const out=[];for(let i=0;i<12;i++)out.push({g:'m',k:FYK(fy,i),ord:i});return out};
+/* migrate legacy psts (schedule-row keys / old manual keys) to period keys */
+function migPsts(o){
+  if(!Array.isArray(o.psts)||o.pstsM2)return false;
+  const keep=[];
+  o.psts.forEach(p=>{
+    if(p&&typeof p==='object'&&typeof p.k==='string'&&p.k.indexOf('p:')===0){keep.push(p);return}
+    const per=String(p&&p.per||''),mm=per.match(/^(\d{4})-(\d{2})$/),dk=String(p&&p.k||'').match(/^i\|(\d{4}-\d{2}-\d{2})$/);
+    let pk=null;
+    if(mm)pk='p:m:'+per;
+    else if(dk){const b=ad2bs(dk[1]);if(b)pk='p:m:'+b.y+'-'+String(b.m).padStart(2,'0')}
+    if(pk){const pr=pk.slice(4).split('-').map(Number);keep.push({k:pk,per:BSNM(pr[0],pr[1]),act:p.act!=null?+p.act:null,dt:p.dt||'',note:p.note||''})}});
+  o.psts=keep;o.pstsM2=1;return true;
+}
+function postRows(){
+  const out=[],specs=curSpecs(),fdF=$('#pFd').value,stF=$('#pSt').value;
+  if(!specs.length)return out;
+  const accs=new Map(),accOf=o=>{let a=accs.get(o.id);if(!a){a=monthAccrual(o);accs.set(o.id,a)}return a};
+  fds.forEach(o=>{
+    if(fdF&&String(o.id)!==fdF)return;
+    const acc=accOf(o);
+    specs.forEach(sp=>{
+      const exp=periodExpected(o,sp,acc),key=specKey(sp);
+      const rec=(o.psts||[]).find(q=>q.k===key);
+      const r={o,spec:sp,key,per:specLabel(sp),ord:sp.ord,gross:+exp.gross.toFixed(2),tax:+exp.tax.toFixed(2),exp:+exp.net.toFixed(2),act:rec&&rec.act!=null?+rec.act:null,dt:rec?rec.dt||'':'',note:rec?rec.note||'':'',hasP:!!rec};
+      r.st=pStat(r);if(!stF||r.st===stF)out.push(r)})});
+  out.sort((a,b)=>a.ord-b.ord||String(a.o.bank).localeCompare(String(b.o.bank)));
+  return out;
+}
+function postRowHTML(r){
+  const o=r.o,diff=r.act!=null?+(r.act-r.exp).toFixed(2):null;
+  const stC={pend:'var(--mut)',ok:'var(--ok)',diff:'var(--acc)',rec:'var(--acc2)'}[r.st];
+  return '<tr data-fid="'+o.id+'" data-k="'+esc(r.key)+'" data-per="'+esc(r.per)+'"><td><b>'+esc(o.bank)+'</b><div class="sub">'+esc(o.holder||'')+(o.tag?' · '+esc(o.tag):'')+'</div></td><td>'+(r.gross?NPR(r.gross):'—')+'</td><td style="text-align:right">'+(r.tax?NPR(r.tax):'—')+'</td><td style="text-align:right"><b>'+(r.exp?NPR(r.exp):'—')+'</b></td><td><input class="pAct" style="width:96px" inputmode="decimal" value="'+(r.act==null?'':r.act)+'" placeholder="0.00"></td><td><input class="pDt" type="date" value="'+(r.dt||'')+'"></td><td style="text-align:right;color:'+(diff===null?'var(--mut)':diff?'var(--acc)':'var(--ok)')+'">'+(diff===null?'—':(diff>0?'+':'')+NF(diff))+'</td><td><span class="badge" style="color:'+stC+'">'+PST[r.st]+'</span></td><td><input class="pNote" style="width:100px" value="'+esc(r.note||'')+'" placeholder="note"></td><td>'+(r.hasP?'<button class="btn ghost pDel" data-k="'+esc(r.key)+'" style="width:auto;padding:3px 8px;font-size:11px">✕</button>':'')+'</td></tr>';
+}
+function renderPost(){
+  let mg=false;fds.forEach(o=>{if(migPsts(o))mg=true});if(mg)persist();
+  const rows=postRows(),tot=fds.reduce((s,o)=>s+(o.psts||[]).length,0);
+  const tbn=$$('.tabs button[data-t=post]')[0];if(tbn)tbn.textContent='Posting'+(tot?' ('+tot+')':'');
+  const cur=$('#pFd').value;
+  $('#pFd').innerHTML='<option value="">All FDs</option>'+fds.map(o=>'<option value="'+o.id+'"'+(String(o.id)===cur?' selected':'')+'>'+esc(o.bank+(o.holder?' · '+o.holder:'')+' · '+NPR(o.P))+'</option>').join('');
+  let ex=0,ac=0,dif=0,pend=0,ok=0,diffN=0;
+  rows.forEach(r=>{ex+=r.exp;if(r.act!=null){ac+=r.act;if(r.st==='ok')ok++;else if(r.st==='diff'){dif+=r.act-r.exp;diffN++}}else pend++});
+  $('#pSum').innerHTML=rows.length?'<div><b>'+NPR(ex)+'</b><span>Expected net</span></div><div><b>'+NPR(ac)+'</b><span>Actual posted</span></div><div><b style="color:'+(dif?'var(--acc)':'inherit')+'">'+NPR(dif)+'</b><span>Difference ('+diffN+')</span></div><div><b>'+pend+'</b><span>Pending · '+ok+' matched</span></div>':'';
+  if(!fds.length){$('#postList').innerHTML='<div class="card empty"><span>No FDs yet — add one in the Add tab.</span></div>';return}
+  if(!rows.length){$('#postList').innerHTML='<div class="card empty"><span>No postings in this selection.</span></div>';return}
+  const groups=[];rows.forEach(r=>{let g=groups[groups.length-1];if(!g||g.key!==r.key){g={key:r.key,per:r.per,ord:r.ord,rows:[],ex:0,ac:0,d:0};groups.push(g)}g.rows.push(r);g.ex+=r.exp;if(r.act!=null){g.ac+=r.act;g.d+=r.act-r.exp}});
+  $('#postList').innerHTML='<div class="tw"><table style="min-width:1020px">'+groups.map(g=>'<tr><td colspan="11" style="background:var(--soft);font-weight:700">'+esc(g.per)+'<span class="ad" style="font-weight:400"> · exp '+NPR(g.ex)+' · posted '+NPR(g.ac)+' · diff '+NPR(g.d)+'</span></td></tr>'+g.rows.map(postRowHTML).join('')).join('')+'</table></div>';
+}
+$('#postList').addEventListener('change',e=>{
+  const inp=e.target.closest('.pAct,.pDt,.pNote');if(!inp)return;
+  const tr=inp.closest('tr[data-k]');if(!tr)return;
+  const o=fds.find(x=>String(x.id)===tr.dataset.fid);if(!o)return;
+  const k=tr.dataset.k,p=o.psts||(o.psts=[]);
+  let rec=p.find(q=>q.k===k);
+  if(!rec){rec={k,per:tr.dataset.per||'',act:null,dt:'',note:''};p.push(rec)}
+  if(inp.classList.contains('pAct')){const v=parseFloat(String(inp.value).replace(/,/g,''));rec.act=isNaN(v)?null:Math.round(v*100)/100}
+  else if(inp.classList.contains('pDt'))rec.dt=inp.value;
+  else rec.note=inp.value;
+  if(rec.act==null&&!rec.dt&&!rec.note)p.splice(p.indexOf(rec),1);
+  persist();renderPost();
+});
+$('#postList').addEventListener('click',e=>{
+  const b=e.target.closest('.pDel');if(!b)return;
+  const tr=b.closest('tr[data-k]');if(!tr)return;
+  const o=fds.find(x=>String(x.id)===tr.dataset.fid);if(!o)return;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure?';setTimeout(()=>{b.dataset.sure='';b.textContent='✕'},3000);return}
+  o.psts=(o.psts||[]).filter(q=>q.k!==b.dataset.k);persist();renderPost();
+});
+function postSpecs(list){
+  const accs=new Map(),accOf=o=>{let a=accs.get(o.id);if(!a){a=monthAccrual(o);accs.set(o.id,a)}return a};
+  let n=0,sk=0;
+  list.forEach(sp=>{const key=specKey(sp),label=specLabel(sp),dt=specEndAD(sp);
+    fds.forEach(o=>{if(!(o.P>0))return;
+      const exp=periodExpected(o,sp,accOf(o));
+      if(!(exp.gross>0||exp.net>0)){sk++;return}
+      const p=o.psts||(o.psts=[]);let rec=p.find(q=>q.k===key);
+      if(rec&&rec.act!=null){sk++;return}
+      if(!rec){rec={k:key,per:label,act:null,dt:'',note:''};p.push(rec)}
+      rec.act=+exp.net.toFixed(2);if(!rec.dt)rec.dt=dt;n++})});
+  if(n||sk){persist();renderPost();pmsg('Posted '+n+' posting(s)'+(list.length>1?' across '+list.length+' periods':'')+(sk?' · '+sk+' skipped (already posted / no interest)':'')+'.')}
+  else pmsg('Nothing to post — no expected interest in this selection.');
+}
+$('#pAll').onclick=()=>{const l=allSpecs();if(!l.length)return pmsg('Manual range: enter actual amounts per row.');postSpecs(l)};
+[['pQ1',1],['pQ2',2],['pQ3',3],['pQ4',4]].forEach(([id,q])=>{$('#'+id).onclick=()=>{const fy=+$('#pFy').value;if(!fy)return;postSpecs([{g:'q',fy,q,ord:q-1}]);$('#pDur').value='q';$('#pCtx').value=String(q);fillCtx();renderPost()}});
+/* period selects */
+function fillCtx(){
+  const dur=$('#pDur').value,fy=+$('#pFy').value,ctx=$('#pCtx'),old=ctx.value;
+  $('#pMan').style.display=dur==='r'?'flex':'none';
+  if(dur==='r'){ctx.style.display='none';fillManDates();updManAD();return}
+  ctx.style.display='';
+  if(dur==='m'){let h='<option value="all">All 12 months</option>';for(let i=0;i<12;i++){const k=FYK(fy,i),b=ymOf(k),per=b.y+'-'+String(b.m).padStart(2,'0');h+='<option value="'+per+'"'+(per===old?' selected':'')+'>'+BSNM(b.y,b.m)+'</option>'}ctx.innerHTML=h}
+  else if(dur==='q'){ctx.innerHTML=[1,2,3,4].map(q=>'<option value="'+q+'"'+(String(q)===old?' selected':'')+'>Q'+q+' · '+BSN[FYM[(q-1)*3]-1]+'–'+BSN[FYM[q*3-1]-1]+'</option>').join('')}
+  else{ctx.innerHTML='<option value="">FY '+FYLabel(fy)+'</option>'}
+}
+function fillSide(p,cur){
+  const y=$('#'+p+'y'),m=$('#'+p+'m'),d=$('#'+p+'d');
+  if(!y.options.length){y.innerHTML=Array.from({length:BSD.length},(_,i)=>'<option value="'+(Y0+i)+'">'+(Y0+i)+'</option>').join('');m.innerHTML=BSN.map((n,i)=>'<option value="'+(i+1)+'">'+n+'</option>').join('')}
+  if(cur){y.value=cur[0];m.value=cur[1]}
+  const n=bsDim(+y.value,+m.value),keep=d.value;let h='';for(let i=1;i<=n;i++)h+='<option value="'+i+'"'+(cur?(cur[2]===i?' selected':''):(+keep===i?' selected':''))+'>'+i+'</option>';d.innerHTML=h;d.value=cur?Math.min(cur[2],n):Math.min(Math.max(1,+keep||1),n);
+}
+function fillManDates(){const fy=+$('#pFy').value;if(!fy)return;const e=FYK(fy,11),eb=ymOf(e);fillSide('pS',[fy,4,1]);fillSide('pE',[eb.y,eb.m,bsDim(eb.y,eb.m)])}
+function updManAD(){const sp=manSpec();$('#pAd').textContent=sp?('AD: '+(bs2adISO(sp.s[0],sp.s[1],sp.s[2])?fmt(pd(bs2adISO(sp.s[0],sp.s[1],sp.s[2]))):'—')+' → '+(bs2adISO(sp.e[0],sp.e[1],sp.e[2])?fmt(pd(bs2adISO(sp.e[0],sp.e[1],sp.e[2]))):'—')):'pick a valid BS range'}
+['pSy','pSm','pEy','pEm'].forEach(id=>$('#'+id).addEventListener('change',()=>{fillSide(id[1]==='S'?'pS':'pE');updManAD();renderPost()}));
+['pSd','pEd'].forEach(id=>$('#'+id).addEventListener('change',()=>{updManAD();renderPost()}));
+$('#pXls').addEventListener('click',()=>{
+  const rows=postRows();if(!rows.length)return pmsg('Nothing to export in the current selection.');
+  if(!window.XLSX)return pmsg('Excel library did not load.');
+  const TY={m:'Month',q:'Quarter',a:'Annual',r:'Manual range'};
+  const A=rows.map(r=>{const ed=specEndAD(r.spec);return{Period:r.per,'Period end (BS)':ed?bst(ed):'','Period end (AD)':ed||'','Duration':TY[r.spec.g]||'','BS year':$('#pFy').value,'Bank':r.o.bank,Holder:r.o.holder||'','FD ID':r.o.src||r.o.id,'Gross interest':r.gross||'','TDS':r.tax||'','Expected net':r.exp||'','Actual posted':r.act==null?'':r.act,'Credit date':r.dt,'Difference':r.act==null?'':+(r.act-r.exp).toFixed(2),Status:PST[r.st],'Note':r.note}});
+  const g={};rows.forEach(r=>{const z=g[r.key]||(g[r.key]={per:r.per,e:0,a:0,n:0});z.e+=r.exp;if(r.act!=null)z.a+=r.act;z.n++});
+  const S=Object.keys(g).map(k=>({Period:g[k].per,'Expected net':+g[k].e.toFixed(2),'Actual posted':+g[k].a.toFixed(2),'Difference':+(g[k].a-g[k].e).toFixed(2),Rows:g[k].n}));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(A),'Postings');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S),'By Period');
+  const blob=new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='fd-interest-postings-'+iso(new Date())+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);pmsg('Exported postings Excel ('+rows.length+' rows).');
+});
+$('#pPdf').addEventListener('click',async()=>{
+  const rows=postRows();if(!rows.length)return pmsg('Nothing to export in the current selection.');
+  const J=window.jspdf&&window.jspdf.jsPDF;if(!J)return pmsg('PDF library did not load.');
+  const ne=LANG==='ne',d=new J({unit:'mm',format:'a4'}),K6=6,L=s=>ne?dg(tr(s)):s,D=v=>ne?dg(String(v)):String(v),N2=n=>D(NF(n)),T=day0();
+  const DUR={m:'Monthly',q:'Quarterly',a:'Annual',r:'Manual BS dates'};
+  let cv,cx,y=16;
+  const open=()=>{if(!ne)return;cv=document.createElement('canvas');cv.width=210*K6;cv.height=297*K6;cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle='#111'};
+  const flush=()=>{if(ne)d.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297)};
+  const tx=(s,x,z,b,al)=>{s=String(s);if(!ne){d.setFont('helvetica',b?'bold':'normal');d.setFontSize(z);d.text(s,x,y,al?{align:al}:undefined);return}cx.font=(b?'bold ':'')+Math.round(z*2.117)+'px "Noto Sans Devanagari",Mangal,system-ui,sans-serif';cx.textAlign=al||'left';cx.fillText(s,x*K6,y*K6)};
+  const nl=h=>{y+=h;if(y>272){flush();d.addPage();open();y=16}};
+  open();
+  tx(L('Interest Posting Reconciliation'),10,18,1);nl(7);
+  tx(((PROFS.find(p=>p.id===PID)||{}).name||'')+'  |  '+L(DUR[$('#pDur').value]||'')+'  |  '+L('FY')+' '+FYLabel(+$('#pFy').value)+'  |  '+L('Generated')+': '+(ne?D(iso(T)):fmt(T))+' AD  |  '+D(bst(iso(T)))+' BS  |  '+L('Amounts in Rs'),10,8);nl(9);
+  let ex=0,ac=0,dif=0,pend=0;rows.forEach(r=>{ex+=r.exp;if(r.act!=null){ac+=r.act;if(r.st==='diff')dif+=r.act-r.exp}else pend++});
+  tx(L('Expected')+': '+N2(ex)+'    '+L('Posted')+': '+N2(ac)+'    '+L('Difference')+': '+N2(dif)+'    '+L('Pending')+': '+D(pend),10,10,1);nl(9);
+  tx(L('Bank / FD'),10,9,1);tx(L('Period (BS)'),62,9,1);tx(L('Expected net'),118,9,1,'right');tx(L('Actual'),148,9,1,'right');tx(L('Diff'),172,9,1,'right');tx(L('Status'),196,9,1,'right');nl(2);
+  rows.forEach(r=>{const df=r.act!=null?+(r.act-r.exp).toFixed(2):null;
+    tx(String(r.o.bank+' '+(r.o.holder||'')).slice(0,24),10,8);tx(String(r.per).slice(0,30),62,8);tx(N2(r.exp),118,8,0,'right');tx(r.act==null?'—':N2(r.act),148,8,0,'right');tx(df==null?'—':D((df>0?'+':'')+NF(df)),172,8,0,'right');tx(D(PST[r.st]),196,8,0,'right');nl(5.2)});
+  flush();
+  await saveFile('fd-postings-'+iso(T)+(ne?'-ne':'')+'.pdf',d.output('arraybuffer'));pmsg('Exported postings PDF ('+rows.length+' rows).');
+});
+/* FY + duration wiring */
+(function(){
+  const b=ad2bs(iso(day0()))||{y:Y0,m:6},fy=b.m>=4?b.y:b.y-1;
+  $('#pFy').innerHTML=Array.from({length:BSD.length-1},(_,i)=>{const y=Y0+i;return'<option value="'+y+'"'+(y===fy?' selected':'')+'>'+FYLabel(y)+'</option>'}).join('');
+  $('#pDur').value='q';$('#pCtx').value='1';
+  fillCtx();
+  $('#pFy').onchange=()=>{fillCtx();renderPost()};
+  $('#pDur').onchange=()=>{fillCtx();renderPost()};
+  $('#pCtx').onchange=renderPost;$('#pSt').onchange=renderPost;$('#pFd').onchange=renderPost;
+  renderPost();
+})();
+
 renderProfs();renderTpl();
 /* ---------- v4: month-length settings, bank memory, last entry ---------- */
 let BANKS=[],LAST=null,MLOK=0;
@@ -684,7 +914,7 @@ $('#quick').addEventListener('click',e=>{
 $('#bank').addEventListener('change',()=>{
   if(editId!=null)return;const b=BANKS.find(x=>x.n.toLowerCase()===$('#bank').value.trim().toLowerCase());
   if(b){$('#r').value=b.r;if(!$('#holder').value)$('#holder').value=b.h||'';if(!$('#tag').value)$('#tag').value=b.t||'';preview()}});
-function dupFD(id){const o=fds.find(x=>String(x.id)===String(id));if(!o)return;closeModal();setForm({...o,start:iso(new Date())});setEdit(null);$('.tabs button[data-t=add]').click();window.scrollTo(0,0)}
+function dupFD(id){const o=fds.find(x=>String(x.id)===String(id));if(!o)return;closeModal();const cp={...o,start:iso(new Date())};delete cp.psts;setForm(cp);setEdit(null);$('.tabs button[data-t=add]').click();window.scrollTo(0,0)}
 /* month-length settings */
 function yearInfo(y){const a=bs2adISO(y,1,1),b=y+1<Y0+BSD.length?bs2adISO(y+1,1,1):null;return 'Total '+BSD[y-Y0].reduce((s,v)=>s+v,0)+' days · Baisakh 1 = '+(a?fmt(pd(a)):'–')+(b?' · next Baisakh 1 = '+fmt(pd(b)):'')}
 function renderSet(){
@@ -1239,14 +1469,14 @@ window.claude={use:async()=>({save:async({filename,data})=>{
 
 <style>
 .bsdp-btn{margin-left:5px;padding:3px 7px;font-size:13px;line-height:1.2;border-radius:7px;border:1px solid var(--line,#bbb);background:transparent;color:inherit;cursor:pointer;vertical-align:middle}
-.bsdp-pop{position:fixed;z-index:2147483000;width:238px;padding:10px;border-radius:12px;background:var(--card,#fff);color:var(--tx,#1c1c1e);border:1px solid var(--line,#ccc);box-shadow:0 10px 34px rgba(0,0,0,.28);font-size:13px}
+.bsdp-pop{position:fixed;z-index:2147483000;width:238px;padding:10px;border-radius:12px;background:#fff;color:#222;border:1px solid #c7cdd6;box-shadow:0 10px 34px rgba(0,0,0,.28);font-size:13px}
 .bsdp-pop .h{font-weight:700;margin-bottom:7px}
 .bsdp-pop .r{display:flex;gap:5px}
-.bsdp-pop select{flex:1;min-width:0;padding:6px 4px;font-size:13px;border-radius:8px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit}
-.bsdp-pop .ad{margin:8px 2px 0;font-size:12px;opacity:.8;min-height:15px}
+.bsdp-pop select{flex:1;min-width:0;padding:6px 4px;font-size:13px;border-radius:8px;border:1px solid #c7cdd6;background:#fff;color:#222}
+.bsdp-pop .ad{margin:8px 2px 0;font-size:12px;color:#555;min-height:15px}
 .bsdp-pop .b{display:flex;gap:6px;margin-top:9px}
-.bsdp-pop button{flex:1;padding:7px 4px;font-size:12px;border:0;border-radius:8px;background:var(--acc,#2563eb);color:#fff;cursor:pointer}
-.bsdp-pop button.g{background:transparent;color:inherit;border:1px solid var(--line,#ccc)}
+.bsdp-pop button{flex:1;padding:7px 4px;font-size:12px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer}
+.bsdp-pop button.g{background:#eef1f5;color:#222;border:1px solid #c7cdd6}
 </style>
 <script>
 (function(){
@@ -1277,9 +1507,9 @@ function open(inp,btn){
  BSM.forEach(function(n,i){var o=E('option','',n);o.value=i+1;sm.appendChild(o)});
  r.appendChild(sy);r.appendChild(sm);r.appendChild(sd);w.appendChild(r);
  var ad=E('div','ad');w.appendChild(ad);
- var br=E('div','b'),set=E('button','','Set'),clr=E('button','g','','Clear'),xx=E('button','g','','\u2715');
+ var br=E('div','b'),set=E('button','','Set'),clr=E('button','g','Clear'),xx=E('button','g','\u2715');
  set.type=clr.type=xx.type='button';br.appendChild(set);br.appendChild(clr);br.appendChild(xx);w.appendChild(br);
- document.body.appendChild(w);pop=w;
+ (inp.closest('dialog')||document.body).appendChild(w);pop=w;
  function lens(){return (window.bsCalLens&&window.bsCalLens(+sy.value))||[]}
  function fillD(){var L=lens(),dm=L[+sm.value-1]||30,keep=+sd.value||1;sd.innerHTML='';for(var d=1;d<=dm;d++){var o=E('option','',d);o.value=d;sd.appendChild(o)}sd.value=Math.min(keep,dm);upd()}
  function upd(){var iso=isoOf(+sy.value,+sm.value,+sd.value);ad.textContent=iso?('AD \u2192 '+iso):'—'}
@@ -1293,13 +1523,14 @@ function open(inp,btn){
  x=Math.min(Math.max(6,x),Math.max(6,innerWidth-w.offsetWidth-6));
  if(y2+w.offsetHeight>innerHeight-6)y2=Math.max(6,rc.top-w.offsetHeight-6);
  w.style.left=x+'px';w.style.top=y2+'px';
- setTimeout(function(){document.addEventListener('mousedown',docClick,true)},0)
+ 
 }
 function scan(root){(root||document).querySelectorAll('input[type=date]').forEach(attach)}
 scan(document);
 var pend=null;
 if(window.MutationObserver)new MutationObserver(function(){clearTimeout(pend);pend=setTimeout(function(){scan(document.body)},200)}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+document.addEventListener('mousedown',docClick,true);
 })();
 </script>
 
