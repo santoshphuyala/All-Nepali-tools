@@ -276,6 +276,9 @@ function qparse(s){s=s.toLowerCase().replace(/[०-९]/g,c=>ND.indexOf(c)).repl
  if(m){const u={crore:1e7,cr:1e7,करोड:1e7,lakh:1e5,lac:1e5,lakhs:1e5,लाख:1e5,k:1e3,thousand:1e3,हजार:1e3}[m[2]]||1;$('P').value=+m[1]*u}
  calc()}
 $('qe').onchange=()=>qparse($('qe').value);
+const NPRESETS=[['Nabil Home','Nabil Home Loan',5000000,8.5,20,0],['NIC Asia Home','NIC Asia Home Loan',10000000,9,15,0],['Commercial Vehicle','Commercial Vehicle Loan',2500000,11,5,0],['Personal Loan','Personal Loan',1000000,13,3,0],['Education Loan','Education Loan',2000000,10,10,0],['Two-wheeler','Two-wheeler Loan',150000,12,3,0]];
+$('presets').innerHTML=NPRESETS.map(p=>'<button type="button" class="chip" data-i="'+p[0]+'">'+p[0]+'</button>').join(' ');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=NPRESETS.find(x=>x[0]===b.dataset.i);if(!p)return;$('nm').value=p[1];$('P').value=p[2];$('rt').value=p[3];$('yrs').value=p[4];$('mos').value=p[5];calc()});
 /* ===== finance tools ===== */
 const NT=[[5e4,.36],[5e5,.33],[2e6,.31],[1e7,.27],[Infinity,.24]],comm=v=>v>0?Math.max(10,v*NT.find(t=>v<=t[0])[1]/100):0;
 const kp=(l,v)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`,irr=cf=>{let lo=-.99,hi=10;for(let t=0;t<200;t++){const m=(lo+hi)/2;let pv=0;cf.forEach((c,k)=>pv+=c/Math.pow(1+m,k));pv>0?lo=m:hi=m}return(lo+hi)/2};
@@ -351,5 +354,7 @@ document.addEventListener('click',function(e){
 })();
 </script>
 
+<script src="_qa.js"></script>
+<script>QA.wire({auto:true,ns:"emi"});</script>
 </body>
 </html>

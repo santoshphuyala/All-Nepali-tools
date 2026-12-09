@@ -329,5 +329,17 @@ document.addEventListener('mousedown',docClick,true);
 })();
 </script>
 
+<script src="_qa.js"></script>
+<script>QA.wire({auto:true,ns:"agr",
+ datalists:{"#f_title":"agr:title","#f_party":"agr:party","#f_contact":"agr:contact"},
+ remember:{"#f_title":"agr:title","#f_party":"agr:party","#f_type":"agr:type","#f_contact":"agr:contact"},
+ quick:{label:"Quick add: Office rent 50000 monthly @landlord +30d",
+  fill:function(p,h){QA.setVal(h.querySelector("#f_title"),p.text);if(p.mention)QA.setVal(h.querySelector("#f_party"),p.mention);var a=h.querySelector("#f_value");if(a&&p.amount!=null)QA.setVal(a,p.amount);var e=h.querySelector("#f_end_ad");if(e&&p.when){var d=whenAD(p.when);if(d)QA.setVal(e,d)}var n=h.querySelector("#f_notes");if(n&&p.tags.length)QA.setVal(n,p.tags.join(", "))},
+  last:function(){try{var L=load().agreements;return L.length?L[L.length-1]:null}catch(e){return null}},
+  fillLast:function(r,h){[["#f_title","title"],["#f_party","party"],["#f_value","value"],["#f_contact","contact"],["#f_notes","notes"]].forEach(function(x){var el=h.querySelector(x[0]);if(el&&r[x[1]]!=null&&r[x[1]]!=='')QA.setVal(el,r[x[1]])});var t=h.querySelector("#f_type");if(t&&r.type)QA.setVal(t,r.type);var st=h.querySelector("#f_start_ad");if(st&&r.start)QA.setVal(st,r.start);var en=h.querySelector("#f_end_ad");if(en&&r.end)QA.setVal(en,r.end)}}});
+function whenAD(w){var t=new Date(),iso=function(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+(d.getDate()).slice(-2))};
+ if(!w)return"";if(w==="today")return iso(t);if(w==="yesterday"){t.setDate(t.getDate()-1);return iso(t)}if(w==="tomorrow"){t.setDate(t.getDate()+1);return iso(t)}
+ var m=w.match(/^([+-])(\d+)d$/);if(m){t.setDate(t.getDate()+(+m[2])*(m[1]==="-"?-1:1));return iso(t)}return""}
+</script>
 </body>
 </html>

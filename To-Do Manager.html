@@ -65,7 +65,7 @@ dialog{max-height:90vh;overflow:auto}
 <button id="th" class="s">◐</button></div></div>
 <div id="alerts"></div><div id="bkn" style="display:none"></div>
 <div class="q"><select id="qc" style="flex:0 0 auto"><option>Personal</option><option>Work</option><option>Other</option></select><datalist id="tl"></datalist><input id="qi" list="tl" placeholder="Quick add: Pay internet bill !h #work @+3d *monthly" autocomplete="off"><button class="p" id="qa">Add</button></div>
-<div class="hint">Quick syntax: !h/!m/!l priority · #personal/#work/#other · @today, @tomorrow, @+5d, @2026-12-01, @bs:2083-09-15 · *weekly/*monthly/*yearly or *every3d (d/w/m/y) renewal · &gt; sub1; sub2 for subtasks · retyping a previous title copies its details · press / to focus · ~9am time · +tag · *bsmonthly</div><div id="tpl" class="row" style="margin-bottom:8px"></div>
+<div class="hint">Quick syntax: !h/!m/!l priority · #personal/#work/#other · @today @tomorrow @friday @next monday @eom @+5d @2026-12-01 @bs:2083-09-15 · *weekly/*monthly/*yearly or *every3d (d/w/m/y) renewal · &gt; sub1; sub2 for subtasks · retyping a previous title copies its details · press / to focus · ~9am time · +tag · *bsmonthly</div><div id="tpl" class="row" style="margin-bottom:8px"></div>
 <div class="row"><input id="fs" type="search" placeholder="Search…" style="flex:2 1 160px">
 <select id="fst"><option value="">All status</option><option value="open">Open</option><option value="done">Done</option><option value="trash">🗑 Trash</option></select>
 <select id="fp"><option value="">All priority</option><option value="H">High</option><option value="M">Medium</option><option value="L">Low</option></select>
@@ -136,12 +136,20 @@ const PO={H:0,M:1,L:2},PN={H:"High",M:"Medium",L:"Low"};
 function pdate(s){s=s.toLowerCase();if(s==="today")return today();if(s==="tomorrow"||s==="tmr")return isoU(uOf(today())+DAY);
 let m=/^\+(\d+)d?$/.exec(s);if(m)return isoU(uOf(today())+ +m[1]*DAY);
 m=/^bs:(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);if(m)return bs2ad(+m[1],+m[2],+m[3])||"";
+const WD={sunday:0,monday:1,tuesday:2,wednesday:3,thursday:4,friday:5,saturday:6,sun:0,mon:1,tue:2,tues:2,wed:3,thu:4,thur:4,thurs:4,fri:5,sat:6};
+if(s==="day after tomorrow"||s==="parso")return isoU(uOf(today())+2*DAY);
+if(s==="next week")return isoU(uOf(today())+7*DAY);
+if(s==="weekend"||s==="eow"){const c=new Date(uOf(today())).getDay();return isoU(uOf(today())+(((6-c)%7)||7)*DAY)}
+if(s==="end of month"||s==="eom"){const d=new Date(uOf(today()));d.setMonth(d.getMonth()+1,0);return isoU(d.getTime())}
+if(s==="next month"){const d=new Date(uOf(today()));d.setMonth(d.getMonth()+1);return isoU(d.getTime())}
+const s2=s.replace(/^next\s+/,"");
+if(WD[s2]!=null){const diff=(WD[s2]-new Date(uOf(today())).getDay()+7)%7||7;return isoU(uOf(today())+diff*DAY)}
 return /^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(uOf(s))?s:""}
 function parseQ(s){const t={};const gm=/\s>\s*/.exec(s);if(gm){t.subs=s.slice(gm.index+gm[0].length).split(";").map(x=>x.trim()).filter(Boolean).map(x=>({t:x,d:false}));s=s.slice(0,gm.index)}
 s=s.replace(/(^|\s)~(\d{1,2})(?::(\d{2}))?\s?(am|pm)?(?=\s|$)/i,(_,a,h,mi,ap)=>{h=+h;if(ap){ap=ap.toLowerCase();if(ap==="pm"&&h<12)h+=12;if(ap==="am"&&h===12)h=0}t.time=p2(h)+":"+(mi||"00");return a});s=s.replace(/(^|\s)\+([A-Za-z][\w-]*)/g,(_,a,g)=>{(t.tags=t.tags||[]).push(g.toLowerCase());return a});s=s.replace(/(^|\s)!([hml])\b/i,(_,a,p)=>{t.priority=p.toUpperCase();return a});
 s=s.replace(/(^|\s)#(\S+)/,(_,a,c)=>{t.category=c;return a});
 s=s.replace(/(^|\s)\*every(\d+)([dwmy])\b/i,(_,a,n,u)=>{t.repeat="custom:"+n+":"+u.toLowerCase();return a});s=s.replace(/(^|\s)\*(daily|weekly|monthly|quarterly|yearly|bsmonthly|bsyearly)\b/i,(_,a,r)=>{r=r.toLowerCase();t.repeat=r==="daily"?"custom:1:d":r==="bsmonthly"?"bsm:1":r==="bsyearly"?"bsy:1":r;return a});
-s=s.replace(/(^|\s)@(\S+)/,(_,a,d)=>{t.due=pdate(d);return a});
+s=s.replace(/(^|\s)@((?:next\s+)?\S+)/,(_,a,d)=>{t.due=pdate(d);return a});
 t.title=s.trim().replace(/\s+/g," ");return t}
 const subHtml=t=>(t.subs||[]).length?"<div>"+t.subs.map((s,i)=>`<label class="sb"><input type="checkbox" data-a="sb" data-i="${t.id}" data-s="${i}"${s.d?" checked":""}><span class="${s.d?"dn":""}">${esc(s.t)}</span></label>`).join("")+"</div>":"";
 const subChip=t=>{const n=(t.subs||[]).length;return n?`<span class="c n">☑ ${t.subs.filter(s=>s.d).length}/${n}</span>`:""};
@@ -311,4 +319,6 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+<script src="_qa.js"></script>
+<script>QA.wire({auto:true,ns:"td"});</script>
 </body></html>

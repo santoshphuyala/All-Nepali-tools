@@ -268,12 +268,12 @@ $("info").onchange=e=>{const t=e.target;if(t.id==="ty"){LT=t.value;tyUi()}else i
 $("info").onclick=async e=>{const t=e.target;
  if(t.dataset.del){const id=+t.dataset.del;IT=IT.filter(i=>i.id!==id);if(DB)tx("items").delete(id);render()}
  else if(t.id==="ad"){const ty=$("ty").value,v=$("tx").value.trim(),a=parseFloat($("at").value),k=dk(...SEL);let o;
-  if(ty==="income"||ty==="expense"){if(!(a>0)){alert("Enter an amount");return}o={date:k,type:"txn",kind:ty,amount:a,text:v}}
+  if(ty==="income"||ty==="expense"){if(!(a>0)){alert("Enter an amount");return}o={date:k,type:"txn",kind:ty,amount:a,text:v};window.__kcal={ty:ty,amt:a,txt:v,dt:k}}
   else{if(!v)return;o={date:k,type:ty,text:v};
    if(ty==="task"){o.time=$("tm").value;o.done=false;o.tag=$("tg").value||"";const r=+$("rm").value;if(r>0)o.remind=r}
    if((ty==="task"&&o.time)||ty==="bday"||o.remind)if(window.Notification&&Notification.permission==="default")Notification.requestPermission()
    if(ty==="shop")o.done=false}
-  await addItem(o);render()}};
+  await addItem(o);if(window.__kcal&&window.KPost&&KPost.on()&&(__kcal.ty==='income'||__kcal.ty==='expense'))KPost.post({type:__kcal.ty==='income'?'income':'expense',amount:__kcal.amt,cat:'Other',date:adStr(+__kcal.dt),note:'Calendar: '+__kcal.txt});window.__kcal=null;render()}};
 function up(){const tk=dk(...today),a=IT.filter(i=>i.type==="task"&&!i.done).sort((p,q)=>p.date-q.date||(p.time||"").localeCompare(q.time||"")).slice(0,12);
  $("upl").innerHTML=a.length?a.map(i=>`<li data-go="${i.date}" style="cursor:pointer"><span style="${i.date<tk?"color:var(--rd)":""}">${n(bsStr(i.date))} ${i.time?n(i.time):""} · ${esc(i.text)}</span></li>`).join(""):"<li><span>No pending tasks</span></li>"}
 $("upl").onclick=e=>{const li=e.target.closest("li");if(li&&li.dataset.go){const k=+li.dataset.go;Y=Math.floor(k/10000);M=Math.floor(k/100)%100;SEL=[Y,M,k%100];render()}};
@@ -640,4 +640,26 @@ if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.se
  if(C.startHidden)setTimeout(()=>inv("bar_set_visible",{on:false}),1500);
 })();
 </script>
-</body></html>
+<script src="_qa.js"></script>
+<script>QA.wire({auto:true,ns:"cal"});</script>
+<script>
+/* quick event: NL line -> description/amount/time/tag/reminder for the viewed date */
+(function(){function inject(){var tx=document.getElementById('tx');if(!tx||document.getElementById('qaCalIn'))return;
+ var row=document.createElement('div');row.style.cssText='display:flex;gap:6px;margin:6px 0';
+ var inp=document.createElement('input');inp.id='qaCalIn';inp.placeholder='Quick: Salary 50000 10:30 #work !h';inp.style.cssText='flex:1;min-width:0';
+ var go=document.createElement('button');go.type='button';go.className='p';go.textContent='Fill';
+ row.appendChild(inp);row.appendChild(go);
+ var host=tx.closest('.row');(host?host.parentNode:tx.parentNode).insertBefore(row,host||tx);
+ function doGo(){var p=QA.parse(inp.value);if(!p.text&&p.amount==null)return;
+  var clean=p.text;QA.setVal(tx,clean);
+  if(p.amount!=null){var at=document.getElementById('at');if(at){QA.setVal(at,p.amount);var ty=document.getElementById('ty');if(ty&&/\b(salary|income|received|bonus|interest|sales?)\b/i.test(inp.value))ty.value='income';else if(ty&&(ty.value==='task'||ty.value==='note'||ty.value==='bday'||ty.value==='shop'))ty.value='expense'}}
+  if(p.time){var tm=document.getElementById('tm');if(tm)QA.setVal(tm,p.time)}
+  if(p.tags.length){var tg=document.getElementById('tg');if(tg&&!tg.hidden){var ok=false;for(var i=0;i<tg.options.length;i++)if(tg.options[i].text.toLowerCase()===p.tags[0].toLowerCase()||tg.options[i].value===p.tags[0]){tg.value=tg.options[i].value;ok=true;break}tg.hidden=!ok;var ty2=document.getElementById('ty');if(ty2)ty2.dispatchEvent(new Event('change'))}}
+  if(p.prio==='high'){var rm=document.getElementById('rm');if(rm&&!rm.hidden)rm.value='1'}
+  inp.value='';tx.focus()}
+ go.onclick=doGo;inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();doGo()}})}
+if(window.MutationObserver)new MutationObserver(function(){inject()}).observe(document.body,{childList:true,subtree:true});else setInterval(inject,900);inject()})();
+</script>
+<script src="_kpost.js"></script>
+<script>if(window.KPost)KPost.mountFloat();</script>
+</body>></html>

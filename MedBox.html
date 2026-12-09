@@ -125,11 +125,11 @@ ask(n?'Add medicine':'Edit medicine',[
 if(!r.qty)return toast('Units per dose must be above 0');
 const cost=r.cost;delete r.cost;r.person=+r.person;r.times=r.slots.length;r.sd=Date.now();if(n)r.done=false;
 const o=await put('meds',{...m,...r});
-if(n&&cost>0)await put('exp',{date:today(),amount:cost,person:o.person,med:o.name,note:'Purchase'});
+if(n&&cost>0){await put('exp',{date:today(),amount:cost,person:o.person,med:o.name,note:'Purchase'});if(window.KPost&&KPost.on())KPost.post({type:'expense',amount:cost,cat:'Health',date:today(),note:'MedBox: '+o.name})}
 await refresh();toast('Medicine saved')})}
 function refill(m){ask('Refill '+esc(m.name),[{k:'add',l:'Units added',t:'number',r:1},{k:'cost',l:'Amount paid (optional)',t:'number'}],{},async r=>{
 m.stock=est(m)+r.add;m.sd=Date.now();m.done=false;await put('meds',m);
-if(r.cost>0)await put('exp',{date:today(),amount:r.cost,person:m.person,med:m.name,note:'Refill'});
+if(r.cost>0){await put('exp',{date:today(),amount:r.cost,person:m.person,med:m.name,note:'Refill'});if(window.KPost&&KPost.on())KPost.post({type:'expense',amount:r.cost,cat:'Health',date:today(),note:'MedBox refill: '+m.name})}
 await refresh();toast('Stock updated')},'Add stock')}
 async function take(m,sl){const t=today(),k=m.tk&&m.tk.d===t?m.tk:{d:t,s:[]};k.s=k.s.includes(sl)?k.s.filter(x=>x!==sl):[...k.s,sl];m.tk=k;await put('meds',m);await refresh()}
 async function finish(m){m.done=true;await put('meds',m);await refresh();toast('Marked as finished')}
@@ -268,5 +268,18 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
-</body>
+<script src="_qa.js"></script>
+<script>QA.wire({auto:true,ns:"med"});</script>
+<script>
+/* dosage-frequency chips: OD/BD/TDS/QID tick the right dose-time boxes */
+(function(){var MAP={OD:['m'],BD:['m','n'],TDS:['m','a','n'],QID:['m','a','e','n'],HS:['n']};
+function inject(){var box=document.getElementById('f_slots');if(!box||box._medChips)return;box._medChips=1;
+ var row=document.createElement('div');row.className='medchips';row.style.cssText='display:flex;gap:4px;flex-wrap:wrap;margin:0 0 6px';
+ Object.keys(MAP).forEach(function(k){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=k;b.style.padding='2px 8px';b.onclick=function(){var want=MAP[k];box.querySelectorAll('input[type=checkbox]').forEach(function(c){c.checked=want.indexOf(c.value)>=0});b.parentNode.querySelectorAll('button').forEach(function(x){x.style.opacity=x===b?'1':'.55'});};row.appendChild(b)});
+ box.parentNode.insertBefore(row,box)}
+if(window.MutationObserver)new MutationObserver(function(){inject()}).observe(document.body,{childList:true,subtree:true});else setInterval(inject,800);inject()})();
+</script>
+<script src="_kpost.js"></script>
+<script>if(window.KPost)KPost.mountFloat();</script>
+</body>>
 </html>

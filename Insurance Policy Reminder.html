@@ -141,7 +141,7 @@ if(!h||!pn||!ad){alert("Holder, policy number and expiry date are required.");re
 const o={holder:h,pno:pn,company:$("co").value.trim(),type:$("ty").value,premium:$("pm").value,phone:$("ph").value.trim(),notes:$("nt").value.trim(),expiry:ad};
 if(editId){const p=P.find(x=>x.id===editId);Object.assign(p,o);if(renewId){p.status="active";p.renewed=true;skipped.delete(p.id)}else if(dl(ad)>=0&&p.status==="expired"){p.status="active"}}
 else P.push({id:"p"+Date.now()+Math.random().toString(36).slice(2,6),status:"active",...o});
-closeM("fo");persist()}
+if((!editId||renewId)&&window.KPost&&KPost.on()){var _pm=parseFloat($("pm").value)||0;if(_pm>0)KPost.post({type:'expense',amount:_pm,cat:'Bills & Utilities',date:KPost.today(),note:'Insurance premium: '+($("co").value||'')+' '+pn})}closeM("fo");persist()}
 function del(id){if(confirm("Delete this policy?")){P=P.filter(p=>p.id!==id);persist()}}
 function dlFile(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function bk(){dlFile(`policy-backup-${todayISO()}.json`,new Blob([JSON.stringify({app:"policy-reminder",by:"Santosh Phuyal",policies:P,calendar:CAL},null,2)],{type:"application/json"}))}
@@ -189,4 +189,21 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+<script src="_qa.js"></script>
+<script>QA.wire({auto:true,ns:"ins",
+ quick:{label:"Quick add: Sita NLIC 50000 yearly @2027-04-14",
+  mount:function(){var f=document.getElementById('fo');return f&&f.classList.contains('on')?[f]:[]},
+  fill:function(p,h){var set=function(id,v){var e=document.getElementById(id);if(e&&v!=null&&v!=='')QA.setVal(e,v)};
+   set('h',p.text);set('co',p.mention);var pm=document.getElementById('pm');if(pm&&p.amount!=null)QA.setVal(pm,p.amount);
+   if(p.when){var d=insWhen(p.when);if(d)set('ad',d)}
+   if(p.freq){var ty=document.getElementById('ty');/* freq not a field — skip */}},
+  last:function(){try{return P.length?P[P.length-1]:null}catch(e){return null}},
+  fillLast:function(r){var set=function(id,v){var e=document.getElementById(id);if(e&&v!=null&&v!=='')QA.setVal(e,v)};
+   set('h',r.holder);set('co',r.company);set('ty',r.type);set('pm',r.premium);set('ph',r.phone);set('nt',r.notes);set('pn','');set('ad','')}}});
+function insWhen(w){var t=new Date(),iso=function(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+(d.getDate())).slice(-2)};
+ if(!w)return"";if(w==="today")return iso(t);if(w==="yesterday"){t.setDate(t.getDate()-1);return iso(t)}if(w==="tomorrow"){t.setDate(t.getDate()+1);return iso(t)}
+ var m=w.match(/^([+-])(\d+)d$/);if(m){t.setDate(t.getDate()+(+m[2])*(m[1]==="-"?-1:1));return iso(t)}return""}
+</script>
+<script src="_kpost.js"></script>
+<script>if(window.KPost)KPost.mountFloat();</script>
 </body></html>

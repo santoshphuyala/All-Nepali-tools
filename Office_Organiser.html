@@ -532,5 +532,14 @@ document.addEventListener('mousedown',docClick,true);
 })();
 </script>
 
+<script src="_qa.js"></script>
+<script>QA.wire({auto:true,ns:"off",
+ datalists:{"#f_title":"off:title","#f_who":"off:who","#f_n":"off:notes"},
+ remember:{"#f_title":"off:title","#f_who":"off:who","#f_kind":"off:kind"},
+ quick:{label:"Quick task: Project report @Ram !h +3d",
+  fill:function(p,h){var f=h.querySelector("#frm")||h;QA.setVal(f.querySelector("#f_title"),p.text);if(p.mention)QA.setVal(f.querySelector("#f_who"),p.mention);if(p.when){var t=new Date(),iso=function(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+(d.getDate()).slice(-2))};if(p.when==="today")QA.setVal(f.querySelector("#f_ad"),iso(t));else if(p.when==="tomorrow"){t.setDate(t.getDate()+1);QA.setVal(f.querySelector("#f_ad"),iso(t))}else{var m=p.when.match(/^([+-])(\d+)d$/);if(m){t.setDate(t.getDate()+(+m[2])*(m[1]==="-"?-1:1));QA.setVal(f.querySelector("#f_ad"),iso(t))}}}if(p.prio){var pr=f.querySelector("#f_p");if(pr)QA.setVal(pr,p.prio==="high"?"उच्च":p.prio==="low"?"न्यून":"मध्यम")}},
+  last:function(){try{return (db.items||[]).length?db.items[db.items.length-1]:null}catch(e){return null}},
+  fillLast:function(r,h){var f=h.querySelector("#frm")||h;var map={"#f_title":["title","name","t"],"#f_who":["who","assignee","person","by"],"#f_n":["notes","note","n"]};for(var sel in map){var el=f.querySelector(sel);if(!el)continue;for(var i=0;i<map[sel].length;i++){var v=r[map[sel][i]];if(v!=null&&v!==""){QA.setVal(el,v);break}}}var ad=f.querySelector("#f_ad");if(ad&&r.ad)QA.setVal(ad,r.ad);else if(ad&&r.date)QA.setVal(ad,r.date)}}});
+</script>
 </body>
 </html>

@@ -32,9 +32,20 @@ if (missing.length || extra.length) {
   process.exit(1);
 }
 const back = /<a class="(?:bk|back)" href="index\.html">[^<]*<\/a>\s*/g;
+const localJs = {};
+function inlineLocalScripts(html) {
+  return html.replace(/<script\b[^>]*\bsrc="([^"]+\.js)"[^>]*>\s*<\/script>/gi, (m, src) => {
+    if (/^[a-z]+:/i.test(src) || src.includes('/')) return m;
+    if (!(src in localJs)) {
+      const p = path.join(D, src);
+      localJs[src] = fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/<\/script/gi, '<\\/script') : null;
+    }
+    return localJs[src] == null ? m : '<script>/* ' + src + ' */\n' + localJs[src] + '</script>';
+  });
+}
 const bundle = {};
 for (const [k, fn] of Object.entries(FILES)) {
-  bundle[k] = fs.readFileSync(path.join(D, fn), 'utf8').replace(back, '');
+  bundle[k] = inlineLocalScripts(fs.readFileSync(path.join(D, fn), 'utf8').replace(back, ''));
 }
 const js = JSON.stringify(bundle).replace(/<\//g, '<\\/');
 const marker = '<script>\n/* To add a new tool';

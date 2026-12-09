@@ -127,10 +127,16 @@ async function rm(n,id){await del(n,id);await load();closeM()}
 const KW=[['Food',/food|momo|chiya|tea|coffee|lunch|dinner|breakfast|khana|snack|khaja|pizza|chowmein/],['Groceries',/grocer|tarkari|vegetable|fruit|rice|dal|milk|egg|meat/],['Transport',/bus|taxi|micro|ride|pathao|tempo|fare|ticket/],['Fuel',/petrol|fuel|diesel/],['Bills & Utilities',/electric|nea|water|bill|wifi|tax/],['Mobile & Internet',/recharge|ntc|ncell|data|internet/],['Health',/medic|doctor|hospital|pharma|dawai/],['Rent',/rent/],['Shopping',/shop|cloth|shoe|mall/]];
 function qbar(){const f={};D.tx.forEach(t=>t.type==='expense'&&(f[t.cat]=(f[t.cat]||0)+1));const cs=[...new Set([...Object.keys(f).sort((a,b)=>f[b]-f[a]),'Food','Transport','Groceries','Bills & Utilities','Shopping'])].slice(0,6);
 return`<div class="c"><div style="display:flex;gap:8px"><input id="qi" placeholder="Quick add: momo 150 · +salary 50000 · taxi 80 yesterday" onkeydown="if(event.key==='Enter')quick()"><button class="b" onclick="quick()">Add</button></div><div class="chips">${cs.map(c=>`<button class="chip" data-c="${esc(c)}" onclick="txForm(0,{cat:this.dataset.c})">${esc(c)}</button>`).join('')}</div></div>`}
-async function quick(){const s=$('#qi').value.trim(),ns=s.match(/\d+(?:\.\d+)?/g),m=ns&&[ns[ns.length-1]];if(!m||!(+m[0]>0))return toast('Type a note and amount, e.g. momo 150');
-const inc=/^\+|\b(salary|income|received|bonus|interest|sales?)\b/i.test(s),y=/\b(yesterday|hijo)\b/i.test(s),note=(s.slice(0,s.lastIndexOf(m[0]))+s.slice(s.lastIndexOf(m[0])+m[0].length)).replace(/\b(yesterday|hijo)\b/ig,'').replace(/^\+/,'').trim(),k=note.toLowerCase(),type=inc?'income':'expense',
-cat=inc?(/interest/.test(k)?'Interest':/business|sale/.test(k)?'Business':/salary/.test(k)?'Salary':'Other'):((KW.find(([,r])=>r.test(k))||[])[0]||'Other'),date=y?addD(today(),-1):today();
-await put('tx',{type,amount:+m[0],cat,date,note,party:'',settled:false});await load();render();toast(`${inc?'Income':'Expense'} ${money(m[0])} · ${cat} · ${bsFmt(date)}`)}
+async function quick(){const lines=$('#qi').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return;
+let ok=0,bad=0;
+for(const s of lines){const ns=s.match(/\d+(?:\.\d+)?/g),m=ns&&[ns[ns.length-1]];if(!m||!(+m[0]>0)){bad++;continue}
+const inc=/^\+|\b(salary|income|received|bonus|interest|sales?)\b/i.test(s);
+const hm=s.match(/\b(yesterday|hijo|today|aaja|tomorrow|bholi)\b/i),rm=s.match(/([+-])\s*(\d+)\s*d\b/i);
+let off=0;if(hm){const w=hm[1].toLowerCase();off=w==='yesterday'||w==='hijo'?-1:w==='tomorrow'||w==='bholi'?1:0}else if(rm)off=(+rm[2])*(rm[1]==='-'?-1:1);
+const note=(s.slice(0,s.lastIndexOf(m[0]))+s.slice(s.lastIndexOf(m[0])+m[0].length)).replace(/\b(yesterday|hijo|today|aaja|tomorrow|bholi)\b/ig,'').replace(/([+-])\s*\d+\s*d\b/ig,'').replace(/^\+/,'').trim(),k=note.toLowerCase(),type=inc?'income':'expense',
+cat=inc?(/interest/.test(k)?'Interest':/business|sale/.test(k)?'Business':/salary/.test(k)?'Salary':'Other'):((KW.find(([,r])=>r.test(k))||[])[0]||'Other'),date=addD(today(),off);
+await put('tx',{type,amount:+m[0],cat,date,note,party:'',settled:false});ok++}
+await load();render();$('#qi').value='';toast(ok+' added'+(bad?' · '+bad+' skipped':'')+(lines.length>1?' (multi-line)':''))}
 // ---------- shopping ----------
 function shop(){const p=D.shop.filter(x=>!x.done),d=D.shop.filter(x=>x.done),est=p.reduce((a,x)=>a+(+x.price||0)*(+x.qty||1),0),sp=d.reduce((a,x)=>a+(+x.actual||0),0);
 const it=x=>`<div class="it ${x.done?'done':''}"><div class="ck" style="flex:1"><input type="checkbox" ${x.done?'checked':''} onchange="tgShop(${x.id},this.checked)"><div style="flex:1" onclick="shopForm(${x.id})"><b>${esc(x.name)}</b><small>${x.qty||1} × ${money(x.price)}${x.done?' · paid '+money(x.actual):''}</small></div></div></div>`;
@@ -279,4 +285,6 @@ document.addEventListener('mousedown',docClick,true);
 })();
 </script>
 
+<script src="_qa.js"></script>
+<script>QA.wire({auto:true,ns:"kha"});</script>
 </body></html>

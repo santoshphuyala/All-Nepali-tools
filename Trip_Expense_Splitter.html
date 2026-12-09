@@ -114,7 +114,7 @@ function rExp(e){const cs=Object.keys(S.cur);
  <label>Currency<select id="fcur">${cs.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>
  <label>Rate (1 unit = ? NPR)<input type="number" step="any" id="fr"></label>
  <label>Split type<select id="ft">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div>
- <div class="chips">${CATS.map(c=>`<button type="button" class="g" data-cat="${c}">${c}</button>`).join('')}</div><div id="fpay" class="split" style="display:none"></div><div id="fsplit" class="split"></div><div class="row"><button id="fsave">Save expense</button><button class="g" id="fclr">Clear</button></div></div>
+ <div class="chips">${CATS.map(c=>`<button type="button" class="g" data-cat="${c}">${c}</button>`).join('')}</div><div id="fpay" class="split" style="display:none"></div><div id="fsplit" class="split"></div><div class="row" style="margin-top:8px;align-items:center"><input id="fpaste" placeholder="Paste list: Hotel 4500 USD · Taxi 300 · Dinner 1200" style="flex:1;min-width:0"><button class="g" id="fpgo" type="button">Add all</button></div><div class="row"><button id="fsave">Save expense</button><button class="g" id="fclr">Clear</button></div></div>
  <div class="card"><div class="row filt"><h3>Expenses</h3><select id="qc"><option value="">All categories</option>${CATS.map(c=>`<option>${c}</option>`).join('')}</select><select id="qf"><option value="">All friends</option>${e.friends.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select><input id="q" placeholder="Search…"></div><div id="list" class="tw"></div></div>`;
  fillForm(e.expenses.find(x=>x.id===editId));
  $('#fcur').onchange=()=>{$('#fr').value=S.cur[$('#fcur').value];$('#fr').disabled=$('#fcur').value===BASE};
@@ -341,4 +341,27 @@ document.addEventListener('mousedown',docClick,true);
 })();
 </script>
 
-</body></html>
+<script src="_qa.js"></script>
+<script>QA.wire({auto:true,ns:"trip"});</script>
+<script>
+document.addEventListener('click',function(e){var b=e.target;if(!b||b.id!=='fpgo')return;
+ var lines=(document.getElementById('fpaste')||{}).value||'';lines=lines.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);if(!lines.length)return;
+ var ok=0,bad=0,curOpts={};try{S.cur&&Object.keys(S.cur).forEach(function(c){curOpts[c.toUpperCase()]=c})}catch(x){}
+ function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+ function whenISO(w){var t=new Date();if(!w)return iso(t);if(w==='today')return iso(t);if(w==='yesterday'){t.setDate(t.getDate()-1);return iso(t)}if(w==='tomorrow'){t.setDate(t.getDate()+1);return iso(t)}var m=w.match(/^([+-])(\d+)d$/);if(m){t.setDate(t.getDate()+(+m[2])*(m[1]==='-'?-1:1));return iso(t)}return iso(t)}
+ lines.forEach(function(ln){
+  var cur='';var cm=ln.match(/\b(USD|EUR|INR|AUD|GBP|JPY|CNY|SAR|QAR|BHD)\b/i);if(cm&&curOpts[cm[1].toUpperCase()]){cur=curOpts[cm[1].toUpperCase()];ln=ln.replace(cm[0],' ')}
+  var p=QA.parse(ln);if(!p.text&&p.amount==null){bad++;return}
+  var fn=document.getElementById('fn'),fa=document.getElementById('fa'),fd=document.getElementById('fd'),fc=document.getElementById('fcur');
+  if(!fn||!fa){bad++;return}
+  QA.setVal(fn,p.text||ln);fn.dispatchEvent(new Event('change',{bubbles:true}));
+  if(p.amount!=null)QA.setVal(fa,p.amount);
+  if(fd)QA.setVal(fd,whenISO(p.when));
+  if(cur&&fc){QA.setVal(fc,cur);fc.dispatchEvent(new Event('change',{bubbles:true}))}
+  try{saveExp();ok++}catch(x){bad++}
+ });
+ var ta=document.getElementById('fpaste');if(ta)ta.value='';try{fillForm()}catch(x){}try{rList()}catch(x){}
+ if(typeof toast==='function')toast(ok+' expense(s) added'+(bad?' · '+bad+' skipped':''));
+});
+</script>
+</body>></html>

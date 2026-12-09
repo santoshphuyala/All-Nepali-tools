@@ -237,7 +237,7 @@ h3{font-size:14px;margin:14px 0 6px}
   <div class="row">
     <button class="p" id="save">Add record</button>
     <button id="cancel" style="display:none">Cancel edit</button>
-    <button id="clear">Clear form</button>
+    <button id="clear">Clear form</button>     <button id="saveAsFd" title="Save these inputs as an FD record in the FD Manager tab">💾 Save as FD</button>     <button id="calcPresets" title="Bank-product presets" style="margin-left:auto">🏦 Presets</button>
   </div>
 </div>
 
@@ -386,6 +386,90 @@ h3{font-size:14px;margin:14px 0 6px}
   </div>
 </div>
 
+<!-- FD Bulk Edit Modal -->
+<div id="fdBulkModal" class="modal-bg" hidden>
+  <div class="modal-card">
+    <h3 style="margin-top:0">Bulk Edit FDs</h3>
+    <p id="fdBulkInfo" style="font-size:13px;color:var(--mu);margin-top:0"></p>
+    <div class="grid">
+      <div>
+        <label>Apply To</label>
+        <select id="fdBulkScope">
+          <option value="sel">Selected FDs (tick rows below)</option>
+          <option value="all">All active FDs</option>
+        </select>
+      </div>
+      <div>
+        <label>Tax Category</label>
+        <select id="fdBulkTaxCat">
+          <option value="">— keep current —</option>
+          <option value="5">Individual (5% TDS)</option>
+          <option value="15">Corporate / Organization (15% TDS)</option>
+          <option value="custom">Custom rate below</option>
+        </select>
+      </div>
+      <div>
+        <label>Tax / TDS Rate (%)</label>
+        <input id="fdBulkTax" type="number" min="0" max="100" step="any" placeholder="keep">
+      </div>
+      <div>
+        <label>Posting Frequency</label>
+        <select id="fdBulkFreq">
+          <option value="">— keep current —</option>
+          <option value="daily">Daily (BS)</option>
+          <option value="monthly">Monthly (BS)</option>
+          <option value="quarterly">Quarterly (BS)</option>
+          <option value="annually">Annually (BS)</option>
+        </select>
+      </div>
+    </div>
+    <div class="note" style="margin-top:8px">Tax category “Individual/Corporate” sets the matching rate; “Custom” uses the rate field. A rate entered with category “keep” applies as a custom rate. Empty fields keep current values.</div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <button type="button" id="fdBulkCancel">Cancel</button>
+      <button type="button" class="p" id="fdBulkApply">Apply to FDs</button>
+    </div>
+  </div>
+</div>
+
+<!-- FD Quick Edit Modal -->
+<div id="fdQEModal" class="modal-bg" hidden>
+  <div class="modal-card">
+    <h3 style="margin-top:0">Quick Edit FD</h3>
+    <p id="qeInfo" style="font-size:13px;color:var(--mu);margin-top:0"></p>
+    <div class="grid">
+      <div>
+        <label>Tax Category</label>
+        <select id="qeTaxCat">
+          <option value="5">Individual (5% TDS)</option>
+          <option value="15">Corporate / Organization (15% TDS)</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div><label>Tax / TDS Rate (%)</label><input id="qeTax" type="number" min="0" max="100" step="any"></div>
+      <div>
+        <label>Posting Frequency</label>
+        <select id="qeFreq">
+          <option value="daily">Daily (BS)</option>
+          <option value="monthly">Monthly (BS)</option>
+          <option value="quarterly">Quarterly (BS)</option>
+          <option value="annually">Annually (BS)</option>
+        </select>
+      </div>
+      <div>
+        <label>Certificate</label>
+        <select id="qeCert">
+          <option value="yes">Obtained</option>
+          <option value="no">Pending</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <button type="button" id="qeCancel">Cancel</button>
+      <button type="button" class="p" id="qeSave">Save Changes</button>
+    </div>
+  </div>
+</div>
+
 <!-- TAB 3: FD RECORD MANAGER -->
 <div id="p3" hidden>
   <div class="card">
@@ -485,6 +569,64 @@ h3{font-size:14px;margin:14px 0 6px}
       <button class="p" id="fdSave">Save FD Record</button>
       <button id="fdCancel" style="display:none">Cancel Edit</button>
       <button id="fdClear">Clear Form</button>
+      <button id="fqShow" style="margin-left:auto">⚡ Quick entry</button>
+    </div>
+  </div>
+
+  <!-- Quick FD Entry -->
+  <div class="card" id="fdQuickCard" hidden>
+    <div class="row" style="margin-top:0">
+      <h3 style="margin:0">⚡ Quick FD Entry</h3>
+      <button type="button" class="sm" id="fqToggle">Hide</button>
+    </div>
+    <div class="grid" style="margin-top:8px">
+      <div><label>Bank</label><input id="fqBank" list="bl" placeholder="e.g. Nabil Bank"></div>
+      <div><label>FD No. (optional)</label><input id="fqNo" placeholder="Auto if blank"></div>
+      <div><label>Principal (Rs.)</label><input id="fqPrin" type="number" min="0" step="any"></div>
+      <div><label>Rate % p.a.</label><input id="fqRate" type="number" min="0" step="any"></div>
+      <div>
+        <label>Start BS</label>
+        <div class="bs-wrap"><input id="fqStartBs" maxlength="10" placeholder="2083-04-01"><button type="button" class="bs-btn" data-bsp="fqStartBs">📅</button></div>
+        <div class="subhint" id="fqStartAd">AD: —</div>
+      </div>
+      <div>
+        <label>Maturity BS</label>
+        <div class="bs-wrap"><input id="fqEndBs" maxlength="10" placeholder="2084-04-01"><button type="button" class="bs-btn" data-bsp="fqEndBs">📅</button></div>
+        <div class="subhint" id="fqEndAd">AD: —</div>
+      </div>
+      <div>
+        <label>Posting Frequency</label>
+        <select id="fqFreq">
+          <option value="quarterly">Quarterly (BS)</option>
+          <option value="monthly">Monthly (BS)</option>
+          <option value="annually">Annually (BS)</option>
+          <option value="daily">Daily</option>
+        </select>
+      </div>
+      <div>
+        <label>Tax Category</label>
+        <select id="fqTaxCat">
+          <option value="5">Individual (5% TDS)</option>
+          <option value="15">Corporate (15% TDS)</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div><label>Tax / TDS %</label><input id="fqTax" type="number" min="0" max="100" step="any" value="5"></div>
+      <div><label>Certificate</label><select id="fqCert"><option value="no">Pending</option><option value="yes">Obtained</option></select></div>
+    </div>
+    <div class="chips" style="margin-top:8px">
+      <span style="font-size:12px;color:var(--mu);align-self:center">Quick tenure:</span>
+      <button type="button" class="sm" data-fqq="3m">+3 mo</button>
+      <button type="button" class="sm" data-fqq="6m">+6 mo</button>
+      <button type="button" class="sm" data-fqq="1y">+1 yr</button>
+      <button type="button" class="sm" data-fqq="2y">+2 yr</button>
+      <button type="button" class="sm" data-fqq="5y">+5 yr</button>
+      <button type="button" class="sm" data-fqq="ashadh">FY Ashadh End</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="p" id="fqSave">Quick Save FD</button>
+      <button type="button" id="fqReset">Clear</button>
+      <span class="subhint" id="fqMsg" style="align-self:center"></span>
     </div>
   </div>
 
@@ -501,11 +643,18 @@ h3{font-size:14px;margin:14px 0 6px}
         <option value="indiv">Individual (5% TDS)</option>
       </select>
       <button id="fdExXlsx">Export FDs Excel</button>
+      <button id="fdExJson">Export FDs JSON</button>
+      <button id="fdImpJ">Import FDs JSON</button>
+      <button id="fdImpX">Import FDs Excel</button>
+      <button id="fdBulkEdit">Bulk edit</button>
+      <input type="file" id="fdFJ" accept=".json" hidden>
+      <input type="file" id="fdFX" accept=".xlsx,.xls,.csv" hidden>
     </div>
     <div class="sc" style="margin-top:10px">
       <table>
         <thead>
           <tr>
+            <th style="width:30px"><input type="checkbox" id="fdSelAll" title="Select all"></th>
             <th>Bank</th>
             <th>FD No.</th>
             <th>BS Period (Start → Maturity)</th>
@@ -937,6 +1086,7 @@ async function initStorage(){
   if(!Array.isArray(tpl)) tpl = [];
   fds = await loadKey('bank_fds_v1', []);
   if(!Array.isArray(fds)) fds = [];
+  fds.forEach(function(f){ if(f && !f.id){ f.id = uid(); } });
   meta = await loadKey('bank_meta_v1', {});
   if(!meta || typeof meta !== 'object') meta = {};
   lastState = await loadKey('bank_last_v1', {});
@@ -1608,13 +1758,97 @@ function fdJsonToBankRows(d){
   return src.map(fdToBankRaw).filter(Boolean);
 }
 function mergeBankRows(list){
-  if(!list.length){toast('No FD records found in file');return}
+  if(!list.length)return{add:0,skip:0,bad:0,n:0};
   var have={},add=0,skip=0;
   recs.forEach(function(r){have[[r.bank,r.label,r.principal,r.rate,r.date,r.period,r.unit,r.comp].join('|')]=1});
   list.forEach(function(r){var k=[r.bank,r.label,r.principal,r.rate,r.date,r.period,r.unit,r.comp].join('|');
    if(have[k]){skip++;return}have[k]=1;recs.push(r);add++});
   if(add){persist();resetForm();render()}
-  toast('Imported '+add+' FD record(s)'+(skip?', skipped '+skip+' duplicate(s)':'')+(list.length-add?', '+(list.length-add)+' invalid':'')+' from FD Manager');
+  return{add:add,skip:skip,bad:list.length-add-skip,n:list.length};
+}
+/* FD Manager tab import/export: convert FD_Manager_Nepal records into bank fds */
+function fdMgrToBankFd(o){
+  o=o||{};var P=+o.P||0,R=+o.r||0;if(!(P>0)||!(R>=0))return null;
+  var sAd=String(o.start||'').slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(sAd)&&typeof o.start==='number'){var sd=new Date(Math.round((o.start-25569)*864e5));if(!isNaN(sd))sAd=sd.toISOString().slice(0,10)}
+  var sBs=adToBsStr(sAd);if(!sBs)return null;
+  var mo=Math.max(1,Math.round(+o.months||0)),eBs=addBsMonths(sBs,mo)||'',eAd=eBs?(bsToAdIso(eBs)||''):'';
+  var fq='quarterly',f=+o.f||0;
+  if(o.freq==='q'||f===3||f===4)fq='quarterly';
+  else if(f===1)fq='monthly';
+  else if(f===12||f===0)fq='annually';
+  else if(f===6)fq='quarterly';
+  var tds=o.tds===''||o.tds==null?5:+o.tds;
+  var notes=[o.holder,o.tag,o.branch,o.nominee].map(function(x){return String(x||'').trim()}).filter(Boolean).join(' · ');
+  return{bank:String(o.bank||''),fdNo:String(o.cert||o.fdNo||''),principal:P,rate:R,
+    taxCat:tds===15?'15':(tds===5?'5':'custom'),tax:tds,startBs:sBs,endBs:eBs,startAd:sAd,endAd:eAd,
+    freq:fq,cert:o.certGot?'yes':'no',autoRenew:'ask',notes:notes,
+    status:(o.closed||o.renewed)?'matured':'active',
+    maturedOutcome:o.renewed?'Renewed':(o.closed?'Closed':''),settledAt:'',renewedToId:'',renewedFromId:''};
+}
+function fdJsonToFdRows(d){
+  if(!d)return null;var src=[],prof=function(ps){(ps||[]).forEach(function(p){(p.fds||[]).forEach(function(o){src.push(o)})})};
+  if(d.app==='fd-manager-nepal'&&Array.isArray(d.profiles))prof(d.profiles);
+  else if(d.tools&&d.tools.fd)prof(d.tools.fd.profiles);
+  else if(Array.isArray(d.fds))return d.fds.map(function(x){return normFd(x)}).filter(function(f){return f&&(f.bank||f.fdNo||f.principal>0)});
+  else if(Array.isArray(d))src=d;
+  else return null;
+  var out=[];src.forEach(function(o){var f=fdMgrToBankFd(o)||normFd(o);if(f&&(f.bank||f.fdNo||f.principal>0))out.push(f)});
+  return out;
+}
+function mergeFdRows(list){
+  var have={},add=0,skip=0,bad=0;
+  fds.forEach(function(f){have[[f.bank,f.fdNo,f.principal,f.rate,f.startBs].join('|')]=1});
+  (list||[]).forEach(function(f){if(!f||!(+f.principal>0)){bad++;return}
+    if(!f.id)f.id=uid();
+    var k=[f.bank,f.fdNo,f.principal,f.rate,f.startBs].join('|');
+    if(have[k]){skip++;return}have[k]=1;fds.push(f);add++});
+  if(add){fdSaveStore();fdRenderAll()}
+  return{add:add,skip:skip,bad:bad,n:(list||[]).length};
+}
+/* save calculator inputs as FD record + bank presets */
+var CALC_PRESETS=[['Nabil FD','Nabil Bank',7.5,4,5],['NIB FD','Nepal Investment Bank',8.25,4,5],['NIC Asia FD','NIC Asia Bank',8.0,1,5],['HBL FD','HBL',7.75,12,5],['Global IME FD','Global IME Bank',8.5,4,5],['Savings-like','',6.5,1,5]];
+function calcPresetMenu(){var m=document.getElementById('cpMenu');if(m){m.remove();return}m=document.createElement('div');m.id='cpMenu';m.style.cssText='position:absolute;z-index:60;background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:10px;padding:6px;min-width:200px;box-shadow:0 6px 24px rgba(0,0,0,.15)';
+ CALC_PRESETS.forEach(function(p){var d=document.createElement('div');d.style.cssText='padding:7px 10px;cursor:pointer;font-size:13px';d.textContent=p[0]+' · '+p[2]+'%';d.onclick=function(){var bk=document.getElementById('bank');if(bk)bk.value=p[1];var rt=document.getElementById('rate');if(rt)rt.value=p[2];var cp=document.getElementById('comp');if(cp)cp.value=String(p[3]);var tx=document.getElementById('tax');if(tx&&tx.value==='')tx.value=p[4];m.remove();if(typeof preview==='function')preview()};m.appendChild(d)});
+ var r=document.getElementById('calcPresets').getBoundingClientRect();m.style.top=(r.bottom+4)+'px';m.style.left=Math.max(8,r.left-40)+'px';document.body.appendChild(m);setTimeout(function(){document.addEventListener('mousedown',function h(e){if(!m.contains(e.target)&&e.target.id!=='calcPresets'){m.remove();document.removeEventListener('mousedown',h)}})},0)}
+(function(){var b=document.getElementById('calcPresets');if(b)b.onclick=calcPresetMenu;var b2=document.getElementById('saveAsFd');if(b2)b2.onclick=function(){
+ try{var o=readForm();if(!(+o.principal>0)){toast('Enter a principal amount first');return}
+  var f=normFd({bank:o.bank||o.label||'Fixed deposit',fdNo:o.label||'',principal:+o.principal,rate:+o.rate||0,tax:+o.tax||5,startBs:o.startBs,endBs:o.endBs,startAd:o.startAd,endAd:o.endAd,
+   freq:{12:'monthly',4:'quarterly',2:'quarterly',1:'annually'}[+o.comp]||'annually',cert:'no',autoRenew:'ask',notes:(o.notes||'')+((o.notes?' ':'')+'From calculator'),status:'active'});
+  if(!f){toast('Could not build FD record');return}
+  fds.push(f);fdSaveStore();fdRenderAll();toast('Saved to FD Manager tab — open FD Manager to see it');
+ }catch(e){toast('Save as FD failed: '+(e&&e.message||e))}}})();
+function exportFdsJson(){
+  if(!fds.length){toast('No FD records to export');return}
+  dl(new Blob([JSON.stringify({app:'bank-fd-records',kind:'fd-manager',exported:new Date().toISOString(),fds:fds},null,2)],{type:'application/json'}),'fd-manager-backup-'+stamp()+'.json');
+}
+function fdRowsFromSheet(rows){
+  return (rows||[]).map(function(r){
+    var frq=String(r['Posting Frequency']||r.Freq||r.freq||'').toLowerCase(),fq='quarterly';
+    if(/daily/.test(frq))fq='daily';else if(/month/.test(frq))fq='monthly';else if(/annual|year/.test(frq))fq='annually';
+    var ff=r.f!=null?r.f:(r.F!=null?r.F:null);
+    if(ff!==null&&ff!==''){var fn=+ff;if(fn===1)fq='monthly';else if(fn===12||fn===0)fq='annually';else fq='quarterly'}
+    else if(frq==='q')fq='quarterly';
+    var cert=String(r['Certificate Obtained']||r.cert||'');cert=/^(no|pending|false|0)/i.test(cert)?'no':'yes';
+    var st=String(r.Status||r.status||'');st=/matur|renew|clos|settle/i.test(st)?'matured':'active';
+    var tx=r['Tax %']!=null?r['Tax %']:(r.tax!=null?r.tax:'');
+    return{id:'',bank:String(r.Bank||r.bank||''),fdNo:String(r['FD No.']||r['FD No']||r.fdNo||r.Cert||''),
+      principal:+(r.Principal!=null?r.Principal:r.principal)||0,rate:+(r['Rate %']!=null?r['Rate %']:(r.rate!=null?r.rate:0))||0,
+      taxCat:'',tax:(tx===''||tx==null)?5:+tx,
+      startBs:String(r['Start Date (BS)']||r.startBs||r['Start BS']||''),
+      endBs:String(r['Maturity Date (BS)']||r['End BS']||r.endBs||''),
+      startAd:String(r['Start Date (AD)']||r.startAd||''),endAd:String(r['Maturity Date (AD)']||r.endAd||''),
+      freq:fq,cert:cert,autoRenew:'ask',notes:String(r.Notes||r.notes||''),status:st,
+      maturedOutcome:'',settledAt:'',renewedToId:'',renewedFromId:''};
+  });
+}
+function restoreFdExcel(wb){
+  var names=wb.SheetNames||[],pick=null;
+  ['FD_Records','Active_FDs','Matured_FDs','FDs','FD Manager'].forEach(function(n){if(!pick&&names.indexOf(n)>=0)pick=n});
+  if(!pick)pick=names.filter(function(n){return /fd/i.test(n)})[0]||names[0];
+  if(!pick)return null;
+  var rows=XLSX.utils.sheet_to_json(wb.Sheets[pick],{defval:''});
+  return fdRowsFromSheet(rows).map(function(r){return normFd(r)}).filter(function(f){return f&&(f.bank||f.fdNo||f.principal>0)});
 }
 function restore(list, skipSnap){
   if(!list.length){toast('No records found in file');return}
@@ -1625,7 +1859,10 @@ $('fJ').onchange=function(e){
   var f=e.target.files[0];if(!f)return;var rd=new FileReader();
   rd.onload=function(){try{
     var d=JSON.parse(rd.result),a=Array.isArray(d)?d:d.records,frows=!Array.isArray(a)?fdJsonToBankRows(d):null;
-    if(frows){snap('FD JSON Restore');mergeBankRows(frows.map(norm));e.target.value='';return}
+    if(frows){snap('FD JSON Restore');var mr=mergeBankRows(frows.map(norm)),fm=null;
+      try{var fr2=fdJsonToFdRows(d);if(fr2&&fr2.length)fm=mergeFdRows(fr2)}catch(x){}
+      e.target.value='';
+      toast('FD backup imported — calculator: +'+mr.add+(mr.skip?' ('+mr.skip+' dup skipped)':'')+(fm?' · FD Manager: +'+fm.add+' FD(s)'+(fm.skip?', '+fm.skip+' dup':'')+(fm.bad?', '+fm.bad+' invalid':''):' · FD Manager: none')+'.');return}
     if(!Array.isArray(a))throw 0;
     snap('JSON Restore');
     if(!Array.isArray(d)&&Array.isArray(d.ledger)&&(d.ledger.length||!a.length))restoreLed(d.ledger,d.banks,true);
@@ -2700,6 +2937,7 @@ function renderActiveFds(){
       : '<button class="cert-btn cert-no" data-fdcert="' + f.id + '" title="Click to mark obtained">⏳ Pending</button>';
     var taxLbl = (+f.tax === 15) ? '15% (Corp)' : (+f.tax === 5) ? '5% (Indiv)' : (f.tax + '%');
     return '<tr>' +
+      '<td><input type="checkbox" class="fdSel" data-fdsel="' + f.id + '"></td>' +
       '<td><b>' + esc(f.bank) + '</b></td>' +
       '<td>' + esc(f.fdNo) + (f.notes ? '<br><small style="color:var(--mu)">' + esc(f.notes) + '</small>' : '') + '</td>' +
       '<td style="text-align:left">' + esc(f.startBs) + ' → <b>' + esc(f.endBs) + '</b><br><small style="color:var(--mu)">' + c.totalDays + ' days</small></td>' +
@@ -2715,12 +2953,13 @@ function renderActiveFds(){
         '<button class="sm" data-fde="' + f.id + '">Edit</button> ' +
         '<button class="sm" data-fddup="' + f.id + '" title="Duplicate FD for quick entry">Duplicate</button> ' +
         '<button class="sm ok" data-fdrn="' + f.id + '" title="Renew or Settle FD">Renew</button> ' +
+        '<button class="sm" data-fdqe="' + f.id + '" title="Quick edit tax / frequency / certificate">⚙</button> ' +
         '<button class="sm d" data-fdd="' + f.id + '">Delete</button>' +
       '</td>' +
     '</tr>';
   }).join('');
 
-  $('fdTf').innerHTML = '<tr><td colspan="4">Total Active (' + list.length + ')</td><td>' + fmt(sp) + '</td><td colspan="3"></td><td class="g">' + fmt(sg) + '</td><td>' + fmt(sn) + '</td><td colspan="2"></td></tr>';
+  $('fdTf').innerHTML = '<tr><td colspan="5">Total Active (' + list.length + ')</td><td>' + fmt(sp) + '</td><td colspan="3"></td><td class="g">' + fmt(sg) + '</td><td>' + fmt(sn) + '</td><td colspan="2"></td></tr>';
 }
 
 // Render Matured FDs Tab
@@ -3005,6 +3244,110 @@ $('fdFilterAlert').onchange = renderActiveFds;
 $('matSearch').oninput = renderMaturedFds;
 $('fdExXlsx').onclick = function(){ exportFdsExcel(false); };
 $('matExXlsx').onclick = function(){ exportFdsExcel(true); };
+$('fdExJson').onclick = exportFdsJson;
+$('fdImpJ').onclick = function(){ $('fdFJ').click(); };
+$('fdImpX').onclick = function(){ $('fdFX').click(); };
+$('fdFJ').onchange = function(e){
+  var f=e.target.files[0];if(!f)return;var rd=new FileReader();
+  rd.onload=function(){try{
+    var d=JSON.parse(rd.result),rows=fdJsonToFdRows(d);
+    if(!rows||!rows.length){toast('No FD records found in that JSON');return}
+    snap('FD JSON Import');
+    var m=mergeFdRows(rows);
+    toast('Imported '+m.add+' FD(s) into FD Manager'+(m.skip?', skipped '+m.skip+' duplicate(s)':'')+(m.bad?', '+m.bad+' invalid row(s)':'')+'.');
+  }catch(x){toast('Invalid JSON file')}};
+  rd.readAsText(f);e.target.value='';
+};
+$('fdFX').onchange = function(e){
+  var f=e.target.files[0];if(!f)return;
+  if(typeof XLSX==='undefined'){toast('Excel library not loaded');return}
+  var rd=new FileReader();
+  rd.onload=function(){try{
+    var wb=XLSX.read(rd.result,{type:'array'}),rows=restoreFdExcel(wb);
+    if(!rows||!rows.length){toast('No FD records found in that Excel file');return}
+    snap('FD Excel Import');
+    var m=mergeFdRows(rows);
+    toast('Imported '+m.add+' FD(s) into FD Manager'+(m.skip?', skipped '+m.skip+' duplicate(s)':'')+(m.bad?', '+m.bad+' invalid row(s)':'')+'.');
+  }catch(x){toast('Invalid Excel file')}};
+  rd.readAsArrayBuffer(f);e.target.value='';
+};
+
+// ---- FD row selection (bulk edit) ----
+$('fdSelAll').onchange=function(){document.querySelectorAll('.fdSel').forEach(function(c){c.checked=$('fdSelAll').checked})};
+function fdSelectedIds(){var s={};document.querySelectorAll('.fdSel:checked').forEach(function(c){s[c.dataset.fdsel]=1});return s}
+
+// ---- Bulk edit modal ----
+$('fdBulkEdit').onclick=function(){
+  var n=document.querySelectorAll('.fdSel:checked').length;
+  $('fdBulkInfo').textContent=n+' FD(s) ticked · choose “Selected” or “All active” below.';
+  $('fdBulkModal').hidden=false;
+};
+$('fdBulkCancel').onclick=function(){$('fdBulkModal').hidden=true};
+$('fdBulkApply').onclick=function(){
+  var cat=$('fdBulkTaxCat').value,tx=$('fdBulkTax').value.trim(),fq=$('fdBulkFreq').value,tv=tx===''?null:+tx;
+  var ids=fdSelectedIds(),scope=$('fdBulkScope').value;
+  var targets=fds.filter(function(f){return (f.status||'active')==='active'&&(scope==='all'||ids[f.id])});
+  if(!targets.length){toast(scope==='sel'?'No FDs ticked — tick rows or choose “All active”':'No active FDs');return}
+  snap('Bulk edit FDs');
+  targets.forEach(function(f){
+    if(cat){f.taxCat=cat;f.tax=cat==='custom'?(tv==null?f.tax:tv):(cat==='15'?15:5)}
+    else if(tv!=null&&!isNaN(tv)){f.taxCat='custom';f.tax=tv}
+    if(fq)f.freq=fq;
+  });
+  fdSaveStore();fdRenderAll();$('fdBulkModal').hidden=true;
+  toast('Bulk edit applied to '+targets.length+' FD(s)');
+};
+
+// ---- Quick edit modal (single FD) ----
+var qeId=null;
+function fdQEOpen(id){
+  var f=fds.find(function(x){return x.id===id});if(!f)return;qeId=id;
+  $('qeInfo').textContent=f.bank+' · '+(f.fdNo||'—')+' · '+fmt(f.principal)+' @ '+f.rate+'%';
+  $('qeTaxCat').value=f.taxCat||(f.tax===15?'15':f.tax===5?'5':'custom');
+  $('qeTax').value=f.tax!=null?f.tax:5;
+  $('qeFreq').value=f.freq||'quarterly';
+  $('qeCert').value=f.cert||'no';
+  $('fdQEModal').hidden=false;
+}
+$('qeCancel').onclick=function(){$('fdQEModal').hidden=true;qeId=null};
+$('qeSave').onclick=function(){
+  var f=fds.find(function(x){return x.id===qeId});if(!f)return;
+  var cat=$('qeTaxCat').value,tv=+$('qeTax').value;
+  f.taxCat=cat;f.tax=isNaN(tv)?(cat==='15'?15:5):tv;
+  f.freq=$('qeFreq').value;f.cert=$('qeCert').value;
+  snap('Quick edit FD');fdSaveStore();fdRenderAll();$('fdQEModal').hidden=true;qeId=null;
+  toast('FD updated');
+};
+
+// ---- Quick entry card ----
+function fqSyncHints(){
+  $('fqStartAd').textContent='AD: '+(bsToAdIso(($('fqStartBs').value||'').trim())||'—');
+  $('fqEndAd').textContent='AD: '+(bsToAdIso(($('fqEndBs').value||'').trim())||'—');
+}
+function fqDefaults(){
+  var t=adToBsStr(today())||'2083-04-01';
+  $('fqStartBs').value=t;$('fqEndBs').value=addBsMonths(t,12)||'';fqSyncHints();
+}
+$('fqShow').onclick=function(){$('fdQuickCard').hidden=false;$('fqShow').style.display='none';fqDefaults()};
+$('fqToggle').onclick=function(){$('fdQuickCard').hidden=true;$('fqShow').style.display=''};
+$('fqReset').onclick=fqDefaults;
+['fqStartBs','fqEndBs'].forEach(function(id){$(id).addEventListener('input',fqSyncHints);$(id).addEventListener('change',fqSyncHints)});
+$('fqSave').onclick=function(){
+  var bk=bankName($('fqBank').value),no=$('fqNo').value.trim(),prin=+$('fqPrin').value||0,rate=+$('fqRate').value||0;
+  var sBs=($('fqStartBs').value||'').trim(),eBs=($('fqEndBs').value||'').trim();
+  var taxCat=$('fqTaxCat').value,tv=$('fqTax').value.trim(),tax=tv===''?NaN:+tv;if(isNaN(tax))tax=taxCat==='15'?15:5;
+  var msg=$('fqMsg');
+  if(!bk){msg.textContent='Enter bank';return}
+  if(prin<=0){msg.textContent='Enter principal';return}
+  if(!isValidBs(sBs)||!isValidBs(eBs)||eBs<=sBs){msg.textContent='Enter valid BS start/maturity dates';return}
+  snap('Quick FD Entry');
+  fds.push({id:uid(),bank:bk,fdNo:no||('FD-'+Math.floor(1000+Math.random()*9000)),principal:prin,rate:rate,
+    taxCat:taxCat,tax:tax,startBs:sBs,endBs:eBs,startAd:bsToAdIso(sBs),endAd:bsToAdIso(eBs),
+    freq:$('fqFreq').value,cert:$('fqCert').value,autoRenew:'ask',notes:'',status:'active'});
+  fdSaveStore();fdRenderAll();
+  msg.textContent='Saved '+bk;setTimeout(function(){msg.textContent=''},3000);
+  ['fqNo','fqPrin','fqRate'].forEach(function(i){$(i).value=''});$('fqTax').value='5';
+};
 ['fdRepMode','fdRepBank','fdRepScope'].forEach(function(id){ $(id).addEventListener('change', renderFdReport); });
 $('fdRepXlsx').onclick = exportFdReportExcel;
 $('fdRepPostDue').onclick = function(){
@@ -3064,6 +3407,19 @@ document.addEventListener('click', function(e){
       fdRenderAll();
       toast('FD moved back to Active FDs');
     }
+  } else if(b.dataset.fdqe){
+    fdQEOpen(b.dataset.fdqe);
+  } else if(b.dataset.fqq){
+    var qs=isValidBs($('fqStartBs').value)?$('fqStartBs').value:(adToBsStr(today())||'2083-04-01');
+    if(!isValidBs($('fqStartBs').value))$('fqStartBs').value=qs;
+    var qk=b.dataset.fqq;
+    if(qk==='3m')$('fqEndBs').value=addBsMonths(qs,3);
+    else if(qk==='6m')$('fqEndBs').value=addBsMonths(qs,6);
+    else if(qk==='1y')$('fqEndBs').value=addBsMonths(qs,12);
+    else if(qk==='2y')$('fqEndBs').value=addBsMonths(qs,24);
+    else if(qk==='5y')$('fqEndBs').value=addBsMonths(qs,60);
+    else if(qk==='ashadh')$('fqEndBs').value=getFyAshadhEnd(qs);
+    fqSyncHints();
   } else if(b.dataset.fdd){
     var did = b.dataset.fdd;
     confirmBtn(b, 'fd_' + did, 'Sure?', function(){
@@ -3197,5 +3553,7 @@ document.addEventListener('mousedown',docClick,true);
 })();
 </script>
 
+<script src="_qa.js"></script>
+<script>QA.wire({auto:true,ns:"bank"});</script>
 </body>
 </html>
