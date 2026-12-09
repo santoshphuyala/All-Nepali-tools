@@ -53,11 +53,34 @@ button:disabled{opacity:.55;cursor:default}
 /* ===== floating date bar window (?bar=1, desktop app only) ===== */
 html.bar body{background:transparent!important}
 html.bar main{display:none!important}
-#barwrap{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;display:none;align-items:center;gap:12px;background:rgba(18,18,26,.93);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:6px 14px;color:#f2f0ea;font:13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap;user-select:none}
+#barwrap{position:fixed;top:6px;left:0;width:max-content;max-width:920px;z-index:2147483647;display:none;flex-direction:column;background:rgba(18,18,26,.93);border:1px solid rgba(255,255,255,.16);border-radius:14px;color:#f2f0ea;font:13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);user-select:none;overflow:hidden;--ba:#7fb0f0}
 html.bar #barwrap{display:flex}
-#bardrag{cursor:move;letter-spacing:.2px}
-#barpinwrap{display:flex;align-items:center;gap:4px;cursor:pointer;font-size:12px;color:#cfcabc}
-#barpinwrap input{margin:0;accent-color:#7fb0f0}
+#barrow{display:flex;align-items:center;gap:10px;padding:6px 12px;white-space:nowrap;min-width:0}
+#bart{letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis}
+#barctl{display:flex;gap:2px;flex:none}
+#barctl button{background:none;border:0;color:inherit;font-size:13px;cursor:pointer;padding:2px 6px;border-radius:6px;opacity:.75}
+#barctl button:hover{opacity:1;background:rgba(127,176,240,.25)}
+#barpinwrap{display:flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;color:inherit;flex:none;white-space:nowrap}
+#barpinwrap input{margin:0;accent-color:var(--ba)}
+#barset{display:none;padding:2px 12px 10px;border-top:1px solid rgba(127,176,240,.25);font-size:12px}
+#barset.open{display:block}
+#barset .gr{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin-top:8px}
+#barset label{display:flex;align-items:center;gap:6px;min-width:0}
+#barset label>span{flex:none;color:inherit;opacity:.75}
+#barset select,#barset input[type=number]{font-size:12px;padding:3px 6px;border-radius:6px;border:1px solid rgba(127,176,240,.35);background:#2a2a33;color:#eee;width:100%;box-sizing:border-box}
+#barset input[type=range]{width:100%}
+#barset input[type=color]{width:30px;height:20px;border:1px solid rgba(127,176,240,.35);border-radius:4px;background:none;padding:0;cursor:pointer}
+#barset .presets{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:8px}
+#barset .presets button{font-size:12px;padding:4px 0;border-radius:7px;border:1px solid rgba(127,176,240,.35);background:rgba(127,176,240,.12);color:inherit;cursor:pointer}
+#barset .presets button:hover{background:rgba(127,176,240,.3)}
+#barmenu{display:none;padding:4px}
+#barmenu.open{display:block}
+#barmenu button{display:block;width:100%;text-align:left;padding:6px 12px;font-size:13px;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;white-space:nowrap}
+#barmenu button:hover{background:rgba(127,176,240,.25)}
+#barset .hint{margin-top:7px;font-size:11px;opacity:.65;line-height:1.5}
+#barwrap.compact #barrow{padding:4px 10px}
+#barwrap.compact #bart{font-size:11px}
+#barwrap.compact #barpinwrap{font-size:10px}
 @media(max-width:560px){.c{min-height:48px;padding:3px}.c b{font-size:15px}.wd{font-size:10px}#sg{grid-template-columns:repeat(2,1fr)!important}}
 </style></head><body><main>
 <a class="bk" href="index.html">← All tools</a>
@@ -80,6 +103,17 @@ html.bar #barwrap{display:flex}
 <div class="card" id="info"></div>
 <div class="card"><h2>Upcoming · Coming 45 days</h2><ul id="upn"></ul></div>
 <div class="card"><h2>Pending reminder tasks</h2><ul id="upl"></ul></div>
+<div class="card"><h2>Date converter · मिति रूपान्तरण</h2>
+ <div class="row"><span class="note" style="min-width:52px">AD → BS</span><input id="cv" type="date" class="grow"><span id="co" class="grow"></span></div>
+ <div class="row"><span class="note" style="min-width:52px">BS → AD</span><select id="bx_y" class="grow"></select><select id="bx_m"></select><select id="bx_d"></select></div>
+ <div id="bx_o" style="margin-top:2px"></div>
+ <div class="note">Pick a date on either side — the other side updates. BS covers 2000–2199.</div></div>
+<div class="card"><h2>Age calculator · उमेर</h2>
+ <div class="row"><span class="note" style="min-width:52px">Born · AD</span><input id="ag_ad" type="date" class="grow" title="Leave empty to use the BS date below"></div>
+ <div class="row"><span class="note" style="min-width:52px">Born · BS</span><select id="ag_by" class="grow"></select><select id="ag_bm"></select><select id="ag_bd"></select></div>
+ <div class="row"><span class="note" style="min-width:52px">As of · AD</span><input id="ag_on" type="date" class="grow"><span class="note">blank = today</span></div>
+ <div class="note">The AD birth date is used when both are filled. Age is shown in BS and AD.</div>
+ <div id="ag_out"></div></div>
 <div class="card"><h2 id="hh"></h2><ul id="hl"></ul>
  <div class="row" style="margin-top:8px">
   <select id="hm"></select><input id="hd" type="number" min="1" max="32" placeholder="Day">
@@ -97,17 +131,6 @@ html.bar #barwrap{display:flex}
  <div class="sbar" id="sn_bar" hidden><div id="sn_fill"></div></div>
  <div class="note" id="sn_stat"></div><div class="slog" id="sn_log"></div>
  <div class="note">Tithi, festivals and holiday flags are saved in this browser’s IndexedDB, so the calendar works offline afterwards. Source: S4NKALP/nepali-calendar-api on GitHub (a daily-updated copy of nepalicalendar.rat32.com). It is not an official Government of Nepal publication: always confirm public holidays against the Nepal Gazette / Ministry of Home Affairs notice before using them for payroll, filings or deadlines. Local-only festivals are included as festival text.</div></div>
-<div class="card"><h2>Date converter · मिति रूपान्तरण</h2>
- <div class="row"><span class="note" style="min-width:52px">AD → BS</span><input id="cv" type="date" class="grow"><span id="co" class="grow"></span></div>
- <div class="row"><span class="note" style="min-width:52px">BS → AD</span><select id="bx_y" class="grow"></select><select id="bx_m"></select><select id="bx_d"></select></div>
- <div id="bx_o" style="margin-top:2px"></div>
- <div class="note">Pick a date on either side — the other side updates. BS covers 2000–2199.</div></div>
-<div class="card"><h2>Age calculator · उमेर</h2>
- <div class="row"><span class="note" style="min-width:52px">Born · AD</span><input id="ag_ad" type="date" class="grow" title="Leave empty to use the BS date below"></div>
- <div class="row"><span class="note" style="min-width:52px">Born · BS</span><select id="ag_by" class="grow"></select><select id="ag_bm"></select><select id="ag_bd"></select></div>
- <div class="row"><span class="note" style="min-width:52px">As of · AD</span><input id="ag_on" type="date" class="grow"><span class="note">blank = today</span></div>
- <div class="note">The AD birth date is used when both are filled. Age is shown in BS and AD.</div>
- <div id="ag_out"></div></div>
 <div class="card"><h2>Backup · Import / Export</h2>
  <div class="row"><button id="xj">Export JSON</button><button id="xx">Export Excel</button></div>
  <div class="row"><label class="fl">Import JSON<input id="ij" type="file" accept=".json,application/json" hidden></label><label class="fl">Import Excel<input id="ix" type="file" accept=".xlsx,.xls" hidden></label><button id="xd" class="x">Delete all data</button></div>
@@ -512,16 +535,109 @@ if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.se
 /* ===== Desktop floating date bar (?bar=1 window) ===== */
 (function(){if(location.search.indexOf("bar=1")<0&&location.hash.indexOf("bar")<0)return;
  document.documentElement.classList.add("bar");
+ const DEF={theme:"auto",op:.93,accent:"#7fb0f0",compact:false,dg:"app",wd:true,tithi:false,next:false,autoHide:0,startHidden:false,x:null,y:null};
+ const C=Object.assign({},DEF);try{Object.assign(C,JSON.parse(localStorage.getItem("npc_barcfg")||"{}"))}catch(e){}
+ const save=()=>{try{localStorage.setItem("npc_barcfg",JSON.stringify(C))}catch(e){}};
+ const T=window.__TAURI__&&window.__TAURI__.core&&window.__TAURI__.core.invoke?window.__TAURI__.core:null;
+ const inv=(c,a)=>{if(T)T.invoke(c,a||{}).catch(()=>{})};
  const w=document.createElement("div");w.id="barwrap";
- w.innerHTML='<b id="bart"></b><label id="barpinwrap"><input type="checkbox" id="barpin"> Always on top</label>';
+ w.innerHTML='<div id="barrow"><b id="bart"></b><label id="barpinwrap"><input type="checkbox" id="barpin" title="Always on top"> Always on top</label><span id="barctl"><button data-a="open" title="Open calendar">⧉</button><button data-a="set" title="Bar settings">⚙</button><button data-a="hide" title="Hide bar (restore via tray menu)">–</button></span></div>'
+ +'<div id="barmenu" hidden><button data-m="open">Open calendar</button><button data-m="hide">Hide date bar</button><button data-m="quit">Quit</button></div>'
+ +'<div id="barset"><div class="gr">'
+ +'<label><span>Theme</span><select id="bs_theme"><option value="auto">Auto</option><option value="dark">Dark</option><option value="light">Light</option></select></label>'
+ +'<label><span>Opacity</span><input id="bs_op" type="range" min="40" max="100"></label>'
+ +'<label><span>Accent</span><input id="bs_acc" type="color"></label>'
+ +'<label><span>&nbsp;</span><span><input id="bs_cmp" type="checkbox"> Compact</span></label>'
+ +'<label><span>Digits</span><select id="bs_dg"><option value="app">Follow app</option><option value="np">०१२३</option><option value="en">123</option></select></label>'
+ +'<label><span>&nbsp;</span><span><input id="bs_wd" type="checkbox"> Weekday</span></label>'
+ +'<label><span>&nbsp;</span><span><input id="bs_tithi" type="checkbox"> Tithi</span></label>'
+ +'<label><span>&nbsp;</span><span><input id="bs_next" type="checkbox"> Next holiday</span></label>'
+ +'<label><span>Auto-hide</span><select id="bs_ah"><option value="0">Off</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option></select></label>'
+ +'<label><span>&nbsp;</span><span><input id="bs_sh" type="checkbox"> Start hidden</span></label>'
+ +'</div><div class="presets" id="bs_pres">'
+ +'<button data-p="tl" title="Top left">↖</button><button data-p="tc" title="Top center">↑</button><button data-p="tr" title="Top right">↗</button>'
+ +'<button data-p="bl" title="Bottom left">↙</button><button data-p="bc" title="Bottom center">↓</button><button data-p="br" title="Bottom right">↘</button>'
+ +'</div><div class="hint">Drag the bar anywhere · position is remembered · “–” hides it (tray menu → Show / hide date bar brings it back)</div></div>';
  document.body.appendChild(w);
- const pin=w.querySelector("#barpin"),T=window.__TAURI__&&window.__TAURI__.core&&window.__TAURI__.core.invoke?window.__TAURI__.core:null;
- w.addEventListener("mousedown",e=>{if(e.button!==0||e.target.closest("#barpinwrap"))return;if(T)T.invoke("start_bar_drag").catch(()=>{})});
- pin.checked=localStorage.getItem("npc_barpin")!=="0";
- const apply=()=>{localStorage.setItem("npc_barpin",pin.checked?"1":"0");if(T)T.invoke("set_bar_always_on_top",{on:pin.checked}).catch(()=>{})};
- pin.onchange=apply;apply();setTimeout(apply,800);
- const upd=()=>{try{const t=new Date(),b=ad2bs(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()));if(!b)return;
-  w.querySelector("#bart").textContent=n(b[2])+" "+MN[b[1]-1][0]+" "+n(b[0])+" BS  ·  "+t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())+" AD"}catch(e){}};
- upd();setInterval(upd,60000)})();
+ const pin=w.querySelector("#barpin");
+ pin.checked=C.pin!==false&&localStorage.getItem("npc_barpin")!=="0";
+ const applyPin=()=>{localStorage.setItem("npc_barpin",pin.checked?"1":"0");inv("set_bar_always_on_top",{on:pin.checked})};
+ pin.onchange=applyPin;applyPin();setTimeout(applyPin,800);
+ w.querySelector('[data-a="open"]').onclick=()=>inv("show_main_window");
+ w.querySelector('[data-a="hide"]').onclick=()=>inv("bar_set_visible",{on:false});
+ const sBtn=w.querySelector('[data-a="set"]'),sEl=w.querySelector("#barset");
+ const mEl=w.querySelector("#barmenu");
+ const closeMenu=()=>{mEl.hidden=true;mEl.classList.remove("open");autoFit()};
+ const openMenu=()=>{sEl.classList.remove("open");mEl.hidden=false;mEl.classList.add("open");autoFit()};
+ mEl.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  if(b.dataset.m==="open")inv("show_main_window");
+  else if(b.dataset.m==="hide")inv("bar_set_visible",{on:false});
+  else if(b.dataset.m==="quit")inv("quit_app");
+  closeMenu()});
+ const autoFit=()=>{if(!T)return;requestAnimationFrame(()=>{const r=w.getBoundingClientRect();
+  const nw=Math.ceil(r.width),nh=Math.max(40,Math.ceil(r.height)+4);
+  if(nw!==lastW||nh!==lastH){lastW=nw;lastH=nh;inv("bar_size",{width:nw,height:nh});
+   T.invoke("bar_get_pos").then(p=>{if(p&&typeof p.x!=="number")return;
+    let cx=p.x;if(cx+nw>screen.availWidth-8)cx=screen.availWidth-8-nw;if(cx<8)cx=8;
+    if(cx!==p.x)inv("bar_set_pos",{x:cx,y:p.y})}).catch(()=>{})}})};
+ sBtn.onclick=()=>{const open=sEl.classList.toggle("open");mEl.hidden=true;mEl.classList.remove("open");autoFit()};
+ /* drag / click-opens-menu */
+ let dn=false,drag=false,sx=0,sy=0,moved=0,lastW=0,lastH=0;
+ const row=w.querySelector("#barrow");
+ row.addEventListener("mousedown",e=>{if(e.button!==0||e.target.closest("button,label,select,input"))return;
+  dn=true;drag=false;sx=e.screenX;sy=e.screenY;moved=0;lastAct=Date.now()});
+ window.addEventListener("mousemove",e=>{if(!dn)return;const dx=e.screenX-sx,dy=e.screenY-sy;
+  if(!drag&&Math.hypot(dx,dy)>5&&T){drag=true;mEl.hidden=true;mEl.classList.remove("open");inv("start_bar_drag")}
+  if(drag)moved=Math.max(moved,Math.hypot(dx,dy));lastAct=Date.now()});
+ window.addEventListener("mouseup",()=>{if(!dn)return;dn=false;
+  if(!drag&&moved<5){mEl.hidden?openMenu():closeMenu()}});
+ w.addEventListener("mousedown",e=>{if(!e.target.closest("#barmenu")&&!e.target.closest("#barrow"))closeMenu()});
+ window.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
+ /* style + content */
+ const NPD="०१२३४५६७८९",dgx=x=>C.dg==="np"?String(x).replace(/\d/g,c=>NPD[c]):C.dg==="en"?String(x):n(x);
+ function applyStyle(){const dk2=C.theme==="dark"||(C.theme==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
+  const bg=dk2?[18,18,26]:[255,255,255],fg=dk2?"#f2f0ea":"#222",bd=dk2?"rgba(255,255,255,.16)":"rgba(0,0,0,.2)";
+  w.style.background=`rgba(${bg[0]},${bg[1]},${bg[2]},${C.op})`;w.style.color=fg;w.style.borderColor=bd;
+  w.style.setProperty("--ba",C.accent||"#7fb0f0");
+  w.querySelectorAll("#barset select,#barset input[type=number]").forEach(i=>{i.style.color=fg;i.style.background=dk2?"#2a2a33":"#fff";i.style.border="1px solid "+bd});
+  w.querySelectorAll("#barset .presets button").forEach(b=>{b.style.color=fg;b.style.borderColor=bd;b.style.background=dk2?"rgba(127,176,240,.12)":"rgba(0,0,0,.06)"})}
+ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyStyle);
+ function nextHol(b){const tk=dk(b[0],b[1],b[2]);let best=null;
+  for(let y=b[0];y<=Math.min(b[0]+1,Y1);y++)for(const h of ah(y)){const md=Math.min(h.d,lens(y)[h.m-1]),k2=dk(y,h.m,md);
+   if(k2>tk&&(!best||k2<best.k))best={k:k2,n:h.n}}
+  if(!best)return"";
+  const days=Math.round((bs2ad(Math.floor(best.k/10000),Math.floor(best.k/100)%100,best.k%100)-bs2ad(b[0],b[1],b[2]))/DAY);
+  let nm=best.n.split(",")[0].trim();if(best.n.includes(","))nm+="…";
+  return nm+" · "+days+"d"}
+ function upd(){try{const j=JSON.parse(localStorage.getItem("npc_barcfg")||"null");if(j)Object.assign(C,j);
+  const t=new Date(),b=ad2bs(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()));if(!b)return;
+  let s="";
+  if(C.wd!==false){const ad=new Date(bs2ad(b[0],b[1],b[2]));s=WD[L()][ad.getUTCDay()]+", "}
+  s+=dgx(b[2])+" "+MN[b[1]-1][L()]+" "+dgx(b[0])+" BS · "+t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())+" AD";
+  if(C.tithi){const pm=PM[dk(b[0],b[1],b[2])];if(pm&&pm.t)s+=" · "+pm.t}
+  if(C.next){const nh=nextHol(b);if(nh)s+=" · Next: "+nh}
+  w.querySelector("#bart").textContent=s;applyStyle();autoFit()}catch(e){}}
+ upd();setInterval(upd,30000);setTimeout(upd,3000);
+ /* settings wiring */
+ const bind=(id,key,fn)=>{const el=w.querySelector(id);if(!el)return;
+  const set=()=>{C[key]=el.type==="checkbox"?el.checked:(el.type==="range"?el.value/100:el.type==="number"?+el.value:el.value);save();applyStyle();upd();fn&&fn()};
+  el.onchange=set;
+  if(el.type==="checkbox")el.checked=!!C[key];else if(el.type==="range")el.value=Math.round(C[key]*100);else el.value=C[key]};
+ bind("#bs_theme","theme");bind("#bs_op","op");bind("#bs_acc","accent");bind("#bs_cmp","compact",()=>{w.classList.toggle("compact",!!C.compact);autoFit()});
+ bind("#bs_dg","dg");bind("#bs_wd","wd");bind("#bs_tithi","tithi");bind("#bs_next","next");bind("#bs_ah","autoHide");bind("#bs_sh","startHidden");
+ w.classList.toggle("compact",!!C.compact);
+ /* position presets + persistence */
+ w.querySelectorAll("#bs_pres button").forEach(b=>b.onclick=()=>inv("bar_preset",{p:b.dataset.p}));
+ const savePos=()=>{if(!T)return;T.invoke("bar_get_pos").then(p=>{if(p&&typeof p.x==="number"&&(p.x!==C.x||p.y!==C.y)){C.x=p.x;C.y=p.y;save()}}).catch(()=>{})};
+ setInterval(savePos,10000);setTimeout(savePos,2500);
+ if(typeof C.x==="number"&&typeof C.y==="number")setTimeout(()=>inv("bar_set_pos",{x:C.x,y:C.y}),400);
+ setTimeout(autoFit,500);
+ /* auto-hide + start-hidden */
+ let lastAct=Date.now();
+ ["mousemove","mousedown"].forEach(ev=>w.addEventListener(ev,()=>{lastAct=Date.now()}));
+ setInterval(()=>{if(!T)return;const ah=+C.autoHide||0;if(!ah)return;
+  T.invoke("bar_is_visible").then(v=>{if(v&&Date.now()-lastAct>ah*60000)inv("bar_set_visible",{on:false})}).catch(()=>{})},30000);
+ if(C.startHidden)setTimeout(()=>inv("bar_set_visible",{on:false}),1500);
+})();
 </script>
 </body></html>

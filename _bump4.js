@@ -1,0 +1,11 @@
+const fs = require('fs');
+const gp = 'android-build/android/app/build.gradle';
+let g = fs.readFileSync(gp, 'utf8');
+g = g.replace(/versionCode \d+/, 'versionCode 17').replace(/versionName\s+['"][^'"]+['"]/, "versionName '1.6.8'");
+fs.writeFileSync(gp, g);
+console.log(g.match(/versionCode \d+|versionName ['"][^'"]+['"]/g));
+const sp = 'sw.js';
+let sw = fs.readFileSync(sp, 'utf8');
+sw = sw.replace(/np-v\d+/, 'np-v20');
+fs.writeFileSync(sp, sw);
+console.log(sw.match(/np-v\d+/)[0]);
