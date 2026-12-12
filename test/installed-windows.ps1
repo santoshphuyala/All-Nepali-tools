@@ -31,7 +31,7 @@ public static class TestWindow {
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string cls, string title);
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint process);
     public static IntPtr Dashboard(int process) {
-        var h = FindWindow(null, "Nepali Tools");
+        var h = FindWindow("Tauri Window", "Nepali Tools");
         GetWindowThreadProcessId(h, out uint owner);
         return owner == process ? h : IntPtr.Zero;
     }
@@ -48,12 +48,14 @@ function Wait-ForWindow($description, $condition) {
     if (& $condition) { return }
     Start-Sleep -Milliseconds 200
   } while ((Get-Date) -lt $deadline)
-  throw "Timeout: $description (process window: $($app.MainWindowTitle))"
+  $dashboard = [TestWindow]::Dashboard($app.Id)
+  throw "Timeout: $description (dashboard=$dashboard, visible=$([TestWindow]::IsWindowVisible($dashboard)), minimized=$([TestWindow]::IsIconic($dashboard)))"
 }
-function Restore-App {
+function Restore-App($reason) {
   $second = Start-Process $exe -PassThru
   if (!$second.WaitForExit(15000)) { throw 'Second launch failed to hand off to the original process' }
-  Wait-ForWindow 'restore from the tray' {
+  if ($second.ExitCode -ne 0) { throw "Second launch failed: $($second.ExitCode)" }
+  Wait-ForWindow "restore after $reason" {
     [TestWindow]::IsWindowVisible($window) -and ![TestWindow]::IsIconic($window)
   }
 }
@@ -64,14 +66,15 @@ try {
   Start-Sleep -Seconds 3
   $window = [TestWindow]::Dashboard($app.Id)
   if ($app.HasExited -or [TestWindow]::IsWindowVisible($window)) { throw 'Sign-in launch did not stay in the tray' }
-  Restore-App
+  Restore-App 'sign-in'
   # Exercise the real title-bar Minimize and Close messages, not the JS shim.
   [void][TestWindow]::PostMessage($window, 0x0112, 0xf020, 0)
   Wait-ForWindow 'minimizing should hide the window' { ![TestWindow]::IsWindowVisible($window) }
-  Restore-App
+  Start-Sleep -Milliseconds 750
+  Restore-App 'minimize'
   [void][TestWindow]::PostMessage($window, 0x0010, 0, 0)
   Wait-ForWindow 'closing should hide the window' { ![TestWindow]::IsWindowVisible($window) }
-  Restore-App
+  Restore-App 'close'
   if ($window -ne [TestWindow]::Dashboard($app.Id)) { throw 'The original window was not restored' }
 } finally {
   if (!$app.HasExited) { $app.Kill(); $app.WaitForExit() }
