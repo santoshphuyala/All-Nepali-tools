@@ -1,0 +1,6 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+# Conversion engines (installed as dependencies — source not vendored):
+npttf2utf>=0.3.7          # multi-font Preeti/Kantipur/Sagarmatha/PCS/Himali -> Unicode + reverse (GPL-3.0)
+preeti-unicode-converter>=0.1.1   # alternate Preeti -> Unicode engine (MIT)
