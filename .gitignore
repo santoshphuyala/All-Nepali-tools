@@ -1,0 +1,14 @@
+# Native builds keep the packaged web app separate from the repository.
+/node_modules/
+/dist/
+/src-tauri/target/
+/src-tauri/gen/
+/src-tauri/icons/
+/src-tauri/.tauri/
+/.gradle/
+*.keystore
+*.jks
+*.p12
+*.pfx
+keystore.properties
+local.properties

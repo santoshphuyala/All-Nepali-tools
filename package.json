@@ -1,0 +1,17 @@
+{
+  "name": "nepali-tools",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "tauri": "tauri",
+    "native:prepare": "node native/prepare.js",
+    "native:icons": "tauri icon native/icon.json",
+    "native:windows": "npm run native:icons && tauri build --ci --bundles nsis,msi",
+    "native:android:init": "tauri android init --ci",
+    "native:android": "npm run native:icons && tauri android build --ci --apk"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}
