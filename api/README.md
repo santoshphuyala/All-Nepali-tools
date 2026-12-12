@@ -82,7 +82,7 @@ Measured against `Nepali_Font_Converter_v4.html` (the repo's reference implement
 
 | Direction | Agreement | Notes |
 |-----------|-----------|-------|
-| Preeti → Unicode (122 inputs) | **116/122** | 3 known `npttf2utf` gaps (`cltlly`, `¥`, `»`), 2 already-Unicode inputs (API now passes those through untouched), 1 bare-`m` table gap |
+| Preeti → Unicode (122 inputs) | **117/122** | 3 known `npttf2utf` gaps (`cltlly`, `¥`, `»`), 1 bare-`m` table gap, 1 leading-`:` case (the API's already-Unicode guard returns the input as-is while the web tool converts `:` as the स् key) |
 | Unicode → Preeti (121 inputs) | **96/121** | Differences are mostly *dual-key* renderings that are all valid in the Preeti font (`B` vs `b\`, `em` vs `´`, `wd{` vs `w/\d`, `km` vs `m`, `«` vs `|`); plus 2 real gaps on the API side (literal `ः`, leading-`:`) where the web tool is authoritative |
 
 The web converter remains the reference for Preeti; this API adds what it does not:
