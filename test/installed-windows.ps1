@@ -12,7 +12,15 @@ $setup = Start-Process 'dist/Nepali-Tools-Setup-x64.exe' -ArgumentList "/S /D=$n
 if ($setup.ExitCode -ne 0) { throw "NSIS installation failed: $($setup.ExitCode)" }
 $exe = "$nsis\nepali-tools.exe"
 $other = Get-ChildItem $msi -Recurse -Filter 'nepali-tools.exe'
-if ((Get-FileHash $exe).Hash -ne (Get-FileHash $other.FullName).Hash) { throw 'The two packages installed different apps' }
+# Tauri embeds a different 3-byte bundle identifier in each build. Compare
+# every other byte, without modifying either executable on disk.
+function Get-AppContent($path) {
+  $bytes = [IO.File]::ReadAllBytes($path)
+  return [Text.Encoding]::Latin1.GetString($bytes).Replace('__TAURI_BUNDLE_TYPE_VAR_NSS', '__TAURI_BUNDLE_TYPE_VAR_MSI')
+}
+if (![string]::Equals((Get-AppContent $exe), (Get-AppContent $other.FullName), [StringComparison]::Ordinal)) {
+  throw 'The installed programs differ beyond their Tauri package identifiers'
+}
 
 Add-Type -TypeDefinition @'
 using System;
@@ -37,7 +45,7 @@ function Restore-App {
   $second = Start-Process $exe -PassThru
   if (!$second.WaitForExit(15000)) { throw 'Second launch failed to hand off to the original process' }
   Wait-ForWindow 'restore from the tray' {
-    $app.MainWindowHandle -ne 0 -and ![TestWindow]::IsIconic($app.MainWindowHandle)
+    $app.MainWindowHandle -ne [IntPtr]::Zero -and ![TestWindow]::IsIconic($app.MainWindowHandle)
   }
 }
 $app = Start-Process $exe -ArgumentList '--tray' -PassThru
@@ -45,7 +53,7 @@ try {
   if (!$app.WaitForInputIdle(20000)) { throw 'Tray startup did not finish' }
   Start-Sleep -Seconds 3
   $app.Refresh()
-  if ($app.HasExited -or $app.MainWindowHandle -ne 0) { throw 'Sign-in launch did not stay in the tray' }
+  if ($app.HasExited -or $app.MainWindowHandle -ne [IntPtr]::Zero) { throw 'Sign-in launch did not stay in the tray' }
   Restore-App
   $window = $app.MainWindowHandle
   # Exercise the real title-bar Minimize and Close messages, not the JS shim.
