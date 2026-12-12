@@ -1,20 +1,28 @@
-# Nepali Tools for Windows and Android
+# Nepali Tools for Android and Windows
 
-The Tauri 2 apps bundle the dashboard, all 18 tools, fonts and export libraries. They do not need a web server. The web and single-file editions still work without Tauri.
+Android uses **Capacitor 8** and Android System WebView. Windows uses **Tauri 2** and WebView2. Both package the same dashboard, 18 tools, calendar data, fonts and export libraries. They work offline without a development server. The web and single-file editions do not need either native runtime.
 
 ## Install and use
 
-In **Actions → Build native installers**, choose a successful run for the revision you want. Download the individual files under **Artifacts** while signed in to GitHub. Windows users need **one** installer, not both.
+Sign in to GitHub, open **Actions → Build native installers**, select a successful run and download the individual file under **Artifacts**. Windows users need **one** installer, not both.
 
 | File | Use |
 | --- | --- |
+| `Nepali-Tools-Android.apk` | Android 7.0+ (API 24+) with an up-to-date Android System WebView; one APK for ARM and x86 devices |
 | `Nepali-Tools-Setup-x64.exe` | Windows x64, current-user NSIS setup |
 | `Nepali-Tools-x64.msi` | Windows x64, Windows Installer package |
-| `Nepali-Tools-Android.apk` | Android 7.0+ (API 24+), ARM/ARM64/x86/x86-64, modern Android System WebView required |
 
-The Windows packages are not publisher-signed. Windows may show an unknown publisher warning. Setup includes the WebView2 bootstrapper; a connection is needed if WebView2 must be installed. The Android workflow signs with a disposable **test** key; it does not create a production release or upload a signing key.
+The Windows packages are not publisher-signed. Windows may show an unknown publisher warning. Setup includes the WebView2 bootstrapper; a connection is needed if WebView2 must be installed. The Android workflow signs with a disposable **test** key. It does not publish a production release or upload a signing key.
 
-**Back up before changing apps or builds.** App storage is local to each installation. The Tauri Android app (`com.nepalitools.suite`) installs separately from the legacy Capacitor app (`com.nepalitools.app`, `NepaliTools-debug.apk`). Export a JSON backup from your previous app, copy any separately stored attachments, then use **Backup** in the new app to restore and verify your data. Different test keys cannot update one another. Do not uninstall an old build until you have a backup; uninstalling can erase local data.
+### Android storage and migration
+
+The Capacitor release (`com.nepalitools.mobile`) installs **alongside** the previous Tauri test app (`com.nepalitools.suite`) and the older Capacitor debug build (`com.nepalitools.app`, `NepaliTools-debug.apk`). Each installation has its own local data. Nothing is copied automatically.
+
+1. In the old app, use **Backup → Back up as JSON** with all sections selected. Save the file outside the app. Copy FD and Office attachments separately. Prefer JSON over Excel for migration: JSON includes saved MedBox prescription files.
+2. Install `Nepali-Tools-Android.apk`, open **Backup → Restore from a backup file**, select the JSON file, review the preview and restore.
+3. Check your records and attachments before removing the previous app. Uninstalling clears its local data. Future CI builds signed by different test keys cannot update this APK in place; back up first.
+
+Android exports use the system **Save** dialog. Select a folder and confirm; no general storage permission is needed. Cancelling a dashboard backup does not mark it complete. Back closes a dialog, returns from a tool or backgrounds the dashboard.
 
 ### Windows controls
 
@@ -24,27 +32,32 @@ The Windows packages are not publisher-signed. Windows may show an unknown publi
 
 ## Build from source
 
-Use Node 22, stable Rust (1.92 or newer) and `npm ci --ignore-scripts` at the repository root. Run `npm test`. `native/prepare.js` stages only the application files into `dist/native-ui`; never point `frontendDist` at the repository. The SVG artwork in `native/` generates the Windows ICO, tray PNG and adaptive Android launcher icons at build time.
+Use Node 22. From the repository root, run `npm ci --ignore-scripts` and `npm test`. Both builds run `native/prepare.js` to stage the application files in `dist/native-ui`. Never point `webDir` or `frontendDist` at the repository. If you edit the shared UI, also rebuild `Nepali_Tools_All_in_One.html` with `node build_all_in_one.js` and bump the web cache version in `sw.js`.
 
-**Windows x64:** install the Visual Studio C++ build tools, Windows SDK, WebView2 and WiX/NSIS prerequisites. In PowerShell:
+**Android:** use JDK 21, Android SDK platform 36 and build-tools 37.0.0. Set `JAVA_HOME` and `ANDROID_HOME`. No Rust toolchain or NDK is needed. From Bash with `keytool`, OpenSSL and `unzip` on PATH:
+
+```sh
+npm run native:android      # stage the UI, sync Capacitor, assemble a shrunk release
+bash native/sign-android.sh # sign and verify dist/Nepali-Tools-Android.apk
+```
+
+For Android Studio, run `npm run native:android:sync` and open `android/`. Repeat the sync after web, plugin or Capacitor config changes. Edit the activity, `NepaliFiles` plugin and launcher resources in `android/app/src/main/`, not the generated assets. The signing script checks the APK signature, alignment, application ID, launcher, page count and shared helpers.
+
+For repeatable Android upgrades, supply a private keystore **outside** the repository using `ANDROID_KEYSTORE` (absolute file path), `ANDROID_KEY_ALIAS`, `ANDROID_STORE_PASSWORD` and optionally `ANDROID_KEY_PASSWORD` in the local environment. Keep that keystore and its passwords private and backed up. Without those settings the script generates and deletes a fresh test key. Increment `versionCode` in `android/app/build.gradle` for each published update.
+
+**Windows x64:** use stable Rust (1.92 or newer), Visual Studio C++ build tools, Windows SDK, WebView2 and the WiX/NSIS prerequisites. In PowerShell:
 
 ```powershell
 npm run native:windows
 ./native/verify-windows.ps1
 ```
 
-**Android:** use JDK 21 and the Android SDK with platform 37, build-tools 37.0.0, NDK 29.0.14206865. Set `JAVA_HOME`, `ANDROID_HOME` and `NDK_HOME`. From Bash with `keytool`, OpenSSL and `unzip` on PATH:
+This generates the Windows ICO and tray PNG from `native/icon.svg` and collects verified installers in `dist/`.
 
-```sh
-npm run native:android:init  # once per clean checkout
-npm run native:android
-bash native/sign-android.sh
-```
-
-The scripts collect verified outputs in `dist/`. The Android Studio project in `src-tauri/gen/` is generated; edit `native/MainActivity.kt` for custom activity changes. The signing step checks the signature, alignment, application ID, launcher and all four native libraries. For repeatable Android upgrades, supply a private keystore **outside** the repository using `ANDROID_KEYSTORE` (absolute file path), `ANDROID_KEY_ALIAS`, `ANDROID_STORE_PASSWORD` and optionally `ANDROID_KEY_PASSWORD` in the local environment. Keep that keystore and its passwords private and backed up. Without those settings the script generates and deletes a fresh test key.
-
-For a new build of web-only changes, run **Build native installers** manually. Native source changes also trigger the workflow on push. Generated packages, keys, icons and build directories do not belong in source control.
+For a new build of web-only changes, run **Build native installers** manually. Native source changes also trigger the workflow on push. Do not commit generated packages, keys or build directories.
 
 ## Testing the packages
 
-**Check installed apps** runs on disposable GitHub-hosted machines. It verifies the downloaded hashes, compares the executable installed by NSIS with the MSI administrative image, and exercises `--tray`, second launch, minimize, close and restore on Windows. It also installs the APK on an Android 15 x86-64 emulator and looks for the dashboard in the WebView accessibility tree. The build workflow calls it after uploading the packages. Running the check separately uses the latest successful push build on the selected branch. These installation tests are not intended for a workstation with existing app data.
+**Check installed apps** runs on disposable GitHub-hosted machines. It verifies the downloaded hashes, compares the executable installed by NSIS with the MSI administrative image, and exercises `--tray`, second launch, minimize, close and restore on Windows. On an Android 15 x86-64 emulator it disables Wi-Fi and mobile data, installs the APK, opens the calendar, checks Back, cancels and then saves a JSON backup through the system picker, reads the saved file and checks persistence after a restart.
+
+The build workflow calls these checks after uploading the packages. Running the checks separately uses the latest successful push build on the selected branch. Do not run these installation tests on a workstation with existing app data.

@@ -9,6 +9,9 @@ on:
         type: string
         required: true
   workflow_dispatch:
+  push:
+    paths:
+      - 'test/installed-*'
 
 permissions:
   actions: read
@@ -62,11 +65,11 @@ jobs:
       - name: Allow the Android emulator to use KVM
         if: runner.os == 'Linux'
         run: sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-      - name: Install and launch on Android 15
+      - name: Check offline navigation and backups on Android 15
         if: runner.os == 'Linux'
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
-          script: bash test/installed-android.sh
+          script: python3 test/installed-android.py
