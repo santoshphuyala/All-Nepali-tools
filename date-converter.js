@@ -46,6 +46,9 @@
     $('today-bs').textContent = bs ? formatBS(bs) : '';
     $('today-ad').dateTime = new Date(day).toISOString().slice(0, 10);
     $('today-ad').textContent = (compact.matches ? shortAD : formatAD).format(day);
+    if (bs && window.nepaliDesktop?.trayDate) {
+      window.nepaliDesktop.trayDate(`${formatBS(bs)} BS · ${$('today-ad').dateTime} AD`).catch(() => {});
+    }
     clearTimeout(midnightTimer);
     midnightTimer = setTimeout(updateToday, day + BS_CAL_DAY - BS_NPT_OFFSET - Date.now() + 1000);
   }

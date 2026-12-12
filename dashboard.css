@@ -460,6 +460,12 @@ dialog.bkd::backdrop { background: #0c1a3575; backdrop-filter: blur(4px); }
   .bktool { padding: 7px; }
   .bktbl td { padding-block: 9px; }
 }
+#desktop-settings { width: min(455px, 94vw); }
+#desktop-error { color: var(--np-error); }
+#desktop-settings #wstart { margin-top: 18px; width: 100%; justify-content: space-between; border: 0; font-size: 16px; padding: 0; }
+#wstart::after { content: ''; width: 40px; height: 24px; border-radius: 16px; background: radial-gradient(circle at 12px center, white 8px, transparent 9px) var(--mut); }
+#wstart[aria-checked="true"]::after { background: radial-gradient(circle at 28px center, white 8px, transparent 9px) #205be0; }
+#wstart:disabled { opacity: .6; }
 #pind { width: min(410px, 94vw); }
 #pind label { display: block; font-size: 14px; margin: 14px 0 4px; }
 #pind input, .date-row select { font-size: 16px; width: 100%; padding: 10px 12px; border: 1px solid var(--bd); border-radius: 10px; background: var(--bg); color: var(--fg); }

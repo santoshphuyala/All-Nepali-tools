@@ -1,0 +1,23 @@
+{
+  "name": "nepali-tools",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "tauri": "tauri",
+    "native:prepare": "node native/prepare.js",
+    "native:icons": "tauri icon native/icon.svg",
+    "native:windows": "npm run native:icons && tauri build --ci --bundles nsis,msi",
+    "native:android:sync": "npm run native:prepare && cap sync android",
+    "native:android": "npm run native:android:sync && cd android && ./gradlew :app:assembleRelease"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1",
+    "@tauri-apps/cli": "2.13.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.7.1"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "appId": "com.nepalitools.mobile",
+  "appName": "Nepali Tools",
+  "webDir": "dist/native-ui",
+  "loggingBehavior": "none",
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native" }
+  }
+}

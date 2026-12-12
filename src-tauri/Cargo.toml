@@ -1,0 +1,27 @@
+[package]
+name = "nepali-tools"
+version = "1.0.0"
+description = "Offline Nepali calendars, calculators, converters and personal trackers"
+authors = ["Santosh Phuyal"]
+edition = "2024"
+rust-version = "1.92"
+
+[lib]
+name = "nepali_tools_lib"
+
+[build-dependencies]
+tauri-build = { version = "=2.8.0", features = [] }
+
+[dependencies]
+tauri = { version = "=2.13.0", features = [] }
+base64 = "0.22"
+
+[target.'cfg(windows)'.dependencies]
+tauri = { version = "=2.13.0", features = ["tray-icon"] }
+tauri-plugin-autostart = "=2.7.0"
+tauri-plugin-single-instance = "=2.5.5"
+rfd = { version = "=0.18.0", default-features = false, features = ["common-controls-v6"] }
+
+[profile.release]
+strip = true
+opt-level = "s"
