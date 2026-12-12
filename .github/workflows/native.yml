@@ -76,3 +76,12 @@ jobs:
           path: dist/Nepali-Tools-Android.apk
           archive: false
           if-no-files-found: error
+
+  installed:
+    needs: [windows, android]
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/installed.yml
+    with:
+      build_id: ${{ format('{0}', github.run_id) }}

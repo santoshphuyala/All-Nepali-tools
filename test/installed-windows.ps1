@@ -1,0 +1,61 @@
+# Run only on a fresh hosted VM, never against a user's installed copy.
+$ErrorActionPreference = 'Stop'
+trap { Write-Host "::error::Line $($_.InvocationInfo.ScriptLineNumber): $($_.Exception.Message)"; exit 1 }
+if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'This test installs an app and requires a disposable hosted runner.' }
+
+$nsis = "$env:RUNNER_TEMP\NepaliTools"
+$msi = "$env:RUNNER_TEMP\AdminImage"
+$package = (Resolve-Path 'dist/Nepali-Tools-x64.msi').Path
+$extract = Start-Process msiexec.exe -ArgumentList "/a `"$package`" /qn TARGETDIR=`"$msi`"" -Wait -PassThru
+if ($extract.ExitCode -ne 0) { throw "MSI administrative installation failed: $($extract.ExitCode)" }
+$setup = Start-Process 'dist/Nepali-Tools-Setup-x64.exe' -ArgumentList "/S /D=$nsis" -Wait -PassThru
+if ($setup.ExitCode -ne 0) { throw "NSIS installation failed: $($setup.ExitCode)" }
+$exe = "$nsis\nepali-tools.exe"
+$other = Get-ChildItem $msi -Recurse -Filter 'nepali-tools.exe'
+if ((Get-FileHash $exe).Hash -ne (Get-FileHash $other.FullName).Hash) { throw 'The two packages installed different apps' }
+
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class TestWindow {
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint message, IntPtr w, IntPtr l);
+}
+'@
+function Wait-ForWindow($description, $condition) {
+  $deadline = (Get-Date).AddSeconds(20)
+  do {
+    $app.Refresh()
+    if ($app.HasExited) { throw "App exited during $description (code $($app.ExitCode))" }
+    if (& $condition) { return }
+    Start-Sleep -Milliseconds 200
+  } while ((Get-Date) -lt $deadline)
+  throw "Timeout: $description"
+}
+function Restore-App {
+  $second = Start-Process $exe -PassThru
+  if (!$second.WaitForExit(15000)) { throw 'Second launch failed to hand off to the original process' }
+  Wait-ForWindow 'restore from the tray' {
+    $app.MainWindowHandle -ne 0 -and ![TestWindow]::IsIconic($app.MainWindowHandle)
+  }
+}
+$app = Start-Process $exe -ArgumentList '--tray' -PassThru
+try {
+  if (!$app.WaitForInputIdle(20000)) { throw 'Tray startup did not finish' }
+  Start-Sleep -Seconds 3
+  $app.Refresh()
+  if ($app.HasExited -or $app.MainWindowHandle -ne 0) { throw 'Sign-in launch did not stay in the tray' }
+  Restore-App
+  $window = $app.MainWindowHandle
+  # Exercise the real title-bar Minimize and Close messages, not the JS shim.
+  [void][TestWindow]::PostMessage($window, 0x0112, 0xf020, 0)
+  Wait-ForWindow 'minimizing should hide the window' { ![TestWindow]::IsWindowVisible($window) }
+  Restore-App
+  [void][TestWindow]::PostMessage($window, 0x0010, 0, 0)
+  Wait-ForWindow 'closing should hide the window' { ![TestWindow]::IsWindowVisible($window) }
+  Restore-App
+  if ($window -ne $app.MainWindowHandle) { throw 'The original window was not restored' }
+} finally {
+  if (!$app.HasExited) { $app.Kill(); $app.WaitForExit() }
+}

@@ -1,0 +1,98 @@
+// The web suite has no native dependencies. Exercise the staged bridge at its
+// JSON boundary; compilation, signing and platform checks run in native.yml.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {execFileSync} = require('node:child_process');
+const {readFileSync, readdirSync} = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.resolve(__dirname, '..');
+const read = file => readFileSync(path.join(root, file), 'utf8');
+
+test('the embedded UI contains every dashboard tool, without the repository or service worker', () => {
+  execFileSync(process.execPath, [path.join(root, 'native/prepare.js')]);
+  const ui = path.resolve(root, 'src-tauri', require('../src-tauri/tauri.conf.json').build.frontendDist);
+  const entries = readdirSync(ui);
+  const tools = [...read('index.html').matchAll(/^\s*\{id:'\w+'.*?href:'([^']+\.html)'/gm)]
+    .map(match => decodeURIComponent(match[1]));
+  assert.equal(tools.length, 18);
+  const pages = ['index.html', ...tools];
+  assert.deepEqual(entries.filter(name => name.endsWith('.html')).sort(), pages.sort());
+  for (const page of pages) {
+    const html = readFileSync(path.join(ui, page), 'utf8');
+    assert.match(html, /<script src="native\.js"><\/script>\s*<script src="np-shell\.js">/);
+  }
+  for (const name of ['native.js', 'assets', 'dashboard.js', 'bs_cal_data.js']) assert(entries.includes(name));
+  for (const name of ['sw.js', 'NepaliTools-debug.apk', 'src-tauri', 'node_modules', 'package.json', '.git']) {
+    assert(!entries.includes(name));
+  }
+});
+
+function loadBridge(platform) {
+  const calls = [];
+  const listeners = {};
+  let acceptSave = true, startup = false;
+  const api = {
+    core: {
+      invoke: async (name, args) => {
+        calls.push([name, args]);
+        if (name === 'save_export') return acceptSave;
+        if (name === 'start_with_windows') {
+          if (args.enabled !== null) startup = args.enabled;
+          return startup;
+        }
+      }
+    },
+    event: {listen: async (name, handler) => { listeners[name] = handler; }}
+  };
+  // Use the real Blob bytes and emulate FileReader's data URL result in Node.
+  class FileReader {
+    async readAsDataURL(blob) {
+      const bytes = Buffer.from(await blob.arrayBuffer());
+      this.result = 'data:application/octet-stream;base64,' + bytes.toString('base64');
+      this.onload();
+    }
+  }
+  const window = {__TAURI__: api};
+  vm.runInNewContext(read('native/bridge.js'), {
+    window, navigator: {userAgent: platform}, document: {addEventListener() {}},
+    Blob, FileReader, HTMLAnchorElement: class {}
+  });
+  return {window, calls, listeners, cancel: () => { acceptSave = false; }};
+}
+
+test('startup is opt-in and the Windows tray controls stay off Android', async () => {
+  assert.equal(loadBridge('Android').window.nepaliDesktop, undefined);
+  const {window, calls, listeners} = loadBridge('Windows NT 10.0');
+  const desktop = window.nepaliDesktop;
+  assert.equal(calls.length, 0);
+  assert.equal(await desktop.getStartWithWindows(), false);
+  assert.equal(calls[0][1].enabled, null);
+  assert.equal(await desktop.setStartWithWindows(true), true);
+  assert.equal(await desktop.getStartWithWindows(), true);
+  assert.equal(await desktop.setStartWithWindows(false), false);
+  let checked;
+  await desktop.onStartupChange(on => { checked = on; });
+  listeners['startup-changed']({payload: true});
+  assert.equal(checked, true);
+  await desktop.minimizeToTray();
+  await desktop.quit();
+  assert.deepEqual(calls.slice(-2).map(([name]) => name), ['minimize_to_tray', 'quit_app']);
+});
+
+test('native exports preserve Unicode and binary data and never report a cancelled backup as saved', async () => {
+  const {window, calls, cancel} = loadBridge('Android');
+  const downloads = await window.claude.use('downloads');
+  const bytes = [0, 1, 127, 128, 255];
+  for (const data of ['खर्च रु. १२०', bytes, new Uint8Array(bytes), new Blob([new Uint8Array(bytes)])]) {
+    const result = await downloads.save({filename: '../report:१', data});
+    assert.equal(result.status, 'saved');
+    const [name, args] = calls.at(-1);
+    assert.equal(name, 'save_export');
+    assert.equal(args.filename, '.._report_१');
+    assert.deepEqual(Buffer.from(args.payload, 'base64'), Buffer.from(typeof data === 'string' ? data : bytes));
+  }
+  cancel();
+  await assert.rejects(downloads.save({filename: 'safety.json', data: '{}'}), {code: 'declined'});
+  assert.equal(calls.length, 5);
+});

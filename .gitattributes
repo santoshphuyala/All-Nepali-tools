@@ -1,3 +1,4 @@
 # The standalone builder embeds this file byte-for-byte on every platform.
 assets/logo.svg text eol=lf
 native/*.sh text eol=lf
+test/*.sh text eol=lf
