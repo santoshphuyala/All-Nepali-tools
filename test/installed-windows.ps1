@@ -28,13 +28,18 @@ using System.Runtime.InteropServices;
 public static class TestWindow {
     // The single-instance plugin has a second, zero-sized WS_VISIBLE message
     // window. Process.MainWindowHandle may point to it even at tray startup.
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string cls, string title);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint process);
-    public static IntPtr Dashboard(int process) {
-        var h = FindWindow("Tauri Window", "Nepali Tools");
-        GetWindowThreadProcessId(h, out uint owner);
-        return owner == process ? h : IntPtr.Zero;
+    static IntPtr OwnedWindow(int process, string cls, string title) {
+        var h = IntPtr.Zero;
+        while ((h = FindWindowEx(IntPtr.Zero, h, cls, title)) != IntPtr.Zero) {
+            GetWindowThreadProcessId(h, out uint owner);
+            if (owner == process) return h;
+        }
+        return IntPtr.Zero;
     }
+    public static IntPtr Dashboard(int process) => OwnedWindow(process, "Tauri Window", "Nepali Tools");
+    public static IntPtr Tray(int process) => OwnedWindow(process, "tray_icon_app", null);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint message, IntPtr w, IntPtr l);
@@ -63,7 +68,9 @@ $app = Start-Process $exe -ArgumentList '--tray' -PassThru
 try {
   if (!$app.WaitForInputIdle(20000)) { throw 'Tray startup did not finish' }
   Wait-ForWindow 'create dashboard' { [TestWindow]::Dashboard($app.Id) -ne [IntPtr]::Zero }
-  Start-Sleep -Seconds 3
+  # WebView2 can still be initializing after the hidden window is created.
+  # Tauri builds the tray in setup, after the dashboard is ready for hand-off.
+  Wait-ForWindow 'initialize tray' { [TestWindow]::Tray($app.Id) -ne [IntPtr]::Zero }
   $window = [TestWindow]::Dashboard($app.Id)
   if ($app.HasExited -or [TestWindow]::IsWindowVisible($window)) { throw 'Sign-in launch did not stay in the tray' }
   Restore-App 'sign-in'
