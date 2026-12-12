@@ -12,3 +12,7 @@
 *.pfx
 keystore.properties
 local.properties
+
+# Python (api/) byte-compiled files.
+__pycache__/
+*.pyc
