@@ -12,6 +12,9 @@ const read = file => readFileSync(path.join(root, file), 'utf8');
 test('the embedded UI contains every dashboard tool, without the repository or service worker', () => {
   execFileSync(process.execPath, [path.join(root, 'native/prepare.js')]);
   const ui = path.resolve(root, 'src-tauri', require('../src-tauri/tauri.conf.json').build.frontendDist);
+  const mobile = require('../capacitor.config.json');
+  assert.equal(path.resolve(root, mobile.webDir), ui);
+  assert(!mobile.server?.url, 'offline release must not use a development server');
   const entries = readdirSync(ui);
   const tools = [...read('index.html').matchAll(/^\s*\{id:'\w+'.*?href:'([^']+\.html)'/gm)]
     .map(match => decodeURIComponent(match[1]));
@@ -53,12 +56,34 @@ function loadBridge(platform) {
       this.onload();
     }
   }
-  const window = {__TAURI__: api};
+  const window = platform === 'Android' ? {
+    Capacitor: {
+      getPlatform: () => 'android', isNativePlatform: () => true,
+      Plugins: {
+        App: {
+          addListener: (name, handler) => { listeners[name] = handler; },
+          minimizeApp: () => calls.push(['minimize'])
+        },
+        NepaliFiles: {
+          async save(args) {
+            calls.push(['NepaliFiles.save', args]);
+            return {saved: acceptSave};
+          }
+        }
+      }
+    }
+  } : {__TAURI__: api};
+  const document = {
+    addEventListener() {}, documentElement: {dataset: {}},
+    querySelector: () => null
+  };
   vm.runInNewContext(read('native/bridge.js'), {
-    window, navigator: {userAgent: platform}, document: {addEventListener() {}},
+    window, navigator: {userAgent: platform}, document,
+    history: {back: () => calls.push(['back'])},
+    location: {replace: path => calls.push(['replace', path])},
     Blob, FileReader, HTMLAnchorElement: class {}
   });
-  return {window, calls, listeners, cancel: () => { acceptSave = false; }};
+  return {window, calls, listeners, document, cancel: () => { acceptSave = false; }};
 }
 
 test('startup is opt-in and the Windows tray controls stay off Android', async () => {
@@ -88,11 +113,34 @@ test('native exports preserve Unicode and binary data and never report a cancell
     const result = await downloads.save({filename: '../report:१', data});
     assert.equal(result.status, 'saved');
     const [name, args] = calls.at(-1);
-    assert.equal(name, 'save_export');
+    assert.equal(name, 'NepaliFiles.save');
     assert.equal(args.filename, '.._report_१');
     assert.deepEqual(Buffer.from(args.payload, 'base64'), Buffer.from(typeof data === 'string' ? data : bytes));
   }
   cancel();
   await assert.rejects(downloads.save({filename: 'safety.json', data: '{}'}), {code: 'declined'});
   assert.equal(calls.length, 5);
+});
+
+test('Capacitor Back closes a modal, returns from tools and backgrounds the dashboard without bypassing a PIN', () => {
+  const {listeners, calls, document} = loadBridge('Android');
+  const back = () => listeners.backButton({canGoBack: true});
+  back();
+  document.documentElement.dataset.tool = 'calendar';
+  back();
+  listeners.backButton({canGoBack: false});
+  document.querySelector = () => ({requestClose: () => calls.push(['close'])});
+  back();
+  document.querySelector = () => ({id: 'np-lock'});
+  back();
+  assert.deepEqual(calls, [['minimize'], ['back'], ['replace', 'index.html'], ['close'], ['minimize']]);
+});
+
+test('Windows exports still use the Tauri picker', async () => {
+  const {window, calls, cancel} = loadBridge('Windows NT 10.0');
+  assert.equal(await window.nepaliFiles.save('data.csv', 'abc'), true);
+  assert.equal(calls[0][0], 'save_export');
+  assert.equal(calls[0][1].payload, 'YWJj');
+  cancel();
+  assert.equal(await window.nepaliFiles.save('data.csv', 'abc'), false);
 });

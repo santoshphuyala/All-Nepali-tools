@@ -2,3 +2,5 @@
 assets/logo.svg text eol=lf
 native/*.sh text eol=lf
 test/*.sh text eol=lf
+android/gradlew text eol=lf
+android/gradlew.bat text eol=crlf

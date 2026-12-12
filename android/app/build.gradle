@@ -1,0 +1,37 @@
+apply plugin: 'com.android.application'
+
+def capacitor = new groovy.json.JsonSlurper().parse(rootProject.file('../capacitor.config.json'))
+def pkg = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json'))
+
+android {
+    namespace = capacitor.appId
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId capacitor.appId
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName pkg.version
+        resValue 'string', 'app_name', capacitor.appName
+        resourceConfigurations += ['en', 'ne']
+    }
+    androidResources {
+        // Do not omit the shared _qa.js and _kpost.js helpers from the web bundle.
+        ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+}
+
+dependencies {
+    implementation project(':capacitor-android')
+    implementation project(':capacitor-cordova-android-plugins')
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+}
+
+apply from: 'capacitor.build.gradle'

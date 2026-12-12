@@ -2,9 +2,24 @@
 (() => {
   'use strict';
   const api = window.__TAURI__;
-  if (!api) return;
-  const {invoke} = api.core;
-  if (navigator.userAgent.includes('Windows')) {
+  const android = window.Capacitor?.getPlatform?.() === 'android';
+  if (!api && !android) return;
+  if (android) {
+    const app = window.Capacitor.Plugins.App;
+    app.addListener('backButton', ({canGoBack}) => {
+      const modal = document.querySelector('dialog[open]#np-lock') || document.querySelector('dialog[open]');
+      if (modal?.id === 'np-lock') return app.minimizeApp();
+      if (modal) {
+        if (modal.requestClose) modal.requestClose();
+        else if (modal.dispatchEvent(new Event('cancel', {cancelable: true}))) modal.close();
+        return;
+      }
+      if (!document.documentElement.dataset.tool) return app.minimizeApp();
+      if (canGoBack) history.back();
+      else location.replace('index.html');
+    });
+  } else if (navigator.userAgent.includes('Windows')) {
+    const {invoke} = api.core;
     window.nepaliDesktop = {
       getStartWithWindows: () => invoke('start_with_windows', {enabled: null}),
       setStartWithWindows: enabled => invoke('start_with_windows', {enabled}),
@@ -28,7 +43,12 @@
     const body = Array.isArray(data) ? new Uint8Array(data) : data;
     const blob = body instanceof Blob ? body : new Blob([body]);
     const name = (filename || 'download').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_');
-    return invoke('save_export', {filename: name, payload: await encode(blob)});
+    const options = {filename: name, payload: await encode(blob)};
+    if (android) {
+      const {saved} = await window.Capacitor.Plugins.NepaliFiles.save(options);
+      return saved === true;
+    }
+    return api.core.invoke('save_export', options);
   }
   window.nepaliFiles = {save};
 

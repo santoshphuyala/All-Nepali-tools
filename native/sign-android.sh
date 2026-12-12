@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Sign the universal release APK. Never place a private key in the repository.
+# Sign the Capacitor release APK. Never place a private key in the repository.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tools="${ANDROID_HOME:?Set ANDROID_HOME}/build-tools/${ANDROID_BUILD_TOOLS:-37.0.0}"
-mapfile -t apks < <(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*-release-unsigned.apk')
-if [[ ${#apks[@]} != 1 ]]; then
+apk=android/app/build/outputs/apk/release/app-release-unsigned.apk
+if [[ ! -s $apk ]]; then
   echo 'Expected one unsigned APK. Run npm run native:android first.' >&2
   exit 1
 fi
@@ -24,16 +24,23 @@ fi
 export ANDROID_KEY_PASSWORD=${ANDROID_KEY_PASSWORD:-$ANDROID_STORE_PASSWORD}
 mkdir -p dist
 out=dist/Nepali-Tools-Android.apk
-"$tools/zipalign" -P 16 -f 4 "${apks[0]}" "$work/aligned.apk"
+"$tools/zipalign" -P 16 -f 4 "$apk" "$work/aligned.apk"
 "$tools/apksigner" sign --ks "$ANDROID_KEYSTORE" --ks-key-alias "$ANDROID_KEY_ALIAS" \
   --ks-pass env:ANDROID_STORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out "$out" "$work/aligned.apk"
 "$tools/apksigner" verify --verbose --print-certs "$out"
 "$tools/zipalign" -c -P 16 4 "$out"
 "$tools/aapt" dump badging "$out" > "$work/badging"
-grep "^package: name='com.nepalitools.suite'" "$work/badging"
-grep '^launchable-activity:' "$work/badging"
+id=$(node -p "require('./capacitor.config.json').appId")
+grep -F "package: name='$id'" "$work/badging"
+grep -F "launchable-activity: name='$id.MainActivity'" "$work/badging"
 unzip -Z1 "$out" > "$work/files"
-for abi in arm64-v8a armeabi-v7a x86 x86_64; do
-  grep -Fx "lib/$abi/libnepali_tools_lib.so" "$work/files"
+for asset in capacitor.config.json public/index.html public/native.js public/_qa.js public/_kpost.js public/assets/xlsx.full.min.js; do
+  grep -Fx "assets/$asset" "$work/files"
 done
+[[ $(grep -cE '^assets/public/[^/]+[.]html$' "$work/files") == 19 ]]
+if grep -Eq '^lib/.*/libnepali_tools_lib[.]so$|^assets/public/(sw[.]js|Nepali_Tools_All_in_One[.]html)$' "$work/files"; then
+  echo 'Unexpected Tauri or duplicate web payload in APK.' >&2
+  exit 1
+fi
+wc -c "$out"
 sha256sum "$out"

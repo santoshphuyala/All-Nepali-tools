@@ -1,0 +1,15 @@
+.gradle/
+.idea/
+*.iml
+build/
+app/release/
+app/debug/
+*.apk
+*.aab
+
+# Recreated from the locked npm dependencies and the curated UI by cap sync.
+capacitor-cordova-android-plugins/
+capacitor.settings.gradle
+app/capacitor.build.gradle
+app/src/main/assets/
+app/src/main/res/xml/config.xml

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 [[ ${RUNNER_ENVIRONMENT:-} == github-hosted ]] || exit 1
-app=com.nepalitools.suite
+app=$(node -p "require('./capacitor.config.json').appId")
+adb shell svc wifi disable
+adb shell svc data disable
 adb install dist/Nepali-Tools-Android.apk
 adb shell am start -W -n "$app/.MainActivity"
 # A live Activity alone is not enough: confirm that the bundled dashboard

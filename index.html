@@ -625,6 +625,8 @@ async function saveFileNative(name,blob){try{
  try{const SH=pl.Share;if(SH&&SH.share){const u=await FS.getUri({path:name,directory:'DOCUMENTS'});await SH.share({files:[u.uri||u.path],dialogTitle:'Save '+name})}}catch(e){}
  return true}catch(e){return false}}
 async function saveFile(name,blob){
+ // Wait for the native picker before marking a backup or proceeding with a restore.
+ if(window.nepaliFiles)return window.nepaliFiles.save(name,blob);
  if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){
   if(await saveFileNative(name,blob)){toast('Saved '+name+' (Documents)','ok');return true}
   toast('Could not save '+name,'err');return false}
