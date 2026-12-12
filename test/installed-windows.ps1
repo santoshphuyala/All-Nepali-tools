@@ -26,6 +26,15 @@ Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 public static class TestWindow {
+    // The single-instance plugin has a second, zero-sized WS_VISIBLE message
+    // window. Process.MainWindowHandle may point to it even at tray startup.
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string cls, string title);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint process);
+    public static IntPtr Dashboard(int process) {
+        var h = FindWindow(null, "Nepali Tools");
+        GetWindowThreadProcessId(h, out uint owner);
+        return owner == process ? h : IntPtr.Zero;
+    }
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint message, IntPtr w, IntPtr l);
@@ -39,23 +48,23 @@ function Wait-ForWindow($description, $condition) {
     if (& $condition) { return }
     Start-Sleep -Milliseconds 200
   } while ((Get-Date) -lt $deadline)
-  throw "Timeout: $description"
+  throw "Timeout: $description (process window: $($app.MainWindowTitle))"
 }
 function Restore-App {
   $second = Start-Process $exe -PassThru
   if (!$second.WaitForExit(15000)) { throw 'Second launch failed to hand off to the original process' }
   Wait-ForWindow 'restore from the tray' {
-    $app.MainWindowHandle -ne [IntPtr]::Zero -and ![TestWindow]::IsIconic($app.MainWindowHandle)
+    [TestWindow]::IsWindowVisible($window) -and ![TestWindow]::IsIconic($window)
   }
 }
 $app = Start-Process $exe -ArgumentList '--tray' -PassThru
 try {
   if (!$app.WaitForInputIdle(20000)) { throw 'Tray startup did not finish' }
+  Wait-ForWindow 'create dashboard' { [TestWindow]::Dashboard($app.Id) -ne [IntPtr]::Zero }
   Start-Sleep -Seconds 3
-  $app.Refresh()
-  if ($app.HasExited -or $app.MainWindowHandle -ne [IntPtr]::Zero) { throw 'Sign-in launch did not stay in the tray' }
+  $window = [TestWindow]::Dashboard($app.Id)
+  if ($app.HasExited -or [TestWindow]::IsWindowVisible($window)) { throw 'Sign-in launch did not stay in the tray' }
   Restore-App
-  $window = $app.MainWindowHandle
   # Exercise the real title-bar Minimize and Close messages, not the JS shim.
   [void][TestWindow]::PostMessage($window, 0x0112, 0xf020, 0)
   Wait-ForWindow 'minimizing should hide the window' { ![TestWindow]::IsWindowVisible($window) }
@@ -63,7 +72,7 @@ try {
   [void][TestWindow]::PostMessage($window, 0x0010, 0, 0)
   Wait-ForWindow 'closing should hide the window' { ![TestWindow]::IsWindowVisible($window) }
   Restore-App
-  if ($window -ne $app.MainWindowHandle) { throw 'The original window was not restored' }
+  if ($window -ne [TestWindow]::Dashboard($app.Id)) { throw 'The original window was not restored' }
 } finally {
   if (!$app.HasExited) { $app.Kill(); $app.WaitForExit() }
 }
