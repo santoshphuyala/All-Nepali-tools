@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<script>try{var t=localStorage.getItem("np-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<html lang="en" data-tool="trip"><head><meta charset="utf-8">
+<script src="np-shell.js"></script>
+<link rel="stylesheet" href="base.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trip Expense Splitter</title>
 <style>
@@ -47,9 +48,12 @@ button:disabled,input:disabled{opacity:.6}button:focus-visible,input:focus-visib
  #list tr.tt{display:flex;justify-content:space-between;background:var(--bg)}#list tr.tt th{border:0;padding:2px 0}#list tr.tt th:empty{display:none}
 }
 .bk{display:inline-block;margin:2px 0 4px;font-size:13px;color:var(--ac);text-decoration:none}.bk:hover{text-decoration:underline}
-</style></head><body><div class="wrap">
-<a class="bk" href="index.html">← All tools</a>
-<h1>🧳 Trip Expense Splitter</h1>
+</style>
+<link rel="stylesheet" href="tools.css">
+</head><body>
+<div class="np-top"><a class="np-back" href="index.html">All tools</a><span>Nepali Tools</span></div>
+<div class="wrap">
+<h1>Trip Expense Splitter</h1>
 <div class="card row">
  <select id="evsel" style="flex:1;min-width:140px"></select>
  <button class="g s" id="evnew">+ New event</button><button class="g s" id="evren">Rename</button><button class="d s" id="evdel">Delete</button>
@@ -59,9 +63,9 @@ button:disabled,input:disabled{opacity:.6}button:focus-visible,input:focus-visib
 </div>
 <div id="main"></div></div>
 <div id="toast"></div><dialog id="dlg"></dialog>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script defer src="assets/xlsx.full.min.js"></script>
+<script defer src="assets/jspdf.umd.min.js"></script>
+<script defer src="assets/jspdf.plugin.autotable.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),K='tripSplitterV1',BASE='NPR';
 const CATS=['Lodging','Food','Transport','Entry fee','Shopping','Activities','Personal','Other'];
@@ -107,14 +111,14 @@ function renderSplit(t,mem=[],vals={}){const e=E();$('#fsplit').innerHTML=t==='a
  (t==='ratio'?'<small class="mu">Ratio: tick friends and enter shares, e.g. 2 : 1.</small>':t==='amount'?'<small class="mu">Amounts are in the expense currency and must add up to the total.</small>':'')}
 function rExp(e){const cs=Object.keys(S.cur);
  $('#main').innerHTML=`<div class="card"><h3 id="ftitle">Add expense</h3>${e.friends.length?'':'<p class="neg">Add friends first (Friends tab).</p>'}<div class="grid">
- <label>Date<span class="row" style="flex-wrap:nowrap"><input type="date" id="fd" style="flex:1"><button type="button" class="s g" data-dt="0">Today</button><button type="button" class="s g" data-dt="-1">Yest.</button></span></label><label>Description<input id="fn" placeholder="e.g. Hotel room" list="dl" autocomplete="off"><datalist id="dl">${[...new Set(S.events.flatMap(z=>z.expenses.map(x=>x.desc)))].map(d=>`<option value="${esc(d)}">`).join('')}</datalist></label>
+ <label>Date<span class="row date-controls"><input type="date" id="fd"><button type="button" class="s g" data-dt="0">Today</button><button type="button" class="s g" data-dt="-1">Yest.</button></span></label><label>Description<input id="fn" placeholder="e.g. Hotel room" list="dl" autocomplete="off"><datalist id="dl">${[...new Set(S.events.flatMap(z=>z.expenses.map(x=>x.desc)))].map(d=>`<option value="${esc(d)}">`).join('')}</datalist></label>
  <label>Category<select id="fc">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></label>
  <label>Paid by<select id="fp">${e.friends.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select></label>
  <label class="chk" style="align-self:end"><input type="checkbox" id="fmulti"> Multiple payers</label><label>Amount<input type="number" step="any" min="0" id="fa"></label>
  <label>Currency<select id="fcur">${cs.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>
  <label>Rate (1 unit = ? NPR)<input type="number" step="any" id="fr"></label>
  <label>Split type<select id="ft">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div>
- <div class="chips">${CATS.map(c=>`<button type="button" class="g" data-cat="${c}">${c}</button>`).join('')}</div><div id="fpay" class="split" style="display:none"></div><div id="fsplit" class="split"></div><div class="row" style="margin-top:8px;align-items:center"><input id="fpaste" placeholder="Paste list: Hotel 4500 USD · Taxi 300 · Dinner 1200" style="flex:1;min-width:0"><button class="g" id="fpgo" type="button">Add all</button></div><div class="row"><button id="fsave">Save expense</button><button class="g" id="fclr">Clear</button></div></div>
+ <div class="chips">${CATS.map(c=>`<button type="button" class="g" data-cat="${c}">${c}</button>`).join('')}</div><div id="fpay" class="split" style="display:none"></div><div id="fsplit" class="split"></div><div class="row" style="margin-top:8px;align-items:center"><textarea id="fpaste" placeholder="Paste one expense per line: Hotel 4500 USD" rows="2" aria-label="Expense list"></textarea><button class="g" id="fpgo" type="button">Add all</button></div><div class="row"><button id="fsave">Save expense</button><button class="g" id="fclr">Clear</button></div></div>
  <div class="card"><div class="row filt"><h3>Expenses</h3><select id="qc"><option value="">All categories</option>${CATS.map(c=>`<option>${c}</option>`).join('')}</select><select id="qf"><option value="">All friends</option>${e.friends.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select><input id="q" placeholder="Search…"></div><div id="list" class="tw"></div></div>`;
  fillForm(e.expenses.find(x=>x.id===editId));
  $('#fcur').onchange=()=>{$('#fr').value=S.cur[$('#fcur').value];$('#fr').disabled=$('#fcur').value===BASE};
@@ -142,7 +146,7 @@ function saveExp(){const e=E(),amt=parseFloat($('#fa').value),t=$('#ft').value,m
  if(t==='amount'){const s=mem.reduce((a,i)=>a+vals[i],0);if(Math.abs(s-amt)>.01)return toast(`Custom amounts total ${fm(s)} but expense is ${fm(amt)}`)}
  const o={id:editId||uid(),date:$('#fd').value||today(),desc:$('#fn').value.trim(),cat:$('#fc').value,payers,payer:Object.keys(payers)[0],amount:amt,cur,rate,type:t,members:t==='all'?[]:mem,vals:t==='ratio'||t==='amount'?vals:{}};
  const i=e.expenses.findIndex(x=>x.id===o.id);i>=0?e.expenses[i]=o:e.expenses.push(o);e.expenses.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
- S.last={cat:o.cat,payer:o.payer,cur:o.cur,type:o.type,members:o.members};const was=!!editId;editId=null;toast(was?'Expense updated':'Saved — ready for the next one');render();setTimeout(()=>{const n=$('#fn');n&&n.focus()},50)}
+ S.last={cat:o.cat,payer:o.payer,cur:o.cur,type:o.type,members:o.members};const was=!!editId;editId=null;toast(was?'Expense updated':'Saved — ready for the next one');render();setTimeout(()=>{const n=$('#fn');n&&n.focus()},50);return true}
 function rList(){const e=E(),q=($('#q').value||'').toLowerCase(),c=calc(e),qc=$('#qc').value,qf=$('#qf').value,rows=c.rows.filter(r=>(r.x.desc+r.x.cat+payLbl(r.x,e)).toLowerCase().includes(q)&&(!qc||r.x.cat===qc)&&(!qf||r.pay[qf]||r.sh[qf]));
  $('#list').innerHTML=rows.length?`<table><tr class="hd"><th>Date<th>Description<th>Paid by<th class="n">Amount<th>Split<th class="n">In NPR<th></tr>`+rows.map(r=>`<tr><td class="nw" data-l="Date">${esc(r.x.date)}<td data-l="Item"><span>${esc(r.x.desc)}<br><small class="mu">${esc(r.x.cat)}</small></span><td data-l="Paid by">${esc(payLbl(r.x,e))}<td class="n" data-l="Amount">${fm(r.x.amount)} ${esc(r.x.cur)}<td data-l="Split">${esc(splitLbl(r.x,e))}<td class="n" data-l="In NPR">${fm(r.n)}<td class="nw act"><button class="s g" data-ed="${esc(r.x.id)}">Edit</button> <button class="s g" data-dup="${esc(r.x.id)}">Copy</button> <button class="s d" data-del="${esc(r.x.id)}">✕</button>`).join('')+`<tr class="tt"><th colspan="5">Total<th class="n">${fm(rows.reduce((a,r)=>a+r.n,0))}<th></tr></table>`:'<p class="mu">No expenses yet.</p>'}
 function rFr(e){$('#main').innerHTML=`<div class="card"><h3>Friends in “${esc(e.name)}”</h3><div class="row"><input id="fnm" placeholder="Friend name" style="flex:1"><button id="fadd">Add friend</button></div></div>
@@ -160,7 +164,7 @@ function rSum(e){const c=calc(e),D=S.disp,R=S.cur[D]||1,f=n=>fm(n/R),st=settle(e
  $('#disp').onchange=()=>{S.disp=$('#disp').value;render()};
  $('#cpy').onclick=async()=>{const t=`${e.name}\nTotal: ${D} ${f(c.total)}\n\nSettlement:\n`+(st.length?st.map(s=>`${s.from} pays ${s.to}: ${D} ${f(s.amt)}`).join('\n'):'All settled')+'\n\nBalances:\n'+e.friends.map(x=>{const b=c.f[x.id].paid-c.f[x.id].share;return`${x.name}: paid ${f(c.f[x.id].paid)}, share ${f(c.f[x.id].share)}, ${b>=0?'gets back':'owes'} ${f(Math.abs(b))}`}).join('\n');try{await navigator.clipboard.writeText(t);toast('Copied to clipboard')}catch(er){modal(t)}}}
 function rCur(e){$('#main').innerHTML=`<div class="card"><h3>Currencies &amp; exchange rates</h3><p class="mu">Rate = how many NPR equal 1 unit of the currency. Each expense stores the rate used when it was entered, so changing a rate here affects only new expenses unless you re-apply it.</p><div class="row" style="margin-bottom:8px"><button class="g" data-capply="*">Re-apply all current rates to every existing expense</button></div>
- <table><tr><th>Code<th>NPR per 1 unit<th></tr>${Object.entries(S.cur).map(([k,v])=>`<tr><td>${esc(k)}<td>${k===BASE?'1 (default)':`<input type="number" step="any" value="${esc(v)}" data-rate="${esc(k)}" style="width:120px">`}<td class="nw">${k===BASE?'':`<button class="s g" data-capply="${esc(k)}">Re-apply to existing</button> <button class="s d" data-cdel="${esc(k)}">Remove</button>`}`).join('')}</table></div>
+ <table class="rates"><tr><th>Code<th>NPR per 1 unit<th></tr>${Object.entries(S.cur).map(([k,v])=>`<tr><td>${esc(k)}<td>${k===BASE?'1 (default)':`<input type="number" step="any" value="${esc(v)}" data-rate="${esc(k)}" style="width:120px">`}<td class="nw">${k===BASE?'':`<button class="s g" data-capply="${esc(k)}">Re-apply to existing</button> <button class="s d" data-cdel="${esc(k)}">Remove</button>`}`).join('')}</table></div>
  <div class="card"><h3>Add currency</h3><div class="row"><input id="cc" placeholder="Code e.g. EUR" maxlength="6" style="width:130px"><input id="cr" type="number" step="any" placeholder="NPR per 1 unit" style="width:150px"><button id="cadd">Add</button></div></div>`;
  $('#cadd').onclick=()=>{const c=$('#cc').value.trim().toUpperCase(),r=parseFloat($('#cr').value);if(!/^[A-Z]{2,6}$/.test(c))return toast('Enter a valid code (letters only)');if(S.cur[c])return toast('Currency already exists');if(!(r>0))return toast('Enter a valid rate');S.cur[c]=r;render()}}
 function rBk(e){$('#main').innerHTML=`<div class="card"><h3>PDF summary</h3><p class="mu">Tables of every expense with each friend's share, balances and settlement. Uses the “Show in” currency from the Summary tab (${esc(S.disp)}).</p><div class="row"><button id="pdf1">PDF – this event</button><button class="g" id="pdfA">PDF – all events</button></div><div class="row" style="margin-top:10px"><select id="pf">${e.friends.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select><button class="g" id="pdfF">PDF – selected friend</button><button class="g" id="pdfE">PDF – every friend (1 page each)</button></div></div>
@@ -274,94 +278,28 @@ document.addEventListener('click',function(e){
 </script>
 <script src="bs_cal_data.js"></script>
 
-<style>
-.bsdp-btn{margin-left:5px;padding:3px 7px;font-size:13px;line-height:1.2;border-radius:7px;border:1px solid var(--line,#bbb);background:transparent;color:inherit;cursor:pointer;vertical-align:middle}
-.bsdp-pop{position:fixed;z-index:2147483000;width:238px;padding:10px;border-radius:12px;background:#fff;color:#222;border:1px solid #c7cdd6;box-shadow:0 10px 34px rgba(0,0,0,.28);font-size:13px}
-.bsdp-pop .h{font-weight:700;margin-bottom:7px}
-.bsdp-pop .r{display:flex;gap:5px}
-.bsdp-pop select{flex:1;min-width:0;padding:6px 4px;font-size:13px;border-radius:8px;border:1px solid #c7cdd6;background:#fff;color:#222}
-.bsdp-pop .ad{margin:8px 2px 0;font-size:12px;color:#555;min-height:15px}
-.bsdp-pop .b{display:flex;gap:6px;margin-top:9px}
-.bsdp-pop button{flex:1;padding:7px 4px;font-size:12px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer}
-.bsdp-pop button.g{background:#eef1f5;color:#222;border:1px solid #c7cdd6}
-</style>
-<script>
-(function(){
-if(typeof window.bsCal2ad!=='function'||typeof window.ad2bsCal!=='function')return;
-var BSM=['Baisakh','Jestha','Ashadh','Shrawan','Bhadra','Ashwin','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'];
-var pop=null;
-function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function isoOf(y,m,d){var t=window.bsCal2ad(y,m,d);return t==null?'':new Date(t).toISOString().slice(0,10)}
-function bsOfAd(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'').trim());if(!m)return null;return window.ad2bsCal(Date.UTC(+m[1],+m[2]-1,+m[3]))}
-function todayISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function fire(inp){inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}
-function close(){if(pop){pop.remove();pop=null}}
-function docClick(e){if(pop&&!pop.contains(e.target))close()}
-function attach(inp){
- if(!inp||inp.dataset.bsdp||inp.type!=='date'||inp.disabled||inp.readOnly)return;
- if(inp.hidden||inp.classList.contains('hide'))return;
- var p=inp.parentElement;if(p&&p.querySelector('.bs-btn'))return;
- var b=E('button','bsdp-btn','\u{1F4C5}');b.type='button';b.title='Pick BS date (\u092c\u093f.\u0938\u0902.)';
- b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();if(pop&&pop._i===inp)close();else open(inp,b)};
- inp.dataset.bsdp='1';inp.after(b)
-}
-function open(inp,btn){
- close();
- var w=E('div','bsdp-pop');w._i=inp;
- w.appendChild(E('div','h','\u0935\u093f.\u0938\u0902. \u092e\u093f\u0924\u093f — BS date'));
- var r=E('div','r'),sy=E('select'),sm=E('select'),sd=E('select');
- for(var y=2000;y<=2199;y++){var o=E('option','',y);o.value=y;sy.appendChild(o)}
- BSM.forEach(function(n,i){var o=E('option','',n);o.value=i+1;sm.appendChild(o)});
- r.appendChild(sy);r.appendChild(sm);r.appendChild(sd);w.appendChild(r);
- var ad=E('div','ad');w.appendChild(ad);
- var br=E('div','b'),set=E('button','','Set'),clr=E('button','g','Clear'),xx=E('button','g','\u2715');
- set.type=clr.type=xx.type='button';br.appendChild(set);br.appendChild(clr);br.appendChild(xx);w.appendChild(br);
- (inp.closest('dialog')||document.body).appendChild(w);pop=w;
- function lens(){return (window.bsCalLens&&window.bsCalLens(+sy.value))||[]}
- function fillD(){var L=lens(),dm=L[+sm.value-1]||30,keep=+sd.value||1;sd.innerHTML='';for(var d=1;d<=dm;d++){var o=E('option','',d);o.value=d;sd.appendChild(o)}sd.value=Math.min(keep,dm);upd()}
- function upd(){var iso=isoOf(+sy.value,+sm.value,+sd.value);ad.textContent=iso?('AD \u2192 '+iso):'—'}
- sy.onchange=fillD;sm.onchange=fillD;sd.onchange=upd;
- var b0=bsOfAd(inp.value)||bsOfAd(todayISO());
- if(b0){sy.value=b0.y;sm.value=b0.m;fillD();sd.value=Math.min(b0.d,sd.options.length);upd()}
- set.onclick=function(){var iso=isoOf(+sy.value,+sm.value,+sd.value);if(!iso){ad.textContent='Invalid date';return}inp.value=iso;fire(inp);close()};
- clr.onclick=function(){inp.value='';fire(inp);close()};
- xx.onclick=close;
- var rc=btn.getBoundingClientRect(),x=rc.left,y2=rc.bottom+6;
- x=Math.min(Math.max(6,x),Math.max(6,innerWidth-w.offsetWidth-6));
- if(y2+w.offsetHeight>innerHeight-6)y2=Math.max(6,rc.top-w.offsetHeight-6);
- w.style.left=x+'px';w.style.top=y2+'px';
- 
-}
-function scan(root){(root||document).querySelectorAll('input[type=date]').forEach(attach)}
-scan(document);
-var pend=null;
-if(window.MutationObserver)new MutationObserver(function(){clearTimeout(pend);pend=setTimeout(function(){scan(document.body)},200)}).observe(document.body,{childList:true,subtree:true});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
-document.addEventListener('mousedown',docClick,true);
-})();
-</script>
-
 <script src="_qa.js"></script>
-<script>QA.wire({auto:true,ns:"trip"});</script>
+<script>QA.wire({bsPicker:true,auto:true,ns:"trip"});</script>
 <script>
 document.addEventListener('click',function(e){var b=e.target;if(!b||b.id!=='fpgo')return;
  var lines=(document.getElementById('fpaste')||{}).value||'';lines=lines.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);if(!lines.length)return;
- var ok=0,bad=0,curOpts={};try{S.cur&&Object.keys(S.cur).forEach(function(c){curOpts[c.toUpperCase()]=c})}catch(x){}
- function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
- function whenISO(w){var t=new Date();if(!w)return iso(t);if(w==='today')return iso(t);if(w==='yesterday'){t.setDate(t.getDate()-1);return iso(t)}if(w==='tomorrow'){t.setDate(t.getDate()+1);return iso(t)}var m=w.match(/^([+-])(\d+)d$/);if(m){t.setDate(t.getDate()+(+m[2])*(m[1]==='-'?-1:1));return iso(t)}return iso(t)}
- lines.forEach(function(ln){
-  var cur='';var cm=ln.match(/\b(USD|EUR|INR|AUD|GBP|JPY|CNY|SAR|QAR|BHD)\b/i);if(cm&&curOpts[cm[1].toUpperCase()]){cur=curOpts[cm[1].toUpperCase()];ln=ln.replace(cm[0],' ')}
-  var p=QA.parse(ln);if(!p.text&&p.amount==null){bad++;return}
-  var fn=document.getElementById('fn'),fa=document.getElementById('fa'),fd=document.getElementById('fd'),fc=document.getElementById('fcur');
-  if(!fn||!fa){bad++;return}
-  QA.setVal(fn,p.text||ln);fn.dispatchEvent(new Event('change',{bubbles:true}));
-  if(p.amount!=null)QA.setVal(fa,p.amount);
-  if(fd)QA.setVal(fd,whenISO(p.when));
-  if(cur&&fc){QA.setVal(fc,cur);fc.dispatchEvent(new Event('change',{bubbles:true}))}
-  try{saveExp();ok++}catch(x){bad++}
- });
- var ta=document.getElementById('fpaste');if(ta)ta.value='';try{fillForm()}catch(x){}try{rList()}catch(x){}
- if(typeof toast==='function')toast(ok+' expense(s) added'+(bad?' · '+bad+' skipped':''));
+ if(editId)return toast('Finish editing the current expense first');
+ if(!E().friends.length)return toast('Add friends and choose who paid');
+ const skipped=[],defaultCurrency=$('#fcur').value;
+ for(const line of lines){
+  const match=line.match(/\b([A-Z]{3})\s*$/i);
+  const currency=match?.[1].toUpperCase();
+  const explicit=currency&&Object.hasOwn(S.cur,currency);
+  const p=QA.parse(explicit?line.slice(0,match.index):line);
+  if(!p.text||!(p.amount>0)){skipped.push(line);continue}
+  QA.setVal($('#fn'),p.text);
+  QA.setVal($('#fa'),p.amount);
+  QA.setVal($('#fd'),QA.whenAD(p.when)||today());
+  QA.setVal($('#fcur'),explicit?currency:defaultCurrency);
+  if(!saveExp())skipped.push(line);
+ }
+ $('#fpaste').value=skipped.join('\n');
+ toast((lines.length-skipped.length)+' expense(s) added'+(skipped.length?' · '+skipped.length+' not saved; check the remaining lines':''));
 });
 </script>
-</body>></html>
+</body></html>

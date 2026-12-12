@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-tool="ins"><head><meta charset="utf-8">
+<script src="np-shell.js"></script>
+<link rel="stylesheet" href="base.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Insurance Policy Reminder</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="assets/xlsx.full.min.js"></script>
 <script src="bs_cal_data.js"></script>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6fa;--card:#fff;--tx:#1b2430;--mu:#6b7686;--bd:#dde3ec;--pr:#1f5fbf;--ok:#1d8a4b;--wa:#c98a00;--dg:#d93025;--inp:#fff}
@@ -39,13 +41,16 @@ footer{text-align:center;color:var(--mu);font-size:.82rem;padding:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
 .bk{display:inline-block;margin:0 0 10px;color:var(--pr);text-decoration:none;font-weight:600}.bk:hover{text-decoration:underline}
 @media(max-width:560px){.tri{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.w{padding:10px}}
-</style></head><body><div class="w">
-<a class="bk" href="index.html">← All tools</a>
-<header><div><h1>🛡️ Insurance Policy Reminder</h1><div class="sub">बीमा नवीकरण सूचना • AD / BS • Today: <span id="today"></span></div></div>
+</style>
+<link rel="stylesheet" href="tools.css">
+</head><body>
+<div class="np-top"><a class="np-back" href="index.html">All tools</a><span>Nepali Tools</span></div>
+<div class="w">
+<header><div><h1>Insurance Policy Reminder</h1><div class="sub">बीमा नवीकरण सूचना • AD / BS • Today: <span id="today"></span></div></div>
 <div class="bar"><button onclick="openForm()">+ Add Policy</button><button class="g" onclick="bk()">Backup JSON</button>
 <button class="g" onclick="jf.click()">Restore JSON</button><button class="g" onclick="xe()">Export Excel</button>
 <button class="g" onclick="xf.click()">Import Excel</button><button class="g" onclick="openCal()">BS Calendar Data</button>
-<button class="g" onclick="notif()">🔔</button></div></header>
+<button class="g" onclick="notif()">Alerts</button></div></header>
 <input type="file" id="jf" accept=".json" hidden><input type="file" id="xf" accept=".xlsx,.xls,.csv" hidden>
 <div id="banners"></div><div class="stats" id="stats"></div>
 <div class="card"><div class="row"><input id="q" placeholder="Search holder, policy no, company…" oninput="render()"><select id="fl" onchange="render()"><option value="">All</option><option value="warn">&lt; 30 days</option><option value="crit">&lt; 15 days</option><option value="exp">Expired</option><option value="renew">Renewed</option></select></div></div>
@@ -191,19 +196,16 @@ document.addEventListener('click',function(e){
 </script>
 <script src="_qa.js"></script>
 <script>QA.wire({auto:true,ns:"ins",
- quick:{label:"Quick add: Sita NLIC 50000 yearly @2027-04-14",
-  mount:function(){var f=document.getElementById('fo');return f&&f.classList.contains('on')?[f]:[]},
+ quick:{label:"Quick: Sita @NLIC 50000 @2027-04-14",
+  mount:()=>[document.querySelector('#fo .md')],
   fill:function(p,h){var set=function(id,v){var e=document.getElementById(id);if(e&&v!=null&&v!=='')QA.setVal(e,v)};
    set('h',p.text);set('co',p.mention);var pm=document.getElementById('pm');if(pm&&p.amount!=null)QA.setVal(pm,p.amount);
-   if(p.when){var d=insWhen(p.when);if(d)set('ad',d)}
+   if(p.when){var d=QA.whenAD(p.when);if(d)set('ad',d)}
    if(p.freq){var ty=document.getElementById('ty');/* freq not a field — skip */}},
   last:function(){try{return P.length?P[P.length-1]:null}catch(e){return null}},
   fillLast:function(r){var set=function(id,v){var e=document.getElementById(id);if(e&&v!=null&&v!=='')QA.setVal(e,v)};
    set('h',r.holder);set('co',r.company);set('ty',r.type);set('pm',r.premium);set('ph',r.phone);set('nt',r.notes);set('pn','');set('ad','')}}});
-function insWhen(w){var t=new Date(),iso=function(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+(d.getDate())).slice(-2)};
- if(!w)return"";if(w==="today")return iso(t);if(w==="yesterday"){t.setDate(t.getDate()-1);return iso(t)}if(w==="tomorrow"){t.setDate(t.getDate()+1);return iso(t)}
- var m=w.match(/^([+-])(\d+)d$/);if(m){t.setDate(t.getDate()+(+m[2])*(m[1]==="-"?-1:1));return iso(t)}return""}
 </script>
 <script src="_kpost.js"></script>
-<script>if(window.KPost)KPost.mountFloat();</script>
+<script>if(window.KPost)KPost.mount('.np-top');</script>
 </body></html>

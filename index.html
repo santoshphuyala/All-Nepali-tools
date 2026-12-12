@@ -1,478 +1,274 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#b3261e">
-<title>Nepali Utility Tools – Dashboard</title>
-<script>try{var t=localStorage.getItem('np-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<style>
-:root{--bg:#f7f6f2;--fg:#1d1d1b;--card:#fff;--bd:#d9d6cc;--ac:#b3261e;--mut:#6b685f;--lang:#b3261e;--money:#0f766e;--health:#5b4bd1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--fg:#ecebe6;--card:#22221f;--bd:#3a3935;--ac:#ff8a80;--mut:#9d9a90;--lang:#ff8a80;--money:#2dd4bf;--health:#a99bff}}
-:root[data-theme="dark"]{--bg:#171716;--fg:#ecebe6;--card:#22221f;--bd:#3a3935;--ac:#ff8a80;--mut:#9d9a90;--lang:#ff8a80;--money:#2dd4bf;--health:#a99bff}
-html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:light dark}
-:root[data-theme="light"]{color-scheme:light}
-:root[data-theme="dark"]{color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:980px;margin:0 auto;padding:20px 16px 8px}
-button,input{font:inherit;color:var(--fg)}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-
-/* hero */
-.hero{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:6px 0 22px}
-h1{margin:0;line-height:1.15}
-.dev{display:block;font-family:"Noto Sans Devanagari",Mangal,"Nirmala UI",system-ui,sans-serif;font-size:clamp(2.5rem,9vw,4.2rem);font-weight:700;letter-spacing:-.01em;color:var(--ac)}
-.en{display:block;font-size:1.1rem;font-weight:600;margin-top:4px}
-.sub{margin:6px 0 0;color:var(--mut);font-size:.95rem;max-width:46ch}
-.tbtn{flex:none;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:7px 14px;font-size:.88rem}
-.tbtn:hover{border-color:var(--ac)}
-
-/* toolbar */
-.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.sw{position:relative;flex:1 1 260px}
-.sw input{width:100%;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:11px 40px 11px 14px;font-size:1rem}
-.sw input:focus{border-color:var(--ac);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 30%,transparent)}
-.sw kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:inherit;font-size:.78rem;color:var(--mut);border:1px solid var(--bd);border-radius:6px;padding:0 7px;pointer-events:none}
-.sw input:not(:placeholder-shown)+kbd,.sw input:focus+kbd{display:none}
-@media (hover:none){.sw kbd{display:none}}
-.seg{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--card)}
-.seg button{background:none;border:0;padding:9px 12px;color:var(--mut);font-size:.9rem}
-.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
-.bar select{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;font-size:.9rem}
-.card.man a.open{padding-bottom:38px}
-.mv{position:absolute;right:8px;bottom:6px;display:flex;gap:4px}
-.mv button{width:30px;height:30px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--mut);font-size:.95rem;line-height:1;padding:0}
-.mv button:hover:not(:disabled){border-color:var(--c);color:var(--c)}
-.mv button:disabled{opacity:.35;cursor:default}
-.card[draggable=true]{cursor:grab}
-.card.drop{outline:2px dashed var(--c)}
-.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 8px;scrollbar-width:thin}
-.f{flex:none;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:6px 14px;font-size:.9rem}
-.f:hover{border-color:var(--ac)}
-.f[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}
-.f .n{opacity:.7;margin-left:6px;font-size:.82rem}
-
-.recent{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:.88rem;color:var(--mut)}
-.recent a{color:var(--fg);text-decoration:none;border-bottom:1px dashed var(--mut)}
-.recent a:hover{color:var(--ac);border-color:var(--ac)}
-.recent[hidden]{display:none}
-.status{font-size:.85rem;color:var(--mut);margin:0 0 10px;min-height:1.3em}
-
-/* cards */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;list-style:none;margin:0;padding:0}
-.grid.list{grid-template-columns:1fr}
-.card{position:relative;background:var(--card);border:1px solid var(--bd);border-radius:14px;transition:border-color .15s,transform .15s,box-shadow .15s}
-.card[data-cat="Language"]{--c:var(--lang)}
-.card[data-cat="Money"]{--c:var(--money)}
-.card[data-cat="Health"]{--c:var(--health)}
-.card[data-cat="Life"]{--c:#c2410c}
-.card[data-cat="Productivity"]{--c:#2f6fed}
-.card[data-cat="Engineering"]{--c:#0f766e}
-.card[data-cat="Dates"]{--c:#7c3aed}
-.card[data-cat="Finance"]{--c:#0e7490}
-.card:hover,.card:focus-within{border-color:var(--c);transform:translateY(-2px);box-shadow:0 8px 20px -14px var(--c)}
-a.open{display:flex;gap:14px;align-items:flex-start;padding:16px 56px 16px 16px;color:inherit;text-decoration:none;border-radius:14px;height:100%}
-a.open:focus-visible{outline-color:var(--c)}
-.ic{flex:none;width:52px;height:52px;border-radius:13px;background:color-mix(in srgb,var(--c) 13%,var(--card));color:var(--c);display:grid;place-items:center;font-size:1.5rem;font-family:"Noto Sans Devanagari",Mangal,"Nirmala UI",system-ui,"Segoe UI Emoji",sans-serif;transition:transform .15s}
-.card:hover .ic{transform:scale(1.06)}
-.tt{font-weight:650;font-size:1.06rem;line-height:1.3}
-.cat{font-size:.8rem;color:var(--c);font-weight:600}
-.ds{margin:6px 0 0;color:var(--mut);font-size:.92rem}
-.ft{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
-.ft li{font-size:.76rem;border:1px solid var(--bd);border-radius:999px;padding:1px 9px;color:var(--mut)}
-.go{display:inline-block;margin-top:12px;font-size:.9rem;font-weight:600;color:var(--c);opacity:.85}
-.card:hover .go,.card:focus-within .go{opacity:1;text-decoration:underline;text-underline-offset:3px}
-.pin{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:0;background:none;color:var(--mut);font-size:1.25rem;line-height:1}
-.pin:hover{background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c)}
-.pin[aria-pressed="true"]{color:var(--c)}
-.pin:focus-visible{outline-color:var(--c)}
-.empty{border:1px dashed var(--bd);border-radius:14px;padding:26px 16px;text-align:center;color:var(--mut)}
-.empty button{margin-top:10px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 14px}
-.empty button:hover{border-color:var(--ac)}
-footer{text-align:center;color:var(--mut);font-size:.85rem;padding:26px 0 10px}
-.viewer{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
-.viewer[hidden]{display:none}
-.vbar{display:flex;gap:12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--bd);background:var(--card)}
-.vbar button{background:none;border:1px solid var(--bd);border-radius:8px;padding:6px 12px}
-.vbar button:hover{border-color:var(--ac)}
-.vbar span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.viewer iframe{flex:1;border:0;width:100%;background:var(--bg)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}.card:hover{transform:none}}
-@media (max-width:520px){.hero{margin-bottom:16px}.seg{margin-left:auto}.sw{flex-basis:200px}}
-@media (max-width:340px){.grid{grid-template-columns:1fr}.sw{flex-basis:160px}}
-.hbtns{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
-dialog.bkd{border:1px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--fg);width:min(580px,94vw);max-height:90vh;padding:0;overflow:auto}
-dialog.bkd::backdrop{background:rgba(0,0,0,.5)}
-.bkb{padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px))}
-.bkh{display:flex;justify-content:space-between;align-items:center;gap:8px}.bkh h2{margin:0;font-size:1.15rem}
-.bkb h3{font-size:1rem;margin:14px 0 6px}.bkb hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
-.bkb button{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px}.bkb button:hover{border-color:var(--ac)}
-.bkb button.bkp{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}.bkb button.bkd2{border-color:var(--ac);color:var(--ac)}
-.bkb button:disabled{opacity:.5}
-.bkn{color:var(--mut);font-size:.85rem;margin:6px 0}.bkul{list-style:none;margin:8px 0;padding:0;font-size:.92rem}.bkul li{padding:5px 0;border-bottom:1px solid var(--bd)}.bkul small{display:block;color:var(--mut)}
-.bkrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.bkpick label{display:block;padding:4px 0}
-#bkm{white-space:pre-line;font-size:.9rem;margin:10px 0 0}#bkm.err{color:var(--ac)}
-.bktool{border:1px solid var(--bd);border-radius:10px;margin:10px 0;padding:8px 10px}
-.bktool>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.bktool>summary::-webkit-details-marker{display:none}
-.bktool>summary input[type=checkbox]{width:auto}
-.bkbad{font-size:.78rem;border-radius:99px;padding:1px 8px;border:1px solid var(--bd);color:var(--mut)}
-.bkbad.nw{border-color:#2e9e5b;color:#2e9e5b}.bkbad.dp{border-color:#c98a00;color:#c98a00}.bkbad.iv{border-color:var(--ac);color:var(--ac)}
-.bktabs{display:flex;gap:4px;margin:8px 0;flex-wrap:wrap}.bktabs button{padding:4px 10px;font-size:.8rem}
-.bktabs button.on{background:var(--ac);border-color:var(--ac);color:var(--bg)}
-.bktbl{width:100%;border-collapse:collapse;font-size:.82rem}
-.bktbl td,.bktbl th{border-bottom:1px solid var(--bd);padding:4px 6px;text-align:left;vertical-align:top}
-.bktbl th{color:var(--mut);font-weight:600;font-size:.75rem}
-.bktbl input[type=checkbox]{width:auto}
-.bkst{font-size:.75rem;white-space:nowrap}.bkst.new{color:#2e9e5b}.bkst.dup{color:#c98a00}.bkst.invalid{color:var(--ac)}
-.bktool tr.off{display:none}
-#toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
-.toast{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:10px 18px;font-size:.9rem;box-shadow:0 6px 24px rgba(0,0,0,.35);animation:tin .25s ease;max-width:88vw;text-align:center}
-.toast.ok{border-color:#2e9e5b}.toast.err{border-color:var(--ac)}
-@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#lk{position:fixed;inset:0;background:var(--bg);z-index:2147483000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:20px;text-align:center}
-#lk[hidden]{display:none}
-#lk .lki{font-size:44px}
-#lk input{width:min(240px,80vw);padding:10px 12px;font-size:1.1rem;text-align:center;letter-spacing:.3em;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg)}
-#lke{color:var(--ac);font-size:.85rem;min-height:1.1em}
-#pind label{display:block;font-size:.78rem;color:var(--mut);margin:10px 0 4px}
-#pind input{width:100%;padding:9px 10px;font-size:1rem;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg)}
-#pinm{font-size:.85rem;color:var(--mut);min-height:1.2em}
-</style>
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Nepali calendars, calculators, converters and personal trackers. Search, pin and use your tools right in the browser.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<title>Nepali Tools – Everyday utilities for Nepal</title>
+<script src="np-shell.js"></script>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
-<main>
-<header class="hero">
- <div>
-  <h1><span class="dev" lang="ne">औजारहरू</span><span class="en">Nepali Utility Tools</span></h1>
-  <p class="sub">Converters and calculators that run in your browser. Nothing you type or upload leaves your device.</p>
+<!-- Inline SVG symbols work in the downloadable file too. Lucide: assets/lucide-LICENSE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+ <symbol id="i-calendar-sync" viewBox="0 0 24 24"><path d="M11 10v4h4"/><path d="m11 14 1.535-1.605a5 5 0 0 1 8 1.5"/><path d="M16 2v3"/><path d="m21 18-1.535 1.605a5 5 0 0 1-8-1.5"/><path d="M21 22v-4h-4"/><path d="M21 8.517V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.517"/><path d="M3 9h4"/><path d="M8 2v3"/></symbol>
+ <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+ <symbol id="i-lock-keyhole" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></symbol>
+ <symbol id="i-lock-keyhole-open" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1"/><rect width="18" height="12" x="3" y="10" rx="2"/><path d="M7 10V7a5 5 0 0 1 9.33-2.5"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+ <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+ <symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></symbol>
+ <symbol id="i-arrow-right-left" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+ <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+ <symbol id="i-search-x" viewBox="0 0 24 24"><path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+ <symbol id="i-layout-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></symbol>
+ <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="i-arrow-down-wide-narrow" viewBox="0 0 24 24"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/></symbol>
+ <symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></symbol>
+ <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+ <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+ <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+ <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+ <symbol id="i-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></symbol>
+ <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+ <symbol id="i-luggage" viewBox="0 0 24 24"><path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2"/><path d="M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14"/><path d="M10 20h4"/><circle cx="16" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></symbol>
+ <symbol id="i-bell-ring" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M22 8c0-2.3-.8-4.3-2-6"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/></symbol>
+ <symbol id="i-pill" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7"/><path d="m8.5 8.5 7 7"/></symbol>
+ <symbol id="i-car-front" viewBox="0 0 24 24"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"/><path d="M7 14h.01"/><path d="M17 14h.01"/><rect width="18" height="8" x="3" y="10" rx="2"/><path d="M5 18v2"/><path d="M19 18v2"/></symbol>
+ <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+ <symbol id="i-square-check-big" viewBox="0 0 24 24"><path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344"/><path d="m9 11 3 3L22 4"/></symbol>
+ <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></symbol>
+ <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+ <symbol id="i-landmark" viewBox="0 0 24 24"><path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></symbol>
+ <symbol id="i-chart-no-axes-combined" viewBox="0 0 24 24"><path d="M12 16v5"/><path d="M16 14.639V21"/><path d="M20 10.656V21"/><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"/><path d="M4 18.463V21"/><path d="M8 14.656V21"/></symbol>
+ <symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-briefcase-business" viewBox="0 0 24 24"><path d="M12 12h.01"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M22 13a18.15 18.15 0 0 1-20 0"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
+ <symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+</svg>
+<header class="masthead">
+ <div class="container mast-row">
+  <a href="index.html" class="brand" id="home"><img src="assets/logo.svg" alt="" width="44" height="36"><span>Nepali <b>Tools</b></span></a>
+  <nav class="actions" aria-label="Utilities and settings">
+   <button type="button" id="date-open" class="action" aria-label="Date converter" title="Convert BS and AD dates" aria-haspopup="dialog">
+    <svg class="icon" aria-hidden="true"><use href="#i-calendar-sync"/></svg><span>Date converter</span>
+   </button>
+   <button type="button" id="bkopen" class="action" title="Backup &amp; restore" aria-label="Backup &amp; restore" aria-haspopup="dialog">
+    <svg class="icon" aria-hidden="true"><use href="#i-database"/></svg><span>Backup</span>
+   </button>
+   <span class="separator"></span>
+   <button type="button" id="lkbtn" class="icon-btn" hidden title="Lock now" aria-label="Lock now"><svg class="icon" aria-hidden="true"><use href="#i-lock-keyhole"/></svg></button>
+   <button type="button" id="pinopen" class="icon-btn" title="Set dashboard PIN" aria-label="Dashboard PIN" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-lock-keyhole"/></svg></button>
+   <div class="theme-wrap">
+    <button type="button" class="icon-btn" id="theme" aria-label="Change colour theme" aria-controls="theme-choices" aria-expanded="false" title="Change colour theme">
+     <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>
+    </button>
+    <div class="theme-choices" id="theme-choices" role="group" aria-label="Colour theme" hidden>
+     <button type="button" data-mode="light"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>Light</button>
+     <button type="button" data-mode="dark"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>Dark</button>
+     <button type="button" data-mode="auto"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg>System</button>
+    </div>
+   </div>
+  </nav>
  </div>
- <div class="hbtns"><button class="tbtn" id="bkopen" type="button">⇩ Backup</button><button class="tbtn" id="theme" type="button" aria-label="Change colour theme"></button><button class="tbtn" id="lkbtn" type="button" hidden title="Lock dashboard">🔒 Lock</button><button class="tbtn" id="pinopen" type="button" title="Set or change dashboard PIN">🔑 PIN</button><button class="tbtn" id="wstart" type="button" hidden>Start with Windows</button></div>
 </header>
-
-<div class="bar">
- <div class="sw">
-  <input id="q" type="search" placeholder="Search tools" aria-label="Search tools" autocomplete="off" aria-controls="grid">
-  <kbd aria-hidden="true">/</kbd>
+<main class="container">
+ <section class="hero" aria-labelledby="welcome">
+  <h1 lang="ne" id="welcome">नमस्ते!<svg viewBox="0 0 38 38" fill="none" aria-hidden="true"><path d="M6 15 10 3M17 21 30 11M21 33 35 32" stroke="currentColor" stroke-width="4.8" stroke-linecap="round"/></svg></h1>
+  <button type="button" class="today" id="today" title="Today in Nepal · Convert date" aria-haspopup="dialog">
+   <svg class="icon" aria-hidden="true"><use href="#i-calendar-days"/></svg>
+   <span id="today-bs" lang="ne"></span><span class="date-dot"></span><time id="today-ad"></time>
+  </button>
+  <div class="search" role="search">
+   <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+   <input id="q" type="search" placeholder="Search tools by name or keyword…" aria-label="Search tools" autocomplete="off" aria-keyshortcuts="/ Control+k Meta+k" aria-controls="grid">
+   <kbd aria-hidden="true">/</kbd>
+   <button type="button" class="icon-btn" id="q-clear" aria-label="Clear search" hidden><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+ </section>
+ <div class="toolbar">
+  <div class="tabs" role="group" aria-label="Tool collections">
+   <button type="button" data-tab="all" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>All tools<span class="count" id="count"></span></button>
+   <button type="button" data-tab="pinned" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Pinned</button>
+   <button type="button" data-tab="recent" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>Recent</button>
+  </div>
+  <div class="controls">
+   <label class="choose" id="categories">
+    <svg class="icon" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg>
+    <span id="filter-label">All categories</span>
+    <svg class="icon caret" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+    <select id="filters" aria-label="Filter by category"></select>
+   </label>
+   <label class="choose">
+    <svg class="icon" aria-hidden="true"><use href="#i-arrow-down-wide-narrow"/></svg>
+    <span id="sort-label">Last used</span>
+    <svg class="icon caret" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+    <select id="sortsel" aria-label="Sort tools">
+     <option value="recent">Last used</option>
+     <option value="alpha">A–Z</option>
+     <option value="manual">Manual order</option>
+    </select>
+   </label>
+   <div class="seg" role="group" aria-label="Layout">
+    <button type="button" id="vgrid" title="Grid view" aria-label="Grid view" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-layout-grid"/></svg></button>
+    <button type="button" id="vlist" title="List view" aria-label="List view" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></button>
+   </div>
+  </div>
  </div>
- <div class="seg" role="group" aria-label="Layout">
-  <button type="button" id="vgrid" aria-pressed="true">Grid</button>
-  <button type="button" id="vlist" aria-pressed="false">List</button>
+ <div class="results-bar">
+  <p id="status" role="status" class="sr-only"></p>
+  <button type="button" id="clear-recent" class="text-btn" hidden><svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>Clear recent</button>
  </div>
- <select id="sortsel" aria-label="Sort tools">
-  <option value="recent">Last used</option>
-  <option value="alpha">A–Z</option>
-  <option value="manual">Manual order</option>
- </select>
-</div>
-<div class="filters" id="filters" role="group" aria-label="Filter by group"></div>
-<p class="recent" id="recent" hidden></p>
-<p class="status" id="status" role="status" aria-live="polite"></p>
-<ul class="grid" id="grid"></ul>
-<footer>Developed by Santosh Phuyal</footer>
+ <ul class="grid" id="grid" aria-label="Tools"></ul>
+ <footer>
+  <span><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Your data stays on this device</span>
+  <button class="text-btn" id="wstart" type="button" hidden>Start with Windows</button>
+  <span>Developed by Santosh Phuyal</span>
+ </footer>
 </main>
+
+<dialog id="date-converter" class="bkd" aria-labelledby="date-title">
+ <div class="bkb">
+  <div class="bkh"><h2 id="date-title">Date converter</h2><button type="button" class="icon-btn" data-close aria-label="Close date converter"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <p class="bkn">Change either date to convert between BS and AD.</p>
+  <div class="date-fields" role="group" aria-labelledby="bs-label">
+   <div><h3 id="bs-label">Bikram Sambat (BS)</h3><button type="button" class="copy" id="copy-bs" title="Copy BS date"><span></span><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+   <div class="date-row">
+    <select id="bs-year" aria-label="BS year"></select>
+    <select id="bs-month" aria-label="BS month"></select>
+    <select id="bs-day" aria-label="BS day"></select>
+   </div>
+  </div>
+  <div class="date-fields" role="group" aria-labelledby="ad-label">
+   <div><h3 id="ad-label">Gregorian (AD)</h3><button type="button" class="copy" id="copy-ad" title="Copy AD date"><span></span><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+   <div class="date-row">
+    <select id="ad-year" aria-label="AD year"></select>
+    <select id="ad-month" aria-label="AD month"></select>
+    <select id="ad-day" aria-label="AD day"></select>
+   </div>
+  </div>
+  <div class="date-result" aria-live="polite"><strong id="result-bs" lang="ne"></strong><span id="result-ad"></span><small id="date-estimate" hidden>Projected date. Check the published calendar before making plans.</small></div>
+  <div class="bkrow"><button type="button" id="date-today">Today</button><a class="bkp" id="date-calendar">Open calendar <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></div>
+  <p id="date-message" class="bkn" role="status"></p>
+ </div>
+</dialog>
+
 <dialog class="bkd" id="bkd" aria-labelledby="bkt"><div class="bkb">
- <div class="bkh"><h2 id="bkt">Backup &amp; restore everything</h2><button id="bkx" type="button">Close</button></div>
- <p class="bkn">Your data is stored only in this browser. Clearing site data erases it, so keep a backup file somewhere safe.</p>
+ <div class="bkh"><h2 id="bkt">Backup &amp; restore</h2><button class="icon-btn" id="bkx" type="button" aria-label="Close backup"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+ <p class="bkn">Clearing site data erases your records. Keep a backup file somewhere safe.</p>
  <ul class="bkul" id="bkl"></ul>
- <div class="bkrow"><button class="bkp" id="bkj" type="button">Back up everything (JSON)</button><button id="bkxl" type="button">Back up everything (Excel)</button></div>
  <details class="bkpick"><summary>Choose which tools to export</summary><div id="bkex"></div></details>
- <p class="bkn">JSON keeps everything, including prescription photos and PDFs. Excel is readable and editable but holds no prescription files.</p>
- <hr><h3>Restore from a backup file</h3>
+ <div class="bkrow"><button class="bkp" id="bkj" type="button">Back up as JSON</button><button id="bkxl" type="button">Back up as Excel</button></div>
+ <p class="bkn">Use JSON to include prescription files. Excel is editable but skips those files. Save Office Organiser attachments and FD certificate files separately.</p>
+ <hr><h3><label for="bkf">Restore from a backup file</label></h3>
  <input type="file" id="bkf" accept=".json,.xlsx"><div class="bkpick" id="bkr"></div>
  <p id="bkm" role="status"></p></div></dialog>
 
+<dialog class="bkd" id="pind" aria-labelledby="pint"><div class="bkb">
+ <div class="bkh"><h2 id="pint">Dashboard PIN</h2><button class="icon-btn" id="pindx" type="button" data-close aria-label="Close PIN settings"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+ <p class="bkn">Lock the dashboard and tools on this device when opened and after 5 idle minutes. This screen lock does not encrypt your data.</p>
+ <form id="pin-form">
+  <div id="pcw"><label for="pc">Current PIN</label><input id="pc" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></div>
+  <label for="pn">New PIN (4–12 digits)</label><input id="pn" type="password" inputmode="numeric" autocomplete="off" maxlength="12">
+  <label for="pn2">Confirm new PIN</label><input id="pn2" type="password" inputmode="numeric" autocomplete="off" maxlength="12">
+  <div class="bkrow"><button class="bkp" id="psave" type="submit">Save PIN</button><button id="prem" type="button">Remove PIN</button></div>
+  <p id="pinm" role="status"></p>
+ </form>
+</div></dialog>
+
 <div class="viewer" id="viewer" hidden>
- <div class="vbar"><button id="vback" type="button">← All tools</button><span id="vtitle"></span></div>
+ <div class="vbar"><button id="vback" type="button" class="text-btn"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg> All tools</button><span id="vtitle"></span></div>
  <iframe id="vframe" title="Tool" allow="clipboard-write; clipboard-read"></iframe>
 </div>
 
-<div id="lk" hidden>
- <div class="lki">🔒</div>
- <div style="font-weight:600">Enter PIN to open the dashboard</div>
- <input id="lkp" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="PIN">
- <button class="tbtn" id="lkb" type="button">Unlock</button>
- <div id="lke"></div>
-</div>
-<dialog class="bkd" id="pind" aria-labelledby="pint"><div class="bkb">
- <div class="bkh"><h2 id="pint">Dashboard PIN</h2><button id="pindx" type="button">Close</button></div>
- <p class="bkn">When enabled, the dashboard and every tool ask for this PIN on each visit, and auto-lock after 5 idle minutes. The PIN is stored only as a hash on this device.</p>
- <div id="pcw"><label for="pc">Current PIN</label><input id="pc" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></div>
- <label for="pn">New PIN (4–12 digits)</label><input id="pn" type="password" inputmode="numeric" autocomplete="off" maxlength="12">
- <label for="pn2">Confirm new PIN</label><input id="pn2" type="password" inputmode="numeric" autocomplete="off" maxlength="12">
- <div class="bkrow"><button class="bkp" id="psave" type="button">Save PIN</button><button id="prem" type="button">Remove PIN</button></div>
- <p id="pinm" role="status"></p>
-</div></dialog>
-
 <script>
-/* To add a new tool: upload its .html file beside this one, then add one object to TOOLS.
-   cat must be one of the names in CATS (add a new group there and a --c colour rule in the CSS if needed). */
-const CATS=['Language','Money','Health','Life','Productivity','Engineering','Dates','Finance'];
+/* To add a new tool: put its file beside index.html, then add an entry here and to sw.js. */
+const CATS=['Dates','Language','Finance','Engineering','Money','Productivity','Health','Life'];
 const TOOLS=[
- {id:'font',title:'Nepali Font Converter',cat:'Language',icon:'अ',href:'Nepali_Font_Converter_v4.html',
-  desc:'Preeti, Kantipur, Fantasy Himali, Sagarmatha and Kanchan to Unicode and back, keeping layout and formatting.',
-  feat:['Word','Excel','PowerPoint','Text files'],tags:'preeti unicode kantipur font nepali word excel powerpoint convert'},
- {id:'rupees',title:'Rupees in Words',cat:'Money',icon:'रु',href:'rupees-in-words.html',
-  desc:'The amount line for a cheque, in lakh and crore grouping, with paisa.',
-  feat:['English','नेपाली','Preeti'],tags:'rupees words cheque amount number lakh crore paisa'},
- {id:'trip',title:'Trip Expense Splitter',cat:'Money',icon:'🧳',href:'Trip_Expense_Splitter.html',
-  desc:'Share trip costs between friends, in several currencies, and see who pays whom.',
-  feat:['Multi-currency','PDF summary','Excel backup'],tags:'trip expense splitter friends share bill settle currency travel split'},
- {id:'kharcha',title:'Kharcha Tracker',cat:'Money',icon:'💰',href:'Kharcha_Tracker.html',
-  desc:'Track income, expenses and loans with BS and AD dates, plus a shopping list, wishlist and monthly budget.',
-  feat:['BS / AD dates','Loans','Budget','Backup'],tags:'kharcha spending expense income tracker bs ad nepali date loan budget shopping wishlist'},
- {id:'bills',title:'Bills & Renewals Tracker',cat:'Money',icon:'🔔',href:'Bills_Renewals_Tracker.html',
-  desc:'Never miss a bill: reminders for subscriptions, insurance, internet and utilities, plus an expense log.',
-  feat:['Due alerts','Repeating bills','Expenses','Backup'],tags:'bills subscription insurance renewal reminder netflix internet electricity utilities due'},
- {id:'medbox',title:'MedBox',cat:'Health',icon:'💊',href:'MedBox.html',
-  desc:'Family medicine tracker: daily doses, stock forecast, refills, expenses and prescriptions.',
-  feat:['Dose times','Stock forecast','Prescriptions','Family'],tags:'medicine medbox tablets dose stock refill prescription family health pharmacy'},
- {id:'vehicle',title:'Vehicle Tracker',cat:'Life',icon:'🚗',href:'vehicle-tracker.html',
-  desc:'Track vehicle documents, service due dates and odometer-based reminders.',
-  feat:['Insurance','License','Service','Backup'],tags:'vehicle car bike insurance license service odometer paper tracker'},
- {id:'agr',title:'Agreement Renewal Tracker',cat:'Life',icon:'📄',href:'Agreement%20Renewal%20Tracker.html',
-  desc:'Track agreement expiry dates in AD and BS, with renewal history and alerts.',
-  feat:['AD / BS dates','Renewal history','Expiry alerts','Backup'],tags:'agreement renewal tracker contract expiry vendor lease service insurance license bs ad alert'},
- {id:'todo',title:'To-Do Manager',cat:'Productivity',icon:'✅',href:'To-Do%20Manager.html',
-  desc:'Plan tasks with priorities, dates, categories, subtasks, renewals and calendar view.',
-  feat:['Calendar','Priorities','Reminders','Backup'],tags:'todo task task manager checklist reminder calendar priority subtask'},
- {id:'units',title:'Engineering Unit Converter',cat:'Engineering',icon:'⚙️',href:'Engineering%20Unit%20Converter.html',
-  desc:'Convert length, area, volume, mass, pressure, energy, power, speed, force, torque and flow.',
-  feat:['12 categories','Temperature','Nepali land units'],tags:'engineering units converter length area volume mass pressure energy power speed force torque flow'},
- {id:'calendar',title:'Nepali Calendar',cat:'Dates',icon:'📅',href:'final%20Nepali%20Calendar%20(BS_AD).html',
-  desc:'BS and AD calendar with holidays, reminders, expenses and date conversion.',
-  feat:['BS 2000–2090','Holidays','Reminders','Converter'],tags:'nepali calendar baisakh ashadh bs ad date converter holiday reminder'},
- {id:'ins',title:'Insurance Policy Reminder',cat:'Finance',icon:'🛡️',href:'Insurance%20Policy%20Reminder.html',
-  desc:'Track insurance policy expiry in AD and BS, with renewal and expired workflows.',
-  feat:['AD / BS dates','Expiry alerts','Renew / expired','Backup'],tags:'insurance policy reminder renewal expiry company premium vehicle health life property travel bs ad alert'},
- {id:'fd',title:'FD Manager',cat:'Finance',icon:'🏦',href:'FD_Manager_Nepal.html',
-  desc:'Manage fixed deposits, interest calculations, maturity plans and FD records.',
-  feat:['Interest calculator','Maturity table','Records','Nepali'],tags:'fd fixed deposit fd manager bank interest maturity Nepal deposit'},
- {id:'bankint',title:'Bank Interest Calculator',cat:'Finance',icon:'📈',href:'Bank_Interest_Calculator.html',
-  desc:'BS/AD bank interest calculator with ledgers, tax and Excel/PDF export.',
-  feat:['BS / AD dates','Ledgers','Tax','Excel / PDF'],tags:'bank interest calculator fd deposit ledger tax excel pdf bs ad'},
- {id:'emi',title:'EMI / Loan Calculator',cat:'Finance',icon:'🧾',href:'Nepali_EMI_Loan_Calculator_BS.html',
-  desc:'Loan EMI, reducing/flat interest, schedules, refinance check and bank comparison in BS.',
-  feat:['EMI schedule','Refinance','Bank compare','BS dates'],tags:'emi loan calculator interest schedule refinance bank comparison bs'},
- {id:'tds',title:'TDS & VAT Calculator',cat:'Finance',icon:'🧮',href:'TDS_VAT_Calculator.html',
-  desc:'TDS and VAT computation with parties and bill records.',
-  feat:['TDS','VAT','Parties','Bills'],tags:'tds vat tax calculator billing party'},
- {id:'land',title:'Nepali Land Converter',cat:'Engineering',icon:'🗺️',href:'Nepali_Land_Measurement_Converter.html',
-  desc:'Convert Nepali land units: ropani, aana, paisa, daam and metric units.',
-  feat:['Ropani / Aana','Daam','Metric','Area'],tags:'land measurement converter ropani aana paisa daam area unit'},
- {id:'office',title:'Office Organiser',cat:'Productivity',icon:'🗂️',href:'Office_Organiser.html',
-  desc:'Organise office items, meetings, tasks and files with BS/AD dates and sync.',
-  feat:['Items','Meetings','Files','BS / AD'],tags:'office organiser meeting task files bs ad schedule'}
+ {id:'calendar',title:'Nepali Calendar',cat:'Dates',icon:'calendar-days',color:'blue',href:'final%20Nepali%20Calendar%20(BS_AD).html',
+  desc:'View BS and AD dates, holidays and personal reminders.',
+  tags:'नेपाली पात्रो मिति रूपान्तरण बिदा baisakh ashadh date converter bikram sambat festival panchang tithi age calculator birthday notes expenses'},
+ {id:'font',title:'Nepali Font Converter',cat:'Language',icon:'अ',color:'purple',href:'Nepali_Font_Converter_v4.html',
+  desc:'Convert Preeti and other Nepali fonts to Unicode and back.',
+  tags:'नेपाली अक्षर युनिकोड प्रीति लिपि kantipur fantasy himali sagarmatha kanchan word excel powerpoint text files'},
+ {id:'emi',title:'EMI / Loan Calculator',cat:'Finance',icon:'calculator',color:'green',href:'Nepali_EMI_Loan_Calculator_BS.html',
+  desc:'Calculate loan instalments and compare bank rates.',
+  tags:'ऋण किस्ता कर्जा ब्याज monthly payments reducing flat interest emi schedule refinance bs finance sip'},
+ {id:'land',title:'Nepali Land Converter',cat:'Engineering',icon:'map',color:'orange',href:'Nepali_Land_Measurement_Converter.html',
+  desc:'Convert ropani, aana, bigha and metric land units.',
+  tags:'जग्गा नाप रोपनी आना पैसा दाम बिघा कठ्ठा धुर measurement paisa daam area kattha katha dhur feet'},
+ {id:'kharcha',title:'Kharcha Tracker',cat:'Money',icon:'wallet',color:'cyan',href:'Kharcha_Tracker.html',
+  desc:'Track income, expenses, loans and your monthly budget.',
+  tags:'खर्च आम्दानी बजेट हिसाब spending bs ad nepali date shopping wishlist backup'},
+ {id:'rupees',title:'Rupees in Words',cat:'Money',icon:'रु',color:'pink',href:'rupees-in-words.html',
+  desc:'Write cheque amounts in English, Nepali or Preeti.',
+  tags:'रुपैयाँ रकम अंक अक्षर चेक number rupee lakh crore paisa npr cash नेपाली'},
+ {id:'todo',title:'To-Do Manager',cat:'Productivity',icon:'square-check-big',color:'indigo',href:'To-Do%20Manager.html',
+  desc:'Plan tasks with deadlines, priorities and reminders.',
+  tags:'कार्य काम सूची todo to do checklist subtasks calendar renewals backup'},
+ {id:'trip',title:'Trip Expense Splitter',cat:'Money',icon:'luggage',color:'orange',href:'Trip_Expense_Splitter.html',
+  desc:'Split travel costs with friends and see who owes what.',
+  tags:'यात्रा भ्रमण खर्च बाँडफाँड share bill settle currency multi-currency pdf excel backup'},
+ {id:'bankint',title:'Bank Interest Calculator',cat:'Finance',icon:'chart-no-axes-combined',color:'green',href:'Bank_Interest_Calculator.html',
+  desc:'Calculate interest and tax with BS or AD bank ledgers.',
+  tags:'बैंक ब्याज हिसाब fd deposit ledger excel pdf export'},
+ {id:'fd',title:'FD Manager',cat:'Finance',icon:'landmark',color:'blue',href:'FD_Manager_Nepal.html',
+  desc:'Manage fixed deposits, interest and maturity dates.',
+  tags:'मुद्दती निक्षेप बैंक ब्याज fixed deposit records interest calculator bank nepal nepali'},
+ {id:'tds',title:'TDS & VAT Calculator',cat:'Finance',icon:'receipt-text',color:'purple',href:'TDS_VAT_Calculator.html',
+  desc:'Calculate taxes and keep records of bills and parties.',
+  tags:'कर भ्याट बिल tax calculator billing party deduction'},
+ {id:'units',title:'Engineering Unit Converter',cat:'Engineering',icon:'ruler',color:'cyan',href:'Engineering%20Unit%20Converter.html',
+  desc:'Convert length, weight, area and more across 12 categories.',
+  tags:'नाप एकाइ तौल तोला units volume mass pressure energy power speed force torque flow temperature nepali land tola'},
+ {id:'bills',title:'Bills & Renewals Tracker',cat:'Money',icon:'bell-ring',color:'orange',href:'Bills_Renewals_Tracker.html',
+  desc:'Set reminders for recurring bills and subscriptions.',
+  tags:'बिल नवीकरण खर्च insurance renewal netflix internet electricity utilities due alerts expenses backup'},
+ {id:'medbox',title:'MedBox',cat:'Health',icon:'pill',color:'pink',href:'MedBox.html',
+  desc:'Track family medicines, doses, refills and prescriptions.',
+  tags:'औषधि स्वास्थ्य tablets dose times stock forecast prescription family pharmacy expenses'},
+ {id:'ins',title:'Insurance Policy Reminder',cat:'Finance',icon:'shield-check',color:'indigo',href:'Insurance%20Policy%20Reminder.html',
+  desc:'Check insurance expiry dates and plan policy renewals.',
+  tags:'बीमा बिमा नवीकरण company premium vehicle health life property travel bs ad alert backup'},
+ {id:'vehicle',title:'Vehicle Tracker',cat:'Life',icon:'car-front',color:'green',href:'vehicle-tracker.html',
+  desc:'Track vehicle papers, servicing dates and mileage.',
+  tags:'सवारी गाडी लाइसेन्स car bike insurance license licence service odometer document reminders backup'},
+ {id:'agr',title:'Agreement Renewal Tracker',cat:'Life',icon:'file-text',color:'blue',href:'Agreement%20Renewal%20Tracker.html',
+  desc:'Track contract expiry dates and renewal history in BS or AD.',
+  tags:'सम्झौता नवीकरण करार vendor lease service insurance license alert backup'},
+ {id:'office',title:'Office Organiser',cat:'Productivity',icon:'briefcase-business',color:'purple',href:'Office_Organiser.html',
+  desc:'Manage office meetings, tasks, files and schedules.',
+  tags:'कार्यालय आयोजक बैठक कार्य office organizer items meeting task files bs ad date sync'}
 ];
-
-const $=id=>document.getElementById(id);
-const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
-const store={
- get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
- set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-};
-const ids=new Set(TOOLS.map(t=>t.id));
-const arr=k=>{const v=store.get(k,[]);return Array.isArray(v)?v.filter(x=>ids.has(x)):[]};
-let pins=arr('np-pins'),recent=arr('np-recent'),man=arr('np-manual');
-let view=store.get('np-view','grid')==='list'?'list':'grid';
-let sort=(()=>{const s=store.get('np-sort','recent');return['recent','alpha','manual'].includes(s)?s:'recent'})();
-let theme=(()=>{try{const t=localStorage.getItem('np-theme');return t==='light'||t==='dark'?t:'auto'}catch(e){return 'auto'}})();
-let cat='all',query='';
-
-/* theme */
-const THEME_LABEL={auto:'◐ Auto',light:'☀ Light',dark:'☾ Dark'};
-function applyTheme(){
- const r=document.documentElement;
- if(theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',theme);
- $('theme').textContent=THEME_LABEL[theme];
- if(typeof syncFrame==='function')syncFrame();
- try{if(theme==='auto')localStorage.removeItem('np-theme');else localStorage.setItem('np-theme',theme)}catch(e){}
-}
-$('theme').onclick=()=>{theme=theme==='auto'?'light':theme==='light'?'dark':'auto';applyTheme()};
-const ws=$('wstart');if(window.nepaliDesktop){ws.hidden=false;const setW=v=>{ws.setAttribute('aria-pressed',v);ws.textContent='Start with Windows: '+(v?'On':'Off')};window.nepaliDesktop.getStartWithWindows().then(setW);ws.onclick=async()=>{const on=ws.getAttribute('aria-pressed')!=='true';setW(await window.nepaliDesktop.setStartWithWindows(on))}}
-
-/* view */
-function applyView(){
- $('grid').classList.toggle('list',view==='list');
- $('vgrid').setAttribute('aria-pressed',view==='grid');
- $('vlist').setAttribute('aria-pressed',view==='list');
-}
-$('vgrid').onclick=()=>{view='grid';store.set('np-view',view);applyView()};
-$('vlist').onclick=()=>{view='list';store.set('np-view',view);applyView()};
-$('sortsel').value=sort;
-$('sortsel').onchange=e=>{sort=['recent','alpha','manual'].includes(e.target.value)?e.target.value:'recent';store.set('np-sort',sort);draw()};
-
-/* data helpers */
-const matches=(t,q)=>!q||[t.title,t.cat,t.desc,t.tags,t.feat.join(' ')].join(' ').toLowerCase().includes(q);
-const manIds=()=>{const have=new Set(man);return[...man,...TOOLS.map(t=>t.id).filter(id=>!have.has(id))]};
-function moveTool(id,d){const ord=manIds(),i=ord.indexOf(id),j=i+d;
- if(i<0||j<0||j>=ord.length)return;
- [ord[i],ord[j]]=[ord[j],ord[i]];man=ord;store.set('np-manual',man);draw()}
-function visible(){
- const q=query.trim().toLowerCase();
- const base=TOOLS.map((t,i)=>({t,i})).filter(x=>matches(x.t,q)&&(cat==='all'||(cat==='pinned'?pins.includes(x.t.id):x.t.cat===cat)));
- const pinR=x=>pins.includes(x.t.id)?0:1;
- const rkRec=id=>{const k=recent.indexOf(id);return k<0?1e4:k};
- const rkMan=(()=>{const ord=manIds(),pos={};ord.forEach((id,i)=>pos[id]=i);return id=>pos[id]??1e4})();
- const cmp=sort==='alpha'?(a,b)=>a.t.title.localeCompare(b.t.title,'en',{sensitivity:'base'})||a.i-b.i
-  :sort==='manual'?(a,b)=>rkMan(a.t.id)-rkMan(b.t.id)||a.i-b.i
-  :(a,b)=>rkRec(a.t.id)-rkRec(b.t.id)||a.i-b.i;
- base.sort((a,b)=>pinR(a)-pinR(b)||cmp(a,b));
- return base.map(x=>x.t);
-}
-function markOpened(id){recent=[id,...recent.filter(x=>x!==id)].slice(0,30);store.set('np-recent',recent)}
-
-/* opening tools: in the all-in-one file (window.TOOL_HTML) tools open inside the page, otherwise by normal link */
-const embedded=t=>!!(window.TOOL_HTML&&window.TOOL_HTML[t.id]);
-let openId=null;
-function syncFrame(){
- try{const d=$('vframe').contentDocument,r=d&&d.documentElement;if(!r)return;
-  if(theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',theme);
-  if(!r._npBack){r._npBack=1;d.addEventListener('click',e=>{const a=e.target&&e.target.closest?e.target.closest('a[href="index.html"]'):null;if(!a)return;e.preventDefault();try{const p=window.parent;if(p&&p.closeTool){p.closeTool(false);return}}catch(x){}location.href='index.html'},true)}}catch(e){}
-}
-function openTool(t,fromPop){
- const f=$('vframe');$('vtitle').textContent=t.title;
- f.onload=syncFrame;f.srcdoc=window.TOOL_HTML[t.id];
- $('viewer').hidden=false;document.body.style.overflow='hidden';openId=t.id;
- if(!fromPop){try{history.pushState({tool:t.id},'')}catch(e){}}
-}
-function closeTool(fromPop){
- if(openId===null)return;
- $('viewer').hidden=true;$('vframe').srcdoc='';document.body.style.overflow='';openId=null;draw();
- if(!fromPop){try{if(history.state&&history.state.tool)history.back()}catch(e){}}
-}
-function go(e,t){
- markOpened(t.id);
- if(embedded(t)){if(e)e.preventDefault();openTool(t)}
- else if(!e)location.href=t.href;
-}
-$('vback').onclick=()=>closeTool(false);
-addEventListener('popstate',()=>closeTool(true));
-
-/* filters */
-function drawFilters(){
- const box=$('filters');box.innerHTML='';
- const q=query.trim().toLowerCase();
- const count=f=>TOOLS.filter(t=>matches(t,q)&&(f==='all'||(f==='pinned'?pins.includes(t.id):t.cat===f))).length;
- const defs=[['all','All'],...CATS.map(c=>[c,c]),['pinned','Pinned']];
- for(const [k,label] of defs){
-  const b=el('button','f',label);b.type='button';b.setAttribute('aria-pressed',cat===k);
-  b.append(el('span','n',String(count(k))));
-  b.onclick=()=>{cat=k;draw()};box.append(b);
- }
-}
-
-/* recent */
-function drawRecent(){
- const box=$('recent');box.innerHTML='';
- const items=recent.slice(0,3).map(id=>TOOLS.find(t=>t.id===id)).filter(Boolean);
- box.hidden=!items.length||!!query.trim()||cat!=='all';
- if(box.hidden)return;
- box.append(el('span',null,'Recently opened:'));
- for(const t of items){const a=el('a',null,t.title);a.href=t.href;a.onclick=e=>go(e,t);box.append(a)}
-}
-
-/* cards */
-function card(t){
- const li=el('li','card');li.dataset.cat=t.cat;li.dataset.tid=t.id;
- const a=el('a','open');a.href=t.href;a.onclick=e=>go(e,t);
- const ic=el('div','ic',t.icon);ic.setAttribute('aria-hidden','true');
- const body=el('div','body');
- body.append(el('div','tt',t.title),el('div','cat',t.cat),el('p','ds',t.desc));
- const ul=el('ul','ft');for(const f of t.feat)ul.append(el('li',null,f));
- body.append(ul,el('span','go','Open tool'));
- a.append(ic,body);
- const on=pins.includes(t.id);
- const p=el('button','pin',on?'★':'☆');p.type='button';
- p.dataset.id=t.id;
- p.setAttribute('aria-pressed',on);
- p.setAttribute('aria-label',(on?'Unpin ':'Pin ')+t.title);
- p.title=on?'Unpin':'Pin to top';
- p.onclick=()=>{pins=pins.includes(t.id)?pins.filter(x=>x!==t.id):[...pins,t.id];store.set('np-pins',pins);draw();
-  const again=$('grid').querySelector('.pin[data-id="'+t.id+'"]');if(again)again.focus()};
- li.append(a,p);
- if(sort==='manual'){
-  li.classList.add('man');li.draggable=true;
-  const ord=manIds(),pos=ord.indexOf(t.id),mv=el('div','mv');
-  const up=el('button','','↑'),dn=el('button','','↓');
-  up.type=dn.type='button';up.disabled=pos<=0;dn.disabled=pos>=ord.length-1;
-  up.title='Move up';dn.title='Move down';
-  up.setAttribute('aria-label','Move '+t.title+' up');dn.setAttribute('aria-label','Move '+t.title+' down');
-  up.onclick=e=>{e.preventDefault();e.stopPropagation();moveTool(t.id,-1)};
-  dn.onclick=e=>{e.preventDefault();e.stopPropagation();moveTool(t.id,1)};
-  mv.append(up,dn);li.append(mv);
- }
- return li;
-}
-function draw(){
- const list=visible(),grid=$('grid');
- grid.innerHTML='';
- drawFilters();drawRecent();
- if(!list.length){
-  const li=el('li','empty');
-  if(cat==='pinned'&&!query.trim())li.append(el('div',null,'Nothing pinned yet. Tap the star on a tool to keep it at the top.'));
-  else li.append(el('div',null,'No tool matches that search.'));
-  const b=el('button',null,'Show all tools');b.type='button';
-  b.onclick=()=>{cat='all';query='';$('q').value='';draw()};
-  li.append(b);grid.append(li);
- }else list.forEach(t=>grid.append(card(t)));
- $('status').textContent=list.length+(list.length===1?' tool':' tools')+(query.trim()?' match "'+query.trim()+'"':'');
-}
-
-/* drag & drop reordering (manual sort) */
-let dragId=null;
-$('grid').addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.card');if(!c||!c.draggable)return;
- dragId=c.dataset.tid;try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId)}catch(x){}});
-$('grid').addEventListener('dragend',()=>{dragId=null;$('grid').querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'))});
-$('grid').addEventListener('dragover',e=>{if(sort!=='manual'||!dragId)return;e.preventDefault();
- try{e.dataTransfer.dropEffect='move'}catch(x){}
- const c=e.target.closest&&e.target.closest('.card');$('grid').querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));
- if(c&&c.dataset.tid!==dragId)c.classList.add('drop')});
-$('grid').addEventListener('drop',e=>{if(sort!=='manual'||!dragId)return;e.preventDefault();
- const c=e.target.closest&&e.target.closest('.card');dragId=null;$('grid').querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));
- if(!c||!c.dataset.tid)return;
- const ord=manIds(),from=ord.indexOf(dragId);if(from<0)return;
- const to=ord.indexOf(c.dataset.tid);if(to<0||ord[to]===dragId)return;
- ord.splice(from,1);ord.splice(ord.indexOf(c.dataset.tid),0,dragId);
- man=ord;store.set('np-manual',man);draw()});
-
-/* search + keyboard */
-$('q').addEventListener('input',e=>{query=e.target.value;draw()});
-$('q').addEventListener('keydown',e=>{
- if(e.key==='Enter'){const l=visible();if(l[0])go(null,l[0])}
- else if(e.key==='Escape'){query='';e.target.value='';draw()}
- else if(e.key==='ArrowDown'){const a=$('grid').querySelector('a.open');if(a){e.preventDefault();a.focus()}}
-});
-document.addEventListener('keydown',e=>{
- const tag=(e.target.tagName||'').toLowerCase();
- if(e.key==='/'&&tag!=='input'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();$('q').focus();$('q').select()}
- if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
- const cur=e.target.closest&&e.target.closest('.card');if(!cur)return;
- const cards=[...$('grid').querySelectorAll('.card')];
- const r0=cur.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height/2;
- let best=null,bs=Infinity;
- for(const c of cards){
-  if(c===cur)continue;
-  const r=c.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,dx=x-cx,dy=y-cy;
-  let ok=false,s=0;
-  if(e.key==='ArrowDown'){ok=dy>10;s=dy*1000+Math.abs(dx)}
-  else if(e.key==='ArrowUp'){ok=dy<-10;s=-dy*1000+Math.abs(dx)}
-  else if(e.key==='ArrowRight'){ok=Math.abs(dy)<10&&dx>0;s=dx}
-  else{ok=Math.abs(dy)<10&&dx<0;s=-dx}
-  if(ok&&s<bs){bs=s;best=c}
- }
- if(best){e.preventDefault();best.querySelector('a.open').focus()}
- else if(e.key==='ArrowUp'&&cards[0]===cur){e.preventDefault();$('q').focus()}
-});
-
-
+</script>
+<script src="dashboard.js"></script>
+<script src="bs_cal_data.js"></script>
+<script>
 /* ===== Backup & restore everything (JSON and Excel) ===== */
-const BK_VER=7;
+const BK_VER=8;
 const IDBS={kharcha:{name:'kharcha',stores:['tx','shop','wish','meta']},medbox:{name:'medbox',stores:['people','meds','exp','rx']},
  vehicle:{name:'vehicle-tracker',stores:['kv'],key:'db'},todo:{name:'todo-db',stores:['tasks','meta']},calendar:{name:'npcal',stores:['items','kv','panchang']}};
 const LSK={trip:'tripSplitterV1',bills:'billsApp.v1',fd:'fd-nepal-v1',agr:'agr_tracker_v1',ins:'pr_pol'};
+const BANK_TABLES={records:'bank_interest_records_v1',ledger:'bank_ledger_v1',banks:'bank_names_v1',tpl:'bank_tpl_v1',fds:'bank_fds_v1'};
+const BANK_SETTINGS={meta:'bank_meta_v1',fyCfg:'bank_fy_cfg_v1',last:'bank_last_v1',pin:'bank_pin_v1'};
+const BANK_KEYS={...BANK_TABLES,...BANK_SETTINGS};
+const LOCAL_FIELDS={
+ emi:{loans:'nepEmiLoans_v1',banks:'nepEmiBanks_v1',lang:'nepEmiLang',bs:'nepEmiBS_v1',off:'nepEmiOff_v1'},
+ tds:{bills:'tdsvat_bills',parties:'tdsvat_parties',cfg:'tdsvat_cfg_v2',cfg1:'tdsvat_cfg_v1'}
+};
 const FD_EXTRA=['fd-profs','fd-pid','fd-bsov','fd-tpl','fd-dm','fd-rem','fd-sort','fd-lang','fd-banks','fd-last','fd-lastbk','fd-dirty','fd-sum-v1','fd-goals','fd-tdsth'];
 const TOOL_NAME={kharcha:'Kharcha Tracker',medbox:'MedBox',trip:'Trip Expense Splitter',bills:'Bills & Renewals Tracker',font:'Font Converter saved fixes',prefs:'Dashboard settings (pins, view, theme)',vehicle:'Vehicle Tracker',agr:'Agreement Renewal Tracker',ins:'Insurance Policy Reminder',todo:'To-Do Manager',units:'Engineering Unit Converter',calendar:'Nepali Calendar',fd:'FD Manager',bankint:'Bank Interest Calculator',office:'Office Organiser',emi:'EMI / Loan Calculator',tds:'TDS & VAT Calculator'};
 const KH_SCHEMA=d=>{const t=d.createObjectStore('tx',{keyPath:'id',autoIncrement:true});t.createIndex('date','date');t.createIndex('type','type');t.createIndex('cat','cat');d.createObjectStore('shop',{keyPath:'id',autoIncrement:true}).createIndex('done','done');d.createObjectStore('wish',{keyPath:'id',autoIncrement:true}).createIndex('prio','prio');d.createObjectStore('meta',{keyPath:'k'})};
@@ -483,11 +279,60 @@ function idbOpenExisting(name){return new Promise(res=>{try{const r=indexedDB.op
 function idbCreate(name,schema){return new Promise((res,rej)=>{const r=indexedDB.open(name);r.onupgradeneeded=()=>schema(r.result);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('Another tab is using this data. Close it and try again.'))})}
 /* npcal is at schema version 2 (adds the "panchang" store); open it explicitly so restores work on fresh and upgraded installs alike */
 function ncalOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('npcal',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id',autoIncrement:true}).createIndex('date','date');if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv',{keyPath:'k'});if(!d.objectStoreNames.contains('panchang'))d.createObjectStore('panchang',{keyPath:'date'}).createIndex('ym','ym')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('Another tab is using this data. Close it and try again.'))})}
-function idbReplace(db,data){return new Promise((res,rej)=>{const names=Object.keys(data),tr=db.transaction(names,'readwrite');tr.oncomplete=()=>res();tr.onerror=()=>rej(tr.error);tr.onabort=()=>rej(tr.error||new Error('Write was cancelled'));for(const n of names){const st=tr.objectStore(n);st.clear();for(const o of data[n])st.put(o)}})}
+// Synchronous IndexedDB errors (such as an invalid key) must also roll back
+// the preceding clear(), not just reject the backup UI's Promise.
+function idbWriteRows(db,data,replace=true){
+ return new Promise((resolve,reject)=>{
+  const tr=db.transaction(Object.keys(data),'readwrite');
+  tr.oncomplete=resolve;
+  tr.onabort=()=>reject(tr.error||new Error('Write was cancelled'));
+  try{
+   for(const [name,rows] of Object.entries(data)){
+    const store=tr.objectStore(name);
+    if(replace)store.clear();
+    for(const row of rows)store.add(row);
+   }
+  }catch(error){tr.abort();reject(error)}
+ });
+}
 const blob2url=b=>new Promise((s,j)=>{const f=new FileReader();f.onload=()=>s(f.result);f.onerror=()=>j(f.error);f.readAsDataURL(b)});
 function url2blob(u){const [h,b]=u.split(','),t=atob(b),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return new Blob([a],{type:(h.match(/:(.*?);/)||[])[1]||''})}
 const lsGet=k=>{try{const v=localStorage.getItem(k);return v===null?null:JSON.parse(v)}catch(e){return null}};
 const lsSet=(k,v)=>localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));
+// Keep a quota failure from silently producing a half-restored local tool.
+function writeLocal(values){
+ const old=new Map([...values.keys()].map(key=>[key,localStorage.getItem(key)]));
+ try{
+  for(const [key,value] of values){
+   if(value==null)localStorage.removeItem(key);else lsSet(key,value);
+  }
+ }catch(error){
+  for(const key of old.keys())localStorage.removeItem(key);
+  for(const [key,value] of old)if(value!==null)localStorage.setItem(key,value);
+  throw error;
+ }
+}
+// Write only the selected bank fields. The local mirror is secondary: update
+// it after the IndexedDB transaction commits, never ahead of it.
+async function writeBank(fields){
+ const entries=Object.entries(fields).map(([field,value])=>[BANK_KEYS[field],value]);
+ const db=await idbCreate('BankInterestCalcDB',db=>db.createObjectStore('kv'));
+ try{
+  await new Promise((resolve,reject)=>{
+   const tr=db.transaction('kv','readwrite'),kv=tr.objectStore('kv');
+   tr.oncomplete=resolve;
+   tr.onabort=()=>reject(tr.error||new Error('Bank data was not saved.'));
+   for(const [key,value] of entries){
+    if(value==null)kv.delete(key);else kv.put(value,key);
+   }
+  });
+ }finally{db.close()}
+ for(const [key,value] of entries){
+  try{
+   if(value==null)localStorage.removeItem(key);else localStorage.setItem(key,JSON.stringify(value));
+  }catch{/* The primary store was updated even if the mirror is full. */}
+ }
+}
 async function readIdb(key,files){const c=IDBS[key],db=await idbOpenExisting(c.name);if(!db)return null;
  try{
   if(key==='vehicle'){const v=await rq(db.transaction('kv').objectStore('kv').get('db'));return v&&typeof v==='object'?{...v,checklist:Array.isArray(v.checklist)?v.checklist:[]}:null}
@@ -504,7 +349,7 @@ async function makeSnapshot(files=true){const t={};
  const bills=lsGet(LSK.bills);if(bills&&Array.isArray(bills.reminders))t.bills=bills;
  const agr=lsGet(LSK.agr);if(agr&&Array.isArray(agr.agreements))t.agr={agreements:agr.agreements,cal:agr.cal&&typeof agr.cal==='object'?agr.cal:{}};
  const ins=lsGet(LSK.ins);if(Array.isArray(ins)){const cal=lsGet('pr_cal');t.ins={policies:ins,calendar:cal&&typeof cal==='object'?cal:{}}};
- let hasFd=localStorage.getItem('fd-profs')!==null||localStorage.getItem(LSK.fd)!==null||localStorage.getItem('fd-sum-v1')!==null||lsGet('fd-dirty')!==null;
+ let hasFd=localStorage.getItem(LSK.fd)!==null||FD_EXTRA.some(key=>localStorage.getItem(key)!==null);
   if(!hasFd)for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith(LSK.fd+':')){hasFd=true;break}}
   if(hasFd){
   const meta=[];try{meta.push(...(JSON.parse(localStorage.getItem('fd-profs')||'[]')))}catch(e){}
@@ -514,52 +359,83 @@ async function makeSnapshot(files=true){const t={};
   for(const p of meta)addProfile(String(p.id),p.name||p.id,p.id==='p1'?LSK.fd:LSK.fd+':'+p.id);
   const fds=lsGet(LSK.fd);if(Array.isArray(fds)&&fds.length&&!seen.has('p1'))profiles.push({id:'p1',name:'Personal',fds});
   if(!profiles.length){const v=lsGet(LSK.fd);if(Array.isArray(v))profiles.push({id:'p1',name:'Personal',fds:v})}
-  const extra={};for(const k of FD_EXTRA){try{const v=localStorage.getItem(k);if(v!==null)extra[k]=JSON.parse(v)}catch(e){}}
+  const extra={};
+  for(const k of FD_EXTRA){
+   if(k==='fd-profs'||k==='fd-tpl')continue; // already exported as separate tables
+   const value=store.get(k,null);
+   if(value!==null)extra[k]=value;
+  }
   t.fd={profiles,templates:lsGet('fd-tpl')||[],settings:extra};
  }
- /* Bank Interest Calculator: idbSet mirrors every key to localStorage, so localStorage is a complete copy */
- {const BK={records:'bank_interest_records_v1',ledger:'bank_ledger_v1',banks:'bank_names_v1',tpl:'bank_tpl_v1',fds:'bank_fds_v1'},b={};let any=false;
-  for(const s in BK){const v=lsGet(BK[s]);if(Array.isArray(v)){b[s]=v;if(v.length)any=true}}
-  const bm=lsGet('bank_meta_v1'),bfy=lsGet('bank_fy_cfg_v1'),bp=lsGet('bank_pin_v1');
-  if(any||(bm&&(bm.last||bm.ch))||bfy)any=true;
-  if(any)t.bankint={records:b.records||[],ledger:b.ledger||[],banks:b.banks||[],tpl:b.tpl||[],fds:b.fds||[],meta:bm||{},fyCfg:bfy||null,pin:typeof bp==='string'?bp:null}}
+ // Match the Bank tool's read order. Its localStorage mirror may be stale
+ // when space runs out, while IndexedDB continues accepting writes.
+ {
+  const db=await idbOpenExisting('BankInterestCalcDB'),bank={};
+  try{
+   const kv=db?.objectStoreNames.contains('kv')?db.transaction('kv').objectStore('kv'):null;
+   await Promise.all(Object.entries(BANK_KEYS).map(async([field,key])=>{
+    const value=kv?await rq(kv.get(key)):undefined;
+    bank[field]=value===undefined?lsGet(key):value;
+   }));
+  }finally{db?.close()}
+  for(const field of Object.keys(BANK_TABLES))if(!Array.isArray(bank[field]))bank[field]=[];
+  if(Object.values(bank).some(value=>value&&Object.keys(value).length)){
+   bank.meta=bank.meta||{};t.bankint=bank;
+  }
+ }
  /* Office Organiser: IndexedDB OfficeOrganiserDB (items + meta), files store skipped like the tool's own backup */
  {let off=null;
   try{const db=await idbOpenExisting('OfficeOrganiserDB');
    if(db){try{const tr=db.transaction(['items','meta'],'readonly'),items=await rq(tr.objectStore('items').getAll()),g=k=>rq(tr.objectStore('meta').get(k)),pr=await Promise.all([g('set'),g('tbl'),g('people'),g('hol')]);
-    if(items.length||pr[0]||pr[1])off={items,set:pr[0]||{},tbl:pr[1]||{},people:pr[2]||[],hol:pr[3]||[]}}catch(e){}finally{db.close()}}
+    if(items.length||pr.some(Boolean))off={items,set:pr[0]||{},tbl:pr[1]||{},people:pr[2]||[],hol:pr[3]||[]}}catch(e){}finally{db.close()}}
   }catch(e){}
   if(!off){const j=lsGet('officeOrganiserV1');if(j&&typeof j==='object')off={items:Array.isArray(j.items)?j.items:[],set:j.set||{},tbl:j.tbl||{},people:Array.isArray(j.people)?j.people:[],hol:Array.isArray(j.hol)?j.hol:[]}}
-  if(off&&(off.items.length||Object.keys(off.tbl||{}).length||off.people.length||off.hol.length))t.office=off}
+  if(off&&(off.items.length||Object.keys(off.set||{}).length||Object.keys(off.tbl||{}).length||off.people.length||off.hol.length))t.office=off}
  {const el=lsGet('nepEmiLoans_v1'),eb=lsGet('nepEmiBanks_v1'),en=localStorage.getItem('nepEmiLang'),ebs=lsGet('nepEmiBS_v1'),eo=lsGet('nepEmiOff_v1');
-  if((Array.isArray(el)&&el.length)||(Array.isArray(eb)&&eb.length))t.emi={loans:Array.isArray(el)?el:[],banks:Array.isArray(eb)?eb:[],lang:en||'',bs:ebs&&typeof ebs==='object'?ebs:{},off:Array.isArray(eo)?eo:[]}}
+  if(en||ebs||eo||Array.isArray(el)||Array.isArray(eb))t.emi={loans:Array.isArray(el)?el:[],banks:Array.isArray(eb)?eb:[],lang:en||'',bs:ebs&&typeof ebs==='object'?ebs:{},off:Array.isArray(eo)?eo:[]}}
  {const tc=lsGet('tdsvat_cfg_v2'),tb=lsGet('tdsvat_bills'),tp=lsGet('tdsvat_parties'),t1=lsGet('tdsvat_cfg_v1');
   if(tc||t1||(Array.isArray(tb)&&tb.length)||(Array.isArray(tp)&&tp.length))t.tds={cfg:tc||null,bills:Array.isArray(tb)?tb:[],parties:Array.isArray(tp)?tp:[],cfg1:t1||null}}
  const fx=lsGet('npfix')||{},ru=lsGet('nprules')||[];if(Object.keys(fx).length||ru.length)t.font={fixes:fx,rules:ru};
  let th=null;try{th=localStorage.getItem('np-theme')}catch(e){}
- t.prefs={pins:lsGet('np-pins')||[],recent:lsGet('np-recent')||[],view:lsGet('np-view')||'grid',theme:th,sort,manual:man};
+ t.prefs={pins,recent,view,theme:th,sort,manual:man};
  return{app:'nepali-tools-all',v:BK_VER,at:new Date().toISOString(),tools:t}}
-const L=a=>(a||[]).length;
-const DESC={kharcha:d=>`${L(d.tx)} transactions, ${L(d.shop)} shopping, ${L(d.wish)} wishlist`,
- medbox:d=>`${L(d.people)} people, ${L(d.meds)} medicines, ${L(d.exp)} expenses, `+(d.rx?`${L(d.rx)} prescriptions`:'prescription files not in this file (existing ones are kept)'),
- trip:d=>`${L(d.events)} event(s), ${(d.events||[]).reduce((a,e)=>a+L(e.expenses),0)} expenses`,
- bills:d=>`${L(d.reminders)} reminders, ${L(d.expenses)} expenses`,
- agr:d=>`${L(d.agreements)} agreements, ${L((d.agreements||[]).flatMap(a=>a.history||[]))} renewals`,
- ins:d=>`${L(d.policies)} insurance policies`,
- vehicle:d=>`${L(d.vehicles)} vehicles, ${L(d.renewals)} renewals, ${L(d.services)} services`,
- todo:d=>`${L(d.tasks)} tasks, ${Object.keys(d.presets||{}).length} saved filters`,
- calendar:d=>`${L(d.items)} dated items, ${Object.keys(d.holidays||{}).reduce((a,h)=>a+L(h),0)} holidays`+(d.panchang?`, ${L(d.panchang)} synced days`:''),
- fd:d=>`${L((d.profiles||[]).flatMap(p=>p.fds||[]))} fixed deposits across ${L(d.profiles)} profiles`,
- font:d=>`${Object.keys(d.fixes||{}).length} word fixes, ${L(d.rules)} rules`,prefs:()=>'pinned tools, layout, sort order and theme',
- bankint:d=>`${L(d.records)} interest records, ${L(d.ledger)} ledger entries, ${L(d.fds)} FD tracker records`,
- office:d=>`${L(d.items)} items, ${L(d.people)} people, ${L(d.hol)} holidays`,
- emi:d=>`${L(d.loans)} saved loans, ${L(d.banks)} bank comparisons`,
- tds:d=>`${L(d.bills)} bills, ${L(d.parties)} parties`};
+function tally(rows, one, many = one + 's') {
+ const count = typeof rows === 'number' ? rows : rows?.length || 0;
+ return `${count} ${count === 1 ? one : many}`;
+}
+const DESC = {
+ kharcha: d => [tally(d.tx,'transaction'), tally(d.shop,'shopping item'), tally(d.wish,'wishlist item')].join(', '),
+ medbox: d => [tally(d.people,'person','people'), tally(d.meds,'medicine'), tally(d.exp,'expense'),
+  d.rx ? tally(d.rx,'prescription') : 'prescription files not included (existing files are kept)'].join(', '),
+ trip: d => [tally(d.events,'event'), tally((d.events || []).reduce((n,e) => n + (e.expenses?.length || 0), 0),'expense')].join(', '),
+ bills: d => [tally(d.reminders,'reminder'), tally(d.expenses,'expense')].join(', '),
+ agr: d => [tally(d.agreements,'agreement'), tally((d.agreements || []).flatMap(a => a.history || []),'renewal')].join(', '),
+ ins: d => tally(d.policies,'insurance policy','insurance policies'),
+ vehicle: d => [tally(d.vehicles,'vehicle'), tally(d.renewals,'renewal'), tally(d.services,'service')].join(', '),
+ todo: d => [tally(d.tasks,'task'), tally(Object.keys(d.presets || {}),'saved filter')].join(', '),
+ calendar: d => [tally(d.items,'dated item'), tally(Object.values(d.holidays || {}).flat(),'holiday'), tally(d.panchang,'synced day')].join(', '),
+ fd: d => `${tally((d.profiles || []).flatMap(p => p.fds || []),'fixed deposit')} across ${tally(d.profiles,'profile')}`,
+ font: d => [tally(Object.keys(d.fixes || {}),'word fix','word fixes'), tally(d.rules,'rule')].join(', '),
+ prefs: () => 'Pinned tools, layout, sort order and theme',
+ bankint: d => [tally(d.records,'interest record'), tally(d.ledger,'ledger entry','ledger entries'), tally(d.fds,'FD tracker record')].join(', '),
+ office: d => [tally(d.items,'item'), tally(d.people,'person','people'), tally(d.hol,'holiday')].join(', '),
+ emi: d => [tally(d.loans,'saved loan'), tally(d.banks,'bank comparison')].join(', '),
+ tds: d => [tally(d.bills,'bill'), tally(d.parties,'party','parties')].join(', ')
+};
 /* ---- Excel: one sheet per table. Columns ending :json hold lists/objects. ---- */
 const rowsOf=a=>(a||[]).map(o=>{const r={};for(const k in o){const v=o[k];if(v===undefined||v===null)continue;if(typeof v==='object')r[k+':json']=JSON.stringify(v);else r[k]=v}return r});
 const objsOf=rows=>(rows||[]).map(r=>{const o={};for(const k in r){if(k.endsWith(':json')){try{o[k.slice(0,-5)]=JSON.parse(r[k])}catch(e){}}else o[k]=r[k]}return o});
 const kvRows=o=>Object.entries(o).map(([key,value])=>({key,value}));
-function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=()=>rej(new Error('Could not load the Excel library. It needs internet the first time.'));document.head.appendChild(s)})}
+function loadXLSX(){
+ if(window.XLSX)return Promise.resolve();
+ return new Promise((resolve,reject)=>{
+  const file='assets/xlsx.full.min.js',script=document.createElement('script');
+  script.src=window.NP_LIBS?.[file]||file;
+  script.onload=resolve;
+  script.onerror=()=>reject(new Error('Could not load the Excel library. Try reloading, or use JSON.'));
+  document.head.append(script);
+ });
+}
 function toWorkbook(snap){const wb=XLSX.utils.book_new(),T=snap.tools,add=(n,rows)=>{if(rows&&rows.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),n.slice(0,31))};
  add('_About',kvRows({app:'nepali-tools-all',version:String(BK_VER),created:snap.at,tools:Object.keys(T).join(','),note:'Edit values only. Columns ending :json hold lists and are read back as lists. Prescription files are only in the JSON backup.'}));
  if(T.kharcha){const k=T.kharcha;add('Kharcha_tx',rowsOf(k.tx));add('Kharcha_shop',rowsOf(k.shop));add('Kharcha_wish',rowsOf(k.wish));add('Kharcha_meta',rowsOf(k.meta))}
@@ -572,12 +448,13 @@ function toWorkbook(snap){const wb=XLSX.utils.book_new(),T=snap.tools,add=(n,row
  if(T.todo){add('Todo_tasks',rowsOf(T.todo.tasks));add('Todo_meta',rowsOf([...(T.todo.presets?[{k:'presets',value:JSON.stringify(T.todo.presets)}]:[]),...(T.todo.settings?[{k:'settings',value:JSON.stringify(T.todo.settings)}]:[]),...(T.todo.templates&&T.todo.templates.length?[{k:'templates',value:JSON.stringify(T.todo.templates)}]:[])]))}
  if(T.calendar){const c=T.calendar;
   add('Calendar_items',rowsOf((c.items||[]).map(i=>({...i,date:JSON.stringify(i.date)}))));
+  add('Calendar_panchang',rowsOf(c.panchang));
   add('Calendar_holidays',rowsOf(Object.entries(c.holidays||{}).flatMap(([year,list])=>(list||[]).map(h=>({year,month:h.m,day:h.d,name:h.n})))));
   add('Calendar_lengths',rowsOf(Object.entries(c.lengths||{}).map(([year,lengths])=>({year,lengths:JSON.stringify(lengths)}))));
   add('Calendar_srclen',rowsOf(Object.entries(c.srcLengths||{}).map(([year,lengths])=>({year,lengths:JSON.stringify(lengths)}))));
   add('Calendar_kv',rowsOf(Object.entries({npc_sync:c.sync||{},npc_auto:!!c.auto}).map(([key,value])=>({key,value:JSON.stringify(value)}))))}
  if(T.fd){const f=T.fd;add('FD_profiles',rowsOf(f.profiles.map(p=>({id:p.id,name:p.name}))));add('FD_records',rowsOf((f.profiles||[]).flatMap(p=>(p.fds||[]).map(o=>({...o,profile:p.id})))));add('FD_templates',rowsOf(f.templates||[]));add('FD_settings',rowsOf(Object.entries(f.settings||{}).map(([key,value])=>({key,value:JSON.stringify(value)}))))}
- if(T.bankint){const b=T.bankint;add('Bankint_records',rowsOf(b.records||[]));add('Bankint_ledger',rowsOf(b.ledger||[]));add('Bankint_banks',rowsOf((b.banks||[]).map(n=>({name:n}))));add('Bankint_tpl',rowsOf(b.tpl||[]));add('Bankint_fds',rowsOf(b.fds||[]));add('Bankint_kv',kvRows({meta:JSON.stringify(b.meta||{}),fyCfg:b.fyCfg?JSON.stringify(b.fyCfg):'',pin:b.pin||''}))}
+ if(T.bankint){const b=T.bankint;add('Bankint_records',rowsOf(b.records||[]));add('Bankint_ledger',rowsOf(b.ledger||[]));add('Bankint_banks',rowsOf((b.banks||[]).map(n=>({name:n}))));add('Bankint_tpl',rowsOf(b.tpl||[]));add('Bankint_fds',rowsOf(b.fds||[]));add('Bankint_kv',kvRows({meta:JSON.stringify(b.meta||{}),fyCfg:b.fyCfg?JSON.stringify(b.fyCfg):'',last:JSON.stringify(b.last||{}),pin:b.pin||''}))}
  if(T.office){const o=T.office;add('Office_items',rowsOf(o.items||[]));add('Office_people',rowsOf(o.people||[]));add('Office_hol',rowsOf(o.hol||[]));add('Office_kv',kvRows({set:JSON.stringify(o.set||{}),tbl:JSON.stringify(o.tbl||{})}))}
  if(T.emi){const e=T.emi;add('Emi_loans',rowsOf(e.loans||[]));add('Emi_banks',rowsOf(e.banks||[]));add('Emi_kv',kvRows({lang:e.lang||'',bs:JSON.stringify(e.bs||{}),off:JSON.stringify(e.off||[])}))}
  if(T.tds){const t=T.tds;add('Tds_bills',rowsOf(t.bills||[]));add('Tds_parties',rowsOf(t.parties||[]));add('Tds_kv',kvRows({cfg:t.cfg?JSON.stringify(t.cfg):'',cfg1:t.cfg1?JSON.stringify(t.cfg1):''}))}
@@ -588,14 +465,21 @@ function fromWorkbook(wb){const R=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sh
  if(ab.app!=='nepali-tools-all')throw new Error('This Excel file was not made by "Back up everything".');
  const have=String(ab.tools||'').split(',').filter(Boolean),T={};
  if(have.includes('kharcha'))T.kharcha={tx:O('Kharcha_tx'),shop:O('Kharcha_shop'),wish:O('Kharcha_wish'),meta:O('Kharcha_meta')};
- if(have.includes('medbox')){const P=O('MedBox_people').map((p,i)=>({id:Number.isInteger(+p.ID)&&+p.ID>0?+p.ID:i+1,name:String(p.Name||'').trim(),rel:String(p.Relation||'')})).filter(p=>p.name);
+ if(have.includes('medbox')){
+  // Dashboard workbooks (including v7) use raw lower-case fields and :json
+  // columns. Keep IDs, person references, dosage slots, stock dates, etc.
+  // Older named-column sheets still use the compatibility path below.
+  const people=O('MedBox_people'),meds=O('MedBox_meds'),exp=O('MedBox_exp');
+  if(people.some(p=>'name' in p)||meds.some(m=>'name' in m)||exp.some(e=>'amount' in e)||!(people.length+meds.length+exp.length)){
+   T.medbox={people,meds,exp};
+  }else{const P=O('MedBox_people').map((p,i)=>({id:Number.isInteger(+p.ID)&&+p.ID>0?+p.ID:i+1,name:String(p.Name||'').trim(),rel:String(p.Relation||'')})).filter(p=>p.name);
   if(!P.length)P.push({id:1,name:'Me',rel:'Self'});
   const ids={};P.forEach(p=>ids[p.name.toLowerCase()]=p.id);
   const pid=n=>{const k=String(n||'').trim().toLowerCase();return ids[k]!==undefined?ids[k]:(ids.me!==undefined?ids.me:P[0].id)};
   T.medbox={people:P,
    meds:O('MedBox_meds').map(m=>{const sl=String(m.DoseTimes||'m').split(',').map(x=>x.trim()).filter(k=>['m','a','e','n'].includes(k));return{name:String(m.Name||'').trim(),person:pid(m.Person),dose:String(m.Strength||''),qty:+m.UnitsPerDose||1,slots:sl.length?sl:['m'],times:sl.length||1,note:String(m.Instructions||''),stock:+m.StockNow||0,sd:Date.now(),start:String(m.Start||''),days:m.CourseDays?+m.CourseDays:null,done:m.Finished==='yes'}}).filter(m=>m.name),
    exp:O('MedBox_exp').map(x=>({date:String(x.Date||''),amount:+x.Amount,person:pid(x.Person),med:String(x.Item||''),note:String(x.Note||'')})).filter(x=>Number.isFinite(x.amount)),
-   rx:undefined}}
+   rx:undefined}}}
  if(have.includes('trip')){const ev=O('Trip_events').map(e=>({id:String(e.id),name:String(e.name??'Untitled'),friends:[],expenses:[]})),by=id=>ev.find(e=>e.id===String(id)),cur={};
   O('Trip_friends').forEach(f=>{const e=by(f.eventId);if(e)e.friends.push({id:String(f.id),name:String(f.name??'')})});
   O('Trip_expenses').forEach(({eventId,...x})=>{const e=by(eventId);if(e)e.expenses.push(x)});
@@ -607,12 +491,12 @@ function fromWorkbook(wb){const R=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sh
  if(have.includes('ins')){const cal={};O('Ins_calendar').forEach(x=>{try{cal[String(x.year)]=JSON.parse(x.lengths)}catch(e){}});T.ins={policies:O('Ins_policies'),calendar:cal}}
  if(have.includes('vehicle')){const services=O('Vehicle_services').map(s=>({...s,tasks:j(s.tasks,[])}));T.vehicle={vehicles:O('Vehicle_vehicles'),renewals:O('Vehicle_renewals'),services,checklist:O('Vehicle_checklist').map(x=>x.task||'').filter(Boolean)}}
  if(have.includes('todo')){const meta=O('Todo_meta'),pick=k=>meta.find(x=>x.k===k);T.todo={tasks:O('Todo_tasks'),presets:j(pick('presets')&&pick('presets').value,{}),settings:j(pick('settings')&&pick('settings').value,{}),templates:j(pick('templates')&&pick('templates').value,[])}}
- if(have.includes('calendar')){const items=O('Calendar_items').map(i=>({...i,date:j(i.date,null)})).filter(i=>Number.isInteger(i.date));const holidays={},lengths={},srcLengths={};O('Calendar_holidays').forEach(h=>{const y=String(h.year);(holidays[y]=holidays[y]||[]).push({m:+h.month,d:+h.day,n:String(h.name||'')})});O('Calendar_lengths').forEach(x=>lengths[String(x.year)]=j(x.lengths,[]));O('Calendar_srclen').forEach(x=>srcLengths[String(x.year)]=j(x.lengths,[]));const kv=KV('Calendar_kv');T.calendar={items,holidays,lengths,srcLengths,sync:j(kv.npc_sync,{}),auto:j(kv.npc_auto,false)}}
+ if(have.includes('calendar')){const items=O('Calendar_items').map(i=>({...i,date:j(i.date,null)})).filter(i=>Number.isInteger(i.date));const holidays={},lengths={},srcLengths={};O('Calendar_holidays').forEach(h=>{const y=String(h.year);(holidays[y]=holidays[y]||[]).push({m:+h.month,d:+h.day,n:String(h.name||'')})});O('Calendar_lengths').forEach(x=>lengths[String(x.year)]=j(x.lengths,[]));O('Calendar_srclen').forEach(x=>srcLengths[String(x.year)]=j(x.lengths,[]));const kv=KV('Calendar_kv');T.calendar={items,holidays,lengths,srcLengths,panchang:wb.Sheets.Calendar_panchang?O('Calendar_panchang'):undefined,sync:j(kv.npc_sync,{}),auto:j(kv.npc_auto,false)}}
  if(have.includes('fd')){const profiles=O('FD_profiles').map(p=>({id:String(p.id),name:String(p.name||p.id),fds:[]})),by=id=>profiles.find(p=>p.id===id);
   O('FD_records').forEach(r=>{const p=by(String(r.profile||'p1'));if(p)p.fds.push({...r,profile:undefined})});
   if(!profiles.length)profiles.push({id:'p1',name:'Personal',fds:O('FD_records')});
   const settings={};O('FD_settings').forEach(x=>settings[x.key]=j(x.value,null));T.fd={profiles,templates:O('FD_templates'),settings}}
- if(have.includes('bankint')){const jv=v=>{try{return JSON.parse(v)}catch(e){return null}},kv=KV('Bankint_kv');T.bankint={records:O('Bankint_records'),ledger:O('Bankint_ledger'),banks:O('Bankint_banks').map(x=>x.name).filter(Boolean),tpl:O('Bankint_tpl'),fds:O('Bankint_fds'),meta:jv(kv.meta)||{},fyCfg:jv(kv.fyCfg),pin:kv.pin||null}}
+ if(have.includes('bankint')){const jv=v=>{try{return JSON.parse(v)}catch(e){return null}},kv=KV('Bankint_kv');T.bankint={records:O('Bankint_records'),ledger:O('Bankint_ledger'),banks:O('Bankint_banks').map(x=>x.name).filter(Boolean),tpl:O('Bankint_tpl'),fds:O('Bankint_fds'),meta:jv(kv.meta)||{},fyCfg:jv(kv.fyCfg),last:jv(kv.last)||{},pin:kv.pin||null}}
  if(have.includes('office')){const kv=KV('Office_kv'),jv=v=>{try{return JSON.parse(v)}catch(e){return{}}};T.office={items:O('Office_items'),people:O('Office_people'),hol:O('Office_hol'),set:jv(kv.set),tbl:jv(kv.tbl)}}
  if(have.includes('emi')){const kv=KV('Emi_kv'),jv=(v,d)=>{try{return JSON.parse(v)}catch(e){return d}};T.emi={loans:O('Emi_loans'),banks:O('Emi_banks'),lang:kv.lang||'',bs:jv(kv.bs,{}),off:jv(kv.off,[])}}
  if(have.includes('tds')){const kv=KV('Tds_kv'),jv=v=>{try{return JSON.parse(v)}catch(e){return null}};T.tds={cfg:jv(kv.cfg),bills:O('Tds_bills'),parties:O('Tds_parties'),cfg1:jv(kv.cfg1)}}
@@ -626,46 +510,61 @@ async function applyTool(k,d){
  if(k==='vehicle'){const V=d;const data={vehicles:Array.isArray(V.vehicles)?V.vehicles:[],renewals:Array.isArray(V.renewals)?V.renewals:[],services:Array.isArray(V.services)?V.services.map(s=>({...s,tasks:Array.isArray(s.tasks)?s.tasks:[]})):[],checklist:Array.isArray(V.checklist)?V.checklist:[]};
   const db=await idbCreate('vehicle-tracker',dv=>dv.createObjectStore('kv'));try{await new Promise((res,rej)=>{const tr=db.transaction('kv','readwrite'),st=tr.objectStore('kv');tr.oncomplete=res;tr.onerror=()=>rej(tr.error);st.clear();st.put(data,'db')});}finally{db.close()}}
  else if(k==='todo'){if(!Array.isArray(d.tasks))throw new Error('No tasks found');
-  const tasks=d.tasks.filter(t=>t&&String(t.title||'').trim()).map(t=>{const o={title:String(t.title).trim(),notes:String(t.notes||''),priority:['H','M','L'].includes(t.priority)?t.priority:'M',category:String(t.category||''),due:/^\d{4}-\d{2}-\d{2}$/.test(t.due||'')?t.due:'',done:!!t.done,repeat:typeof t.repeat==='string'?t.repeat:'none',alertDays:Number.isFinite(+t.alertDays)?+t.alertDays:null,subs:Array.isArray(t.subs)?t.subs:[],time:String(t.time||''),remind:+t.remind||0,tags:Array.isArray(t.tags)?t.tags:[],trashed:+t.trashed||0,created:+t.created||Date.now()};if(Number.isInteger(+t.id)&&+t.id>0)o.id=+t.id;return o});
+  const tasks=d.tasks.filter(t=>t&&String(t.title||'').trim()).map(t=>{const o={title:String(t.title).trim(),notes:String(t.notes||''),priority:['H','M','L'].includes(t.priority)?t.priority:'M',category:String(t.category||''),due:/^\d{4}-\d{2}-\d{2}$/.test(t.due||'')?t.due:'',done:!!t.done,repeat:typeof t.repeat==='string'?t.repeat:'none',alertDays:t.alertDays!=null&&Number.isFinite(+t.alertDays)?+t.alertDays:null,subs:Array.isArray(t.subs)?t.subs:[],time:String(t.time||''),remind:+t.remind||0,tags:Array.isArray(t.tags)?t.tags:[],trashed:+t.trashed||0,created:+t.created||Date.now()};if(Number.isInteger(+t.id)&&+t.id>0)o.id=+t.id;return o});
   const db=await idbCreate('todo-db',td=>{const s=td.createObjectStore('tasks',{keyPath:'id',autoIncrement:true});s.createIndex('due','due');td.createObjectStore('meta')});
   try{await new Promise((res,rej)=>{const tr=db.transaction(['tasks','meta'],'readwrite'),ts=tr.objectStore('tasks'),ms=tr.objectStore('meta');tr.oncomplete=res;tr.onerror=()=>rej(tr.error);tr.onabort=()=>rej(tr.error||new Error('Write was cancelled'));ts.clear();for(const t of tasks)ts.put(t);ms.clear();ms.put(d.presets&&typeof d.presets==='object'?d.presets:{},'presets');ms.put(d.settings&&typeof d.settings==='object'?d.settings:{},'settings');ms.put(Array.isArray(d.templates)?d.templates:[],'templates')})}finally{db.close()}}
- else if(k==='npcal'||k==='calendar'){const C=d,okD=v=>{if(!/^\d{8}$/.test(String(v)))return false;const y=+String(v).slice(0,4),m=+String(v).slice(4,6),d=+String(v).slice(6,8);return y>=2000&&y<=2090&&m>=1&&m<=12&&d>=1&&d<=32};
-  const items=(C.items||[]).filter(i=>i&&okD(i.date)&&['txn','task','note','shop','bday'].includes(i.type)&&typeof i.text==='string'&&(i.type!=='txn'||((i.kind==='income'||i.kind==='expense')&&+i.amount>0))).map(i=>({date:+i.date,type:i.type,text:String(i.text||''),...(i.type==='txn'?{kind:i.kind==='income'?'income':'expense',amount:+i.amount}:{}),...(i.type==='task'||i.type==='bday'?{time:String(i.time||''),done:!!i.done}:{}),...(i.type==='shop'?{done:!!i.done}:{})})).map(i=>{if(i.tag)i.tag=String(i.tag);if(+i.remind>0)i.remind=+i.remind;return i});
+ else if(k==='npcal'||k==='calendar'){
+  const C=d;
+  const items=(C.items||[]).map(i=>{
+   if(!i||!VAL.calendar('items',i))throw new Error('Invalid calendar item');
+   const row={date:+i.date,type:i.type,text:i.text};
+   if(i.type==='txn'){row.kind=i.kind;row.amount=+i.amount}
+   if(i.type==='task'||i.type==='bday')row.time=String(i.time||'');
+   if(i.type==='task'||i.type==='bday'||i.type==='shop')row.done=!!i.done;
+   if(i.tag)row.tag=String(i.tag);
+   if(+i.remind>0)row.remind=+i.remind;
+   return fixId({...row,id:i.id});
+  });
   const kv=[{k:'npc_hol',v:C.holidays||{}},{k:'npc_len',v:C.lengths||{}},{k:'npc_srclen',v:C.srcLengths||{}},{k:'npc_sync',v:C.sync||{}},{k:'npc_auto',v:!!C.auto}];
   const panchang=(C.panchang||[]).filter(r=>r&&Number.isInteger(+r.date)).map(r=>({date:+r.date,y:Math.floor(+r.date/10000),m:Math.floor(+r.date/100)%100,d:+r.date%100,ym:Math.floor(+r.date/100),ad:String(r.ad||''),wd:+r.wd||0,t:String(r.t||''),f:String(r.f||''),h:!!r.h}));
-  const db=await ncalOpen();try{await idbReplace(db,{items,kv,panchang})}finally{db.close()}}
- else if(k==='fd'){const clean=k=>{try{localStorage.removeItem(k)}catch(e){}},normFd=o=>{if(!o||typeof o!=='object')return null;const n={bank:String(o.bank||'Fixed deposit').trim()||'Fixed deposit',holder:String(o.holder||''),tag:String(o.tag||''),P:+o.P,r:+o.r,months:Math.round(+o.months),start:String(o.start||''),tds:Math.min(100,Math.max(0,+o.tds||5)),mode:o.mode==='compound'?'compound':'payout',basis:o.basis==='bs'?'bs':'simple',freq:['q','0','c','1','3','6','12'].includes(String(o.freq))?String(o.freq):'q',f:Math.max(0,Math.round(+o.f||0)),remind:o.remind!==false,cert:String(o.cert||''),branch:String(o.branch||''),nominee:String(o.nominee||'')};if(o.closed)n.closed=true;if(o.renewed)n.renewed=true;if(o.src)n.src=String(o.src);if(Number.isInteger(+o.id)&&+o.id>0)n.id=+o.id;if(Array.isArray(o.rcv))n.rcv=o.rcv;if(o.settled&&typeof o.settled==='object')n.settled=o.settled;if(o.certGot)n.certGot=true;if(o.certFile&&typeof o.certFile==='object')n.certFile=o.certFile;if(Array.isArray(o.psts))n.psts=o.psts;return n.P>0&&n.r>=0&&n.months>=1&&/^\d{4}-\d{2}-\d{2}$/.test(n.start)?n:null};
-  for(const k of FD_EXTRA)clean(k);clean(LSK.fd);
-  for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key.startsWith(LSK.fd+':'))clean(key)}
-  const profiles=(Array.isArray(d.profiles)?d.profiles:[]).filter(p=>p&&p.id!=null).map(p=>({id:String(p.id),name:String(p.name||p.id),fds:(Array.isArray(p.fds)?p.fds:[]).map(normFd).filter(Boolean)}));
-  if(profiles.length){lsSet('fd-profs',profiles.map(p=>({id:p.id,name:p.name})));lsSet('fd-pid',profiles[0].id);profiles.forEach(p=>lsSet(p.id==='p1'?LSK.fd:LSK.fd+':'+p.id,p.fds))}
-  for(const [k,v] of Object.entries(d.settings||{}))if(FD_EXTRA.includes(k))try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}
-  lsSet('fd-tpl',d.templates||[])}
+  const db=await ncalOpen();try{await idbWriteRows(db,Array.isArray(C.panchang)?{items,kv,panchang}:{items,kv})}finally{db.close()}}
+ else if(k==='fd'){const normFd=o=>{if(!o||typeof o!=='object')return null;const n={bank:String(o.bank||'Fixed deposit').trim()||'Fixed deposit',holder:String(o.holder||''),tag:String(o.tag||''),P:+o.P,r:+o.r,months:Math.round(+o.months),start:String(o.start||''),tds:Math.min(100,Math.max(0,o.tds!=null&&Number.isFinite(+o.tds)?+o.tds:5)),mode:o.mode==='compound'?'compound':'payout',basis:o.basis==='bs'?'bs':'simple',freq:['q','0','c','1','3','6','12'].includes(String(o.freq))?String(o.freq):'q',f:Math.max(0,Math.round(+o.f||0)),remind:o.remind!==false,cert:String(o.cert||''),branch:String(o.branch||''),nominee:String(o.nominee||'')};if(o.closed)n.closed=true;if(o.renewed)n.renewed=true;if(o.src)n.src=String(o.src);if(Number.isInteger(+o.id)&&+o.id>0)n.id=+o.id;if(Array.isArray(o.rcv))n.rcv=o.rcv;if(o.settled&&typeof o.settled==='object')n.settled=o.settled;if(o.certGot)n.certGot=true;if(o.certFile&&typeof o.certFile==='object')n.certFile=o.certFile;if(Array.isArray(o.psts))n.psts=o.psts;return n.P>0&&n.r>=0&&n.months>=1&&/^\d{4}-\d{2}-\d{2}$/.test(n.start)?n:null};
+  const profiles=(Array.isArray(d.profiles)?d.profiles:[]).map(p=>({id:String(p.id),name:String(p.name||p.id),fds:p.fds.map(normFd)}));
+  if(profiles.some(p=>p.fds.some(o=>!o)))throw new Error('Invalid fixed deposit');
+  const values=new Map([['fd-tpl',d.templates||[]]]);
+  if(profiles.length){
+   values.set('fd-profs',profiles.map(({id,name})=>({id,name})));
+   values.set('fd-pid',profiles.find(p=>p.id===d.settings?.['fd-pid'])?.id||profiles[0].id);
+   for(const p of profiles)values.set(p.id==='p1'?LSK.fd:LSK.fd+':'+p.id,p.fds);
+  }
+  for(const [key,value] of Object.entries(d.settings||{})){
+   if(FD_EXTRA.includes(key)&&!['fd-pid','fd-profs','fd-tpl'].includes(key))values.set(key,value);
+  }
+  for(const key of Object.keys(localStorage)){
+   if((FD_EXTRA.includes(key)||key===LSK.fd||key.startsWith(LSK.fd+':'))&&!values.has(key))values.set(key,null);
+  }
+  writeLocal(values);
+ }
  else if(k==='kharcha'){const TY=['expense','income','loan_given','loan_taken'],okD=v=>/^\d{4}-\d\d-\d\d$/.test(String(v||''));
   const data={tx:(d.tx||[]).filter(x=>x&&TY.includes(x.type)&&okD(x.date)&&Number.isFinite(+x.amount)).map(x=>({...fixId(x),amount:+x.amount,date:String(x.date),cat:String(x.cat||'Other'),party:String(x.party||''),note:String(x.note||''),settled:!!x.settled})),
    shop:(d.shop||[]).filter(x=>x&&x.name).map(fixId),wish:(d.wish||[]).filter(x=>x&&x.name).map(fixId),meta:(d.meta||[]).filter(m=>m&&typeof m.k==='string')};
-  const db=await idbCreate('kharcha',KH_SCHEMA);try{await idbReplace(db,data)}finally{db.close()}}
+  const db=await idbCreate('kharcha',KH_SCHEMA);try{await idbWriteRows(db,data)}finally{db.close()}}
  else if(k==='medbox'){const data={people:(d.people||[]).filter(x=>x&&x.name).map(fixId),meds:(d.meds||[]).filter(x=>x&&x.name).map(fixId),exp:(d.exp||[]).filter(x=>x&&Number.isFinite(+x.amount)).map(fixId)};
   if(Array.isArray(d.rx))data.rx=d.rx.filter(x=>x&&x.data).map(({data:u,...o})=>({...fixId(o),blob:url2blob(u)}));
-  const db=await idbCreate('medbox',MB_SCHEMA);try{await idbReplace(db,data)}finally{db.close()}}
+  const db=await idbCreate('medbox',MB_SCHEMA);try{await idbWriteRows(db,data)}finally{db.close()}}
  else if(k==='trip'){if(!Array.isArray(d.events)||!d.events.length||!d.cur)throw new Error('No events found');lsSet(LSK.trip,d)}
  else if(k==='bills'){if(!Array.isArray(d.reminders)||!Array.isArray(d.expenses))throw new Error('No reminders or expenses table found');lsSet(LSK.bills,d)}
- else if(k==='agr'){const okD=v=>{const t=String(v||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(t))return false;const d=new Date(t+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===t},okCal=c=>c&&typeof c==='object'&&!Array.isArray(c)&&!!c[2080]&&Object.entries(c).every(([y,v])=>Number.isInteger(+y)&&+y>=2080&&Array.isArray(v)&&v.length===12&&v.every(n=>n>=28&&n<=32)),norm=a=>{if(!a||typeof a!=='object')return null;const o={id:String(a.id||('a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))),title:String(a.title||'').trim(),party:String(a.party||''),type:String(a.type||'Other'),start:okD(a.start)?a.start:'',end:okD(a.end)?a.end:'',value:['string','number'].includes(typeof a.value)?a.value:'',contact:String(a.contact||''),notes:String(a.notes||''),status:a.status==='expired'?'expired':'active',expiredOn:okD(a.expiredOn)?a.expiredOn:'',history:(Array.isArray(a.history)?a.history:[]).map(h=>({on:okD(h&&h.on)?h.on:'',prevStart:okD(h&&h.prevStart)?h.prevStart:'',prevEnd:okD(h&&h.prevEnd)?h.prevEnd:'',prevValue:h&&h.prevValue!=null?h.prevValue:'',ref:String(h&&h.ref||''),by:String(h&&h.by||''),remarks:String(h&&h.remarks||'')}))};return o.title&&o.end?o:null};
+ else if(k==='agr'){const okD=v=>{const t=String(v||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(t))return false;const d=new Date(t+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===t},okCal=c=>c&&typeof c==='object'&&!Array.isArray(c)&&!!c[2000]&&Object.entries(c).every(([y,v])=>Number.isInteger(+y)&&+y>=2000&&Array.isArray(v)&&v.length===12&&v.every(n=>n>=28&&n<=32)),norm=a=>{if(!a||typeof a!=='object')return null;const o={id:String(a.id||('a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))),title:String(a.title||'').trim(),party:String(a.party||''),type:String(a.type||'Other'),start:okD(a.start)?a.start:'',end:okD(a.end)?a.end:'',value:['string','number'].includes(typeof a.value)?a.value:'',contact:String(a.contact||''),notes:String(a.notes||''),status:a.status==='expired'?'expired':'active',expiredOn:okD(a.expiredOn)?a.expiredOn:'',history:(Array.isArray(a.history)?a.history:[]).map(h=>({on:okD(h&&h.on)?h.on:'',prevStart:okD(h&&h.prevStart)?h.prevStart:'',prevEnd:okD(h&&h.prevEnd)?h.prevEnd:'',prevValue:h&&h.prevValue!=null?h.prevValue:'',ref:String(h&&h.ref||''),by:String(h&&h.by||''),remarks:String(h&&h.remarks||'')}))};return o.title&&o.end?o:null};
   const agreements=(Array.isArray(d.agreements)?d.agreements:[]).map(norm).filter(Boolean),cur=lsGet(LSK.agr),cal=okCal(d.cal)?d.cal:(cur&&okCal(cur.cal)?cur.cal:null),out={agreements};if(cal)out.cal=cal;lsSet(LSK.agr,out)}
- else if(k==='ins'){const okD=v=>{const t=String(v||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(t))return false;const d=new Date(t+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===t},okCal=c=>{if(!c||typeof c!=='object'||Array.isArray(c))return false;const ks=Object.keys(c).map(Number).sort((a,b)=>a-b);return ks[0]===2080&&ks.every((y,i)=>Number.isInteger(y)&&y>=2080&&Array.isArray(c[y])&&c[y].length===12&&c[y].every(n=>n>=28&&n<=32))&&ks.every((y,i)=>i===0||y===ks[i-1]+1)},norm=p=>{if(!p||typeof p!=='object')return null;const o={id:String(p.id||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))),holder:String(p.holder||'').trim(),pno:String(p.pno||''),company:String(p.company||''),type:String(p.type||'Other'),premium:['string','number'].includes(typeof p.premium)?p.premium:'',phone:String(p.phone||''),notes:String(p.notes||''),expiry:okD(p.expiry)?p.expiry:'',status:p.status==='expired'?'expired':'active',renewed:!!p.renewed};return o.holder&&o.pno&&o.expiry?o:null};
+ else if(k==='ins'){const okD=v=>{const t=String(v||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(t))return false;const d=new Date(t+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===t},okCal=c=>{if(!c||typeof c!=='object'||Array.isArray(c))return false;const ks=Object.keys(c).map(Number).sort((a,b)=>a-b);return ks[0]===2000&&ks.every((y,i)=>Number.isInteger(y)&&y>=2000&&Array.isArray(c[y])&&c[y].length===12&&c[y].every(n=>n>=28&&n<=32))&&ks.every((y,i)=>i===0||y===ks[i-1]+1)},norm=p=>{if(!p||typeof p!=='object')return null;const o={id:String(p.id||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))),holder:String(p.holder||'').trim(),pno:String(p.pno||''),company:String(p.company||''),type:String(p.type||'Other'),premium:['string','number'].includes(typeof p.premium)?p.premium:'',phone:String(p.phone||''),notes:String(p.notes||''),expiry:okD(p.expiry)?p.expiry:'',status:p.status==='expired'?'expired':'active',renewed:!!p.renewed};return o.holder&&o.pno&&o.expiry?o:null};
   const policies=(Array.isArray(d.policies)?d.policies:[]).map(norm).filter(Boolean),cur=lsGet('pr_cal'),cal=okCal(d.calendar)?d.calendar:(okCal(cur)?cur:null);lsSet(LSK.ins,policies);if(cal)lsSet('pr_cal',cal)}
- else if(k==='bankint'){const BKR={records:'bank_interest_records_v1',ledger:'bank_ledger_v1',banks:'bank_names_v1',tpl:'bank_tpl_v1',fds:'bank_fds_v1'},data={};
-  for(const s in BKR)data[BKR[s]]=Array.isArray(d[s])?d[s]:[];
-  const meta=d.meta&&typeof d.meta==='object'?d.meta:{},fy=d.fyCfg&&typeof d.fyCfg==='object'?d.fyCfg:null,pin=typeof d.pin==='string'&&d.pin?d.pin:null;
-  for(const s in BKR)try{localStorage.setItem(BKR[s],JSON.stringify(data[BKR[s]]))}catch(e){}
-  try{localStorage.setItem('bank_meta_v1',JSON.stringify(meta))}catch(e){}
-  if(fy)try{localStorage.setItem('bank_fy_cfg_v1',JSON.stringify(fy))}catch(e){}else localStorage.removeItem('bank_fy_cfg_v1');
-  if(pin)localStorage.setItem('bank_pin_v1',JSON.stringify(pin));else localStorage.removeItem('bank_pin_v1');
-  const db=await idbCreate('BankInterestCalcDB',dv=>{if(!dv.objectStoreNames.contains('kv'))dv.createObjectStore('kv')});
-  try{await new Promise((res,rej)=>{const tr=db.transaction('kv','readwrite'),st=tr.objectStore('kv');tr.oncomplete=res;tr.onerror=()=>rej(tr.error);tr.onabort=()=>rej(tr.error||new Error('Write was cancelled'));
-   for(const s in BKR)st.put(data[BKR[s]],BKR[s]);st.put(meta,'bank_meta_v1');
-   if(fy)st.put(fy,'bank_fy_cfg_v1');else st.delete('bank_fy_cfg_v1');
-   if(pin)st.put(pin,'bank_pin_v1');else st.delete('bank_pin_v1')})}finally{db.close()}}
+ else if(k==='bankint'){
+  const fields={};
+  for(const key of Object.keys(BANK_TABLES))fields[key]=Array.isArray(d[key])?d[key]:[];
+  for(const key of ['meta','fyCfg','last'])fields[key]=d[key]&&typeof d[key]==='object'?d[key]:null;
+  fields.pin=typeof d.pin==='string'&&d.pin?d.pin:null;
+  await writeBank(fields);
+ }
  else if(k==='office'){const O=d,set=O.set&&typeof O.set==='object'?O.set:{},tbl=O.tbl&&typeof O.tbl==='object'?O.tbl:{},
   items=(Array.isArray(O.items)?O.items:[]).filter(i=>i&&i.id!=null).map(i=>({...i})),
   people=(Array.isArray(O.people)?O.people:[]).filter(p=>p&&p.name).map(p=>({id:p.id||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),name:String(p.name),post:String(p.post||''),ph:String(p.ph||'')})),
@@ -674,25 +573,32 @@ async function applyTool(k,d){
   try{await new Promise((res,rej)=>{const tr=db.transaction(['items','meta'],'readwrite'),it=tr.objectStore('items'),mt=tr.objectStore('meta');tr.oncomplete=res;tr.onerror=()=>rej(tr.error);tr.onabort=()=>rej(tr.error||new Error('Write was cancelled'));
    it.clear();items.forEach(o=>it.put(o));mt.clear();
    mt.put(set,'set');mt.put(tbl,'tbl');mt.put(people,'people');mt.put(hol,'hol')})}finally{db.close()}}
- else if(k==='emi'){const loans=(Array.isArray(d.loans)?d.loans:[]).filter(l=>l&&l.name&&+l.P>0),banks=Array.isArray(d.banks)?d.banks:[],
-  lang=['ne','en','both'].includes(d.lang)?d.lang:'both',bs=d.bs&&typeof d.bs==='object'?d.bs:{},off=Array.isArray(d.off)?d.off:[];
-  try{localStorage.setItem('nepEmiLoans_v1',JSON.stringify(loans))}catch(e){}
-  try{localStorage.setItem('nepEmiBanks_v1',JSON.stringify(banks))}catch(e){}
-  try{localStorage.setItem('nepEmiLang',lang)}catch(e){}
-  try{localStorage.setItem('nepEmiBS_v1',JSON.stringify(bs))}catch(e){}
-  try{localStorage.setItem('nepEmiOff_v1',JSON.stringify(off))}catch(e){}}
- else if(k==='tds'){const bills=Array.isArray(d.bills)?d.bills:[],parties=Array.isArray(d.parties)?d.parties:[];
-  if(d.cfg&&typeof d.cfg==='object')try{localStorage.setItem('tdsvat_cfg_v2',JSON.stringify(d.cfg))}catch(e){}
-  if(d.cfg1&&typeof d.cfg1==='object')try{localStorage.setItem('tdsvat_cfg_v1',JSON.stringify(d.cfg1))}catch(e){}
-  try{localStorage.setItem('tdsvat_bills',JSON.stringify(bills))}catch(e){}
-  try{localStorage.setItem('tdsvat_parties',JSON.stringify(parties))}catch(e){}}
- else if(k==='font'){lsSet('npfix',d.fixes||{});lsSet('nprules',d.rules||[])}
- else if(k==='prefs'){lsSet('np-pins',d.pins||[]);lsSet('np-recent',d.recent||[]);lsSet('np-view',d.view==='list'?'list':'grid');lsSet('np-sort',['recent','alpha','manual'].includes(d.sort)?d.sort:'recent');lsSet('np-manual',Array.isArray(d.manual)?d.manual.filter(x=>ids.has(x)):[]);if(d.theme==='light'||d.theme==='dark')localStorage.setItem('np-theme',d.theme);else localStorage.removeItem('np-theme')}
+ else if(k==='emi'||k==='tds'){
+  const data=k==='emi'?{
+   loans:Array.isArray(d.loans)?d.loans:[],banks:Array.isArray(d.banks)?d.banks:[],
+   lang:['ne','en','both'].includes(d.lang)?d.lang:'both',
+   bs:d.bs&&typeof d.bs==='object'?d.bs:{},off:Array.isArray(d.off)?d.off:[]
+  }:{
+   bills:Array.isArray(d.bills)?d.bills:[],parties:Array.isArray(d.parties)?d.parties:[],
+   cfg:d.cfg&&typeof d.cfg==='object'?d.cfg:null,cfg1:d.cfg1&&typeof d.cfg1==='object'?d.cfg1:null
+  };
+  writeLocal(new Map(Object.entries(data).map(([field,value])=>[LOCAL_FIELDS[k][field],value])));
+ }
+ else if(k==='font')writeLocal(new Map([['npfix',d.fixes||{}],['nprules',d.rules||[]]]));
+ else if(k==='prefs'){
+  const known=list=>Array.isArray(list)?list.filter(id=>ids.has(id)):[];
+  writeLocal(new Map([
+   ['np-pins',known(d.pins)],['np-recent',known(d.recent)],['np-manual',known(d.manual)],
+   ['np-view',JSON.stringify(d.view==='list'?'list':'grid')],
+   ['np-sort',JSON.stringify(['recent','alpha','manual'].includes(d.sort)?d.sort:'recent')],
+   ['np-theme',['light','dark'].includes(d.theme)?d.theme:null]
+  ]));
+ }
  else throw new Error('Unknown item')}
 /* ---- dialog ---- */
 const bkMsg=(t,err)=>{const m=$('bkm');m.textContent=t;m.className=err?'err':''};
 const stamp=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-function toast(msg,type,ms){let w=$('toasts');if(!w){w=document.createElement('div');w.id='toasts';document.body.appendChild(w)}
+function toast(msg,type,ms){let w=$('toasts');if(!w){w=document.createElement('div');w.id='toasts';w.setAttribute('role','status');document.body.appendChild(w)}
  const t=document.createElement('div');t.className='toast '+(type||'');t.textContent=msg;w.appendChild(t);
  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),320)},ms||3500)}
 function blobB64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(blob)})}
@@ -710,7 +616,14 @@ async function saveFile(name,blob){
   toast('Could not save '+name,'err');return false}
  try{const d=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(d){await d.save({filename:name,data:blob});toast('Saved '+name,'ok');return true}}catch(e){if(e&&e.code==='declined'){toast('Save cancelled','');return false}}
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved '+name,'ok');return true}
-function markBk(snap){try{const n=String(Date.now());for(const k of ['kharcha','medbox','trip','bills','vehicle','todo','calendar','fd','bankint','office','emi','tds'])if(snap.tools[k])localStorage.setItem('np-bk-'+k,n);localStorage.setItem('np-bk-all',n)}catch(e){}}
+function markBk(snap,exported,isExcel=false){
+ const n=String(Date.now());
+ const included=Object.keys(exported).filter(k=>!(isExcel&&k==='medbox'&&exported.medbox.rx?.length));
+ try{
+  for(const k of included)if(k!=='prefs')localStorage.setItem('np-bk-'+k,n);
+  if(included.length===Object.keys(snap.tools).length)localStorage.setItem('np-bk-all',n);
+ }catch{/* Failure to update a reminder doesn't undo the download. */}
+}
 /* ---- export: choose which tools to include ---- */
 let bkSnap=null;
 function renderExpPicker(){const box=$('bkex');box.textContent='';if(!bkSnap)return;
@@ -722,13 +635,13 @@ async function refreshBk(){const ul=$('bkl');ul.textContent='';let snap;
  try{snap=await makeSnapshot(false)}catch(e){bkMsg('Could not read your data: '+(e.message||e),true);return}
  bkSnap=snap;renderExpPicker();
  const t=+localStorage.getItem('np-bk-all')||0,age=t?Math.floor((Date.now()-t)/864e5):null;
- const head=document.createElement('li');head.textContent=age===null?'No full backup made yet.':'Last full backup: '+(age===0?'today':age+' day(s) ago')+'.';ul.append(head);
+ const head=document.createElement('li');head.textContent=age===null?'No full backup made yet.':'Last full backup: '+(age===0?'today':tally(age,'day')+' ago')+'.';ul.append(head);
  for(const k of Object.keys(snap.tools)){if(k==='prefs')continue;const li=document.createElement('li');li.textContent=TOOL_NAME[k];const s=document.createElement('small');s.textContent=DESC[k](snap.tools[k]);li.append(s);ul.append(li)}
  if(ul.children.length===1){const li=document.createElement('li');li.textContent='No saved data found in this browser yet.';ul.append(li)}}
 /* ---- import preview: classify every row as new / duplicate / invalid ---- */
 const escH=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const okDate=v=>{const t=String(v||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(t))return false;const d=new Date(t+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===t};
-const okD8k=v=>{const t=String(v||'');if(!/^\d{8}$/.test(t))return false;const y=+t.slice(0,4),m=+t.slice(4,6),d=+t.slice(6,8);return y>=2000&&y<=2090&&m>=1&&m<=12&&d>=1&&d<=32};
+const okD8k=v=>{const t=String(v||'');if(!/^\d{8}$/.test(t))return false;const y=+t.slice(0,4),m=+t.slice(4,6),d=+t.slice(6,8);return y>=BS_CAL_Y0&&y<=BS_CAL_Y1&&m>=1&&m<=12&&d>=1&&d<=32};
 const secA=(s,a)=>(Array.isArray(a)?a:[]).map(rec=>({sec:s,rec}));
 const jstr=v=>{try{return JSON.stringify(v)}catch(e){return''}};
 const ROWS={
@@ -736,70 +649,118 @@ const ROWS={
  medbox:d=>[...secA('people',d.people),...secA('meds',d.meds),...secA('exp',d.exp),...secA('rx',d.rx)],
  vehicle:d=>[...secA('vehicles',d.vehicles),...secA('renewals',d.renewals),...secA('services',d.services),...secA('checklist',d.checklist)],
  todo:d=>[...secA('tasks',d.tasks),...secA('templates',d.templates),...Object.entries(d.presets||{}).map(([k,v])=>({sec:'presets',rec:{k,v}})),...(d.settings&&Object.keys(d.settings).length?[{sec:'settings',rec:{v:d.settings}}]:[])],
- calendar:d=>[...secA('items',d.items),...secA('panchang',d.panchang),...Object.entries(d.holidays||{}).flatMap(([y,l])=>(Array.isArray(l)?l:[]).map(h=>({sec:'holidays',rec:{year:+y,m:h.m,d:h.d,n:h.n}}))),...Object.entries(d.lengths||{}).map(([y,v])=>({sec:'lengths',rec:{year:+y,days:v}})),...Object.entries(d.srcLengths||{}).map(([y,v])=>({sec:'srclen',rec:{year:+y,days:v}})),...(d.sync&&Object.keys(d.sync).length?[{sec:'setting',rec:{key:'npc_sync',value:d.sync}}]:[]),{sec:'setting',rec:{key:'npc_auto',value:!!d.auto}}],
+ calendar:d=>[...secA('items',d.items),...secA('panchang',d.panchang),...Object.entries(d.holidays||{}).flatMap(([y,l])=>(Array.isArray(l)?l:[]).map(h=>({sec:'holidays',rec:{year:+y,m:h.m,d:h.d,n:h.n}}))),...Object.entries(d.lengths||{}).map(([y,v])=>({sec:'lengths',rec:{year:+y,days:v}})),...Object.entries(d.srcLengths||{}).map(([y,v])=>({sec:'srclen',rec:{year:+y,days:v}})),...(d.sync&&Object.keys(d.sync).length?[{sec:'setting',rec:{key:'npc_sync',value:d.sync}}]:[]),...(d.auto===undefined?[]:[{sec:'setting',rec:{key:'npc_auto',value:!!d.auto}}])],
  trip:d=>[...(d.events||[]).flatMap(e=>[{sec:'event',rec:e},...secA('friend',(e.friends||[]).map(f=>({...f,eventId:e.id}))),...secA('expense',(e.expenses||[]).map(x=>({...x,eventId:e.id})))]),...Object.entries(d.cur||{}).map(([code,rate])=>({sec:'currency',rec:{code,rate}}))],
  bills:d=>[...secA('reminders',d.reminders),...secA('expenses',d.expenses)],
  agr:d=>secA('agreements',d.agreements),
  ins:d=>secA('policies',d.policies),
- fd:d=>[...(d.profiles||[]).flatMap(p=>[{sec:'profile',rec:p},...secA('fd',(p.fds||[]).map(o=>({...o,profile:p.id})))]),...secA('templates',d.templates),...Object.entries(d.settings||{}).map(([key,value])=>({sec:'setting',rec:{key,value}}))],
- bankint:d=>[...secA('records',d.records),...secA('ledger',d.ledger),...secA('banks',(d.banks||[]).map(n=>({name:n}))),...secA('tpl',d.tpl),...secA('fds',d.fds),...secA('setting',[{key:'meta',value:d.meta},{key:'fyCfg',value:d.fyCfg},{key:'pin',value:d.pin}].filter(r=>r.value))],
+ fd:d=>[...(d.profiles||[]).flatMap(p=>[{sec:'profile',rec:p},...secA('fd',(p.fds||[]).map(o=>({...o,profile:p.id})))]),...secA('templates',d.templates),...Object.entries(d.settings||{}).filter(([key])=>FD_EXTRA.includes(key)&&!['fd-profs','fd-tpl'].includes(key)).map(([key,value])=>({sec:'setting',rec:{key,value}}))],
+ bankint:d=>[...secA('records',d.records),...secA('ledger',d.ledger),...secA('banks',(d.banks||[]).map(n=>({name:n}))),...secA('tpl',d.tpl),...secA('fds',d.fds),...secA('setting',Object.keys(BANK_SETTINGS).filter(key=>d[key]&&Object.keys(d[key]).length).map(key=>({key,value:d[key]})))],
  office:d=>[...secA('items',d.items),...secA('people',d.people),...secA('hol',d.hol),...secA('setting',[{key:'set',value:d.set},{key:'tbl',value:d.tbl}].filter(r=>r.value&&Object.keys(r.value).length))],
  emi:d=>[...secA('loans',d.loans),...secA('banks',d.banks),...secA('setting',[{key:'lang',value:d.lang},{key:'bs',value:d.bs},{key:'off',value:d.off}].filter(r=>r.value&&r.value!==''&&JSON.stringify(r.value)!=='{}'&&JSON.stringify(r.value)!=='[]'))],
  tds:d=>[...secA('bills',d.bills),...secA('parties',d.parties),...secA('setting',[{key:'cfg',value:d.cfg},{key:'cfg1',value:d.cfg1}].filter(r=>r.value))],
  font:d=>[...Object.entries(d.fixes||{}).map(([key,value])=>({sec:'fix',rec:{key,value}})),...secA('rules',d.rules)],
- prefs:()=>[]};
+ prefs:d=>Object.keys(d).length?[{sec:'settings',rec:d}]:[]};
 const KEY=(k,s,r)=>{if(r&&typeof r==='object'&&r.id!=null&&r.id!=='')return '#'+r.id;
  if(s==='meta'||s==='presets'||s==='setting'||s==='fix')return s+'|'+String(r.k??r.key??'');
  if(s==='holidays')return 'h|'+[r.year,r.m,r.d,r.n].join('|');if(s==='lengths')return 'l|'+r.year;if(s==='srclen')return 'sl|'+r.year;if(s==='panchang')return 'p|'+r.date;
+ if(k==='bankint'&&s==='banks')return 'bank|'+String(r.name).trim().toLowerCase();
  if(s==='currency')return 'c|'+r.code;if(s==='checklist')return 't|'+String(r).trim().toLowerCase();
- if(s==='settings')return 'settings';if(s==='profile')return 'p|'+r.id;if(s==='fd')return 'fd|'+(r.src||jstr(r));
+ if(s==='settings'&&k!=='prefs')return 'settings';if(s==='profile')return 'p|'+r.id;if(s==='fd')return 'fd|'+(r.src||jstr(r));
  return s+'|'+jstr(r)};
 const VAL={
  kharcha:(s,r)=>s==='meta'?typeof r.k==='string'&&!!r.k:s==='tx'?['expense','income','loan_given','loan_taken'].includes(r.type)&&okDate(r.date)&&isFinite(+r.amount):!!String(r.name||'').trim(),
  medbox:(s,r)=>s==='rx'?typeof r.data==='string'&&r.data.indexOf('data:')===0:s==='exp'?isFinite(+r.amount):!!String(r.name||'').trim(),
  vehicle:(s,r)=>s==='vehicles'?!!(r.name||r.plate):s==='renewals'?!!(r.kind&&r.vid&&okDate(r.due)):s==='services'?!!(r.vid&&okDate(r.date)):typeof r==='string'&&!!r.trim(),
  todo:(s,r)=>s==='tasks'?!!String(r.title||'').trim():s==='presets'?typeof r.k==='string'&&!!r.k:s==='templates'?!!r:true,
- calendar:(s,r)=>s==='items'?(okD8k(r.date)&&['txn','task','note','shop','bday'].includes(r.type)&&typeof r.text==='string'&&(r.type!=='txn'||((r.kind==='income'||r.kind==='expense')&&+r.amount>0))):s==='holidays'?!!(r.year>=2000&&r.year<=2090&&r.m>=1&&r.m<=12&&r.d>=1&&r.d<=32&&r.n):s==='panchang'?(Number.isInteger(+r.date)&&+r.date>=20000101&&+r.date<=20991231):s==='srclen'?!!(r.year>=2000&&r.year<=2090&&Array.isArray(r.days)&&r.days.length===12&&r.days.every(n=>n>=28&&n<=32)):s==='setting'?true:!!(r.year>=2000&&r.year<=2090&&Array.isArray(r.days)&&r.days.length===12&&r.days.every(n=>n>=28&&n<=32)),
+ calendar:(s,r)=>{
+  if(s==='items')return okD8k(r.date)&&['txn','task','note','shop','bday'].includes(r.type)&&typeof r.text==='string'&&
+    (r.type!=='txn'||(['income','expense'].includes(r.kind)&&Number.isFinite(+r.amount)&&+r.amount>0));
+  if(s==='panchang')return okD8k(r.date);
+  if(s==='setting')return true;
+  if(!Number.isInteger(r.year)||r.year<BS_CAL_Y0||r.year>BS_CAL_Y1)return false;
+  if(s==='holidays')return r.m>=1&&r.m<=12&&r.d>=1&&r.d<=32&&!!r.n;
+  return bsCalValidMonths(r.days);
+ },
  trip:(s,r)=>s==='event'?!!(r.id||r.name):s==='friend'?!!String(r.name||'').trim():s==='expense'?isFinite(+r.amount)&&+r.amount>0:!!(r.code&&+r.rate>0),
  bills:(s,r)=>s==='reminders'?!!(r.name&&okDate(r.due)):!!(r.title&&okDate(r.date)),
  agr:(s,r)=>!!(r.title&&okDate(r.end)),
  ins:(s,r)=>!!(r.holder&&r.pno&&okDate(r.expiry)),
  fd:(s,r)=>s==='profile'?r.id!=null:s==='fd'?+r.P>0&&+r.r>=0&&Math.round(+r.months)>=1&&okDate(r.start):true,
  font:(s,r)=>s==='fix'?typeof r.value==='string':!!(r.d&&r.s&&r.f),
- bankint:(s,r)=>s==='setting'?true:s==='banks'||s==='tpl'?!!String(r.name||'').trim():s==='fds'?+r.principal>0&&+r.rate>=0:s==='ledger'?!!(r.date||r.d||r['BS Date']||r.description):+r.principal>0&&+r.rate>=0&&(!r.date||okDate(r.date)),
+ bankint:(s,r)=>s==='setting'?(r.key==='pin'?typeof r.value==='string':typeof r.value==='object'):s==='banks'||s==='tpl'?!!String(r.name||'').trim():s==='fds'?+r.principal>0&&+r.rate>=0:s==='ledger'?!!(r.date||r.d||r['BS Date']||r.description):+r.principal>0&&+r.rate>=0&&(!r.date||okDate(r.date)),
  office:(s,r)=>s==='setting'?true:s==='people'?!!String(r.name||'').trim():s==='hol'?!!(r.n&&(r.rec===''||r.rec==null||['bs','ad'].includes(r.rec))):!!(r.title||r.kind),
- emi:(s,r)=>s==='setting'?true:s==='banks'?!!(r.n||r.name||r.bank):!!(r.name&&+r.P>0),
- tds:(s,r)=>s==='setting'?true:s==='parties'?!!(r.name||r.party||r.p||r.pan):!!(r.id||r.p||r.pan||r.no),
- prefs:()=>false};
+ emi:(s,r)=>s==='setting'?(r.key==='lang'?['en','ne','both'].includes(r.value):r.key==='off'?Array.isArray(r.value):typeof r.value==='object'):s==='banks'?!!(r.n||r.name||r.bank):!!(r.name&&+r.P>0),
+ tds:(s,r)=>s==='setting'?typeof r.value==='object':s==='parties'?!!(r.name||r.party||r.p||r.pan):!!(r.id||r.p||r.pan||r.no),
+ prefs:(s,r)=>Array.isArray(r.pins)&&Array.isArray(r.recent)};
 const LAB=(s,r)=>{const a=[r.name,r.title,r.label,r.holder,r.bank,r.company,r.party,r.p,r.pan,r.pno,r.fdNo,r.k,r.key,r.task,r.text,r.code,r.n,r.f,r.t,r.desc].find(x=>x!=null&&x!=='');const b=[r.date,r.due,r.expiry,r.start,r.on,r.end,r.endAd,r['BS Date']].find(x=>x!=null&&x!=='');const t=String(a??'').slice(0,60);return t+(b?' · '+b:'')||jstr(r).slice(0,60)};
 let pend=null;
 async function buildPreview(){const T=pend.snap.tools,cur=pend.cur=await makeSnapshot(false);pend.rows=new Map();
- for(const k of Object.keys(T)){if(!TOOL_NAME[k]||!ROWS[k])continue;
-  const ex=ROWS[k](T[k]),curRows=ROWS[k](cur.tools[k]||{}),seen=new Set(curRows.map(r=>KEY(k,r.sec,r.rec))),rows=[];
-  ex.forEach((x,i)=>{const v=VAL[k](x.sec,x.rec);let st='new';if(!v)st='invalid';else{const key=KEY(k,x.sec,x.rec);if(seen.has(key))st='dup';else seen.add(key)}
-   rows.push({uid:i,sec:x.sec,rec:x.rec,st,label:LAB(x.sec,x.rec)})});
+ for(const k of Object.keys(T)){if(!Object.hasOwn(ROWS,k))continue;
+  // An auto-incrementing ID is unique only within its table. Person #1,
+  // medicine #1 and expense #1, for example, are independent records.
+  const keyOf=({sec,rec})=>JSON.stringify([sec,rec?.eventId??rec?.profile,KEY(k,sec,rec)]);
+  const seen=new Set(cur.tools[k]?ROWS[k](cur.tools[k]).map(keyOf):[]);
+  const rows=ROWS[k](T[k]).map((x,uid)=>{
+   const valid=x.rec!=null&&VAL[k](x.sec,x.rec);
+   const key=valid&&keyOf(x);
+   const st=!valid?'invalid':seen.has(key)?'dup':'new';
+   if(valid)seen.add(key);
+   const label=k==='prefs'?'Apply saved dashboard settings':LAB(x.sec,x.rec??{});
+   return {...x,uid,st,label,selected:st==='new'};
+  });
   pend.rows.set(k,rows)}
  showPreview()}
 function showPreview(){const box=$('bkr');box.textContent='';
  const h=document.createElement('p');h.className='bkn';h.textContent='Found in '+pend.name+'. Every row is checked against your current data: green = new, amber = already exists, red = invalid. Only green rows can be merged.';box.append(h);
  for(const [k,rows] of pend.rows){const sec=document.createElement('details');sec.className='bktool';sec.open=rows.length<60;
   const n=s=>rows.filter(r=>r.st===s).length,hd=document.createElement('summary');
-  const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.dataset.tk=k;cb.onclick=e=>e.stopPropagation();
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.dataset.tk=k;cb.setAttribute('aria-label','Include '+TOOL_NAME[k]);cb.onclick=e=>e.stopPropagation();
   hd.append(cb,document.createTextNode(' '+TOOL_NAME[k]+' '));
   [['nw',n('new'),'new'],['dp',n('dup'),'dup'],['iv',n('invalid'),'invalid']].forEach(([c,v,t])=>{const b=document.createElement('span');b.className='bkbad '+c;b.textContent=v+' '+t;hd.append(b,' ')});
   sec.append(hd);
-  const tabs=document.createElement('div');tabs.className='bktabs';
-  const mk=(f,l,def)=>{const b=document.createElement('button');b.type='button';b.textContent=l+(f?' '+rows.filter(r=>f(r.st)).length:' '+rows.length);b.className=def?'on':'';b.onclick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');sec.querySelectorAll('tbody tr').forEach(tr=>tr.classList.toggle('off',!!f&&!f(tr.dataset.st)))};tabs.append(b)};
-  mk(null,'All',1);mk(s=>s==='new','New');mk(s=>s==='dup','Dup');mk(s=>s==='invalid','Invalid');sec.append(tabs);
-  const tbl=document.createElement('table');tbl.className='bktbl';tbl.innerHTML='<thead><tr><th></th><th>Area</th><th>Record</th><th></th></tr></thead>';
-  const tb=document.createElement('tbody');const CAP=200;
-  rows.slice(0,CAP).forEach(r=>{const tr=document.createElement('tr');tr.dataset.st=r.st;
-   const c=document.createElement('input');c.type='checkbox';c.dataset.r=r.uid;if(r.st==='new')c.checked=true;else c.disabled=true;
-   const td1=document.createElement('td');td1.append(c);const td2=document.createElement('td');td2.textContent=r.sec;const td3=document.createElement('td');td3.textContent=r.label;td3.title=r.label;
-   const td4=document.createElement('td');td4.className='bkst '+r.st;td4.textContent=r.st==='new'?'new':r.st==='dup'?'duplicate':'invalid';
-   tr.append(td1,td2,td3,td4);tb.append(tr)});
-  tbl.append(tb);sec.append(tbl);
-  if(rows.length>CAP){const p=document.createElement('p');p.className='bkn';p.textContent='Showing first '+CAP+' of '+rows.length+' rows.';sec.append(p)}
+  // Page the preview, not the selection. Filtering and paging must not
+  // silently discard rows beyond the first page on a large backup.
+  const tabs=el('div','bktabs'),tbl=el('table','bktbl'),pager=el('div','bktabs');
+  tbl.innerHTML='<thead><tr><th></th><th>Area</th><th>Record</th><th>Status</th></tr></thead>';
+  const body=tbl.createTBody(),pageSize=100;
+  let filtered=rows,start=0;
+  const control=(label,click)=>{const b=el('button','',label);b.type='button';b.onclick=click;return b};
+  function page(){
+   body.replaceChildren();
+   for(const r of filtered.slice(start,start+pageSize)){
+    const tr=body.insertRow(),c=el('input');
+    c.type='checkbox';c.dataset.r=r.uid;c.checked=r.selected;c.disabled=r.st!=='new';
+    c.setAttribute('aria-label','Merge '+r.label);c.onchange=()=>r.selected=c.checked;
+    tr.insertCell().append(c);
+    tr.insertCell().textContent=r.sec;
+    tr.insertCell().textContent=r.label;
+    const state=tr.insertCell();state.className='bkst '+r.st;
+    state.textContent=r.st==='dup'?'duplicate':r.st;
+   }
+   pager.replaceChildren();
+   if(filtered.length>pageSize){
+    const prev=control('Previous',()=>{start-=pageSize;page()});prev.disabled=!start;
+    const next=control('Next',()=>{start+=pageSize;page()});next.disabled=start+pageSize>=filtered.length;
+    pager.append(prev,el('small','',`${start+1}–${Math.min(start+pageSize,filtered.length)} of ${filtered.length}`),next);
+   }
+  }
+  for(const [status,label] of [['','All'],['new','New'],['dup','Dup'],['invalid','Invalid']]){
+   const tab=control(label+' '+(status?n(status):rows.length),()=>{
+    for(const child of tabs.children)child.classList.toggle('on',child===tab);
+    filtered=status?rows.filter(r=>r.st===status):rows;start=0;page();
+   });
+   if(!status)tab.classList.add('on');
+   tabs.append(tab);
+  }
+  if(rows.length>pageSize){
+   sec.append(el('p','bkn','All new rows on every page are selected by default.'));
+   for(const value of [true,false])sec.append(control(value?'Select all new':'Clear selection',()=>{
+    for(const row of rows)row.selected=value&&row.st==='new';
+    page();
+   }));
+  }
+  sec.append(tabs,tbl,pager);page();
   box.append(sec)}
  const bar=document.createElement('div');bar.className='bkrow';
  const sl=document.createElement('label'),sc=document.createElement('input');sc.type='checkbox';sc.checked=true;sc.id='bksafe';sl.append(sc,' Save a safety copy of the current data first');bar.append(sl);
@@ -809,17 +770,22 @@ function showPreview(){const box=$('bkr');box.textContent='';
  box.append(bar)}
 function pickedRows(){const out={};
  document.querySelectorAll('#bkr .bktool').forEach(sec=>{const tk=sec.querySelector('input[data-tk]');if(!tk||!tk.checked)return;
-  const rows=pend.rows.get(tk.dataset.tk)||[],on=new Set([...sec.querySelectorAll('input[data-r]:checked')].map(c=>+c.dataset.r));
-  const sel=rows.filter(r=>r.st==='new'&&on.has(r.uid));if(sel.length)out[tk.dataset.tk]=sel});
+  const sel=pend.rows.get(tk.dataset.tk).filter(r=>r.st==='new'&&r.selected);if(sel.length)out[tk.dataset.tk]=sel});
  return out}
 async function safetyCopy(){if(!$('bksafe').checked)return true;
  return saveFile('nepali-tools-before-restore-'+stamp()+'.json',new Blob([JSON.stringify(await makeSnapshot())],{type:'application/json'}))}
 async function mergeTool(k,rows){const grp={};rows.forEach(r=>{(grp[r.sec]=grp[r.sec]||[]).push(r.rec)});
  if(k==='prefs'){await applyTool('prefs',pend.snap.tools.prefs);return}
- if(k==='kharcha'||k==='medbox'){const c=IDBS[k],db=await idbCreate(c.name,k==='kharcha'?KH_SCHEMA:MB_SCHEMA);
-  try{await new Promise((res,rej)=>{const names=c.stores,tr=db.transaction(names,'readwrite');tr.oncomplete=res;tr.onerror=()=>rej(tr.error);tr.onabort=()=>rej(tr.error||new Error('Write was cancelled'));
-   for(const n of names){const a=grp[n];if(!a||!a.length)continue;const st=tr.objectStore(n);
-    for(const o of a){const r={...o};if(k==='medbox'&&n==='rx'){delete r.data;if(typeof o.data==='string'&&o.data.indexOf('data:')===0)r.blob=url2blob(o.data)}st.put(r)}}})}finally{db.close()}return}
+ if(k==='kharcha'||k==='medbox'){
+  const data={};
+  for(const [name,added] of Object.entries(grp)){
+   if(name==='rx')data.rx=added.map(({data,...row})=>({...fixId(row),blob:url2blob(data)}));
+   else data[name]=name==='meta'?added:added.map(fixId);
+  }
+  const db=await idbCreate(IDBS[k].name,k==='kharcha'?KH_SCHEMA:MB_SCHEMA);
+  try{await idbWriteRows(db,data,false)}finally{db.close()}
+  return;
+ }
  if(k==='vehicle'){const db=await idbCreate('vehicle-tracker',dv=>dv.createObjectStore('kv'));
   try{const data=await rq(db.transaction('kv').objectStore('kv').get('db'))||{};
    for(const s of['vehicles','renewals','services']){const cur=Array.isArray(data[s])?data[s]:[],add=(grp[s]||[]).filter(r=>!cur.some(x=>KEY(k,s,x)===KEY(k,s,r)));data[s]=cur.concat(add)}
@@ -834,19 +800,19 @@ async function mergeTool(k,rows){const grp={};rows.forEach(r=>{(grp[r.sec]=grp[r
     if(Object.keys(pre).length)jobs.push((async()=>{const c=await rq(ms.get('presets'));ms.put({...(c||{}),...pre},'presets')})());
     if(Object.keys(set).length)jobs.push((async()=>{const c=await rq(ms.get('settings'));ms.put({...(c||{}),...set},'settings')})());
     if(grp.templates&&grp.templates.length)jobs.push((async()=>{const c=await rq(ms.get('templates'));const arr=Array.isArray(c)?c:[],have=new Set(arr.map(jstr));grp.templates.forEach(t=>{if(!have.has(jstr(t))){arr.push(t);have.add(jstr(t))}});ms.put(arr,'templates')})());
-    return Promise.all(jobs)})}finally{db.close()}return}
+    Promise.all(jobs).catch(err=>{tr.abort();rej(err)})})}finally{db.close()}return}
  if(k==='calendar'){const db=await ncalOpen();
   try{const tr=db.transaction(['items','kv','panchang'],'readwrite'),it=tr.objectStore('items'),kv=tr.objectStore('kv'),pc=tr.objectStore('panchang');
    await new Promise((res,rej)=>{tr.oncomplete=res;tr.onerror=()=>rej(tr.error);tr.onabort=()=>rej(tr.error||new Error('Write was cancelled'));
     (grp.items||[]).forEach(o=>it.put(o));
     (grp.panchang||[]).forEach(r=>{if(Number.isInteger(+r.date))pc.put({date:+r.date,y:Math.floor(+r.date/10000),m:Math.floor(+r.date/100)%100,d:+r.date%100,ym:Math.floor(+r.date/100),ad:String(r.ad||''),wd:+r.wd||0,t:String(r.t||''),f:String(r.f||''),h:!!r.h})});
     const jobs=[];
-    const mergeKv=(key,arr,fn)=>{if(arr&&arr.length)jobs.push((async()=>{const c=await rq(kv.get(key))||{};arr.forEach(h=>fn(c,h));kv.put({k:key,v:c})})())};
+    const mergeKv=(key,arr,fn)=>{if(arr&&arr.length)jobs.push((async()=>{const c=(await rq(kv.get(key)))?.v||lsGet(key)||{};arr.forEach(h=>fn(c,h));kv.put({k:key,v:c})})())};
     mergeKv('npc_hol',grp.holidays,(c,h)=>{const y=String(h.year);c[y]=c[y]||[];if(!c[y].some(x=>x.m===h.m&&x.d===h.d&&x.n===h.n))c[y].push({m:h.m,d:h.d,n:h.n})});
     mergeKv('npc_len',grp.lengths,(c,h)=>{if(Array.isArray(h.days)&&h.days.length===12)c[String(h.year)]=h.days});
     mergeKv('npc_srclen',grp.srclen,(c,h)=>{if(Array.isArray(h.days)&&h.days.length===12)c[String(h.year)]=h.days});
     (grp.setting||[]).forEach(r=>{if(r.key==='npc_sync'||r.key==='npc_auto')jobs.push((async()=>{kv.put({k:r.key,v:r.key==='npc_auto'?!!r.value:r.value||{}})})())});
-    return Promise.all(jobs)})}finally{db.close()}return}
+    Promise.all(jobs).catch(err=>{tr.abort();rej(err)})})}finally{db.close()}return}
  if(k==='trip'){const cur=lsGet(LSK.trip)||{cur:{},events:[]};if(!Array.isArray(cur.events))cur.events=[];const evs=cur.events,byId=id=>evs.find(e=>String(e.id)===String(id));
   (grp.event||[]).forEach(e=>{if(e.id!=null&&!byId(e.id))evs.push({id:e.id,name:e.name||'Untitled',friends:[],expenses:[]})});
   const addTo=(sec,arr)=>{(grp[sec]||[]).forEach(r=>{const e=byId(r.eventId);if(e){const kk=KEY(k,sec,r);if(!e[arr].some(x=>KEY(k,sec,x)===kk))e[arr].push(r)}})};
@@ -860,99 +826,96 @@ async function mergeTool(k,rows){const grp={};rows.forEach(r=>{(grp[r.sec]=grp[r
  if(k==='fd'){const profs=lsGet('fd-profs')||[],byId=id=>profs.find(p=>String(p.id)===String(id));
   (grp.profile||[]).forEach(p=>{if(p.id!=null&&!byId(p.id))profs.push({id:String(p.id),name:String(p.name||p.id)})});
   if(grp.profile&&grp.profile.length)lsSet('fd-profs',profs);
-  if(!lsGet('fd-pid')&&profs.length)lsSet('fd-pid',profs[0].id);
+  if(!localStorage.getItem('fd-pid')&&profs.length)lsSet('fd-pid',profs[0].id);
   const all=[...profs];
   (grp.fd||[]).forEach(r=>{const pid=String(r.profile||'p1');let pr=all.find(p=>String(p.id)===pid);
    if(!pr){pr={id:pid,name:pid};all.push(pr);profs.push(pr);lsSet('fd-profs',profs)}
    const key=pid==='p1'?LSK.fd:LSK.fd+':'+pid,cur=lsGet(key)||[],kk=KEY('fd','fd',r);if(!cur.some(x=>KEY('fd','fd',x)===kk))cur.push(r);lsSet(key,cur)});
   if(grp.templates&&grp.templates.length){const cur=lsGet('fd-tpl')||[],have=new Set(cur.map(jstr));grp.templates.forEach(t=>{if(!have.has(jstr(t))){cur.push(t);have.add(jstr(t))}});lsSet('fd-tpl',cur)}
-  (grp.setting||[]).forEach(r=>{const cur=lsGet(r.key),v=r.value;if(v&&typeof v==='object'&&!Array.isArray(v)&&cur&&typeof cur==='object'&&!Array.isArray(cur))lsSet(r.key,{...cur,...v});else lsSet(r.key,v)});return}
+  (grp.setting||[]).forEach(r=>{if(!FD_EXTRA.includes(r.key))return;const cur=lsGet(r.key),v=r.value;if(v&&typeof v==='object'&&!Array.isArray(v)&&cur&&typeof cur==='object'&&!Array.isArray(cur))lsSet(r.key,{...cur,...v});else lsSet(r.key,v)});return}
  if(k==='font'){const cur=lsGet('npfix')||{};(grp.fix||[]).forEach(r=>{cur[r.key]=r.value});lsSet('npfix',cur);
   const rules=lsGet('nprules')||[],have=new Set(rules.map(r=>[r.d,r.s,r.f].join('|')));(grp.rules||[]).forEach(r=>{const kk=[r.d,r.s,r.f].join('|');if(!have.has(kk)){rules.push(r);have.add(kk)}});lsSet('nprules',rules);return}
- if(k==='bankint'){const cur=pend.cur.tools.bankint||{},BK={records:'bank_interest_records_v1',ledger:'bank_ledger_v1',banks:'bank_names_v1',tpl:'bank_tpl_v1',fds:'bank_fds_v1'},merged={};
-  for(const s in BK){if(s==='banks'){const cn=(cur.banks||[]).map(x=>String(x).toLowerCase()),add=(grp.banks||[]).map(r=>String(r.name||'').trim()).filter(n=>n&&!cn.includes(n.toLowerCase()));merged[BK.banks]=[...(cur.banks||[]),...add]}
-   else{const ca=Array.isArray(cur[s])?cur[s]:[],add=(grp[s]||[]).filter(r=>!ca.some(x=>KEY(k,s,x)===KEY(k,s,r)));merged[BK[s]]=ca.concat(add)}}
-  const db=await idbCreate('BankInterestCalcDB',dv=>{if(!dv.objectStoreNames.contains('kv'))dv.createObjectStore('kv')});
-  try{await new Promise((res,rej)=>{const tr=db.transaction('kv','readwrite'),st=tr.objectStore('kv');tr.oncomplete=res;tr.onerror=()=>rej(tr.error);tr.onabort=()=>rej(tr.error||new Error('Write was cancelled'));
-   for(const s in BK){st.put(merged[BK[s]],BK[s]);try{localStorage.setItem(BK[s],JSON.stringify(merged[BK[s]]))}catch(e){}}})}finally{db.close()}return}
+ if(k==='bankint'){
+  const current=pend.cur.tools.bankint||{},fields={};
+  for(const key of Object.keys(BANK_TABLES)){
+   if(!grp[key])continue;
+   const added=key==='banks'?grp.banks.map(row=>row.name):grp[key];
+   fields[key]=[...(current[key]||[]),...added];
+  }
+  for(const {key,value} of grp.setting||[])fields[key]=value;
+  await writeBank(fields);
+  return;
+ }
  if(k==='office'){const cur=pend.cur.tools.office||{},db=await idbCreate('OfficeOrganiserDB',dv=>{['items','files','meta'].forEach(n=>{if(!dv.objectStoreNames.contains(n))dv.createObjectStore(n,n==='meta'?undefined:{keyPath:'id'})})});
   try{const set={...(cur.set||{})},tbl={...(cur.tbl||{})};
    (grp.setting||[]).forEach(r=>{if(r.key==='set'&&r.value&&typeof r.value==='object')Object.assign(set,r.value);if(r.key==='tbl'&&r.value&&typeof r.value==='object')Object.assign(tbl,r.value)});
-   const ci=(cur.items||[]).map(i=>String(i.id)),items=ci.slice(),addI=(grp.items||[]).filter(r=>!ci.includes(String(r.id)));items.push(...addI.map(r=>({...r})));
+   const ci=new Set((cur.items||[]).map(i=>String(i.id))),addI=(grp.items||[]).filter(r=>!ci.has(String(r.id)));
    const cn=new Set((cur.people||[]).map(p=>String(p.name).toLowerCase())),people=(cur.people||[]).slice();(grp.people||[]).forEach(r=>{const n=String(r.name||'').trim();if(n&&!cn.has(n.toLowerCase())){cn.add(n.toLowerCase());people.push({id:r.id||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),name:n,post:String(r.post||''),ph:String(r.ph||'')})}});
    const ch=new Set((cur.hol||[]).map(h=>[h.id,h.n,h.m,h.d,h.rec].join('|'))),hol=(cur.hol||[]).slice();(grp.hol||[]).forEach(r=>{const kk=[r.id,r.n,r.m,r.d,r.rec].join('|');if(r.n&&!ch.has(kk)){ch.add(kk);hol.push({...r})}});
    await new Promise((res,rej)=>{const tr=db.transaction(['items','meta'],'readwrite'),it=tr.objectStore('items'),mt=tr.objectStore('meta');tr.oncomplete=res;tr.onerror=()=>rej(tr.error);tr.onabort=()=>rej(tr.error||new Error('Write was cancelled'));
     addI.forEach(o=>it.put({...o}));mt.put(set,'set');mt.put(tbl,'tbl');mt.put(people,'people');mt.put(hol,'hol')})}finally{db.close()}return}
- if(k==='emi'){const cur=pend.cur.tools.emi||{},loans=(cur.loans||[]).slice(),banks=(cur.banks||[]).slice(),lk=new Set(loans.map(l=>String(l.id||jstr(l)))),bk=new Set(banks.map(jstr));
-  (grp.loans||[]).forEach(r=>{const kk=String(r.id||jstr(r));if(!lk.has(kk)){lk.add(kk);loans.push(r)}});
-  (grp.banks||[]).forEach(r=>{const kk=jstr(r);if(!bk.has(kk)){bk.add(kk);banks.push(r)}});
-  try{localStorage.setItem('nepEmiLoans_v1',JSON.stringify(loans))}catch(e){}
-  try{localStorage.setItem('nepEmiBanks_v1',JSON.stringify(banks))}catch(e){}return}
- if(k==='tds'){const cur=pend.cur.tools.tds||{},bills=(cur.bills||[]).slice(),parties=(cur.parties||[]).slice(),bk=new Set(bills.map(b=>String(b.id||jstr(b)))),pk=new Set(parties.map(jstr));
-  (grp.bills||[]).forEach(r=>{const kk=String(r.id||jstr(r));if(!bk.has(kk)){bk.add(kk);bills.push(r)}});
-  (grp.parties||[]).forEach(r=>{const kk=jstr(r);if(!pk.has(kk)){pk.add(kk);parties.push(r)}});
-  try{localStorage.setItem('tdsvat_bills',JSON.stringify(bills))}catch(e){}
-  try{localStorage.setItem('tdsvat_parties',JSON.stringify(parties))}catch(e){}return}
+ if(k==='emi'||k==='tds'){
+  // The preview has already removed duplicates, including those in this file.
+  // Only touch sections explicitly selected, including settings-only imports.
+  const keys=LOCAL_FIELDS[k],values=new Map();
+  for(const [section,added] of Object.entries(grp)){
+   if(section==='setting'){
+    for(const {key,value} of added)values.set(keys[key],value);
+   }else{
+    const key=keys[section],current=lsGet(key);
+    values.set(key,[...(Array.isArray(current)?current:[]),...added]);
+   }
+  }
+  writeLocal(values);
+  return;
+ }
  await applyTool(k,pend.snap.tools[k])}
-async function doMerge(){const sel=pickedRows();const ks=Object.keys(sel);
- if(!ks.length)return bkMsg('No new rows selected. Tick green rows, or use "Replace checked tools".',true);
- const btn=document.querySelector('#bkr .bkd2');if(btn)btn.disabled=true;
- try{if(!(await safetyCopy())){bkMsg('Cancelled. The safety copy was not saved, so nothing was changed.',true);if(btn)btn.disabled=false;return}
-  const res=[];
-  for(const k of ks){try{await mergeTool(k,sel[k]);res.push('✓ '+TOOL_NAME[k]+' (+'+sel[k].length+')')}catch(e){res.push('✗ '+TOOL_NAME[k]+': '+(e.message||e))}}
-  if(pend.rows.has('prefs')&&[...document.querySelectorAll('#bkr input[data-tk]:checked')].some(c=>c.dataset.tk==='prefs')){try{await applyTool('prefs',pend.snap.tools.prefs);res.push('✓ Dashboard settings')}catch(e){res.push('✗ Dashboard settings: '+(e.message||e))}}
-  if(res.some(r=>r[0]==='✓')){pins=arr('np-pins');recent=arr('np-recent');man=arr('np-manual');view=store.get('np-view','grid')==='list'?'list':'grid';sort=['recent','alpha','manual'].includes(store.get('np-sort'))?store.get('np-sort'):'recent';applyTheme();applyView();draw()}
-  bkMsg('Merge finished:\n'+res.join('\n'),res.some(r=>r[0]==='✗'));toast(res.some(r=>r[0]==='✗')?'Merge finished with errors':'Merge finished — new rows added',res.some(r=>r[0]==='✗')?'err':'ok');pend=null;$('bkr').textContent='';refreshBk()}
- catch(e){bkMsg('Merge failed: '+(e.message||e),true);if(btn)btn.disabled=false}}
-async function doReplace(){const sel=[...$('bkr').querySelectorAll('input[data-tk]:checked')].map(i=>i.dataset.tk);if(!sel.length)return bkMsg('Tick at least one item.',true);
- const btn=document.querySelector('#bkr .bkd2');if(btn)btn.disabled=true;
- try{if(!(await safetyCopy())){bkMsg('Cancelled. The safety copy was not saved, so nothing was changed.',true);if(btn)btn.disabled=false;return}
-  const res=[];for(const k of sel){try{await applyTool(k,pend.snap.tools[k]);res.push('✓ '+TOOL_NAME[k])}catch(e){res.push('✗ '+TOOL_NAME[k]+': '+(e.message||e))}}
-  if(sel.includes('prefs')){pins=arr('np-pins');recent=arr('np-recent');man=arr('np-manual');view=store.get('np-view','grid')==='list'?'list':'grid';sort=['recent','alpha','manual'].includes(store.get('np-sort'))?store.get('np-sort'):'recent';theme=(()=>{try{const t=localStorage.getItem('np-theme');return t==='light'||t==='dark'?t:'auto'}catch(e){return 'auto'}})();applyTheme();applyView();draw()}
-  bkMsg('Restore finished:\n'+res.join('\n'),res.some(r=>r[0]==='✗'));toast(res.some(r=>r[0]==='✗')?'Restore finished with errors':'Restore finished',res.some(r=>r[0]==='✗')?'err':'ok');pend=null;$('bkr').textContent='';refreshBk()}
- catch(e){bkMsg('Restore failed: '+(e.message||e),true);if(btn)btn.disabled=false}}
+function doMerge(){return restoreSelected(false)}
+function doReplace(){return restoreSelected(true)}
+async function restoreSelected(replace){
+ const rows=pickedRows();
+ const keys=replace?[...$('bkr').querySelectorAll('input[data-tk]:checked')].map(i=>i.dataset.tk):Object.keys(rows);
+ if(!keys.length)return bkMsg(replace?'Tick at least one tool.':'No new rows selected. Select new rows or replace checked tools.',true);
+ if(replace){
+  if(keys.some(k=>pend.rows.get(k).some(r=>r.st==='invalid')))return bkMsg('Correct invalid rows before replacing data, or merge only the new rows.',true);
+  if(!confirm('Replace all current data for the checked tools? This replaces entire tools, not just the selected rows.'))return;
+ }
+ const controls=[...$('bkr').querySelectorAll('button:enabled, input:enabled'),$('bkf'),$('bkx')];
+ const dialog=$('bkd');
+ dialog.oncancel=event=>event.preventDefault();
+ controls.forEach(b=>b.disabled=true);
+ const result=[];
+ try{
+  if(!(await safetyCopy()))return bkMsg('Cancelled. The safety copy was not saved, so nothing was changed.',true);
+  for(const k of keys){
+   try{
+    if(replace)await applyTool(k,pend.snap.tools[k]);else await mergeTool(k,rows[k]);
+    if(k==='prefs')syncPreferences();
+    if(k==='calendar')document.dispatchEvent(new Event('np-calendar-change'));
+    result.push('✓ '+TOOL_NAME[k]+(replace?'':' (+'+rows[k].length+')'));
+   }catch(error){result.push('✗ '+TOOL_NAME[k]+': '+error.message)}
+  }
+  const errors=result.some(r=>r.startsWith('✗'));
+  const message=(replace?'Restore':'Merge')+' finished'+(errors?' with errors':'');
+  bkMsg(message+':\n'+result.join('\n'),errors);
+  toast(message,errors?'err':'ok');
+  pend=null;$('bkr').textContent='';await refreshBk();
+ }catch(error){bkMsg('Restore failed: '+error.message,true)}
+ finally{controls.forEach(b=>b.disabled=false);dialog.oncancel=null}
+}
 $('bkopen').onclick=()=>{bkMsg('');$('bkr').textContent='';pend=null;$('bkd').showModal();refreshBk()};
 $('bkx').onclick=()=>$('bkd').close();
-$('bkj').onclick=async()=>{bkMsg('Preparing…');try{const snap=await makeSnapshot(),tools=expTools(snap);if(!Object.keys(tools).length){bkMsg('Tick at least one tool to export.',true);return}const use={...snap,tools};if(await saveFile('nepali-tools-backup-'+stamp()+'.json',new Blob([JSON.stringify(use)],{type:'application/json'}))){markBk(snap);bkMsg('JSON backup saved.');refreshBk()}else bkMsg('Cancelled.')}catch(e){bkMsg('Backup failed: '+(e.message||e),true)}};
-$('bkxl').onclick=async()=>{bkMsg('Preparing…');try{await loadXLSX();const snap=await makeSnapshot(),tools=expTools(snap);if(!Object.keys(tools).length){bkMsg('Tick at least one tool to export.',true);return}const use={...snap,tools},out=XLSX.write(toWorkbook(use),{bookType:'xlsx',type:'array'});if(await saveFile('nepali-tools-backup-'+stamp()+'.xlsx',new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))){markBk(snap);bkMsg('Excel backup saved. It does not include prescription files; use JSON for those.');refreshBk()}else bkMsg('Cancelled.')}catch(e){bkMsg('Backup failed: '+(e.message||e),true)}};
+$('bkj').onclick=async()=>{bkMsg('Preparing…');try{const snap=await makeSnapshot(),tools=expTools(snap);if(!Object.keys(tools).length){bkMsg('Tick at least one tool to export.',true);return}const use={...snap,tools};if(await saveFile('nepali-tools-backup-'+stamp()+'.json',new Blob([JSON.stringify(use)],{type:'application/json'}))){markBk(snap,tools);bkMsg('JSON backup saved.');refreshBk()}else bkMsg('Cancelled.')}catch(e){bkMsg('Backup failed: '+(e.message||e),true)}};
+$('bkxl').onclick=async()=>{bkMsg('Preparing…');try{await loadXLSX();const snap=await makeSnapshot(false),tools=expTools(snap);if(!Object.keys(tools).length){bkMsg('Tick at least one tool to export.',true);return}const use={...snap,tools},out=XLSX.write(toWorkbook(use),{bookType:'xlsx',type:'array'});if(await saveFile('nepali-tools-backup-'+stamp()+'.xlsx',new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))){markBk(snap,tools,true);bkMsg('Excel backup saved. It does not include prescription files; use JSON for those.');refreshBk()}else bkMsg('Cancelled.')}catch(e){bkMsg('Backup failed: '+(e.message||e),true)}};
 $('bkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;bkMsg('Reading…');
  try{let snap;if(/\.json$/i.test(f.name)){snap=JSON.parse(await f.text());if(!snap||snap.app!=='nepali-tools-all'||!snap.tools)throw new Error('This JSON file was not made by "Back up everything". Use each tool\'s own Restore for single-tool backups.')}
   else if(/\.xlsx$/i.test(f.name)){await loadXLSX();snap=fromWorkbook(XLSX.read(await f.arrayBuffer(),{type:'array'}))}
   else throw new Error('Choose a .json or .xlsx file.');
-  if(!Object.keys(snap.tools).some(k=>TOOL_NAME[k]))throw new Error('The file has nothing to restore.');
+  if(!Object.keys(snap.tools).some(k=>Object.hasOwn(ROWS,k)))throw new Error('The file has nothing to restore.');
   pend={snap,name:f.name};bkMsg('Comparing rows with your current data…');await buildPreview();bkMsg('')}
  catch(err){pend=null;$('bkr').textContent='';bkMsg(err.message||'Could not read that file.',true);toast(err.message||'Could not read that file.','err')}};
 
-/* Dashboard PIN lock */
-const pinGet=()=>{try{return localStorage.getItem('np-pin')}catch(e){return null}};
-const pinSet=v=>{try{v==null?localStorage.removeItem('np-pin'):localStorage.setItem('np-pin',v)}catch(e){}};
-function npSha(s){const enc=new TextEncoder().encode('npdash:'+s);return(window.crypto&&crypto.subtle)?crypto.subtle.digest('SHA-256',enc).then(b=>[...new Uint8Array(b)].map(x=>('0'+x.toString(16)).slice(-2)).join('')):Promise.resolve('p'+s.split('').reverse().join(''))}
-const pinHash=pinGet;
-let unlocked=!pinHash(),idleT;
-function showLock(){unlocked=false;document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('lk').hidden=false;$('lkp').value='';$('lke').textContent='';setTimeout(()=>$('lkp').focus(),50)}
-function lockNow(){if(!pinHash()||!unlocked)return false;showLock();return true}
-function idle(){clearTimeout(idleT);if(pinHash()&&unlocked)idleT=setTimeout(lockNow,300000)}
-function doUnlock(){npSha($('lkp').value).then(h=>{if(h===pinHash()){unlocked=true;$('lk').hidden=true;$('lke').textContent='';idle()}else{$('lke').textContent='Wrong PIN';$('lkp').value='';$('lkp').focus()}})}
-$('lkb').onclick=doUnlock;
-$('lkp').addEventListener('keydown',e=>{if(e.key==='Enter')doUnlock()});
-$('lkbtn').onclick=()=>{if(pinHash())lockNow()};
-['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,idle,true));
-function pinMsg(t){$('pinm').textContent=t||''}
-function syncPinUI(){const has=!!pinHash();$('lkbtn').hidden=!has;$('pcw').hidden=!has}
-$('pinopen').onclick=()=>{$('pind').showModal();syncPinUI();$('pc').value=$('pn').value=$('pn2').value='';pinMsg('')};
-$('pindx').onclick=()=>$('pind').close();
-$('psave').onclick=()=>{const cur=pinHash(),pn=$('pn').value;
- if(!/^\d{4,12}$/.test(pn)){pinMsg('PIN must be 4–12 digits.');return}
- if(pn!==$('pn2').value){pinMsg('PINs do not match.');return}
- npSha($('pc').value).then(h=>{if(cur&&h!==cur){pinMsg('Current PIN is wrong.');return}
-  npSha(pn).then(n=>{pinSet(n);syncPinUI();if(!unlocked)showLock();pinMsg(cur?'PIN changed.':'PIN set — required on every visit.');$('pc').value=$('pn').value=$('pn2').value='';idle()})})};
-$('prem').onclick=()=>{const cur=pinHash();if(!cur){pinMsg('No PIN is set.');return}
- npSha($('pc').value).then(h=>{if(h!==cur){pinMsg('Enter your current PIN to remove it.');return}pinSet(null);syncPinUI();unlocked=true;$('lk').hidden=true;pinMsg('PIN removed.');$('pc').value='';idle()})};
-syncPinUI();
-if(pinHash())showLock();
-
-applyTheme();applyView();draw();
-if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="date-converter.js"></script>
 </body>
 </html>

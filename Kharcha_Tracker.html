@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<script>try{var t=localStorage.getItem("np-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<html lang="en" data-tool="kharcha"><head><meta charset="utf-8">
+<script src="np-shell.js"></script>
+<link rel="stylesheet" href="base.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kharcha Tracker – खर्च ट्रयाकर</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="assets/xlsx.full.min.js"></script>
 <script src="bs_cal_data.js"></script>
 <style>
 :root{--bg:#f3f6f5;--card:#fff;--tx:#17222b;--mu:#667583;--pr:#0b7a5a;--in:#0b7a5a;--ex:#d03f3f;--ln:#e2e8ec;--ac:#e5f4ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -50,11 +51,88 @@ nav button{flex:1;border:0;background:none;color:var(--mu);padding:9px 0 7px;fon
 @media(min-width:900px){body{padding:0 0 0 200px}header{position:fixed;top:0;left:0;width:200px;z-index:2;background:var(--card)}nav{top:0;right:auto;width:200px;flex-direction:column;justify-content:flex-start;padding-top:80px;border-top:0;border-right:1px solid var(--ln)}nav button{display:flex;gap:10px;align-items:center;text-align:left;padding:13px 18px;font-size:14px}nav button span{display:inline;font-size:18px}main{max-width:860px;padding:16px 24px}.fab{right:28px;bottom:28px}#tt{bottom:30px}}
 .bk{display:block;font-size:12px;color:var(--pr);text-decoration:none;margin-bottom:2px}.bk:hover{text-decoration:underline}
 @media(min-width:900px){nav{padding-top:104px}}
-</style></head><body>
-<header><a class="bk" href="index.html">← All tools</a><h1>💰 Kharcha Tracker <span style="font-weight:400">· खर्च</span></h1><small>Developed by Santosh</small></header>
+</style>
+<link rel="stylesheet" href="tools.css">
+</head><body>
+<div class="np-top"><a class="np-back" href="index.html">All tools</a><span>Nepali Tools</span></div>
+<header><h1>Kharcha Tracker <span style="font-weight:400">· खर्च</span></h1><small>Developed by Santosh</small></header>
 <main id="v"></main>
 <button class="fab" id="fab" onclick="txForm()" title="New transaction (N)">+</button>
-<nav><button data-t="home" onclick="go('home')"><span>📊</span>Summary</button><button data-t="tx" onclick="go('tx')"><span>🧾</span>Transactions</button><button data-t="shop" onclick="go('shop')"><span>🛒</span>Shopping</button><button data-t="wish" onclick="go('wish')"><span>⭐</span>Wishlist</button><button data-t="more" onclick="go('more')"><span>⚙️</span>More</button></nav>
+<nav><button data-t="home" onclick="go('home')"><svg aria-hidden="true"
+  class="lucide lucide-chart-no-axes-column"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 21v-6" />
+  <path d="M12 21V3" />
+  <path d="M19 21V9" />
+</svg>Summary</button><button data-t="tx" onclick="go('tx')"><svg aria-hidden="true"
+  class="lucide lucide-receipt-text"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M13 16H8" />
+  <path d="M14 8H8" />
+  <path d="M16 12H8" />
+  <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" />
+</svg>Transactions</button><button data-t="shop" onclick="go('shop')"><svg aria-hidden="true"
+  class="lucide lucide-shopping-cart"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" />
+  <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" />
+  <circle cx="18" cy="20" r="2" />
+  <circle cx="8" cy="20" r="2" />
+</svg>Shopping</button><button data-t="wish" onclick="go('wish')"><svg aria-hidden="true"
+  class="lucide lucide-star"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" />
+</svg>Wishlist</button><button data-t="more" onclick="go('more')"><svg aria-hidden="true"
+  class="lucide lucide-settings"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+  <circle cx="12" cy="12" r="3" />
+</svg>More</button></nav>
 <div id="md" onclick="if(event.target===this)closeM()"></div><div id="tt"></div>
 <input type="file" id="fi" hidden>
 <script>
@@ -126,17 +204,19 @@ async function rm(n,id){await del(n,id);await load();closeM()}
 // ---------- quick entry ----------
 const KW=[['Food',/food|momo|chiya|tea|coffee|lunch|dinner|breakfast|khana|snack|khaja|pizza|chowmein/],['Groceries',/grocer|tarkari|vegetable|fruit|rice|dal|milk|egg|meat/],['Transport',/bus|taxi|micro|ride|pathao|tempo|fare|ticket/],['Fuel',/petrol|fuel|diesel/],['Bills & Utilities',/electric|nea|water|bill|wifi|tax/],['Mobile & Internet',/recharge|ntc|ncell|data|internet/],['Health',/medic|doctor|hospital|pharma|dawai/],['Rent',/rent/],['Shopping',/shop|cloth|shoe|mall/]];
 function qbar(){const f={};D.tx.forEach(t=>t.type==='expense'&&(f[t.cat]=(f[t.cat]||0)+1));const cs=[...new Set([...Object.keys(f).sort((a,b)=>f[b]-f[a]),'Food','Transport','Groceries','Bills & Utilities','Shopping'])].slice(0,6);
-return`<div class="c"><div style="display:flex;gap:8px"><input id="qi" placeholder="Quick add: momo 150 · +salary 50000 · taxi 80 yesterday" onkeydown="if(event.key==='Enter')quick()"><button class="b" onclick="quick()">Add</button></div><div class="chips">${cs.map(c=>`<button class="chip" data-c="${esc(c)}" onclick="txForm(0,{cat:this.dataset.c})">${esc(c)}</button>`).join('')}</div></div>`}
+return`<div class="c"><div style="display:flex;gap:8px"><textarea rows="1" id="qi" placeholder="Quick add: momo 150" aria-label="Quick add expenses, one per line" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();quick()}"></textarea><button class="b" onclick="quick()">Add</button></div><div class="chips">${cs.map(c=>`<button class="chip" data-c="${esc(c)}" onclick="txForm(0,{cat:this.dataset.c})">${esc(c)}</button>`).join('')}</div></div>`}
 async function quick(){const lines=$('#qi').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return;
 let ok=0,bad=0;
-for(const s of lines){const ns=s.match(/\d+(?:\.\d+)?/g),m=ns&&[ns[ns.length-1]];if(!m||!(+m[0]>0)){bad++;continue}
-const inc=/^\+|\b(salary|income|received|bonus|interest|sales?)\b/i.test(s);
-const hm=s.match(/\b(yesterday|hijo|today|aaja|tomorrow|bholi)\b/i),rm=s.match(/([+-])\s*(\d+)\s*d\b/i);
-let off=0;if(hm){const w=hm[1].toLowerCase();off=w==='yesterday'||w==='hijo'?-1:w==='tomorrow'||w==='bholi'?1:0}else if(rm)off=(+rm[2])*(rm[1]==='-'?-1:1);
-const note=(s.slice(0,s.lastIndexOf(m[0]))+s.slice(s.lastIndexOf(m[0])+m[0].length)).replace(/\b(yesterday|hijo|today|aaja|tomorrow|bholi)\b/ig,'').replace(/([+-])\s*\d+\s*d\b/ig,'').replace(/^\+/,'').trim(),k=note.toLowerCase(),type=inc?'income':'expense',
-cat=inc?(/interest/.test(k)?'Interest':/business|sale/.test(k)?'Business':/salary/.test(k)?'Salary':'Other'):((KW.find(([,r])=>r.test(k))||[])[0]||'Other'),date=addD(today(),off);
-await put('tx',{type,amount:+m[0],cat,date,note,party:'',settled:false});ok++}
-await load();render();$('#qi').value='';toast(ok+' added'+(bad?' · '+bad+' skipped':'')+(lines.length>1?' (multi-line)':''))}
+const skipped=[];
+for(const s of lines){
+ const inc=/^\+(?!\d+\s*d\b)|\b(salary|income|received|bonus|interest|sales?)\b/i.test(s);
+ const parsed=QA.parse(inc?s.replace(/^\+/,''):s);
+ if(!(parsed.amount>0)){bad++;skipped.push(s);continue}
+ const note=parsed.text,k=note.toLowerCase(),type=inc?'income':'expense';
+ const cat=inc?(/interest/.test(k)?'Interest':/business|sale/.test(k)?'Business':/salary/.test(k)?'Salary':'Other'):((KW.find(([,r])=>r.test(k))||[])[0]||'Other');
+ await put('tx',{type,amount:parsed.amount,cat,date:QA.whenAD(parsed.when)||today(),note,party:'',settled:false});ok++
+}
+await load();render();$('#qi').value=skipped.join('\n');toast(ok+' added'+(bad?' · '+bad+' skipped':'')+(lines.length>1?' (multi-line)':''))}
 // ---------- shopping ----------
 function shop(){const p=D.shop.filter(x=>!x.done),d=D.shop.filter(x=>x.done),est=p.reduce((a,x)=>a+(+x.price||0)*(+x.qty||1),0),sp=d.reduce((a,x)=>a+(+x.actual||0),0);
 const it=x=>`<div class="it ${x.done?'done':''}"><div class="ck" style="flex:1"><input type="checkbox" ${x.done?'checked':''} onchange="tgShop(${x.id},this.checked)"><div style="flex:1" onclick="shopForm(${x.id})"><b>${esc(x.name)}</b><small>${x.qty||1} × ${money(x.price)}${x.done?' · paid '+money(x.actual):''}</small></div></div></div>`;
@@ -159,7 +239,7 @@ async function save(fn,data){try{const d=window.claude&&await claude.use('downlo
 bkMark();await put('meta',{k:'lastBackup',v:today()});await load();toast('Backup saved');if(tab==='more')render()}
 const metaArr=()=>Object.entries(D.meta).map(([k,v])=>({k,v}));
 const expJson=()=>save(`kharcha-backup-${today()}.json`,new Blob([JSON.stringify({app:'kharcha',v:1,at:new Date().toISOString(),tx:D.tx,shop:D.shop,wish:D.wish,meta:metaArr()},null,1)],{type:'application/json'}));
-function expXl(){if(typeof XLSX==='undefined')return toast('Excel library not loaded – check internet');const wb=XLSX.utils.book_new(),A=(n,r)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(r),n);
+function expXl(){if(typeof XLSX==='undefined')return toast('Excel library not loaded – try reloading the tool');const wb=XLSX.utils.book_new(),A=(n,r)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(r),n);
 A('Transactions',D.tx.map(t=>({id:t.id,type:t.type,date_ad:t.date,date_bs:bsStr(t.date),category:t.cat,amount:t.amount,party:t.party,note:t.note,settled:t.settled?1:0})));
 A('Shopping',D.shop.map(s=>({id:s.id,name:s.name,qty:s.qty,est_price:s.price,done:s.done?1:0,actual:s.actual||0,tid:s.tid||''})));
 A('Wishlist',D.wish.map(w=>({id:w.id,name:w.name,price:w.price,priority:w.prio,note:w.note})));
@@ -172,7 +252,7 @@ function xlObj(buf){const wb=XLSX.read(buf,{type:'array'}),R=n=>wb.Sheets[n]?XLS
 return{tx:R('Transactions').map(r=>({...I(r),type:r.type,date:r.date_ad||parseBs(String(r.date_bs||'')),cat:r.category,amount:+r.amount||0,party:r.party||'',note:r.note||'',settled:!!+r.settled})),
 shop:R('Shopping').map(r=>({...I(r),name:r.name,qty:+r.qty||1,price:+r.est_price||0,done:+r.done?1:0,actual:+r.actual||0,tid:r.tid?+r.tid:null})),
 wish:R('Wishlist').map(r=>({...I(r),name:r.name,price:+r.price||0,prio:r.priority||'Medium',note:r.note||''})),meta:R('Settings').map(r=>({k:r.key,v:r.value}))}}
-function pick(kind){if(kind!=='json'&&typeof XLSX==='undefined')return toast('Excel library not loaded – check internet');const f=$('#fi');f.value='';f.accept=kind==='json'?'.json':'.xlsx,.xls';f.onchange=async()=>{const file=f.files[0];if(!file)return;try{const o=clean(kind==='json'?JSON.parse(await file.text()):xlObj(await file.arrayBuffer()));ask(`Replace ALL current data with this backup (${o.tx.length} transactions, ${(o.shop||[]).length} shopping, ${(o.wish||[]).length} wishlist)?`,()=>restore(o).catch(()=>toast('Restore failed')))}catch(e){toast('Invalid backup file')}};f.click()}
+function pick(kind){if(kind!=='json'&&typeof XLSX==='undefined')return toast('Excel library not loaded – try reloading the tool');const f=$('#fi');f.value='';f.accept=kind==='json'?'.json':'.xlsx,.xls';f.onchange=async()=>{const file=f.files[0];if(!file)return;try{const o=clean(kind==='json'?JSON.parse(await file.text()):xlObj(await file.arrayBuffer()));ask(`Replace ALL current data with this backup (${o.tx.length} transactions, ${(o.shop||[]).length} shopping, ${(o.wish||[]).length} wishlist)?`,()=>restore(o).catch(()=>toast('Restore failed')))}catch(e){toast('Invalid backup file')}};f.click()}
 // ---------- more ----------
 const more=()=>`<div class="c"><b>Monthly budget</b><div class="two"><input id="bg" type="number" placeholder="Rs per BS month" value="${D.meta.budget||''}"><button class="b" onclick="saveBudget()">Save budget</button></div></div>
 <div class="c"><b>Backup &amp; restore</b><small>Stored on this device (IndexedDB). Last backup: ${D.meta.lastBackup?bsFmt(D.meta.lastBackup)+' ('+D.meta.lastBackup+')':'never'}</small><div class="two" style="margin-top:8px"><button class="b" onclick="expJson()">Export JSON</button><button class="b" onclick="expXl()">Export Excel</button><button class="b s" onclick="pick('json')">Restore JSON</button><button class="b s" onclick="pick('xl')">Restore Excel</button></div></div>
@@ -218,73 +298,6 @@ document.addEventListener('click',function(e){
 })();
 </script>
 
-<style>
-.bsdp-btn{margin-left:5px;padding:3px 7px;font-size:13px;line-height:1.2;border-radius:7px;border:1px solid var(--line,#bbb);background:transparent;color:inherit;cursor:pointer;vertical-align:middle}
-.bsdp-pop{position:fixed;z-index:2147483000;width:238px;padding:10px;border-radius:12px;background:#fff;color:#222;border:1px solid #c7cdd6;box-shadow:0 10px 34px rgba(0,0,0,.28);font-size:13px}
-.bsdp-pop .h{font-weight:700;margin-bottom:7px}
-.bsdp-pop .r{display:flex;gap:5px}
-.bsdp-pop select{flex:1;min-width:0;padding:6px 4px;font-size:13px;border-radius:8px;border:1px solid #c7cdd6;background:#fff;color:#222}
-.bsdp-pop .ad{margin:8px 2px 0;font-size:12px;color:#555;min-height:15px}
-.bsdp-pop .b{display:flex;gap:6px;margin-top:9px}
-.bsdp-pop button{flex:1;padding:7px 4px;font-size:12px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer}
-.bsdp-pop button.g{background:#eef1f5;color:#222;border:1px solid #c7cdd6}
-</style>
-<script>
-(function(){
-if(typeof window.bsCal2ad!=='function'||typeof window.ad2bsCal!=='function')return;
-var BSM=['Baisakh','Jestha','Ashadh','Shrawan','Bhadra','Ashwin','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'];
-var pop=null;
-function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function isoOf(y,m,d){var t=window.bsCal2ad(y,m,d);return t==null?'':new Date(t).toISOString().slice(0,10)}
-function bsOfAd(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'').trim());if(!m)return null;return window.ad2bsCal(Date.UTC(+m[1],+m[2]-1,+m[3]))}
-function todayISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function fire(inp){inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}
-function close(){if(pop){pop.remove();pop=null}}
-function docClick(e){if(pop&&!pop.contains(e.target))close()}
-function attach(inp){
- if(!inp||inp.dataset.bsdp||inp.type!=='date'||inp.disabled||inp.readOnly)return;
- if(inp.hidden||inp.classList.contains('hide'))return;
- var p=inp.parentElement;if(p&&p.querySelector('.bs-btn'))return;
- var b=E('button','bsdp-btn','\u{1F4C5}');b.type='button';b.title='Pick BS date (\u092c\u093f.\u0938\u0902.)';
- b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();if(pop&&pop._i===inp)close();else open(inp,b)};
- inp.dataset.bsdp='1';inp.after(b)
-}
-function open(inp,btn){
- close();
- var w=E('div','bsdp-pop');w._i=inp;
- w.appendChild(E('div','h','\u0935\u093f.\u0938\u0902. \u092e\u093f\u0924\u093f — BS date'));
- var r=E('div','r'),sy=E('select'),sm=E('select'),sd=E('select');
- for(var y=2000;y<=2199;y++){var o=E('option','',y);o.value=y;sy.appendChild(o)}
- BSM.forEach(function(n,i){var o=E('option','',n);o.value=i+1;sm.appendChild(o)});
- r.appendChild(sy);r.appendChild(sm);r.appendChild(sd);w.appendChild(r);
- var ad=E('div','ad');w.appendChild(ad);
- var br=E('div','b'),set=E('button','','Set'),clr=E('button','g','Clear'),xx=E('button','g','\u2715');
- set.type=clr.type=xx.type='button';br.appendChild(set);br.appendChild(clr);br.appendChild(xx);w.appendChild(br);
- (inp.closest('dialog')||document.body).appendChild(w);pop=w;
- function lens(){return (window.bsCalLens&&window.bsCalLens(+sy.value))||[]}
- function fillD(){var L=lens(),dm=L[+sm.value-1]||30,keep=+sd.value||1;sd.innerHTML='';for(var d=1;d<=dm;d++){var o=E('option','',d);o.value=d;sd.appendChild(o)}sd.value=Math.min(keep,dm);upd()}
- function upd(){var iso=isoOf(+sy.value,+sm.value,+sd.value);ad.textContent=iso?('AD \u2192 '+iso):'—'}
- sy.onchange=fillD;sm.onchange=fillD;sd.onchange=upd;
- var b0=bsOfAd(inp.value)||bsOfAd(todayISO());
- if(b0){sy.value=b0.y;sm.value=b0.m;fillD();sd.value=Math.min(b0.d,sd.options.length);upd()}
- set.onclick=function(){var iso=isoOf(+sy.value,+sm.value,+sd.value);if(!iso){ad.textContent='Invalid date';return}inp.value=iso;fire(inp);close()};
- clr.onclick=function(){inp.value='';fire(inp);close()};
- xx.onclick=close;
- var rc=btn.getBoundingClientRect(),x=rc.left,y2=rc.bottom+6;
- x=Math.min(Math.max(6,x),Math.max(6,innerWidth-w.offsetWidth-6));
- if(y2+w.offsetHeight>innerHeight-6)y2=Math.max(6,rc.top-w.offsetHeight-6);
- w.style.left=x+'px';w.style.top=y2+'px';
- 
-}
-function scan(root){(root||document).querySelectorAll('input[type=date]').forEach(attach)}
-scan(document);
-var pend=null;
-if(window.MutationObserver)new MutationObserver(function(){clearTimeout(pend);pend=setTimeout(function(){scan(document.body)},200)}).observe(document.body,{childList:true,subtree:true});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
-document.addEventListener('mousedown',docClick,true);
-})();
-</script>
-
 <script src="_qa.js"></script>
-<script>QA.wire({auto:true,ns:"kha"});</script>
+<script>QA.wire({bsPicker:true,auto:true,ns:"kha"});</script>
 </body></html>

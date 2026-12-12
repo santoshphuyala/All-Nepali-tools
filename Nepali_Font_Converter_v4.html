@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="ne">
+<html lang="ne" data-tool="font">
 <head>
 <meta charset="utf-8">
-<script>try{var t=localStorage.getItem("np-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script src="np-shell.js"></script>
+<link rel="stylesheet" href="base.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nepali Font Converter – Preeti, Kantipur, Unicode</title>
 <script>/*!
@@ -69,23 +70,25 @@ details summary{cursor:pointer;font-weight:600}
 footer{text-align:center;color:var(--mut);font-size:.85rem;padding:14px 0 6px}
 @media(max-width:560px){.row{grid-template-columns:1fr}main{padding:12px}#dr{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}}
 </style>
+
+<link rel="stylesheet" href="tools.css">
 </head>
 <body>
+<div class="np-top"><a class="np-back" href="index.html">All tools</a><span>Nepali Tools</span></div>
 <main>
-<a class="back" href="index.html">← All tools</a>
 <h1>Nepali Font Converter</h1>
-<p class="sub">Preeti, Kantipur, Fantasy Himali, Sagarmatha, Kanchan ⇄ Unicode. Upload Word, Excel, PowerPoint or text files: layout, line and page breaks and formatting are kept.</p>
+<p class="sub">Preeti, Kantipur, Fantasy Himali, Sagarmatha and Kanchan to and from Unicode. Upload Word, Excel, PowerPoint or text files to keep their layout and formatting.</p>
 
 <div class="card">
- <div class="bar">
+ <div class="bar font-select">
   <select id="from" aria-label="Convert from"></select>
-  <button id="swap" title="Swap" aria-label="Swap">⇄</button>
+  <button id="swap" title="Swap" aria-label="Swap"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18l-4-4M21 17H3l4 4"/></svg></button>
   <select id="to" aria-label="Convert to"></select>
   <button id="det" title="Detect the Nepali font in the text or file">Detect</button>
  </div>
  <label class="l"><input type="checkbox" id="autodet" checked> Auto-detect the font when I upload or paste</label>
  <label class="l"><input type="checkbox" id="eng" checked> Keep English words unconverted (legacy font input)</label>
- <label class="l">Numbers &amp; dates <select id="num"><option value="keep">Keep Latin numbers as typed (2082/08/05)</option><option value="dev">Latin digits → Devanagari</option><option value="lat">Devanagari → Latin digits (Unicode output)</option></select></label>
+ <label class="l">Numbers &amp; dates <select id="num"><option value="keep">Keep Latin numbers as typed</option><option value="dev">Latin digits → Devanagari</option><option value="lat">Devanagari → Latin digits (Unicode output)</option></select></label>
  <label class="l" for="in">Input</label>
  <textarea id="in" placeholder="Paste text here…"></textarea>
  <label class="l" for="out">Output (you can edit it directly)</label>
@@ -147,7 +150,7 @@ footer{text-align:center;color:var(--mut);font-size:.85rem;padding:14px 0 6px}
 
 <script>
 const $=id=>document.getElementById(id);
-const NM={pre:'Preeti',kan:'Kantipur',him:'Fantasy Himali',sag:'Sagarmatha',kch:'Kanchan',uni:'Unicode (नेपाली)'};
+const NM={pre:'Preeti',kan:'Kantipur',him:'Fantasy Himali',sag:'Sagarmatha',kch:'Kanchan',uni:'Unicode'};
 const LEG=['pre','kan','him','sag','kch'];
 const FONT={uni:'Mangal',pre:'Preeti',kan:'Kantipur',him:'Himalb',sag:'Sagarmatha',kch:'Kanchan'};
 const P={a:'ब',b:'द',c:'अ',d:'म',e:'भ',f:'ा',g:'न',h:'ज',i:'ष्',j:'व',k:'प',l:'\uE001',m:'फ',n:'ल',o:'य',p:'उ',q:'त्र',r:'च',s:'क',t:'त',u:'ग',v:'ख',w:'ध',x:'ह',y:'थ',z:'श',

@@ -1,0 +1,15 @@
+Third-party resources in Nepali Tools
+
+These files are served locally and included in the portable HTML so the tools
+can work offline. License texts are in this directory and in the HTML bundle.
+
+DM Sans (Latin variable) — @fontsource-variable/dm-sans 5.3.1, SIL OFL 1.1
+Noto Sans Devanagari (Devanagari variable) — @fontsource-variable/noto-sans-devanagari 5.3.2, SIL OFL 1.1
+Lucide SVGs and tool-symbols.woff2 (subset remapped to existing UI characters)
+  — lucide-static 1.90.0, ISC and MIT (Feather)
+Land converter stylesheet — Tailwind CSS 3.4.17, MIT
+
+Unmodified browser builds from npm:
+  xlsx.full.min.js — SheetJS Community Edition 0.20.3 (@e965/xlsx), Apache 2.0
+  jspdf.umd.min.js — jsPDF 4.2.1 (jspdf), MIT
+  jspdf.plugin.autotable.min.js — jsPDF AutoTable 5.0.9 (jspdf-autotable), MIT

@@ -87,7 +87,7 @@ document.addEventListener('mousedown',docClick,true);
 for (const f of FILES) {
   const fp = path.join(D, f);
   let s = fs.readFileSync(fp, 'utf8');
-  if (s.includes('bsdp-pop')) { console.log('skip (already injected):', f); continue; }
+  if (s.includes('bsdp-pop') || s.includes('bsPicker:true')) { console.log('skip (already injected):', f); continue; }
   let add = '';
   if (NEED_CAL.includes(f) && !s.includes('bs_cal_data.js')) add += '<script src="bs_cal_data.js"></script>\n';
   add += SNIP;

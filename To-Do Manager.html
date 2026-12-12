@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-tool="todo"><head><meta charset="utf-8">
+<script src="np-shell.js"></script>
+<link rel="stylesheet" href="base.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>To-Do Manager</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="assets/xlsx.full.min.js"></script>
 <script src="bs_cal_data.js"></script>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#6b7385;--bd:#dfe3ea;--ac:#2f6fed;--rd:#d93f3f;--or:#e08a00;--gr:#2e9b5a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -56,25 +58,28 @@ dialog{max-height:90vh;overflow:auto}
 .sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin-bottom:10px}.sc{background:var(--bg);border-radius:8px;padding:8px;text-align:center}.sc b{display:block;font-size:20px}.sc span{font-size:11px;color:var(--mut)}
 .br{margin:6px 0;font-size:13px}.br i{display:block;height:8px;background:var(--bd);border-radius:6px;overflow:hidden}.br u{display:block;height:100%;background:var(--gr);text-decoration:none}
 @media(max-width:560px){.cd{min-height:44px}.cg{gap:2px}#toast{max-width:90vw}.w{padding:10px}}
-</style></head><body><div class="w">
-<a class="bk" href="index.html">← All tools</a>
+</style>
+<link rel="stylesheet" href="tools.css">
+</head><body>
+<div class="np-top"><a class="np-back" href="index.html">All tools</a><span>Nepali Tools</span></div>
+<div class="w">
 <div class="top"><h1>To-Do Manager</h1>
 <div class="row" style="margin:0;flex:0 1 auto">
-<button id="db" class="s">📊</button><button id="vw" class="s">📅 Calendar</button><button id="bell" class="s" title="Enable notifications">🔔</button>
+<button id="db" class="s">Overview</button><button id="vw" class="s">Calendar</button><button id="bell" class="s" title="Enable notifications">Alerts</button>
 <select id="bk" style="flex:0 0 auto"><option value="">Backup / restore…</option><option value="jx">Export JSON</option><option value="ji">Import JSON</option><option value="ex">Export Excel</option><option value="ei">Import Excel</option><option value="cd">Clear completed</option><option value="et">Empty trash</option><option value="ca">Clear all tasks</option><option value="au">Toggle auto-create missed</option></select>
-<button id="th" class="s">◐</button></div></div>
+<button id="th" class="s">Theme</button></div></div>
 <div id="alerts"></div><div id="bkn" style="display:none"></div>
-<div class="q"><select id="qc" style="flex:0 0 auto"><option>Personal</option><option>Work</option><option>Other</option></select><datalist id="tl"></datalist><input id="qi" list="tl" placeholder="Quick add: Pay internet bill !h #work @+3d *monthly" autocomplete="off"><button class="p" id="qa">Add</button></div>
-<div class="hint">Quick syntax: !h/!m/!l priority · #personal/#work/#other · @today @tomorrow @friday @next monday @eom @+5d @2026-12-01 @bs:2083-09-15 · *weekly/*monthly/*yearly or *every3d (d/w/m/y) renewal · &gt; sub1; sub2 for subtasks · retyping a previous title copies its details · press / to focus · ~9am time · +tag · *bsmonthly</div><div id="tpl" class="row" style="margin-bottom:8px"></div>
-<div class="row"><input id="fs" type="search" placeholder="Search…" style="flex:2 1 160px">
+<div class="q"><select id="qc" style="flex:0 0 auto"><option>Personal</option><option>Work</option><option>Other</option></select><datalist id="tl"></datalist><input id="qi" list="tl" placeholder="Quick add a task…" autocomplete="off"><button class="p" id="qa">Add</button></div>
+<details class="hint"><summary>Quick add shortcuts</summary>!h/!m/!l priority · #personal/#work/#other · @today @tomorrow @friday @next monday @eom @+5d @2026-12-01 @bs:2083-09-15 · *weekly/*monthly/*yearly or *every3d (d/w/m/y) renewal · &gt; sub1; sub2 for subtasks · retyping a previous title copies its details · press / to focus · ~9am time · +tag · *bsmonthly</details><div id="tpl" class="row" style="margin-bottom:8px"></div>
+<div class="row todo-filters"><input id="fs" type="search" placeholder="Search…" style="flex:2 1 160px">
 <select id="fst"><option value="">All status</option><option value="open">Open</option><option value="done">Done</option><option value="trash">🗑 Trash</option></select>
 <select id="fp"><option value="">All priority</option><option value="H">High</option><option value="M">Medium</option><option value="L">Low</option></select>
 <select id="fc"><option value="">All categories</option></select>
 <select id="fd"><option value="">Any due</option><option value="over">Overdue</option><option value="today">Today</option><option value="week">Next 7 days</option><option value="none">No date</option><option value="ren">Renewals</option></select>
 <select id="so"><option value="due">Sort: due date</option><option value="pri">Sort: priority</option><option value="new">Sort: newest</option><option value="ttl">Sort: title</option><option value="agenda">Agenda: Today / Upcoming</option></select>
-<button id="sm" style="flex:0 0 auto">☑ Select</button><button id="full" class="p" style="flex:0 0 auto">+ Full form</button></div>
+<button id="sm" style="flex:0 0 auto">Select</button><button id="full" class="p" style="flex:0 0 auto">+ Full form</button></div>
 <div id="toast"></div>
-<div class="row"><select id="pr"><option value="">⭐ Saved filters</option></select><button id="ps" class="s" style="flex:0 0 auto">Save current</button><button id="pd" class="s" style="flex:0 0 auto">Delete</button></div>
+<div class="row"><select id="pr"><option value="">Saved filters</option></select><button id="ps" class="s" style="flex:0 0 auto">Save current</button><button id="pd" class="s" style="flex:0 0 auto">Delete</button></div>
 <div id="bar" class="row" style="display:none;align-items:center"><span id="bn" style="flex:1 1 100px"></span><button class="s" id="bkA">All shown</button><button class="s" id="bkC">✔ Complete</button><button class="s" id="bkD">🗑 Delete</button></div>
 <div id="cal" style="display:none"></div>
 <div id="list"></div>
@@ -182,14 +187,14 @@ const miss=t=>{const c=t.repeat!=="none"&&t.due&&diff(t.due)<0?occs(t,"0000-01-0
 const vrow=t=>`<div class="t ${t.priority}"><div class="b"><div class="tt">${esc(t.title)}</div><div class="m"><span class="c n">🔁 ${rl(t.repeat)}</span><span class="c ${diff(sel)<0?"r":""}">${diff(sel)<0?"missed occurrence":"upcoming occurrence"}</span></div></div><div class="a"><button class="s" data-a="mv" data-i="${t.id}" data-d="${sel}">Add as task</button><button class="s" data-a="ed" data-i="${t.id}">Edit series</button></div></div>`;
 let tt;function toast(msg,items){const el=$("toast");el.innerHTML=esc(msg)+(items?' <button id="ud" class="s">Undo</button>':"");el.style.display="flex";clearTimeout(tt);tt=setTimeout(()=>el.style.display="none",7000);if(items)$("ud").onclick=async()=>{for(const x of items)await dbPut(x);el.style.display="none";load()}}
 let selMode=false;const picked=new Set();
-function bar(){$("bar").style.display=selMode?"flex":"none";$("bn").textContent=picked.size+" selected";$("sm").textContent=selMode?"✕ Done":"☑ Select"}
+function bar(){$("bar").style.display=selMode?"flex":"none";$("bn").textContent=picked.size+" selected";$("sm").textContent=selMode?"✕ Done":"Select"}
 $("sm").onclick=()=>{selMode=!selMode;picked.clear();render();bar()};
 $("bkA").onclick=()=>{filtered().forEach(t=>picked.add(t.id));render();bar()};
 $("bkC").onclick=async()=>{if(!picked.size)return;for(const id of picked){const t=tasks.find(x=>x.id===id);if(t){t.done=true;t.doneAt=Date.now();(t.subs||[]).forEach(s=>s.d=true);await dbPut(t)}}picked.clear();await load();bar();toast("Marked complete")};
 $("bkD").onclick=async()=>{if(!picked.size)return;const del=tasks.filter(t=>picked.has(t.id)).map(t=>({...t})),perm=$("fst").value==="trash";for(const t of del){if(perm)await dbDel(t.id);else await dbPut({...t,trashed:Date.now()})}picked.clear();await load();bar();toast(del.length+(perm?" deleted forever":" moved to trash"),perm?null:del)};
 const mst=m=>DB.transaction("meta",m).objectStore("meta"),getPre=()=>rq(mst("readonly").get("presets")).then(v=>v||{}),setPre=p=>rq(mst("readwrite").put(p,"presets"));
 const FL=["fs","fst","fp","fc","fd","so"];
-async function loadPre(){const p=await getPre();$("pr").innerHTML='<option value="">⭐ Saved filters</option>'+Object.keys(p).map(k=>`<option>${esc(k)}</option>`).join("")}
+async function loadPre(){const p=await getPre();$("pr").innerHTML='<option value="">Saved filters</option>'+Object.keys(p).map(k=>`<option>${esc(k)}</option>`).join("")}
 $("ps").onclick=async()=>{const n=(prompt("Name this filter:")||"").trim();if(!n)return;const p=await getPre();p[n]=FL.map(i=>$(i).value);await setPre(p);await loadPre();$("pr").value=n};
 $("pr").onchange=async()=>{const n=$("pr").value;if(!n)return;const p=await getPre();(p[n]||[]).forEach((v,i)=>$(FL[i]).value=v);render()};
 $("pd").onclick=async()=>{const n=$("pr").value;if(!n)return;const p=await getPre();delete p[n];await setPre(p);await loadPre()};
@@ -229,7 +234,7 @@ h+=`<div class="cd${iso===today()?" td":""}${iso===sel?" sl":""}" data-d="${iso}
 $("cal").innerHTML=h+`</div><div class="hint">Tasks on ${sel} AD · ${bsTxt(sel)||"—"}</div>`}
 $("cal").onclick=e=>{const c=e.target.closest("[data-c]"),d=e.target.closest("[data-d]");
 if(c){const k=c.dataset.c;if(k==="t"){sel=today();cInit()}else if(k==="m"){cm=cm==="ad"?"bs":"ad";cInit()}else{let m=cmo+ +k,y=cy;if(m<1){m=12;y--}if(m>12){m=1;y++}if(cm==="bs"&&!BSD[y])return;cmo=m;cy=y}}else if(d)sel=d.dataset.d;render()};
-$("vw").onclick=()=>{view=view==="list"?"cal":"list";$("vw").textContent=view==="cal"?"☰ List":"📅 Calendar";if(view==="cal")cInit();render()};
+$("vw").onclick=()=>{view=view==="list"?"cal":"list";$("vw").textContent=view==="cal"?"List":"Calendar";if(view==="cal")cInit();render()};
 /* Events */
 $("qa").onclick=async()=>{const t=parseQ($("qi").value);if(!t.title)return;if(t.due===""&&/@/.test($("qi").value))alert("Date not recognised (BS range 2080–2090).");const p=prev(t.title),b=p?{category:p.category,priority:p.priority,repeat:p.repeat,alertDays:p.alertDays,notes:p.notes,subs:(p.subs||[]).map(s=>({t:s.t,d:false}))}:{};
 const o=mk({category:$("qc").value,...b,...t});o.category=normCat(o.category);
@@ -241,7 +246,7 @@ $("list").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;co
 if(a==="tgf"){$("fs").value=b.dataset.g;return render()}else if(a==="pk"){b.checked?picked.add(t.id):picked.delete(t.id);return bar()}else if(a==="sb"){t.subs[+b.dataset.s].d=b.checked;t.done=t.subs.every(s=>s.d);t.doneAt=t.done?Date.now():0;await dbPut(t)}else if(a==="tg"){t.done=b.checked;t.doneAt=b.checked?Date.now():0;(t.subs||[]).forEach(s=>s.d=b.checked);await dbPut(t)}else if(a==="dl"){if(t.trashed){if(!confirm("Delete forever?"))return;await dbDel(t.id)}else{const old={...t};t.trashed=Date.now();await dbPut(t);toast("Moved to trash",[old])}}else if(a==="rs"){t.trashed=0;await dbPut(t)}
 else if(a==="rn"){t.due=addInt(t.due,t.repeat);t.done=false;(t.subs||[]).forEach(s=>s.d=false);await dbPut(t)}else if(a==="ed"){return openForm(t)}else if(a==="mv"){const o=mk({...t,repeat:"none",due:b.dataset.d,done:false,created:Date.now(),subs:(t.subs||[]).map(s=>({t:s.t,d:false}))});delete o.id;await dbPut(o)}else if(a==="dp"){const o=mk({...t,title:t.title+" (copy)",done:false,created:Date.now(),subs:(t.subs||[]).map(s=>({t:s.t,d:false}))});delete o.id;o.id=await dbPut(o);await load();return openForm(o)}load()};
 $("bell").onclick=()=>{if(!("Notification"in window))return alert("Notifications are not supported here.");Notification.requestPermission().then(p=>alert(p==="granted"?"Notifications enabled.":"Notifications blocked."))};
-$("th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
+$("th").onclick=NepaliTools.toggleTheme;
 /* Form */
 let edit=null,subs=[];
 function rs(){$("sl").innerHTML=subs.map((s,i)=>`<div class="row" style="margin:3px 0"><input value="${esc(s.t)}" data-k="${i}" style="flex:1 1 auto"><button class="s" data-x="${i}" style="flex:0 0 auto">✕</button></div>`).join("")}
@@ -277,7 +282,7 @@ const save=(blob,name)=>{stampBk();const a=document.createElement("a");a.href=UR
 let mode="";
 $("bk").onchange=()=>{const v=$("bk").value;$("bk").value="";const ts=today();
 if(v==="jx")Promise.all([getPre(),getSet(),rq(mst("readonly").get("templates")).then(v=>v||[])]).then(([presets,settings,templates])=>save(new Blob([JSON.stringify({app:"todo",version:2,exported:new Date().toISOString(),tasks,presets,settings,templates},null,1)],{type:"application/json"}),"todo-backup-"+ts+".json"));
-else if(v==="ex"){if(!window.XLSX)return alert("Excel library not loaded (check connection).");
+else if(v==="ex"){if(!window.XLSX)return alert("Excel library not loaded. Please reload the tool.");
 const rows=tasks.filter(t=>!t.trashed).map(t=>({id:t.id,title:t.title,notes:t.notes,priority:t.priority,category:normCat(t.category),due_ad:t.due,due_bs:bsTxt(t.due).replace(" BS",""),done:t.done?"yes":"no",repeat:t.repeat,alert_days:ad(t),remind:t.remind==null?"":t.remind,done_at:t.doneAt?new Date(t.doneAt).toISOString():"",time:t.time||"",tags:(t.tags||[]).join(", "),subtasks:(t.subs||[]).map(s=>(s.d?"[x] ":"[ ] ")+s.t).join(" | "),created:new Date(t.created).toISOString()}));
 const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),"Tasks");XLSX.writeFile(wb,"todo-backup-"+ts+".xlsx");stampBk()}
 else if(v==="cd"){const dn=tasks.filter(t=>t.done);if(!dn.length)return alert("No completed tasks.");if(confirm("Move "+dn.length+" completed task(s) to trash?"))Promise.all(dn.map(t=>dbPut({...t,trashed:Date.now()}))).then(load)}else if(v==="et"){const tr=tasks.filter(t=>t.trashed);if(tr.length&&confirm("Permanently delete "+tr.length+" trashed task(s)?"))Promise.all(tr.map(t=>dbDel(t.id))).then(load)}else if(v==="au"){getSet().then(s=>{s.auto=s.auto===false;setSet(s);toast("Auto-create missed: "+(s.auto?"ON":"OFF"))})}else if(v==="ca"){if(!tasks.length)return;if(confirm("Delete ALL "+tasks.length+" tasks? Export a backup first.")&&confirm("This cannot be undone. Really clear everything?"))dbClr().then(load)}else if(v){mode=v;$("fi").accept=v==="ji"?".json":".xlsx,.xls";$("fi").click()}};

@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="ne">
+<html lang="ne" data-tool="tds">
 <head>
 <meta charset="utf-8">
+<script src="np-shell.js"></script>
+<link rel="stylesheet" href="base.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TDS र VAT क्याल्कुलेटर</title>
 <style>
@@ -46,10 +48,12 @@ footer{text-align:center;color:var(--mu);font-size:.8rem;margin:18px 0 8px}
 .sg{display:flex;justify-content:space-between;gap:8px;margin-top:48px;font-size:.8rem}.sg span{border-top:1px solid var(--tx);padding-top:4px;flex:1;text-align:center}
 @media print{.w>:not(#adv),.toast{display:none!important}#adv>:not(#avch){display:none!important}#avch{border:0}.no{display:none!important}}
 </style>
+
+<link rel="stylesheet" href="tools.css">
 </head>
 <body>
+<div class="np-top"><a class="np-back" href="index.html">All tools</a><span>Nepali Tools</span></div>
 <div class="w">
-<div style="font-size:13px;margin-bottom:8px"><a class="bk" href="index.html">← All tools</a></div>
 <h1>TDS र VAT क्याल्कुलेटर</h1>
 <p class="sub">TDS &amp; VAT Calculator for Nepali sellers</p>
 <div class="tabs"><button id="t1" class="on">गणना Calculator</button><button id="t3">उन्नत सुविधा</button><button id="t2">सेटिङ Settings</button></div>
