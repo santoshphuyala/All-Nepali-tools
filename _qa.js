@@ -22,7 +22,7 @@ window.QA = (function () {
   /* attach a <datalist> of remembered values to an input; refreshes on focus.
      opt.map(v) -> option value shown (default identity); opt.label(v) -> tooltip */
   function datalist(input, key, opt) {
-    if (!input || input._qaDl) return;
+    if (!input || input._qaDl || input.tagName !== 'INPUT' || input.hasAttribute('list')) return;
     input._qaDl = 1;
     opt = opt || {};
     var id = 'qa-dl-' + key.replace(/[^A-Za-z0-9_-]/g, '-') + '-' + (++datalist._n);
@@ -38,70 +38,73 @@ window.QA = (function () {
       });
     }
     fill();
-    document.body.appendChild(dl);
+    // Keep the datalist in the same form so re-rendering also removes it.
+    input.insertAdjacentElement('afterend', dl);
     input.setAttribute('list', id);
     input.addEventListener('focus', fill);
     input.addEventListener('input', fill);
   }
 
   /* ---------- natural-language quick-add parser ----------
-     parse('momo 150 yesterday #food !h') ->
-     { text:'momo', amount:150, when:'yesterday', tags:['food'], prio:'h', freq:'', time:'' }
-     Recognises: amounts (150, rs150, रू.15०), freq words, when words, +Nd, !h/!m/!l/!u,
-     #tag, @mention, *repeat, HH:MM / HHmm time. */
-  var FREQ = { monthly: 'monthly', monthly: 'monthly', 'मासिक': 'monthly', yearly: 'yearly', annual: 'yearly', 'वार्षिक': 'yearly', weekly: 'weekly', 'हप्ताको': 'weekly', 'हप्तै': 'weekly', daily: 'daily', 'दैनिक': 'daily', onetime: 'once', once: 'once', 'एकपटक': 'once' };
-  var PRIO = { h: 'high', high: 'high', urgent: 'high', '!h': 'high', m: 'med', med: 'med', medium: 'med', '!m': 'med', l: 'low', low: 'low', '!l': 'low', u: 'high' };
+     Dates, relative offsets and times must be consumed before looking for
+     prices, otherwise "taxi 150 +2d 09:30" records 30 as the fare. */
+  const FREQ = {
+    monthly: 'monthly', मासिक: 'monthly', yearly: 'yearly', annual: 'yearly', वार्षिक: 'yearly',
+    quarterly: 'quarterly', 'half-yearly': 'half-yearly', weekly: 'weekly', हप्ताको: 'weekly', हप्तै: 'weekly',
+    daily: 'daily', दैनिक: 'daily', onetime: 'once', once: 'once', एकपटक: 'once'
+  };
+  const WHEN = {
+    today: 'today', आज: 'today', aaja: 'today', yesterday: 'yesterday', हिजो: 'yesterday', hijo: 'yesterday',
+    tomorrow: 'tomorrow', भोलि: 'tomorrow', bholi: 'tomorrow', parso: '-2d'
+  };
   function parse(line) {
-    var s = String(line || '').trim();
-    var out = { text: '', amount: null, when: '', freq: '', time: '', tags: [], prio: '', mention: '', repeat: '' };
-    if (!s) return out;
-    var rest = ' ' + s + ' ';
-    // time HH:MM or HHmm
-    var tm = rest.match(/\s(\d{1,2}):(\d{2})\s/) || rest.match(/\s(\d{3,4})\s+(?=\S)/);
-    // freq words (longest first)
-    Object.keys(FREQ).sort(function (a, b) { return b.length - a.length; }).forEach(function (w) {
-      if (!out.freq && new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(rest)) out.freq = FREQ[w];
-    });
-    // when words
-    var WHEN = { today: 'today', 'आज': 'today', yesterday: 'yesterday', 'हिजो': 'yesterday', tomorrow: 'tomorrow', 'भोलि': 'tomorrow', 'parso': 'day before yesterday' };
-    Object.keys(WHEN).forEach(function (w) {
-      if (!out.when && new RegExp('\\b' + w + '\\b', 'i').test(rest)) out.when = WHEN[w];
-    });
-    var rel = rest.match(/\+(\d+)\s*d\b/i); if (rel && !out.when) out.when = '+' + rel[1] + 'd';
-    var ago = rest.match(/(\d+)\s*d\s*ago/i); if (ago && !out.when) out.when = '-' + ago[1] + 'd';
-    // priority !x
-    var pr = rest.match(/!([hmlu])/i); if (pr) out.prio = PRIO['!' + pr[1].toLowerCase()] || PRIO[pr[1].toLowerCase()] || 'med';
-    // tags #x, mentions @x, repeat *x
-    var tags = rest.match(/#([\p{L}\p{N}_-]+)/gu) || []; tags.forEach(function (t) { out.tags.push(t.slice(1)); });
-    var men = rest.match(/@([\p{L}\p{N}_-]+)/u); if (men) out.mention = men[1];
-    var rep = rest.match(/\*([\p{L}\p{N}_-]+)/u); if (rep) out.repeat = rep[1];
-    // amount: prefer "rs 1,500" / "रू./net" explicit, else last standalone number with comma/decimal
-    var amt = null;
-    var m1 = s.match(/(?:rs\.?|रू\.?)\s*([\d,]+(?:\.\d+)?)/i);
-    if (m1) amt = parseFloat(m1[1].replace(/,/g, ''));
-    if (amt == null) {
-      var nums = s.match(/(?<![\w.])-?[\d,]+(?:\.\d+)?(?![\w.])/g) || [];
-      // pick the last plausible amount (>0, not a year 1900-2199 alone unless with decimals/commas)
-      for (var i = nums.length - 1; i >= 0; i--) {
-        var v = parseFloat(nums[i].replace(/,/g, ''));
-        if (v > 0 && (nums[i].indexOf(',') >= 0 || nums[i].indexOf('.') >= 0 || v < 100000)) { amt = v; break; }
+    const s = String(line || '').trim().replace(/[०-९]/g, n => '०१२३४५६७८९'.indexOf(n));
+    const out = { text: '', amount: null, when: '', freq: '', time: '', tags: [], prio: '', mention: '', repeat: '' };
+    let text = s
+      .replace(/(?:^|\s)@(\d{4}-\d\d-\d\d)(?=\s|$)/g, (_, date) => { out.when = date; return ' '; })
+      .replace(/([#@*])([\p{L}\p{M}\p{N}_-]+)/gu, (_, prefix, word) => {
+        if (prefix === '#') out.tags.push(word);
+        else if (prefix === '@') out.mention = word;
+        else out.repeat = word;
+        return ' ';
+      })
+      .replace(/!([hmlu])\b/gi, (_, key) => {
+        out.prio = { h: 'high', m: 'med', l: 'low', u: 'high' }[key.toLowerCase()]; return ' ';
+      })
+      .replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g, (_, h, m) => { out.time = h.padStart(2, '0') + ':' + m; return ' '; })
+      .replace(/([+-])\s*(\d+)\s*d\b/gi, (_, sign, n) => { out.when = sign + n + 'd'; return ' '; })
+      .replace(/\b(\d+)\s*d\s*ago\b/gi, (_, n) => { out.when = '-' + n + 'd'; return ' '; })
+      // JS word boundaries (\b) are ASCII-only. Compare whole Unicode words,
+      // including combining marks, instead of breaking Devanagari in half.
+      .replace(/[\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*/gu, word => {
+        const key = word.toLowerCase();
+        if (Object.hasOwn(FREQ, key)) { out.freq = FREQ[key]; return ' '; }
+        if (Object.hasOwn(WHEN, key)) { out.when = WHEN[key]; return ' '; }
+        return word;
+      });
+    const price = /(?:\b(?:rs|npr)|र[ूु])\.?\s*(\d[\d,]*(?:\.\d+)?)/i.exec(text);
+    const numbers = text.matchAll(/(?:^|\s)(\d[\d,]*(?:\.\d+)?)(?=\s|$)/g);
+    const amount = price || [...numbers].pop();
+    if (amount) {
+      const n = Number(amount[1].replace(/,/g, ''));
+      if (Number.isFinite(n)) {
+        out.amount = n;
+        text = text.slice(0, amount.index) + ' ' + text.slice(amount.index + amount[0].length);
       }
     }
-    out.amount = amt;
-    // time
-    var t2 = s.match(/\b(\d{1,2}):(\d{2})\b/); if (t2) out.time = ('0' + t2[1]).slice(-2) + ':' + t2[2];
-    // clean text: strip consumed tokens
-    var txt = s
-      .replace(/(?:rs\.?|रू\.?)\s*[\d,]+(?:\.\d+)?/gi, ' ')
-      .replace(/(?<![\w.])-?[\d,]+(?:\.\d+)?(?![\w.])/g, function (m) { return amt != null && parseFloat(m.replace(/,/g, '')) === amt ? ' ' : m; })
-      .replace(/!([hmlu])/gi, ' ')
-      .replace(/#[\p{L}\p{N}_-]+/gu, ' ')
-      .replace(/@[\p{L}\p{N}_-]+/u, ' ')
-      .replace(/\*[\p{L}\p{N}_-]+/u, ' ')
-      .replace(/\b(today|yesterday|tomorrow|आज|हिजो|भोलि|daily|weekly|monthly|yearly|once|मासिक|वार्षिक|हप्ताको|हप्तै|दैनिक|एकपटक|\+\d+\s*d|\d+\s*d\s*ago)\b/gi, ' ')
-      .replace(/\s+/g, ' ').trim();
-    out.text = txt || s;
+    out.text = text.replace(/\s+/g, ' ').trim() || s;
     return out;
+  }
+
+  function whenAD(when) {
+    if (!when) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(when)) {
+      const date = new Date(when + 'T00:00:00Z');
+      return Number.isFinite(+date) && date.toISOString().slice(0, 10) === when ? when : '';
+    }
+    const offsets = {today: 0, yesterday: -1, tomorrow: 1};
+    const days = /^[+-]\d{1,5}d$/.test(when) ? parseInt(when, 10) : offsets[when];
+    return Number.isInteger(days) ? addDaysAD(todayAD(), days) : '';
   }
 
   /* ---------- BS / AD date helpers (bs_cal_data.js when present) ---------- */
@@ -154,7 +157,7 @@ window.QA = (function () {
       return /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : todayAD();
     }
     function toSet(adIso) {
-      if (opts.mode === 'bs') { var b = ad2bs(adIso); if (b) { opts.set(b.y + '-' + ('0' + b.m).slice(-2) + '-' + ('0' + b.d).slice(-2)); return; } }
+      if (opts.mode === 'bs') { var b = ad2bs(adIso); if (b) opts.set(b.y + '-' + ('0' + b.m).slice(-2) + '-' + ('0' + b.d).slice(-2)); return; }
       opts.set(adIso);
     }
     mk('Today', function () { toSet(todayAD()); });
@@ -168,12 +171,75 @@ window.QA = (function () {
     container.appendChild(wrap);
   }
 
+  /* One modal picker for both static and dynamically created AD fields.
+     A separate dialog keeps it above the current form without clipping it. */
+  function addBSPicker(input) {
+    if (input.parentElement.querySelector('.bs-btn') || !window.HTMLDialogElement) return;
+    input.dataset.bsdp = '1';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'bsdp-btn';
+    button.textContent = 'BS';
+    button.title = 'Pick BS date (वि.सं.)';
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.onclick = () => {
+      const initial = (input.value && ad2bs(input.value)) || ad2bs(todayAD()) || {y: BS_CAL_Y0, m: 1, d: 1};
+      const dialog = document.createElement('dialog');
+      dialog.className = 'bsdp-pop';
+      dialog.setAttribute('aria-label', button.title);
+      dialog.innerHTML = `<strong>वि.सं. मिति · BS date</strong>
+        <div class="bsdp-fields">
+          <select aria-label="BS year"></select>
+          <select aria-label="BS month"></select>
+          <select aria-label="BS day"></select>
+        </div>
+        <p role="status"></p>
+        <div class="bsdp-actions">
+          <button type="button">Clear</button>
+          <button type="button">Cancel</button>
+          <button type="button">Set date</button>
+        </div>`;
+      const [year, month, day] = dialog.querySelectorAll('select');
+      const [clear, cancel, set] = dialog.querySelectorAll('button');
+      for (let y = BS_CAL_Y0; y <= BS_CAL_Y1; y++) year.add(new Option(y, y));
+      BS_CAL_MONTHS.forEach((label, i) => month.add(new Option(label, i + 1)));
+      year.value = initial.y;
+      month.value = initial.m;
+      let iso;
+      function update() {
+        const selected = +day.value || initial.d;
+        const count = bsCalLens(+year.value)[+month.value - 1];
+        if (day.length !== count) day.replaceChildren(...Array.from({length: count}, (_, i) => new Option(i + 1, i + 1)));
+        day.value = Math.min(selected, count);
+        iso = bs2ad(+year.value, +month.value, +day.value);
+        set.disabled = !iso || (input.min && iso < input.min) || (input.max && iso > input.max);
+        dialog.querySelector('p').textContent = `${iso} AD${set.disabled ? ' · Out of range' : +year.value > BS_CAL_ATTESTED_END ? ' · Projected' : ''}`;
+      }
+      function commit(value) {
+        dialog.close();
+        input.value = value;
+        input.dispatchEvent(new Event('input', {bubbles: true}));
+        input.dispatchEvent(new Event('change', {bubbles: true}));
+      }
+      dialog.onchange = update;
+      cancel.onclick = () => dialog.close();
+      clear.onclick = () => commit('');
+      set.onclick = () => commit(iso);
+      dialog.onclose = () => dialog.remove();
+      update();
+      document.body.append(dialog);
+      dialog.showModal();
+    };
+    input.after(button);
+  }
+
   /* ---------- duplicate-last-entry helper ---------- */
   function lastOf(arr) { return arr && arr.length ? arr[arr.length - 1] : null; }
 
   /* ---------- generic form wirer ----------
      QA.wire(cfg) — call once per page. Handles dynamic dialogs via MutationObserver.
      cfg = {
+       bsPicker:  true,                            // add a BS picker to native date inputs
        datalists: {'#f_n':'ns:name', ...},        // selector -> recents key
        remember:  {'#f_n':'ns:name', ...},        // selector -> recents key (last-entered value)
        chips:     [{'#f_d':{mode:'bs',get,set}}]  // date chips (get/set optional; set required)
@@ -189,39 +255,37 @@ window.QA = (function () {
   function setVal(el, v) {
     if (!el || v == null || v === '') return;
     if (el.tagName === 'SELECT') {
-      var ok = Array.prototype.some.call(el.options, function (o) { return o.value === String(v) || o.text === String(v); });
-      if (ok) { el.value = String(v); }
-      else { // try case-insensitive text match
-        for (var i = 0; i < el.options.length; i++) if (el.options[i].text.toLowerCase() === String(v).toLowerCase()) { el.value = el.options[i].value; break; }
-      }
+      const label = String(v).toLowerCase();
+      const option = Array.from(el.options).find(o => o.value === String(v) || o.text.toLowerCase() === label);
+      if (!option) return;
+      el.value = option.value;
     } else el.value = v;
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
   }
   function wire(cfg) {
     if (!cfg || window._qaWired) return; window._qaWired = 1;
-    var seen = {};
     function apply(root) {
       var scope = root || document;
+      if (cfg.bsPicker && hasCal()) {
+        scope.querySelectorAll('input[type="date"]:not([data-bsdp], :disabled, [readonly], [hidden], .hide)').forEach(addBSPicker);
+      }
+      if (cfg.datalists) Object.keys(cfg.datalists).forEach(function (sel) {
+        scope.querySelectorAll(sel).forEach(function (el) { datalist(el, cfg.datalists[sel]); });
+      });
       if (cfg.auto) {
         var inputs = scope.querySelectorAll('input, textarea');
         for (var ai = 0; ai < inputs.length; ai++) {
           var inp2 = inputs[ai];
           var ty = (inp2.getAttribute('type') || 'text').toLowerCase();
           if (['checkbox','radio','file','hidden','password','date','color','range','submit','button','image','time','datetime-local','month','week'].indexOf(ty) >= 0) continue;
-          if (inp2.id === 'qaQuickIn' || inp2._qaAuto) continue;
+          if (inp2.id === 'qaQuickIn' || inp2._qaAuto || inp2._qaDl || inp2.hasAttribute('list')) continue;
           var key = 'auto:' + (cfg.ns || location.pathname) + ':' + (inp2.id || inp2.name || inp2.placeholder || inp2.getAttribute('aria-label') || 'f' + ai);
           inp2._qaAuto = 1;
           datalist(inp2, key);
           (function (el, k) { el.addEventListener('change', function () { remember(k, el.value); }); })(inp2, key);
         }
       }
-      if (cfg.datalists) Object.keys(cfg.datalists).forEach(function (sel) {
-        scope.querySelectorAll(sel).forEach(function (el) {
-          if (el._qaDl) return; el._qaDl = 1;
-          datalist(el, cfg.datalists[sel]);
-        });
-      });
       if (cfg.remember) Object.keys(cfg.remember).forEach(function (sel) {
         scope.querySelectorAll(sel).forEach(function (el) {
           if (el._qaRm) return; el._qaRm = 1;
@@ -241,21 +305,21 @@ window.QA = (function () {
         var hosts = cfg.quick.mount ? cfg.quick.mount(scope) : null;
         if (!hosts) hosts = [];
         if (!hosts.length && !cfg.quick.mount) {
-          var d = scope.querySelectorAll('dialog[open]');
+          var d = scope.querySelectorAll('dialog[open]:not(#np-lock, .bsdp-pop)');
           for (var hi = 0; hi < d.length; hi++) hosts.push(d[hi]);
           if (!hosts.length && scope.querySelector('#dlg [id^="f_"], #dlg input, #dlg select')) hosts.push(scope.querySelector('#dlg') || scope);
         }
         hosts = Array.isArray(hosts) ? hosts : [hosts];
         hosts.forEach(function (host) {
-          if (!host || host.querySelector('#qaQuickIn')) return;
+          if (!host || host.id === 'np-lock' || host.querySelector('#qaQuickIn')) return;
           if (!host.querySelector('input:not([type=hidden]),select,textarea')) return;
-          var row = document.createElement('div');
+          var row = document.createElement('div'); row.className = 'qa-entry';
           row.style.cssText = 'display:flex;gap:6px;margin:6px 0;align-items:center';
           var inp = document.createElement('input');
-          inp.id = 'qaQuickIn'; inp.placeholder = cfg.quick.label || 'Quick add: name amount monthly…';
+          inp.id = 'qaQuickIn'; inp.setAttribute('aria-label', 'Quick add'); inp.placeholder = cfg.quick.label || 'Quick add: name amount monthly…';
           inp.style.cssText = 'flex:1;min-width:0';
           var go = document.createElement('button'); go.type = 'button'; go.className = 'sm'; go.textContent = 'Go';
-          var last = document.createElement('button'); last.type = 'button'; last.className = 'sm'; last.textContent = '⧉ Last';
+          var last = document.createElement('button'); last.type = 'button'; last.className = 'sm'; last.textContent = 'Last';
           last.title = 'Fill with last entry';
           row.appendChild(inp); row.appendChild(go); row.appendChild(last);
           host.insertBefore(row, host.firstChild && host.firstChild.nextSibling ? host.firstChild.nextSibling : host.firstChild);
@@ -267,7 +331,7 @@ window.QA = (function () {
           go.onclick = doGo;
           inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doGo(); } });
           if (typeof cfg.quick.last === 'function') {
-            last.onclick = function () { var r = cfg.quick.last(); if (r) cfg.quick.fillLast(r, rootOf()); else inp.placeholder = 'No previous entry yet'; };
+            last.onclick = function () { var r = cfg.quick.last(host); if (r) cfg.quick.fillLast(r, rootOf()); else inp.placeholder = 'No previous entry yet'; };
           } else last.style.display = 'none';
         });
       }
@@ -280,5 +344,5 @@ window.QA = (function () {
   }
 
   return { recents: recents, remember: remember, datalist: datalist, parse: parse, bsChips: bsChips, lastOf: lastOf,
-           todayAD: todayAD, todayBS: todayBS, ad2bs: ad2bs, bs2ad: bs2ad, hasCal: hasCal, wire: wire, setVal: setVal };
+           whenAD: whenAD, todayAD: todayAD, todayBS: todayBS, ad2bs: ad2bs, bs2ad: bs2ad, hasCal: hasCal, wire: wire, setVal: setVal };
 })();

@@ -1,0 +1,87 @@
+/* Self-hosted fonts keep the interface, including Nepali text, available offline. */
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url('assets/dm-sans.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Noto Sans Devanagari';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('assets/noto-devanagari.woff2') format('woff2');
+  unicode-range: U+0900-097F,U+1CD0-1CF4,U+1CF7-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF,U+11B00-11B0A;
+}
+:root {
+  --np-font: 'DM Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --np-bg: #f6f8fc;
+  --np-panel: #fff;
+  --np-text: #14213c;
+  --np-muted: #586880;
+  --np-border: #dfe5ef;
+  --np-blue: #205be0;
+  --np-tint: #ecf3ff;
+  --np-error: #bc303e;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --np-bg: #0f1626;
+  --np-panel: #192338;
+  --np-text: #edf2ff;
+  --np-muted: #afbdd4;
+  --np-border: #303e58;
+  --np-blue: #89b1ff;
+  --np-tint: #223a63;
+  --np-error: #ff9098;
+  color-scheme: dark;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+  accent-color: var(--np-blue);
+  -webkit-tap-highlight-color: transparent;
+}
+button, a, select, summary { touch-action: manipulation; }
+button, a, select, input, textarea { font-family: inherit; }
+button:not(:disabled), summary { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--np-blue); outline-offset: 2px; }
+
+/* Also covers direct links to tools, before the lock dialog is ready. */
+html[data-locked] { overflow: hidden; background: var(--np-bg); }
+html[data-locked] body > :not(#np-lock) { visibility: hidden !important; }
+#np-lock {
+  box-sizing: border-box;
+  width: min(360px, 92vw);
+  padding: 28px;
+  border-radius: 20px;
+  border: 1px solid var(--np-border);
+  background: var(--np-panel);
+  color: var(--np-text);
+  text-align: center;
+  font: 16px/1.5 var(--np-font);
+}
+#np-lock::backdrop { background: var(--np-bg); }
+#np-lock form { display: grid; gap: 14px; align-items: center; margin: 0; }
+#np-lock strong { font-size: 22px; font-weight: 750; }
+#np-lock label { color: var(--np-muted); font: inherit; display: block; }
+#np-lock input, #np-lock button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--np-border);
+  border-radius: 12px;
+  font: inherit;
+  color: inherit;
+  background: var(--np-bg);
+  text-align: center;
+}
+#np-lock input { font-size: 20px; letter-spacing: .35em; }
+#np-lock button { background: #205be0; color: white; font-weight: 650; }
+#np-lock small { color: var(--np-error); }
+#np-lock small:empty { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

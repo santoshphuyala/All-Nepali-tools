@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-tool="vehicle"><head><meta charset="utf-8">
+<script src="np-shell.js"></script>
+<link rel="stylesheet" href="base.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vehicle Paper Tracker</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="assets/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#eef2f6;--card:#fff;--ink:#14232e;--mut:#5b6b78;--line:#d5dde5;--pri:#0b5fa5;--ok:#1f7a4d;--warn:#b86e00;--bad:#c0322a;--okb:#e1f3e9;--warnb:#fff0d4;--badb:#fde4e1;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1a23;--card:#16262f;--ink:#e6eef4;--mut:#93a5b3;--line:#2a3d49;--pri:#5aa8ec;--ok:#5fd09a;--warn:#f0b04a;--bad:#ff8a80;--okb:#14382a;--warnb:#3d2f12;--badb:#442120;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a23;--card:#16262f;--ink:#e6eef4;--mut:#93a5b3;--line:#2a3d49;--pri:#5aa8ec;--ok:#5fd09a;--warn:#f0b04a;--bad:#ff8a80;--okb:#14382a;--warnb:#3d2f12;--badb:#442120;color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0}
 body{font:16px/1.4 Barlow,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom))}
 header{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
@@ -41,8 +42,10 @@ footer{text-align:center;color:var(--mut);font-size:13px;margin:22px 0 6px}
 details summary{cursor:pointer;font-weight:600;margin:14px 0 8px}
 .bk{display:inline-block;margin:0 0 8px;color:var(--pri);text-decoration:none;font-weight:600}.bk:hover{text-decoration:underline}
 @media(max-width:560px){.stats{grid-template-columns:1fr 1fr}header{padding:10px}main{padding:10px}}
-</style></head><body>
-<a class="bk" href="index.html">← All tools</a>
+</style>
+<link rel="stylesheet" href="tools.css">
+</head><body>
+<div class="np-top"><a class="np-back" href="index.html">All tools</a><span>Nepali Tools</span></div>
 <header><h1>Vehicle Paper Tracker</h1><select id="fv" onchange="fv=this.value;render()"></select></header>
 <main id="m"></main><nav id="nav"></nav><dialog id="dlg"></dialog><div id="toast"></div>
 <script>
@@ -57,7 +60,12 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const fmt=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 const todayS=()=>fmt(new Date());
 const dl=d=>d?Math.round((new Date(d+'T00:00:00')-new Date(todayS()+'T00:00:00'))/864e5):null;
-const addY=(d,n=1)=>{const x=new Date(d+'T00:00:00');x.setFullYear(x.getFullYear()+n);return fmt(x)};
+const addY=(d,n=1)=>{
+ const x=new Date(d+'T00:00:00'),month=x.getMonth();
+ x.setFullYear(x.getFullYear()+n);
+ if(x.getMonth()!==month)x.setDate(0); // 29 February → 28 February
+ return fmt(x);
+};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2800)};
 /* storage */
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('vehicle-tracker',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -120,6 +128,14 @@ function form(title,fields,o,cb){const names=o.tasks?[...new Set([...o.tasks.map
  dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),r={};
   fields.forEach(f=>{if(f.t=='tasks'){const on=fd.getAll('tk');r.tasks=names.map(t=>({t,d:on.includes(t)})).concat((fd.get('xt')||'').split(',').map(x=>x.trim()).filter(Boolean).map(t=>({t,d:false})))}else r[f.k]=fd.get(f.k)});
   if(cb(r)!==false)dlg.close()};dlg.showModal()}
+// Logging a service or renewal is independent of the optional Kharcha copy.
+function postVehicle(record,paidOn){
+ const {vid,kind}=record;
+ const type=kind?KL[kind]:'service';
+ window.KPost?.post({type:'expense',amount:kind?record.amount:record.cost,
+  cat:kind==='license'?'Other':'Transport',date:paidOn||record.date||todayS(),
+  note:`Vehicle ${type} · ${veh(vid)?.name||''}`});
+}
 function edit(k,id,dup,kind){const c=S[C[k]];let o=id?{...c.find(x=>x.id==id)}:{};
  if(!id){if(k=='ren'){o.kind=kind;o.status='active'}if(k=='srv'){o.tasks=S.checklist.map(t=>({t,d:false}));o.date=todayS();o.vid=fv}if(k=='ren')o.vid=fv}
  if(dup){o.id=null;if(k=='veh')o.name+=' (copy)';if(k=='ren'){o.status='active';delete o.renewedOn}}
@@ -129,14 +145,22 @@ function edit(k,id,dup,kind){const c=S[C[k]];let o=id?{...c.find(x=>x.id==id)}:{
   if(k!='veh'&&!r.vid)return toast('Select a vehicle'),false;
   if(k=='ren'&&!r.due)return toast('Enter the expiry date'),false;
   if(k=='srv'&&!r.date)return toast('Enter the service date'),false;
-  if(oid){const i=c.findIndex(x=>x.id==oid);c[i]={...c[i],...r}}else{c.push({...o,...r,id:uid()});if(window.KPost&&KPost.on()){var _am=+r.cost||+r.amount||0;if(_am>0){var _vn='';try{_vn=(veh(r.vid)||{}).name||''}catch(e){}KPost.post({type:'expense',amount:_am,cat:k=='srv'?'Transport':((o.kind||r.kind)=='insurance'?'Transport':'Other'),date:k=='srv'?(r.date||KPost.today()):KPost.today(),note:'Vehicle '+(k=='srv'?'service':((KL[o.kind]||KL[r.kind])||'renewal'))+(_vn?' · '+_vn:'')})}}}
+  if(oid){const i=c.findIndex(x=>x.id==oid);c[i]={...c[i],...r}}
+  else{
+   const record={...o,...r,id:uid()};
+   c.push(record);
+   if(k!=='veh')postVehicle(record);
+  }
   save();render();toast('Saved')})}
 function renew(id){const old=S.renewals.find(r=>r.id==id);
  const f=F.ren(old.kind).filter(x=>x.k!='vid');f.push({k:'renewedOn',l:'Renewed / paid on',t:'date'});
  form(`Renew ${KL[old.kind]}`,f,{...old,start:old.due,due:addY(old.due),renewedOn:todayS()},r=>{
   if(!r.due)return toast('Enter the new expiry date'),false;
   const{renewedOn,...n}=r;old.status='renewed';old.renewedOn=renewedOn||todayS();
-  S.renewals.push({...old,...n,id:uid(),status:'active',renewedOn:undefined});if(window.KPost&&KPost.on()){var _am=+n.amount||+old.amount||0;if(_am>0){var _vn='';try{_vn=(veh(n.vid)||{}).name||''}catch(e){}KPost.post({type:'expense',amount:_am,cat:(old.kind=='license')?'Other':'Transport',date:renewedOn||KPost.today(),note:'Vehicle renewal: '+(KL[old.kind]||'')+(_vn?' · '+_vn:'')})}}save();render();toast('Renewed. Old record moved to history')})}
+  const record={...old,...n,id:uid(),status:'active',renewedOn:undefined};
+  S.renewals.push(record);
+  postVehicle(record,old.renewedOn);
+  save();render();toast('Renewed. Old record moved to history')})}
 function txt(k,o){if(k=='veh')return `${o.name} (${o.plate})\n${o.type}, ${o.odo||0} km`;
  if(k=='ren')return `${KL[o.kind]}: ${vplain(o.vid)}\nValid ${o.start||'?'} to ${o.due}\n${o.ref||''} ${o.amount?'NPR '+o.amount:''}`;
  return `Service: ${vplain(o.vid)}\n${o.date}, ${o.odo||'?'} km, ${o.center||''}\n`+(o.tasks||[]).map(t=>(t.d?'[x] ':'[ ] ')+t.t).join('\n')+`\nNext: ${o.nextDate||'-'} / ${o.nextKm||'-'} km`}
@@ -147,19 +171,35 @@ function act(a,k,id){const c=S[C[k]],o=c.find(x=>x.id==id);
 function tg(id,i){const s=S.services.find(x=>x.id==id);s.tasks[i].d=!s.tasks[i].d;save();render()}
 function ask(msg,fn){dlg.innerHTML=`<form method="dialog"><p>${msg}</p><div class="acts"><button type="button" onclick="dlg.close()">Cancel</button><button class="bad">Confirm</button></div></form>`;dlg.querySelector('form').onsubmit=e=>{e.preventDefault();dlg.close();fn()};dlg.showModal()}
 /* quick entry */
-function quick(){const t=$('#q').value.trim();if(!t)return;const low=t.toLowerCase(),flat=low.replace(/\s/g,'');
- const v=S.vehicles.find(v=>v.plate&&flat.includes(v.plate.toLowerCase().replace(/\s/g,'')))||S.vehicles.find(v=>v.name&&low.includes(v.name.toLowerCase()))||(S.vehicles.length==1?S.vehicles[0]:null);
+function quick(){
+ const digits=s=>s.replace(/[०-९]/g,n=>'०१२३४५६७८९'.indexOf(n));
+ const low=digits($('#q').value.trim()).toLowerCase(),flat=low.replace(/\s/g,'');
+ if(!low)return;
+ const v=S.vehicles.find(v=>v.plate&&flat.includes(digits(v.plate).toLowerCase().replace(/\s/g,'')))||
+  S.vehicles.find(v=>v.name&&low.includes(digits(v.name).toLowerCase()))||(S.vehicles.length===1?S.vehicles[0]:null);
  if(!v)return toast('Vehicle not found. Include its plate or name.');
- const kind=/insur/.test(low)?'insurance':/licen|bluebook|blue book|tax/.test(low)?'license':/serv/.test(low)?'service':null;
+ const kind=/insur|बिमा|बीमा/.test(low)?'insurance':/licen|blue\s?book|tax|लाइसेन्स|ब्लुबुक/.test(low)?'license':/serv|सर्भिस/.test(low)?'service':null;
  if(!kind)return toast('Add the word insurance, license or service.');
- const dm=low.match(/\d{4}-\d{2}-\d{2}/),am=low.match(/(?:rs\.?|npr)\s*(\d+(?:\.\d+)?)/),km=low.match(/(\d+(?:\.\d+)?)\s*km/);
- if(kind=='service')S.services.push({id:uid(),vid:v.id,date:dm?dm[0]:todayS(),odo:km?km[1]:'',cost:am?am[1]:'',center:'',tasks:S.checklist.map(t=>({t,d:false})),nextDate:'',nextKm:'',notes:'Quick entry'});if(window.KPost&&KPost.on()&&am)KPost.post({type:'expense',amount:+am[1],cat:'Transport',date:dm?dm[0]:todayS(),note:'Vehicle service · '+(v.name||'')});
- else{const due=dm?dm[0]:addY(todayS());S.renewals.push({id:uid(),kind,vid:v.id,ref:'',amount:am?am[1]:'',start:addY(due,-1),due,notes:'Quick entry',status:'active'});if(window.KPost&&KPost.on()&&am)KPost.post({type:'expense',amount:+am[1],cat:kind=='license'?'Other':'Transport',date:KPost.today(),note:'Vehicle '+(KL[kind]||kind)+' · '+(v.name||'')})}
- save();tab=kind=='insurance'?'ins':kind=='license'?'lic':'srv';render();toast('Added. Tap Edit to add details.')}
+ const date=low.match(/\d{4}-\d{2}-\d{2}/)?.[0];
+ if(date&&!QA.whenAD(date))return toast('Enter a valid date (YYYY-MM-DD).');
+ const amount=low.match(/(?:\brs|\bnpr|र[ुू])\.?\s*(\d[\d,]*(?:\.\d+)?)/)?.[1].replaceAll(',','')||'';
+ const record={id:uid(),vid:v.id,notes:'Quick entry'};
+ if(kind==='service'){
+  const odo=low.match(/(\d[\d,]*(?:\.\d+)?)\s*(?:km|किमी)/)?.[1].replaceAll(',','')||'';
+  Object.assign(record,{date:date||todayS(),odo,cost:amount,center:'',tasks:S.checklist.map(t=>({t,d:false})),nextDate:'',nextKm:''});
+  S.services.push(record);
+ }else{
+  const due=date||addY(todayS());
+  Object.assign(record,{kind,ref:'',amount,start:addY(due,-1),due,status:'active'});
+  S.renewals.push(record);
+ }
+ save();postVehicle(record);
+ tab=kind==='insurance'?'ins':kind==='license'?'lic':'srv';render();toast('Added. Tap Edit to add details.');
+}
 /* backup */
 function dlf(n,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 const expJ=()=>{dlf(`vehicle-tracker-${todayS()}.json`,new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));toast('JSON backup created')};
-function expX(){if(!window.XLSX)return toast('Excel library not loaded. Check internet.');const wb=XLSX.utils.book_new(),add=(n,r)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(r),n);
+function expX(){if(!window.XLSX)return toast('Excel library not loaded. Try reloading the tool.');const wb=XLSX.utils.book_new(),add=(n,r)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(r),n);
  add('Vehicles',S.vehicles);add('Renewals',S.renewals);add('Services',S.services.map(s=>({...s,tasks:(s.tasks||[]).map(t=>(t.d?'[x] ':'[ ] ')+t.t).join(' | ')})));add('Checklist',S.checklist.map(task=>({task})));
  XLSX.writeFile(wb,`vehicle-tracker-${todayS()}.xlsx`);toast('Excel backup created')}
 function apply(d){if(!d||!Array.isArray(d.vehicles)||!Array.isArray(d.renewals)||!Array.isArray(d.services))return toast('Invalid backup file');
@@ -196,6 +236,9 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+<script src="bs_cal_data.js"></script>
+<script src="_qa.js"></script>
+<script>QA.wire({bsPicker:true});</script>
 <script src="_kpost.js"></script>
-<script>if(window.KPost)KPost.mountFloat();</script>
+<script>if(window.KPost)KPost.mount('.np-top');</script>
 </body></html>

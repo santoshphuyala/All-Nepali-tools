@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-tool="bankint">
 <head>
 <meta charset="utf-8">
+<script src="np-shell.js"></script>
+<link rel="stylesheet" href="base.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bank Interest Calculator (BS / AD)</title>
 <style>
@@ -85,8 +87,11 @@ h3{font-size:14px;margin:14px 0 6px}
 .modal-bg[hidden]{display:none}
 .modal-card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;max-width:520px;width:100%;box-shadow:0 16px 40px rgba(0,0,0,.3)}
 </style>
+
+<link rel="stylesheet" href="tools.css">
 </head>
 <body>
+<div class="np-top"><a class="np-back" href="index.html">All tools</a><span>Nepali Tools</span></div>
 <div id="lk" hidden><div style="font-size:42px">🔒</div><div>Enter PIN to open</div><input id="lkp" type="password" inputmode="numeric" autocomplete="off" maxlength="12" style="max-width:180px;text-align:center"><button class="p" id="lkb">Unlock</button><div id="lke" style="color:var(--bad);font-size:12px"></div></div>
 
 <!-- Reusable Bikram Sambat Date Picker Popover -->
@@ -106,8 +111,7 @@ h3{font-size:14px;margin:14px 0 6px}
 </div>
 
 <div class="wrap">
-<div style="font-size:13px;margin-bottom:8px"><a class="bk" href="index.html">← All tools</a></div>
-<h1>🏦 Nepali Bank Interest Calculator (Bikram Sambat)</h1>
+<h1>Nepali Bank Interest Calculator (Bikram Sambat)</h1>
 <datalist id="bl"></datalist>
 <datalist id="dl"></datalist>
 <div class="tabs" id="mainTabs">
@@ -159,7 +163,7 @@ h3{font-size:14px;margin:14px 0 6px}
       <label>Start Date (BS: YYYY-MM-DD)</label>
       <div class="bs-wrap">
         <input id="startBs" placeholder="2083-04-01" maxlength="10">
-        <button type="button" class="bs-btn" data-bsp="startBs" title="Pick BS Start Date">📅</button>
+        <button type="button" class="bs-btn" data-bsp="startBs" title="Pick BS Start Date">BS</button>
       </div>
       <div class="subhint" id="startAdHint">AD: —</div>
     </div>
@@ -167,7 +171,7 @@ h3{font-size:14px;margin:14px 0 6px}
       <label>End / Maturity Date (BS)</label>
       <div class="bs-wrap">
         <input id="endBs" placeholder="2084-03-31" maxlength="10">
-        <button type="button" class="bs-btn" data-bsp="endBs" title="Pick BS End Date">📅</button>
+        <button type="button" class="bs-btn" data-bsp="endBs" title="Pick BS End Date">BS</button>
       </div>
       <div class="subhint" id="endAdHint">AD: —</div>
     </div>
@@ -251,8 +255,8 @@ h3{font-size:14px;margin:14px 0 6px}
     <div><label>Principal (Rs.)</label><input id="fdcPrin" type="number" min="0" step="any"></div>
     <div><label>Rate (% p.a.)</label><input id="fdcRate" type="number" min="0" step="any"></div>
     <div><label>Tax %</label><input id="fdcTax" type="number" min="0" step="any" value="5"></div>
-    <div><label>Start (BS)</label><div class="bs-wrap"><input id="fdcStartBs" maxlength="10"><button type="button" class="bs-btn" data-bsp="fdcStartBs" title="Pick BS Start">📅</button></div><div class="subhint" id="fdcStartAd">AD: —</div></div>
-    <div><label>End / Maturity (BS)</label><div class="bs-wrap"><input id="fdcEndBs" maxlength="10"><button type="button" class="bs-btn" data-bsp="fdcEndBs" title="Pick BS End">📅</button></div><div class="subhint" id="fdcEndAd">AD: —</div></div>
+    <div><label>Start (BS)</label><div class="bs-wrap"><input id="fdcStartBs" maxlength="10"><button type="button" class="bs-btn" data-bsp="fdcStartBs" title="Pick BS Start">BS</button></div><div class="subhint" id="fdcStartAd">AD: —</div></div>
+    <div><label>End / Maturity (BS)</label><div class="bs-wrap"><input id="fdcEndBs" maxlength="10"><button type="button" class="bs-btn" data-bsp="fdcEndBs" title="Pick BS End">BS</button></div><div class="subhint" id="fdcEndAd">AD: —</div></div>
   </div>
   <div class="row"><button class="p" id="fdcGo">Calculate schedule</button><button id="fdcPost">Post installments to Ledger</button><button id="fdcClear">Clear</button></div>
   <div id="fdcOut" style="margin-top:10px"></div>
@@ -287,7 +291,7 @@ h3{font-size:14px;margin:14px 0 6px}
     <input id="ld" type="date">
     <div class="subhint" id="ldBsHint">BS: —</div>
     <div class="chips"><button data-qd="t" style="padding:2px 8px;font-size:12px">Today</button><button data-qd="y" style="padding:2px 8px;font-size:12px">Yesterday</button><button data-qd="m" style="padding:2px 8px;font-size:12px">Last month-end</button></div>
-    <div class="bs-wrap" style="margin-top:6px"><input id="ldBsIn" placeholder="or BS: 2083-04-01" maxlength="10" style="padding:6px 8px"><button type="button" class="bs-btn" data-bsp="ldBsIn" title="Pick BS date">📅</button></div>
+    <div class="bs-wrap" style="margin-top:6px"><input id="ldBsIn" placeholder="or BS: 2083-04-01" maxlength="10" style="padding:6px 8px"><button type="button" class="bs-btn" data-bsp="ldBsIn" title="Pick BS date">BS</button></div>
   </div>
   <div><label>Bank (saved once, reused)</label><input id="lb" list="bl" placeholder="Bank name"></div>
   <div><label>Type</label><select id="ly"><option>Interest</option><option>Income</option><option>Expense</option></select></div>
@@ -311,8 +315,8 @@ h3{font-size:14px;margin:14px 0 6px}
   <div><label>Type</label><select id="ft"><option value="">All</option><option>Interest</option><option>Income</option><option>Expense</option></select></div>
   <div><label>From (AD)</label><input id="ff" type="date"></div>
   <div><label>To (AD)</label><input id="fo" type="date"></div>
-  <div><label>From (BS)</label><div class="bs-wrap"><input id="ffBs" maxlength="10" placeholder="2083-04-01"><button type="button" class="bs-btn" data-bsp="ffBs">📅</button></div></div>
-  <div><label>To (BS)</label><div class="bs-wrap"><input id="foBs" maxlength="10" placeholder="2084-03-31"><button type="button" class="bs-btn" data-bsp="foBs">📅</button></div></div>
+  <div><label>From (BS)</label><div class="bs-wrap"><input id="ffBs" maxlength="10" placeholder="2083-04-01"><button type="button" class="bs-btn" data-bsp="ffBs">BS</button></div></div>
+  <div><label>To (BS)</label><div class="bs-wrap"><input id="foBs" maxlength="10" placeholder="2084-03-31"><button type="button" class="bs-btn" data-bsp="foBs">BS</button></div></div>
  </div>
  <div class="row"><button data-qp="m">This month</button><button data-qp="p">Last month</button><button data-qp="fy2083">FY 2083/84</button><button data-qp="a">All dates</button></div>
  <div class="row"><button class="p" id="lrep">Excel report</button><select id="lpo" style="width:auto"><option value="l">PDF: A4 landscape</option><option value="p">PDF: A4 portrait</option></select><button class="p" id="lpdf">PDF report</button><button id="lbj">Backup JSON</button><button id="lall" class="d">Delete all entries</button></div>
@@ -346,7 +350,7 @@ h3{font-size:14px;margin:14px 0 6px}
         <label>New Start Date (BS)</label>
         <div class="bs-wrap">
           <input id="rnStartBs" maxlength="10">
-          <button type="button" class="bs-btn" data-bsp="rnStartBs">📅</button>
+          <button type="button" class="bs-btn" data-bsp="rnStartBs">BS</button>
         </div>
         <div class="subhint" id="rnStartAd">AD: —</div>
       </div>
@@ -354,7 +358,7 @@ h3{font-size:14px;margin:14px 0 6px}
         <label>New Maturity Date (BS)</label>
         <div class="bs-wrap">
           <input id="rnEndBs" maxlength="10">
-          <button type="button" class="bs-btn" data-bsp="rnEndBs">📅</button>
+          <button type="button" class="bs-btn" data-bsp="rnEndBs">BS</button>
         </div>
         <div class="subhint" id="rnEndAd">AD: —</div>
       </div>
@@ -507,7 +511,7 @@ h3{font-size:14px;margin:14px 0 6px}
         <label>Start Date (BS: YYYY-MM-DD)</label>
         <div class="bs-wrap">
           <input id="fdStartBs" placeholder="2083-04-01" maxlength="10">
-          <button type="button" class="bs-btn" data-bsp="fdStartBs" title="Pick BS Start Date">📅</button>
+          <button type="button" class="bs-btn" data-bsp="fdStartBs" title="Pick BS Start Date">BS</button>
         </div>
         <div class="subhint" id="fdStartAdHint">AD: —</div>
       </div>
@@ -515,7 +519,7 @@ h3{font-size:14px;margin:14px 0 6px}
         <label>Maturity Date (BS: YYYY-MM-DD)</label>
         <div class="bs-wrap">
           <input id="fdEndBs" placeholder="2084-04-01" maxlength="10">
-          <button type="button" class="bs-btn" data-bsp="fdEndBs" title="Pick BS Maturity Date">📅</button>
+          <button type="button" class="bs-btn" data-bsp="fdEndBs" title="Pick BS Maturity Date">BS</button>
         </div>
         <div class="subhint" id="fdEndAdHint">AD: —</div>
       </div>
@@ -586,12 +590,12 @@ h3{font-size:14px;margin:14px 0 6px}
       <div><label>Rate % p.a.</label><input id="fqRate" type="number" min="0" step="any"></div>
       <div>
         <label>Start BS</label>
-        <div class="bs-wrap"><input id="fqStartBs" maxlength="10" placeholder="2083-04-01"><button type="button" class="bs-btn" data-bsp="fqStartBs">📅</button></div>
+        <div class="bs-wrap"><input id="fqStartBs" maxlength="10" placeholder="2083-04-01"><button type="button" class="bs-btn" data-bsp="fqStartBs">BS</button></div>
         <div class="subhint" id="fqStartAd">AD: —</div>
       </div>
       <div>
         <label>Maturity BS</label>
-        <div class="bs-wrap"><input id="fqEndBs" maxlength="10" placeholder="2084-04-01"><button type="button" class="bs-btn" data-bsp="fqEndBs">📅</button></div>
+        <div class="bs-wrap"><input id="fqEndBs" maxlength="10" placeholder="2084-04-01"><button type="button" class="bs-btn" data-bsp="fqEndBs">BS</button></div>
         <div class="subhint" id="fqEndAd">AD: —</div>
       </div>
       <div>
@@ -758,9 +762,9 @@ h3{font-size:14px;margin:14px 0 6px}
 </div>
 <div id="toast"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script defer src="assets/xlsx.full.min.js"></script>
+<script defer src="assets/jspdf.umd.min.js"></script>
+<script defer src="assets/jspdf.plugin.autotable.min.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -2191,7 +2195,7 @@ $('tchips').onclick=function(e){var b=e.target.closest('button');if(!b)return;
 // Bulk Entry
 var bulkSeq = 0;
 function brow(s){s=s||{};var tr=document.createElement('tr'),g=function(c){return tr.querySelector('.'+c)},bid='bbs'+(++bulkSeq);
- tr.innerHTML='<td><div style="display:flex;gap:4px;align-items:center"><input type="date" class="bd" style="flex:1;min-width:125px"><div class="bs-wrap"><input class="bbs" id="'+bid+'" maxlength="10" placeholder="BS" style="width:92px;padding:5px 6px;font-size:12px"><button type="button" class="bs-btn" data-bsp="'+bid+'" style="padding:4px 7px" title="Pick BS date">📅</button></div></div></td><td><input list="bl" class="bb"></td><td><select class="by"><option>Interest</option><option>Income</option><option>Expense</option></select></td><td><input list="dl" class="bx"></td><td><input type="number" step="any" class="br" style="min-width:60px"></td><td><input type="number" step="any" class="ba"></td><td><select class="bs"><option value="g">Gross</option><option value="n">Net</option></select></td><td><button class="d">×</button></td>';
+ tr.innerHTML='<td><div style="display:flex;gap:4px;align-items:center"><input type="date" class="bd" style="flex:1;min-width:125px"><div class="bs-wrap"><input class="bbs" id="'+bid+'" maxlength="10" placeholder="BS" style="width:92px;padding:5px 6px;font-size:12px"><button type="button" class="bs-btn" data-bsp="'+bid+'" style="padding:4px 7px" title="Pick BS date">BS</button></div></div></td><td><input list="bl" class="bb"></td><td><select class="by"><option>Interest</option><option>Income</option><option>Expense</option></select></td><td><input list="dl" class="bx"></td><td><input type="number" step="any" class="br" style="min-width:60px"></td><td><input type="number" step="any" class="ba"></td><td><select class="bs"><option value="g">Gross</option><option value="n">Net</option></select></td><td><button class="d">×</button></td>';
  g('bd').value=s.date||today();g('bbs').value=s.bs||'';g('bb').value=s.bank||'';g('by').value=s.type||'Interest';g('bx').value=s.desc||'';g('br').value=s.rate!=null?s.rate:5;g('bs').value=s.basis||'g';
  g('by').onchange=function(){g('br').value=this.value==='Interest'?5:0};
  tr.lastElementChild.querySelector('button').onclick=function(){tr.remove()};$('bbody').appendChild(tr)}
@@ -3486,74 +3490,7 @@ document.addEventListener('click',function(e){
 
 <script src="bs_cal_data.js"></script>
 
-<style>
-.bsdp-btn{margin-left:5px;padding:3px 7px;font-size:13px;line-height:1.2;border-radius:7px;border:1px solid var(--line,#bbb);background:transparent;color:inherit;cursor:pointer;vertical-align:middle}
-.bsdp-pop{position:fixed;z-index:2147483000;width:238px;padding:10px;border-radius:12px;background:#fff;color:#222;border:1px solid #c7cdd6;box-shadow:0 10px 34px rgba(0,0,0,.28);font-size:13px}
-.bsdp-pop .h{font-weight:700;margin-bottom:7px}
-.bsdp-pop .r{display:flex;gap:5px}
-.bsdp-pop select{flex:1;min-width:0;padding:6px 4px;font-size:13px;border-radius:8px;border:1px solid #c7cdd6;background:#fff;color:#222}
-.bsdp-pop .ad{margin:8px 2px 0;font-size:12px;color:#555;min-height:15px}
-.bsdp-pop .b{display:flex;gap:6px;margin-top:9px}
-.bsdp-pop button{flex:1;padding:7px 4px;font-size:12px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer}
-.bsdp-pop button.g{background:#eef1f5;color:#222;border:1px solid #c7cdd6}
-</style>
-<script>
-(function(){
-if(typeof window.bsCal2ad!=='function'||typeof window.ad2bsCal!=='function')return;
-var BSM=['Baisakh','Jestha','Ashadh','Shrawan','Bhadra','Ashwin','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'];
-var pop=null;
-function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function isoOf(y,m,d){var t=window.bsCal2ad(y,m,d);return t==null?'':new Date(t).toISOString().slice(0,10)}
-function bsOfAd(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'').trim());if(!m)return null;return window.ad2bsCal(Date.UTC(+m[1],+m[2]-1,+m[3]))}
-function todayISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function fire(inp){inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}
-function close(){if(pop){pop.remove();pop=null}}
-function docClick(e){if(pop&&!pop.contains(e.target))close()}
-function attach(inp){
- if(!inp||inp.dataset.bsdp||inp.type!=='date'||inp.disabled||inp.readOnly)return;
- if(inp.hidden||inp.classList.contains('hide'))return;
- var p=inp.parentElement;if(p&&p.querySelector('.bs-btn'))return;
- var b=E('button','bsdp-btn','\u{1F4C5}');b.type='button';b.title='Pick BS date (\u092c\u093f.\u0938\u0902.)';
- b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();if(pop&&pop._i===inp)close();else open(inp,b)};
- inp.dataset.bsdp='1';inp.after(b)
-}
-function open(inp,btn){
- close();
- var w=E('div','bsdp-pop');w._i=inp;
- w.appendChild(E('div','h','\u0935\u093f.\u0938\u0902. \u092e\u093f\u0924\u093f — BS date'));
- var r=E('div','r'),sy=E('select'),sm=E('select'),sd=E('select');
- for(var y=2000;y<=2199;y++){var o=E('option','',y);o.value=y;sy.appendChild(o)}
- BSM.forEach(function(n,i){var o=E('option','',n);o.value=i+1;sm.appendChild(o)});
- r.appendChild(sy);r.appendChild(sm);r.appendChild(sd);w.appendChild(r);
- var ad=E('div','ad');w.appendChild(ad);
- var br=E('div','b'),set=E('button','','Set'),clr=E('button','g','Clear'),xx=E('button','g','\u2715');
- set.type=clr.type=xx.type='button';br.appendChild(set);br.appendChild(clr);br.appendChild(xx);w.appendChild(br);
- (inp.closest('dialog')||document.body).appendChild(w);pop=w;
- function lens(){return (window.bsCalLens&&window.bsCalLens(+sy.value))||[]}
- function fillD(){var L=lens(),dm=L[+sm.value-1]||30,keep=+sd.value||1;sd.innerHTML='';for(var d=1;d<=dm;d++){var o=E('option','',d);o.value=d;sd.appendChild(o)}sd.value=Math.min(keep,dm);upd()}
- function upd(){var iso=isoOf(+sy.value,+sm.value,+sd.value);ad.textContent=iso?('AD \u2192 '+iso):'—'}
- sy.onchange=fillD;sm.onchange=fillD;sd.onchange=upd;
- var b0=bsOfAd(inp.value)||bsOfAd(todayISO());
- if(b0){sy.value=b0.y;sm.value=b0.m;fillD();sd.value=Math.min(b0.d,sd.options.length);upd()}
- set.onclick=function(){var iso=isoOf(+sy.value,+sm.value,+sd.value);if(!iso){ad.textContent='Invalid date';return}inp.value=iso;fire(inp);close()};
- clr.onclick=function(){inp.value='';fire(inp);close()};
- xx.onclick=close;
- var rc=btn.getBoundingClientRect(),x=rc.left,y2=rc.bottom+6;
- x=Math.min(Math.max(6,x),Math.max(6,innerWidth-w.offsetWidth-6));
- if(y2+w.offsetHeight>innerHeight-6)y2=Math.max(6,rc.top-w.offsetHeight-6);
- w.style.left=x+'px';w.style.top=y2+'px';
- 
-}
-function scan(root){(root||document).querySelectorAll('input[type=date]').forEach(attach)}
-scan(document);
-var pend=null;
-if(window.MutationObserver)new MutationObserver(function(){clearTimeout(pend);pend=setTimeout(function(){scan(document.body)},200)}).observe(document.body,{childList:true,subtree:true});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
-document.addEventListener('mousedown',docClick,true);
-})();
-</script>
-
 <script src="_qa.js"></script>
-<script>QA.wire({auto:true,ns:"bank"});</script>
+<script>QA.wire({bsPicker:true,auto:true,ns:"bank"});</script>
 </body>
 </html>

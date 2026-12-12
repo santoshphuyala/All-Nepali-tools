@@ -1,26 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-tool="land">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="np-shell.js"></script>
+<link rel="stylesheet" href="base.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Nepali Land Converter | नेपाली जग्गा नाप रूपान्तरण</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Noto Sans Devanagari -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
-                    }
-                }
-            }
-        };
-    </script>
+    <link rel="stylesheet" href="assets/land.css">
     <style>
         /* Clean Print Styles for Lalpurja / Valuation Summary Slip */
         @media print {
@@ -46,8 +32,11 @@
             }
         }
     </style>
+
+<link rel="stylesheet" href="tools.css">
 </head>
-<body class="bg-[#FAF9F6] text-slate-800 antialiased min-h-screen flex flex-col selection:bg-emerald-700/15 selection:text-emerald-900">
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col selection:bg-emerald-700/15 selection:text-emerald-900">
+<div class="np-top"><a class="np-back" href="index.html">All tools</a><span>Nepali Tools</span></div>
 
     <!-- Toast Notification (Replaces alert()) -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none no-print">
@@ -60,8 +49,7 @@
     </div>
 
     <!-- Top Header & Navigation -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 text-[13px]"><a class="bk" href="index.html">← All tools</a></div>
-    <header class="bg-white border-b border-slate-200/90 sticky top-0 z-30 shadow-xs no-print">
+    <header class="bg-white border-b border-slate-200/90 sm:sticky top-0 z-30 shadow-sm no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3.5">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3.5">
                 <!-- App Brand -->
@@ -119,7 +107,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
                     </svg>
                     <span data-i18n="tabAdvanced">Advanced Features</span>
-                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800">5 Tools</span>
+                    <span class="hidden sm:inline px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800">5 Tools</span>
                 </button>
             </nav>
         </div>
@@ -157,7 +145,7 @@
 
                     <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
                         <button type="button" id="btn-copy-results"
-                            class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                            class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
                             </svg>
@@ -174,7 +162,7 @@
                 <div class="lg:col-span-7 space-y-5">
 
                     <!-- 1. Hill System (पहाडी प्रणाली) -->
-                    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                         <div class="px-5 py-3.5 bg-rose-50/70 border-b border-rose-100 flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>
@@ -214,7 +202,7 @@
                     </section>
 
                     <!-- 2. Terai System (तराई प्रणाली) -->
-                    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                         <div class="px-5 py-3.5 bg-sky-50/70 border-b border-sky-100 flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 rounded-full bg-sky-700"></span>
@@ -249,7 +237,7 @@
                     </section>
 
                     <!-- 3. International Units (अन्तर्राष्ट्रिय एकाइ) -->
-                    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                         <div class="px-5 py-3.5 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-700"></span>
@@ -296,7 +284,7 @@
 
                 <!-- Right 5 Columns: Simple Land Valuation Card -->
                 <div class="lg:col-span-5 space-y-5">
-                    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                         <div class="px-5 py-4 bg-amber-50/80 border-b border-amber-100 flex items-center gap-2.5">
                             <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-800 flex items-center justify-center font-extrabold text-sm">रू</span>
                             <div>
@@ -358,7 +346,7 @@
             </div>
 
             <!-- Standard Reference Table -->
-            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 class="font-bold text-slate-900 text-base" data-i18n="refTableTitle">Standard Nepali Land Conversion Reference Table</h2>
@@ -465,7 +453,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
                 <!-- TOOL 1: Plot Dimension & Irregular Shape Calculator (Lalpurja Field Tool) -->
-                <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                     <div class="px-5 py-4 bg-emerald-50/70 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Tool 1 • Lalpurja Field Measurement</span>
@@ -481,7 +469,7 @@
                         <!-- Mode Tabs -->
                         <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
                             <button type="button" id="t1-btn-rect"
-                                class="py-2 px-3 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-xs transition-all cursor-pointer">
+                                class="py-2 px-3 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition-all cursor-pointer">
                                 Mode A: 4-Sided Rectangular
                             </button>
                             <button type="button" id="t1-btn-tri"
@@ -539,7 +527,7 @@
                                 <div id="t1-res-chains" class="text-xs font-semibold text-emerald-700">R-A-P-D: 0-0-0-0 | B-K-D: 0-0-0</div>
                             </div>
                             <button type="button" id="t1-apply-btn"
-                                class="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer shrink-0">
+                                class="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer shrink-0">
                                 Apply to Main Converter →
                             </button>
                         </div>
@@ -547,7 +535,7 @@
                 </section>
 
                 <!-- TOOL 2: Road Setback (Bato Katta) & Buildable Area Estimator -->
-                <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                     <div class="px-5 py-4 bg-sky-50/70 border-b border-sky-100 flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">Tool 2 • Municipal Bylaws & Setback</span>
@@ -637,7 +625,7 @@
             </div>
 
             <!-- Row 2: Tool 3 (Malpot Registration Fee & Discount Estimator) -->
-            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                 <div class="px-5 py-4 bg-amber-50/70 border-b border-amber-100 flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Tool 3 • Land Revenue Office (मालपोत कार्यालय)</span>
@@ -694,7 +682,7 @@
             </section>
 
             <!-- Row 3: Tool 4 (Multi-Plot Kitta Adder & Land Partition Anshabanda Splitter) -->
-            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                 <div class="px-5 py-4 bg-indigo-50/70 border-b border-indigo-100">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Tool 4 • Kitta Consolidation & Anshabanda</span>
                     <h2 class="font-bold text-slate-900 text-base">Multi-Plot (Kitta) Adder & Land Partition (Anshabanda) Splitter</h2>
@@ -727,7 +715,7 @@
                                 </div>
                             </div>
                             <button type="button" id="t4-send-total-btn"
-                                class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer shrink-0">
+                                class="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer shrink-0">
                                 Send Total to Converter →
                             </button>
                         </div>
@@ -757,7 +745,7 @@
             </section>
 
             <!-- Row 4: Tool 5 (Printable Lalpurja / Valuation Summary Slip & WhatsApp/Viber Share) -->
-            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                 <div class="px-5 py-4 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 no-print">
                     <div>
                         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Tool 5 • Export & Field Documentation</span>
@@ -765,11 +753,11 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="t5-copy-whatsapp-btn"
-                            class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer">
+                            class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer">
                             Copy for WhatsApp / Viber
                         </button>
                         <button type="button" id="t5-print-btn"
-                            class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-xs transition-colors cursor-pointer">
+                            class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-sm transition-colors cursor-pointer">
                             Print / Save PDF
                         </button>
                     </div>
@@ -1344,16 +1332,16 @@
                 if (mode === 'rect') {
                     rectPanel.classList.remove('hidden');
                     triPanel.classList.add('hidden');
-                    rectBtn.classList.add('bg-white', 'text-slate-900', 'shadow-xs', 'font-bold');
+                    rectBtn.classList.add('bg-white', 'text-slate-900', 'shadow-sm', 'font-bold');
                     rectBtn.classList.remove('text-slate-600', 'font-semibold');
-                    triBtn.classList.remove('bg-white', 'text-slate-900', 'shadow-xs', 'font-bold');
+                    triBtn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm', 'font-bold');
                     triBtn.classList.add('text-slate-600', 'font-semibold');
                 } else {
                     rectPanel.classList.add('hidden');
                     triPanel.classList.remove('hidden');
-                    triBtn.classList.add('bg-white', 'text-slate-900', 'shadow-xs', 'font-bold');
+                    triBtn.classList.add('bg-white', 'text-slate-900', 'shadow-sm', 'font-bold');
                     triBtn.classList.remove('text-slate-600', 'font-semibold');
-                    rectBtn.classList.remove('bg-white', 'text-slate-900', 'shadow-xs', 'font-bold');
+                    rectBtn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm', 'font-bold');
                     rectBtn.classList.add('text-slate-600', 'font-semibold');
                 }
                 recalcTool1();

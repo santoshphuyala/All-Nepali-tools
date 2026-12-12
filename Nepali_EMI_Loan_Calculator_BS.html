@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="ne"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ne" data-tool="emi"><head><meta charset="utf-8">
+<script src="np-shell.js"></script>
+<link rel="stylesheet" href="base.css"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#003893"><title>ऋण / EMI क्यालकुलेटर (BS)</title>
 <style>
 :root{--bg:#f4f6fa;--c:#fff;--t:#1b1f2a;--m:#667085;--b:#dde1ea;--p:#c8102e;--p2:#003893;--ok:#0a7d4f}
-@media(prefers-color-scheme:dark){:root{--bg:#12151c;--c:#1b2029;--t:#e8ebf2;--m:#9aa3b5;--b:#2d3441;--p:#ff5a73;--p2:#6f9bff;--ok:#4cc38a}}
+:root[data-theme="dark"]{--bg:#12151c;--c:#1b2029;--t:#e8ebf2;--m:#9aa3b5;--b:#2d3441;--p:#ff5a73;--p2:#6f9bff;--ok:#4cc38a}
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--t)}
 header{background:var(--p2);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 header h1{font-size:18px;margin:0}header small{opacity:.85}
@@ -29,15 +31,17 @@ th:first-child,td:first-child{text-align:left}th{position:sticky;top:0;backgroun
 .hid{display:none}small.n{color:var(--m)}.warn{color:var(--p);font-size:12px}h3{margin:0 0 8px;font-size:15px}
 input[type=checkbox]{width:auto}#bk input{padding:4px;min-width:60px}#bkn{background:#fff3cd;color:#664d03;border-radius:8px;padding:8px 12px;margin-bottom:12px}
 #stmt{display:none}@media print{body.pr>*:not(#stmt){display:none!important}body.pr #stmt{display:block;padding:8px;color:#000;background:#fff}#stmt th{background:#fff;color:#000;position:static}#stmt td,#stmt th{border-color:#999}}
-.chip.on{background:var(--p2);color:#fff}.fp{display:none}.fp.on{display:block}</style></head><body>
-<div style="padding:8px 16px 0;font-size:13px;background:var(--bg)"><a class="bk" href="index.html">← All tools</a></div>
-<header><div><h1>🇳🇵 ऋण / EMI क्यालकुलेटर</h1><small>Bikram Sambat (वि.सं.) loan planner · works offline</small></div>
-<div class="row"><label style="margin:0;color:#fff"><input type="checkbox" id="np" style="width:auto"> नेपाली अंक</label><span id="today"></span><button class="chip" id="sync">🔄 Check official calendar</button><button class="chip" id="calb">📂 Load calendar file</button><input type="file" id="calf" accept=".html,.json" class="hid"><small id="bsr"></small><small id="bsst"></small><select id="lang" style="width:auto;padding:4px"><option value="both">नेपाली + EN</option><option value="ne">नेपाली</option><option value="en">English</option></select><button class="chip hid" id="inst">📲 Install</button></div></header>
+.chip.on{background:var(--p2);color:#fff}.fp{display:none}.fp.on{display:block}</style>
+<link rel="stylesheet" href="tools.css">
+</head><body>
+<div class="np-top"><a class="np-back" href="index.html">All tools</a><span>Nepali Tools</span></div>
+<header><div><h1>ऋण / EMI क्यालकुलेटर</h1><small>Bikram Sambat (वि.सं.) loan planner · works offline</small></div>
+<div class="row"><label style="margin:0;color:#fff"><input type="checkbox" id="np" style="width:auto"> नेपाली अंक</label><span id="today"></span><button class="chip" id="sync">Check official calendar</button><button class="chip" id="calb">Load calendar file</button><input type="file" id="calf" accept=".html,.json" class="hid"><small id="bsr"></small><small id="bsst"></small><select id="lang" style="width:auto;padding:4px"><option value="both">नेपाली + EN</option><option value="ne">नेपाली</option><option value="en">English</option></select><button class="chip hid" id="inst">📲 Install</button></div></header>
 <nav id="nav"><button data-t="calc" class="on">गणना Calculator</button><button data-t="sched">किस्ता तालिका Schedule</button><button data-t="ana">विश्लेषण Analysis</button><button data-t="fin">वित्तीय उपकरण Finance tools</button><button data-t="port">पोर्टफोलियो Portfolio</button><button data-t="saved">सुरक्षित Saved</button></nav>
 <main>
 <div id="bkn" class="hid">⚠ बैकअप गर्नुहोस् Backup reminder: no backup in the last 7 days — go to Saved → Backup JSON.</div>
 <section id="t-calc">
-<div class="card"><h3>⚡ Quick entry</h3><input id="qe" placeholder='e.g. "50 lakh 10.5% 15 years" · "1.2 crore 9% 20y" · "८ लाख १२% ५ वर्ष"'>
+<div class="card"><h3>Quick entry</h3><input id="qe" placeholder='e.g. "50 lakh 10.5% 15 years" · "1.2 crore 9% 20y" · "८ लाख १२% ५ वर्ष"'>
 <div class="row" style="margin-top:8px" id="presets"></div></div>
 <div class="card"><div class="g">
 <div><label>ऋणको नाम Loan name</label><input id="nm" value="Home Loan"></div>
@@ -67,7 +71,7 @@ input[type=checkbox]{width:auto}#bk input{padding:4px;min-width:60px}#bkn{backgr
 <div class="card"><h3>आर्थिक वर्ष अनुसार ब्याज Interest by Fiscal Year (Shrawan–Ashadh)</h3><small class="n">Useful for tax-deductible interest claims & annual accounts.</small><div class="g" style="margin-top:6px"><div><label>कटौती सीमा Max deductible interest per FY (blank = no cap)</label><input id="tcap" type="number"></div><div><label>सीमान्त कर दर Your marginal tax % (optional)</label><input id="trt" type="number" step="0.1"></div></div><div id="fy" style="margin-top:8px"></div></div>
 <div class="card"><h3>📅 Balance as of date</h3><div class="row"><div class="dp" id="dpA" style="max-width:340px"></div><small class="n" id="dpAad"></small></div><div id="asof" style="margin-top:8px"></div></div>
 <div class="card"><h3>🚀 Prepayment simulator</h3><div class="g"><div><label>Extra monthly payment (रु.)</label><input id="extra" type="number" value="5000"></div><div><label>One-time lump sum (रु.)</label><input id="lump" type="number" value="0"></div><div><label>Lump sum after month #</label><input id="lumpm" type="number" value="12"></div></div><div id="pre" style="margin-top:8px"></div></div>
-<div class="card"><h3>📊 Rate sensitivity</h3><div id="sens"></div></div>
+<div class="card"><h3>📊 Rate sensitivity</h3><div id="sens" class="sc"></div></div>
 <div class="card"><h3>🏦 Affordability (कति ऋण लिन सकिन्छ?)</h3><div class="g"><div><label>Monthly income (रु.)</label><input id="inc" type="number" value="100000"></div><div><label>Existing EMIs (रु.)</label><input id="ex" type="number" value="0"></div><div><label>Max EMI-to-income %</label><input id="dsr" type="number" value="50"></div></div><div id="aff" style="margin-top:8px"></div></div>
 <div class="card"><h3>🔁 पुनर्वित्त Refinance / balance-transfer check</h3><small class="n">Uses the outstanding balance on the "Balance as of" date above.</small><div class="g"><div><label>नयाँ दर New rate (%)</label><input id="rfr" type="number" step="0.01" value="9.5"></div><div><label>नयाँ बैंक शुल्क New bank fee (%)</label><input id="rff" type="number" step="0.01" value="0.5"></div><div><label>पूर्व-भुक्तानी शुल्क Prepayment penalty (%)</label><input id="rfp" type="number" step="0.01" value="1"></div></div><div id="rfo" style="margin-top:8px"></div></div>
 <div class="card"><h3>🏦 बैंक तुलना Bank comparison</h3><small class="n">Same amount, tenure and method as the Calculator tab. Insurance is % p.a. of outstanding balance.</small><div class="sc" style="max-height:none"><table id="bk"></table></div><button class="b o" id="bka" style="margin:8px 0">+ Add bank</button><div class="sc" style="max-height:none" id="bkr"></div></div>
@@ -165,7 +169,7 @@ function calc(){const L=formL(),P=L.P,S=build(L),ti=sum(S,x=>x.i),fee=P*V('fee')
  CUR={L,P,S,ti,fee};
  const K=(l,v,c='')=>`<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`;
  $('kpis').innerHTML=K(L.meth==='int'?'ब्याज किस्ता Interest instalment':L.freq==1?'मासिक किस्ता Monthly EMI':'किस्ता Instalment',rs(first),'big')+K('कुल ब्याज Total interest',rs(ti))+K('कुल भुक्तानी Total payable',rs(P+ti))+K('शुल्क सहित लागत Cost incl. fee',rs(P+ti+fee)+`<br><small>APR≈ ${fmt(effRate(P,fee,S,L.freq),2)}%</small>`)+K('अन्तिम किस्ता Last due (BS)',fb(end))+K('ऋण रकम Loan amount',short(P));
- $('warn').textContent=(approx(end[0])||approx(L.start[0]))?'⚠ Some dates fall in years whose BS month lengths are still projections (not yet officially published) — treat them as approximate. Use 🔄 Check official calendar later.':'';
+ $('warn').textContent=(approx(end[0])||approx(L.start[0]))?'⚠ Some dates fall in years whose BS month lengths are still projections (not yet officially published) — treat them as approximate. Use Check official calendar later.':'';
  const ip=P+ti?ti/(P+ti)*100:0;$('pibar').innerHTML=`<i style="width:${100-ip}%"></i><i style="width:${ip}%"></i>`;
  $('pitxt').textContent=dg(`Principal ${fmt(100-ip,1)}% · Interest ${fmt(ip,1)}%`);
  renderRC();renderSched();renderAna();renderBanks();renderPort();applyLang()}
@@ -185,7 +189,7 @@ function words(n){n=Math.round(n);if(!n)return'zero';const s=[];[[1e7,'crore'],[
 function renderAna(){const {L,P,S}=CUR,rate=L.rate,f=L.freq,fy={};
  S.forEach(x=>{const k=fyOf(x.dt);(fy[k]=fy[k]||{p:0,i:0});fy[k].p+=x.p;fy[k].i+=x.i});
  const mx=Math.max(...Object.values(fy).map(v=>v.p+v.i),1),cap=$('tcap').value===''?Infinity:V('tcap'),tr=V('trt');
- $('fy').innerHTML=Object.entries(fy).map(([k,v])=>{const dd=Math.min(v.i,cap);return`<div class="row" style="margin:4px 0"><span style="width:80px">FY ${dg(k)}</span><div style="flex:1;min-width:120px"><div class="bar" style="width:${(v.p+v.i)/mx*100}%"><i style="width:${v.p/(v.p+v.i||1)*100}%"></i><i style="width:${v.i/(v.p+v.i||1)*100}%"></i></div></div><small class="n">P ${fmt(v.p)} · Int <b>${fmt(v.i)}</b>${cap<Infinity||tr?` · Deductible ${fmt(dd)}`:''}${tr?` · Tax saved <b style="color:var(--ok)">${fmt(dd*tr/100)}</b>`:''}</small></div>`}).join('')+'<small class="n">🟦 Principal 🟥 Interest</small>';
+ $('fy').innerHTML=Object.entries(fy).map(([k,v])=>{const dd=Math.min(v.i,cap);return`<div class="row" style="margin:4px 0"><span style="width:80px">FY ${dg(k)}</span><div style="flex:1;min-width:120px"><div class="bar" style="width:${(v.p+v.i)/mx*100}%"><i style="width:${v.p/(v.p+v.i||1)*100}%"></i><i style="width:${v.i/(v.p+v.i||1)*100}%"></i></div></div><small class="n">P ${fmt(v.p)} · Int <b>${fmt(v.i)}</b>${cap<Infinity||tr?` · Deductible ${fmt(dd)}`:''}${tr?` · Tax saved <b style="color:var(--ok)">${fmt(dd*tr/100)}</b>`:''}</small></div>`}).join('')+'<small class="n"><b style="color:var(--p2)">Principal</b> · <b style="color:var(--p)">Interest</b></small>';
  const a=bs2ad(...getDP('dpA')),done=S.filter(x=>bs2ad(...x.dt)<=a),D=done[done.length-1];
  $('asof').innerHTML=D?`${dg(done.length)} instalments due by this date · Outstanding principal <b>${rs(D.bal)}</b> · Interest so far ${rs(sum(done,x=>x.i))} · Next ${S[done.length]?fb(S[done.length].dt):'—'}`:`No instalment due yet. Outstanding: <b>${rs(P)}</b>`;
  if(L.meth!=='int'){const R=build(L,{extra:V('extra'),lump:V('lump'),lumpM:V('lumpm')});

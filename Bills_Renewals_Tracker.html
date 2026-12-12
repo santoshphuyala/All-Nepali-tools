@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<script>try{var t=localStorage.getItem("np-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<html lang="en" data-tool="bills"><head><meta charset="utf-8">
+<script src="np-shell.js"></script>
+<link rel="stylesheet" href="base.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bills &amp; Renewals Tracker</title>
 <style>
@@ -34,13 +35,16 @@ dialog::backdrop{background:#0008}
 .mu{color:var(--mu)}
 .bk{display:inline-block;margin:2px 0 4px;font-size:13px;color:var(--ac);text-decoration:none}.bk:hover{text-decoration:underline}
 @media(max-width:560px){.w{padding:10px}h1{font-size:18px}.bar>*{min-width:100px}dialog{width:min(440px,96vw)}}
-</style></head><body><div class="w">
-<a class="bk" href="index.html">← All tools</a>
-<h1>🔔 Bills &amp; Renewals Tracker</h1>
+</style>
+<link rel="stylesheet" href="tools.css">
+</head><body>
+<div class="np-top"><a class="np-back" href="index.html">All tools</a><span>Nepali Tools</span></div>
+<div class="w">
+<h1>Bills &amp; Renewals Tracker</h1>
 <nav id="nav"></nav><div id="main"></div></div>
 <dialog id="dlg"></dialog>
 <dialog id="cf"><div style="padding:14px"><p id="cm"></p><div class="act"><button class="p" id="cy"></button><button id="cn"></button></div></div></dialog>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="assets/xlsx.full.min.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const CATS=['Insurance','Subscription','Internet','Electricity','Water','Phone','Rent','Tax','Loan/EMI','Other'];
@@ -139,15 +143,20 @@ function saveR(id){const o={name:$('#f_n').value.trim(),cat:$('#f_c').value,ref:
  o.day=+o.due.slice(8);const r=D.reminders.find(x=>x.id===id);
  if(r){const ch=r.due!==o.due;Object.assign(r,o);if(ch)r.done=false}else D.reminders.push({id:uid(),done:false,...o});save();close_();render()}
 async function delR(id){if(await ask('Delete this reminder?','Delete','Cancel')){D.reminders=D.reminders.filter(r=>r.id!==id);save();render()}}
+function logExpense(expense){
+ D.expenses.push({id:uid(),...expense});
+ window.KPost?.post({type:'expense',amount:expense.amt,cat:window.KC?.[expense.cat]||'Other',date:expense.date,note:'Bills: '+expense.title});
+}
 async function paid(id){const r=D.reminders.find(x=>x.id===id);if(!r)return;
  const dy=r.day||+r.due.slice(8);let n=r.due,missed=[],g=0;
  if(r.cycle!=='once'){while(dd(n)<0&&g++<500){missed.push(n);n=addCyc(n,r.cycle,dy)}}
  if(r.amt){
+  const log=(date,notes='Paid via reminder')=>logExpense({date,title:r.name,cat:r.cat,amt:r.amt,notes});
   if(missed.length>1){
    const all=await ask(`${missed.length} payments are overdue (${missed[0]} to ${missed[missed.length-1]}). Log all ${missed.length} to expenses, ${D.cur} ${r.amt} each?`,`Log all ${missed.length}`,'Only one, today');
-   if(all)missed.forEach(d=>{D.expenses.push({id:uid(),date:d,title:r.name,cat:r.cat,amt:r.amt,notes:'Missed cycle, paid via reminder'});if(window.KPost&&KPost.on())KPost.post({type:'expense',amount:r.amt,cat:(window.KC||{})[r.cat]||'Other',date:d,note:'Bills: '+r.name})});
-   else{D.expenses.push({id:uid(),date:today(),title:r.name,cat:r.cat,amt:r.amt,notes:'Paid via reminder'});if(window.KPost&&KPost.on())KPost.post({type:'expense',amount:r.amt,cat:(window.KC||{})[r.cat]||'Other',date:today(),note:'Bills: '+r.name})}
-  }else if(await ask(`Log ${D.cur} ${r.amt} to expenses?`,'Log it','Skip')){D.expenses.push({id:uid(),date:today(),title:r.name,cat:r.cat,amt:r.amt,notes:'Paid via reminder'});if(window.KPost&&KPost.on())KPost.post({type:'expense',amount:r.amt,cat:(window.KC||{})[r.cat]||'Other',date:today(),note:'Bills: '+r.name})}
+   if(all)missed.forEach(d=>log(d,'Missed cycle, paid via reminder'));
+   else log(today());
+  }else if(await ask(`Log ${D.cur} ${r.amt} to expenses?`,'Log it','Skip'))log(today());
  }
  if(r.cycle==='once')r.done=true;else r.due=missed.length?n:addCyc(r.due,r.cycle,dy);
  save();render()}
@@ -159,7 +168,7 @@ function editE(id){const e=D.expenses.find(x=>x.id===id)||{title:'',cat:'Other',
  <div class="act"><button class="p" onclick="saveE('${id||''}')">Save</button><button onclick="close_()">Cancel</button></div></div>`)}
 function saveE(id){const o={title:$('#e_t').value.trim(),amt:+$('#e_a').value||0,date:$('#e_d').value,cat:$('#e_c').value,notes:$('#e_n').value.trim()};
  if(!o.title||!okD(o.date))return err('Title and a valid date are required.');
- const e=D.expenses.find(x=>x.id===id);e?Object.assign(e,o):D.expenses.push({id:uid(),...o});save();close_();render()}
+ const e=D.expenses.find(x=>x.id===id);if(e)Object.assign(e,o);else logExpense(o);save();close_();render()}
 async function delE(id){if(await ask('Delete this expense?','Delete','Cancel')){D.expenses=D.expenses.filter(e=>e.id!==id);save();render()}}
 /* backup */
 async function dl(name,data){try{const d=await claude.use('downloads');if(d){await d.save({filename:name,data});bkMark();return}}catch(e){if(e&&e.code==='declined')return}
@@ -223,91 +232,26 @@ document.addEventListener('click',function(e){
 </script>
 <script src="bs_cal_data.js"></script>
 
-<style>
-.bsdp-btn{margin-left:5px;padding:3px 7px;font-size:13px;line-height:1.2;border-radius:7px;border:1px solid var(--line,#bbb);background:transparent;color:inherit;cursor:pointer;vertical-align:middle}
-.bsdp-pop{position:fixed;z-index:2147483000;width:238px;padding:10px;border-radius:12px;background:#fff;color:#222;border:1px solid #c7cdd6;box-shadow:0 10px 34px rgba(0,0,0,.28);font-size:13px}
-.bsdp-pop .h{font-weight:700;margin-bottom:7px}
-.bsdp-pop .r{display:flex;gap:5px}
-.bsdp-pop select{flex:1;min-width:0;padding:6px 4px;font-size:13px;border-radius:8px;border:1px solid #c7cdd6;background:#fff;color:#222}
-.bsdp-pop .ad{margin:8px 2px 0;font-size:12px;color:#555;min-height:15px}
-.bsdp-pop .b{display:flex;gap:6px;margin-top:9px}
-.bsdp-pop button{flex:1;padding:7px 4px;font-size:12px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer}
-.bsdp-pop button.g{background:#eef1f5;color:#222;border:1px solid #c7cdd6}
-</style>
-<script>
-(function(){
-if(typeof window.bsCal2ad!=='function'||typeof window.ad2bsCal!=='function')return;
-var BSM=['Baisakh','Jestha','Ashadh','Shrawan','Bhadra','Ashwin','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'];
-var pop=null;
-function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function isoOf(y,m,d){var t=window.bsCal2ad(y,m,d);return t==null?'':new Date(t).toISOString().slice(0,10)}
-function bsOfAd(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'').trim());if(!m)return null;return window.ad2bsCal(Date.UTC(+m[1],+m[2]-1,+m[3]))}
-function todayISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function fire(inp){inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}
-function close(){if(pop){pop.remove();pop=null}}
-function docClick(e){if(pop&&!pop.contains(e.target))close()}
-function attach(inp){
- if(!inp||inp.dataset.bsdp||inp.type!=='date'||inp.disabled||inp.readOnly)return;
- if(inp.hidden||inp.classList.contains('hide'))return;
- var p=inp.parentElement;if(p&&p.querySelector('.bs-btn'))return;
- var b=E('button','bsdp-btn','\u{1F4C5}');b.type='button';b.title='Pick BS date (\u092c\u093f.\u0938\u0902.)';
- b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();if(pop&&pop._i===inp)close();else open(inp,b)};
- inp.dataset.bsdp='1';inp.after(b)
-}
-function open(inp,btn){
- close();
- var w=E('div','bsdp-pop');w._i=inp;
- w.appendChild(E('div','h','\u0935\u093f.\u0938\u0902. \u092e\u093f\u0924\u093f — BS date'));
- var r=E('div','r'),sy=E('select'),sm=E('select'),sd=E('select');
- for(var y=2000;y<=2199;y++){var o=E('option','',y);o.value=y;sy.appendChild(o)}
- BSM.forEach(function(n,i){var o=E('option','',n);o.value=i+1;sm.appendChild(o)});
- r.appendChild(sy);r.appendChild(sm);r.appendChild(sd);w.appendChild(r);
- var ad=E('div','ad');w.appendChild(ad);
- var br=E('div','b'),set=E('button','','Set'),clr=E('button','g','Clear'),xx=E('button','g','\u2715');
- set.type=clr.type=xx.type='button';br.appendChild(set);br.appendChild(clr);br.appendChild(xx);w.appendChild(br);
- (inp.closest('dialog')||document.body).appendChild(w);pop=w;
- function lens(){return (window.bsCalLens&&window.bsCalLens(+sy.value))||[]}
- function fillD(){var L=lens(),dm=L[+sm.value-1]||30,keep=+sd.value||1;sd.innerHTML='';for(var d=1;d<=dm;d++){var o=E('option','',d);o.value=d;sd.appendChild(o)}sd.value=Math.min(keep,dm);upd()}
- function upd(){var iso=isoOf(+sy.value,+sm.value,+sd.value);ad.textContent=iso?('AD \u2192 '+iso):'—'}
- sy.onchange=fillD;sm.onchange=fillD;sd.onchange=upd;
- var b0=bsOfAd(inp.value)||bsOfAd(todayISO());
- if(b0){sy.value=b0.y;sm.value=b0.m;fillD();sd.value=Math.min(b0.d,sd.options.length);upd()}
- set.onclick=function(){var iso=isoOf(+sy.value,+sm.value,+sd.value);if(!iso){ad.textContent='Invalid date';return}inp.value=iso;fire(inp);close()};
- clr.onclick=function(){inp.value='';fire(inp);close()};
- xx.onclick=close;
- var rc=btn.getBoundingClientRect(),x=rc.left,y2=rc.bottom+6;
- x=Math.min(Math.max(6,x),Math.max(6,innerWidth-w.offsetWidth-6));
- if(y2+w.offsetHeight>innerHeight-6)y2=Math.max(6,rc.top-w.offsetHeight-6);
- w.style.left=x+'px';w.style.top=y2+'px';
- 
-}
-function scan(root){(root||document).querySelectorAll('input[type=date]').forEach(attach)}
-scan(document);
-var pend=null;
-if(window.MutationObserver)new MutationObserver(function(){clearTimeout(pend);pend=setTimeout(function(){scan(document.body)},200)}).observe(document.body,{childList:true,subtree:true});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
-document.addEventListener('mousedown',docClick,true);
-})();
-</script>
-
 <script src="_qa.js"></script>
 <script>
 (function(){
-function iso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
-function when2iso(w){var t=new Date();if(!w)return null;if(w==="today")return iso(t);if(w==="yesterday"){t.setDate(t.getDate()-1);return iso(t)}if(w==="tomorrow"){t.setDate(t.getDate()+1);return iso(t)}var m=w.match(/^([+-])(\d+)d$/);if(m){t.setDate(t.getDate()+(+m[2])*(m[1]==="-"?-1:1));return iso(t)}return null}
-QA.wire({
+QA.wire({bsPicker:true,
  datalists:{"#f_n":"bills:name","#f_r":"bills:ref","#e_t":"bills:exptitle"},
  remember:{"#f_n":"bills:name","#f_c":"bills:cat","#f_a":"bills:amt","#f_y":"bills:freq","#e_t":"bills:exptitle","#e_c":"bills:expcat","#e_a":"bills:expamt"},
  quick:{
+  mount:()=>{const input=document.querySelector('#f_n,#e_t');return input?[input.closest('dialog')]:[]},
   label:"Quick add: Netflix 1290 monthly +7d",
   fill:function(p,host){
    var n=host.querySelector("#f_n"),a=host.querySelector("#f_a"),y=host.querySelector("#f_y"),c=host.querySelector("#f_c"),d=host.querySelector("#f_d"),rf=host.querySelector("#f_r"),t=host.querySelector("#e_t"),ea=host.querySelector("#e_a"),ed=host.querySelector("#e_d"),ec=host.querySelector("#e_c");
-   if(n){QA.setVal(n,p.text);if(a&&p.amount!=null)QA.setVal(a,p.amount);if(y&&p.freq)QA.setVal(y,p.freq);var di=when2iso(p.when);if(d&&di)QA.setVal(d,di);
-    var hit=(window.D&&D.reminders||[]).find(function(r){return r.name.toLowerCase()===p.text.toLowerCase()})||(window.D&&D.reminders||[]).find(function(r){return r.name.toLowerCase().indexOf(p.text.toLowerCase())>=0||p.text.toLowerCase().indexOf(r.name.toLowerCase())>=0});
+   if(n){QA.setVal(n,p.text);if(a&&p.amount!=null)QA.setVal(a,p.amount);if(y&&p.freq)QA.setVal(y,p.freq);var di=QA.whenAD(p.when);if(d&&di)QA.setVal(d,di);
+    var hit=(D.reminders).find(function(r){return r.name.toLowerCase()===p.text.toLowerCase()})||(D.reminders).find(function(r){return r.name.toLowerCase().indexOf(p.text.toLowerCase())>=0||p.text.toLowerCase().indexOf(r.name.toLowerCase())>=0});
     if(hit){if(c)QA.setVal(c,hit.cat);if(y&&!p.freq)QA.setVal(y,hit.cycle);if(d&&!di&&hit.due)QA.setVal(d,hit.due);if(rf&&hit.ref)QA.setVal(rf,hit.ref)}}
-   if(t){QA.setVal(t,p.text);if(ea&&p.amount!=null)QA.setVal(ea,p.amount);var edi=when2iso(p.when);if(ed&&edi)QA.setVal(ed,edi);var eh=(window.D&&D.expenses||[]).find(function(e){return e.title.toLowerCase()===p.text.toLowerCase()});if(eh&&ec)QA.setVal(ec,eh.cat)}
+   if(t){QA.setVal(t,p.text);if(ea&&p.amount!=null)QA.setVal(ea,p.amount);var edi=QA.whenAD(p.when);if(ed&&edi)QA.setVal(ed,edi);var eh=(D.expenses).find(function(e){return e.title.toLowerCase()===p.text.toLowerCase()});if(eh&&ec)QA.setVal(ec,eh.cat)}
   },
-  last:function(){var R=(window.D&&D.reminders)||[],E=(window.D&&D.expenses)||[];if(R.length)return R[R.length-1];if(E.length){var e=E[E.length-1];return{__exp:1,title:e.title,amt:e.amt,cat:e.cat,date:e.date}}return null},
+  last:function(host){
+   if(host.querySelector('#f_n'))return QA.lastOf(D.reminders);
+   const expense=QA.lastOf(D.expenses);return expense?{...expense,__exp:true}:null;
+  },
   fillLast:function(r,host){
    if(r.__exp){var t=host.querySelector("#e_t");if(t)QA.setVal(t,r.title);var ea=host.querySelector("#e_a");if(ea)QA.setVal(ea,r.amt);var ed=host.querySelector("#e_d");if(ed&&r.date)QA.setVal(ed,r.date);var ec=host.querySelector("#e_c");if(ec&&r.cat)QA.setVal(ec,r.cat)}
    else{var n=host.querySelector("#f_n");if(n)QA.setVal(n,r.name);var a=host.querySelector("#f_a");if(a)QA.setVal(a,r.amt);var c=host.querySelector("#f_c");if(c)QA.setVal(c,r.cat);var y=host.querySelector("#f_y");if(y)QA.setVal(y,r.cycle);var d=host.querySelector("#f_d");if(d&&r.due)QA.setVal(d,r.due);var rf=host.querySelector("#f_r");if(rf&&r.ref)QA.setVal(rf,r.ref)}
@@ -317,5 +261,5 @@ QA.wire({
 })();
 </script>
 <script src="_kpost.js"></script>
-<script>window.KC={"Insurance":"Other","Subscription":"Entertainment","Internet":"Bills & Utilities","Electricity":"Bills & Utilities","Water":"Bills & Utilities","Phone":"Mobile & Internet","Rent":"Rent","Tax":"Other","Loan/EMI":"Other","Other":"Other"};if(window.KPost)KPost.mountFloat();</script>
+<script>window.KC={"Insurance":"Other","Subscription":"Entertainment","Internet":"Bills & Utilities","Electricity":"Bills & Utilities","Water":"Bills & Utilities","Phone":"Mobile & Internet","Rent":"Rent","Tax":"Other","Loan/EMI":"Other","Other":"Other"};if(window.KPost)KPost.mount('.np-top');</script>
 </body></html>

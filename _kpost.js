@@ -8,11 +8,12 @@ window.KPost = (function () {
   function on() { try { return localStorage.getItem(K) !== '0'; } catch (e) { return true; } }
   function set(v) { try { localStorage.setItem(K, v ? '1' : '0'); } catch (e) {} }
   function flash(ok) {
-    var el = document.getElementById('kpostFloat');
-    if (!el) return;
-    el.style.background = ok ? '#d4edda' : '#f8d7da';
-    el.style.transition = 'background .3s';
-    setTimeout(function () { el.style.background = ''; }, 1200);
+    const label = document.querySelector('.kpost-tgl');
+    if (!label) return;
+    label.dataset.status = ok ? 'posted' : 'failed';
+    clearTimeout(flash.timer);
+    flash.timer = setTimeout(() => delete label.dataset.status, 1800);
+    if (!ok) window.ntoast?.('Unable to copy the expense or income to Kharcha.', 'err');
   }
 
   var _dbp = null;
@@ -51,13 +52,13 @@ window.KPost = (function () {
       party: String(o.party || ''),
       settled: false
     };
-    if (!(rec.amount > 0)) return Promise.resolve(null);
+    if (!Number.isFinite(rec.amount) || !(rec.amount > 0)) return Promise.resolve(null);
     return db().then(function (d) {
       return new Promise(function (res, rej) {
         var t = d.transaction('tx', 'readwrite');
         var q = t.objectStore('tx').add(rec);
-        q.onsuccess = function () { flash(true); res(q.result); };
-        q.onerror = function () { rej(q.error); };
+        t.oncomplete = function () { flash(true); res(q.result); };
+        t.onabort = function () { rej(t.error); };
       });
     }).catch(function () { flash(false); return null; });
   }
@@ -84,7 +85,10 @@ window.KPost = (function () {
     cb.type = 'checkbox'; cb.checked = on();
     cb.onchange = function () { set(cb.checked); };
     lab.appendChild(cb);
-    lab.appendChild(document.createTextNode(' 📒 Post to Kharcha'));
+    lab.appendChild(document.createTextNode(' Post to Kharcha'));
+    lab.title = 'Copy new payments and income to Kharcha. Later edits stay in this tool.';
+    window.addEventListener('storage', event => { if (!event.key || event.key === K) cb.checked = on(); });
+    window.addEventListener('pageshow', () => { cb.checked = on(); });
     el.appendChild(lab);
   }
   /* floating toggle fixed at bottom-right (for tools without a natural spot) */
