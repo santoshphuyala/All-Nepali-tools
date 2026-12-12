@@ -158,14 +158,14 @@ A:'ब्',B:'द्य',C:'ऋ',D:'म्',E:'भ्',F:'ँ',G:'न्',H:'ज
 '0':'ण्','1':'ज्ञ','2':'द्द','3':'घ','4':'द्ध','5':'छ','6':'ट','7':'ठ','8':'ड','9':'ढ',
 ')':'०','!':'१','@':'२','#':'३','$':'४','%':'५','^':'६','&':'७','*':'८','(':'९',
 '`':'ञ','~':'ञ्','_':')','+':'ं','-':'(','=':'.','|':'्र','\\':'्','[':'ृ',']':'े','{':'\uE000','}':'ै',
-';':'स',':':'स्',"'":'ु','"':'ू','.':'।','/':'र','<':'?','>':'श्र','?':'रु','ª':'ङ','¢':'द्य','£':'घ्','§':'ट्ट','¶':'ठ्ठ','å':'द्व','‰':'झ्','«':'्र','÷':'/','‘':'ु','’':'ु','“':'ू','”':'ू','¿':'रू','Í':'ङ्क','Ë':'ङ्ग','Î':'ङ्ख','Ï':'ङ्घ','Å':'हृ','ˆ':'फ्','¥':'र्','»':'्र','æ':'“','Æ':'”','Ù':';','Ú':':'};
+';':'स',':':'स्',"'":'ु','"':'ू','.':'।','/':'र','<':'?','>':'श्र','?':'रु','ª':'ङ','¢':'द्य','£':'घ्','§':'ट्ट','¶':'ठ्ठ','å':'द्व','‰':'झ्','«':'्र','÷':'/','‘':'ु','’':'ु','“':'ू','”':'ू','¿':'रू','Í':'ङ्क','Ë':'ङ्ग','Î':'ङ्ख','Ï':'ङ्घ','Å':'हृ','ˆ':'फ्','¥':'र्','»':'्र','æ':'“','Æ':'”','Ù':';','Ú':':','ç':'ॐ','›':'द्र','‹':'ङ्घ','°':'ङ्ढ','¡':'ज्ञ्','•':'ड्ड','ß':'द्म','„':'ध्र','Ý':'ट्ठ','¤':'झ्','Ì':'न्न','´':'झ','Ø':'्य'};
 const C='[\u0915-\u0939]',MT='[\u093E-\u094C\u0901-\u0903]',CL='(?:'+C+'\u094D)*'+C;
 function p2u(w){
  w=w.replace(/^M/,'\uE002').replace(/Qm/g,'क्त').replace(/qm/g,'क्र').replace(/km/g,'फ').replace(/em/g,'झ').replace(/O\{/g,'ई').replace(/pm/g,'ऊ');
  let o='';for(const ch of w)o+=P[ch]??ch;o=o.replace(/\uE002/g,':').replace(/\u094D{2,}/g,'\u094D');
  o=o.replace(/\u094D\u093E/g,'').replace(/\u093E\u0947/g,'\u094B').replace(/\u093E\u0948/g,'\u094C')
   .replace(/अ\u094B/g,'ओ').replace(/अ\u094C/g,'औ').replace(/अ\u093E/g,'आ').replace(/ए\u0948/g,'ऐ');
- o=o.replace(new RegExp('\uE001('+CL+')','g'),'$1\u093F').replace(/\uE001/g,'');
+ o=o.replace(new RegExp('\uE001('+CL+')','g'),'$1\u093F').replace(new RegExp('('+CL+')\uE001','g'),'$1\u093F').replace(/\uE001/g,'');
  o=o.replace(new RegExp('('+CL+MT+'*)\uE000','g'),'र्$1').replace(/\uE000/g,'');
  return o;
 }
@@ -174,11 +174,11 @@ const PF={क:'s',ख:'v',ग:'u',घ:'3',ङ:'ª',च:'r',छ:'5',ज:'h',झ:'
 const PH={क:'S',ख:'V',ग:'U',घ:'£',च:'R',ज:'H',झ:'‰',ञ:'~',ण:'0',त:'T',थ:'Y',ध:'W',न:'G',प:'K',ब:'A',भ:'E',म:'D',ल:'N',व:'J',श:'Z',ष:'i',स:':',ह:'X'};
 const CJ=[['क्ष','If','I'],['ज्ञ','1',''],['त्र','q',''],['श्र','>',''],['त्त','Q',''],['द्य','B',''],['द्द','2',''],['द्ध','4',''],['द्व','å',''],['ट्ट','§',''],['ठ्ठ','¶','']];
 const IV={अ:'c',आ:'cf',इ:'O',ई:'O{',उ:'p',ऊ:'pm',ऋ:'C',ए:'P',ऐ:'P}',ओ:'cf]',औ:'cf}'};
-const PN={'०':')','१':'!','२':'@','३':'#','४':'$','५':'%','६':'^','७':'&','८':'*','९':'(','।':'.','.':'=','(':'-',')':'_','?':'<',':':'M'};
+const PN={'०':')','१':'!','२':'@','३':'#','४':'$','५':'%','६':'^','७':'&','८':'*','९':'(','।':'.','.':'=','(':'-',')':'_','?':'<',':':':'};
 const MP={'\u093E':'f','\u0940':'L','\u0941':"'",'\u0942':'"','\u0943':'[','\u0947':']','\u0948':'}','\u094B':'f]','\u094C':'f}','\u0902':'+','\u0901':'F','\u0903':'M'};
 const UR=new RegExp('(र्)?((?:'+C+'\u094D)*'+C+')('+MT+'*)(\u094D)?|([\u0904-\u0914])|([०-९।.()?:])','g');
-function u2p(s){return s.replace(UR,(m,rf,cl,mt,hal,iv,pn)=>{
- if(iv)return IV[iv]??iv;if(pn)return PN[pn];
+function u2p(s){s=s.replace(/([अ-औ])([ंँः])/g,(m,v,r)=>(IV[v]||v)+MP[r]).replace(/ॐ/g,'ç').replace(/(^|[^\u0900-\u097F])([ंँः])/g,(m,b,r)=>b+MP[r]);return s.replace(UR,(m,rf,cl,mt,hal,iv,pn,off)=>{
+ if(iv)return IV[iv]??iv;if(pn)return pn===':'&&off===0?'M':PN[pn];
  const parts=[];let i=0;
  while(i<cl.length){const j=CJ.find(x=>cl.startsWith(x[0],i));
   if(j){parts.push([j[1],j[2]]);i+=j[0].length}else{const c=cl[i++];parts.push([PF[c]||c,PH[c]||''])}
@@ -209,7 +209,7 @@ function isEng(w){
 function convTok0(w,f,t){const k=fk(f,t,w);if(fx[k]!==undefined)return fx[k];
  if(f!==t){const nm=$('num').value;
   if(isNum(w)&&(LEG.includes(f)||f==='uni'))return nm==='dev'?toDev(w):w;
-  if(LEG.includes(f)&&/^[!@#$%^&*()]+(?:[-\u00f7\/.][!@#$%^&*()]+)+$/.test(w)){const o=w.replace(/[!@#$%^&*()]/g,c=>P[c]).replace(/\u00f7/g,'/');return nm==='lat'&&t==='uni'?toLat(o):o}
+  if(LEG.includes(f)&&/^[!@#$%^&*()]+(?:[-\u00f7\/.:][!@#$%^&*()]+)+$/.test(w)){const o=w.replace(/[!@#$%^&*()]/g,c=>P[c]).replace(/\u00f7/g,'/');return nm==='lat'&&t==='uni'?toLat(o):o}
   if(LEG.includes(f)&&isEng(w))return w;
   if(f==='uni'&&!/[\u0900-\u097F]/.test(w)&&/[A-Za-z]/.test(w))return w;
   const o=auto(w,f,t);return nm==='lat'&&t==='uni'?toLat(o):o}
@@ -1135,22 +1135,35 @@ e'QmfgLsf] भुक्तानीको
 M6]nLkmf]g :टेलीफोन
 b'Mv दुःख
 s]Gb| केन्द्र
-/fi6« राष्ट्र`.split('\n').map(l=>l.split(' '));
+/fi6« राष्ट्र
+kl पि`.split('\n').map(l=>l.split(' '));
 const RT='निश्चित विकास विश्व शिक्षक अतिथि स्थिति परिस्थिति विद्यार्थी विज्ञान अधिकारी नियमित पहिचान महिला क्रियाकलाप अनिश्चित विश्वास सिद्धान्त कार्यक्रम कार्यालय निर्माण पूर्वाधार अन्तर्राष्ट्रिय राष्ट्रपति आर्थिक संविधान क्षमता क्षेत्र ज्ञान कृतज्ञता विज्ञापन उद्योग विद्यालयमा उद्देश्य सिद्ध बुद्ध द्वन्द्व विद्वान् आश्चर्य श्रीमान् श्रीमती अङ्क शङ्का मङ्गलबार गङ्गा सङ्कट पञ्चम पञ्चायत चञ्चल जञ्जाल दण्ड खण्ड घण्टा पण्डा सम्मान सम्मेलन अन्ततः सम्बन्ध संविधानसभा औषधी कैदाली चाँदनी गाउँ ठाउँ हाँसो उल्लेख कल्याण व्यवस्था व्यक्तिगत तत्पश्चात् सम्पत्ति उत्कृष्ट प्रशासन प्रकृति प्रतिवेदन प्रभावकारी प्रयोजन प्रश्नावली प्रथम प्रमाणपत्र प्रतिभा प्रतिष्ठान प्रसिद्ध प्रारम्भ प्रार्थना प्रश्नोत्तर ब्रह्माण्ड चिह्न संकल्पना र्कका क्र क्रम क्रा फ फल झ झा ऊ धर्म निर्णय नेपाल फ् र् फ्ल ङ्गा ट्र औज मान्छ प्रमाण किताब उपरोक्त भुक्तानीको :टेलीफोन दुःख केन्द्र राष्ट्र'.split(' ');
 function runRuleCheck(){
- const fails=[],ov=[],rtf=[];let pass=0,rt=0;
+ const fails=[],ov=[],rtf=[],ck=[];let pass=0,rt=0;
  for(const [p,e] of TESTS){const g=p2u(p);if(g===e){pass++;const c=conv(p,'pre','uni');if(c!==e)ov.push([p,c,e])}else fails.push([p,g,e])}
- for(const w of RT){const b=p2u(u2p(w));if(b===w)rt++;else rtf.push([u2p(w),b,w])}
- return{pass,total:TESTS.length,fails,ov,rt,rtTotal:RT.length,rtf};
+ for(const w of RT){const up=u2p(w),b=p2u(up);if(b===w&&!DEVN.test(up))rt++;else rtf.push([up,b,w])}
+ const eq=(l,a,b)=>{if(String(a)!==String(b))ck.push([l,String(a),String(b)])};
+ eq('word-final ikar attaches back (kl)',p2u('kl'),'पि');
+ eq('candrabindu key (गाउँ)',u2p('गाउँ'),'ufpF');
+ eq('candrabindu after aa (आँखा)',u2p('आँखा'),'cfFvf');
+ eq('anusvara after vowel (एं)',u2p('एं'),'P+');
+ eq('colon stays colon (नाम:)',u2p('नाम:'),'gfd:');
+ eq('time uni\u2192pre',conv('१२:३०','uni','pre'),'!@:#)');
+ eq('time pre\u2192uni',conv('!@:#)','pre','uni'),'१२:३०');
+ eq('leading colon roundtrip',p2u(u2p(':टेलीफोन')),':टेलीफोन');
+ eq('om key (ॐ)',u2p('ॐ'),'\u00E7');
+ eq('p2u om key',p2u('\u00E7'),'ॐ');
+ return{pass,total:TESTS.length,fails,ov,rt,rtTotal:RT.length,rtf,ck};
 }
 function showRuleCheck(){
- const r=runRuleCheck(),bad=r.fails.length+r.rtf.length,box=$('rcout');
- $('rulechk').textContent=(bad?'✗ ':'✓ ')+r.pass+' of '+r.total+' built-in conversion tests passed, '+r.rt+' of '+r.rtTotal+' round-trips (Unicode → font → Unicode) matched'+(r.ov.length?'; '+r.ov.length+' test word(s) are changed by your saved fixes or rules.':'.');
+ const r=runRuleCheck(),bad=r.fails.length+r.rtf.length+r.ck.length,box=$('rcout');
+ $('rulechk').textContent=(bad?'✗ ':'✓ ')+r.pass+' of '+r.total+' built-in conversion tests passed, '+r.rt+' of '+r.rtTotal+' round-trips (Unicode → font → Unicode) matched'+(r.ck.length?'; '+r.ck.length+' extra check(s) failed':'')+(r.ov.length?'; '+r.ov.length+' test word(s) are changed by your saved fixes or rules.':'.');
  let h='';
  const tbl=(title,rows,cols)=>{if(!rows.length)return '';let s='<h4 style="margin:10px 0 4px">'+title+'</h4><div style="overflow-x:auto"><table class="rp"><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>';for(const x of rows)s+='<tr><td class="pre">'+esc(x[0])+'</td><td class="dev">'+esc(x[1])+'</td><td class="dev">'+esc(x[2])+'</td></tr>';return s+'</tbody></table></div>'};
  h+=tbl('Failed conversions',r.fails,['Preeti typed','Got','Expected']);
  h+=tbl('Failed round-trips',r.rtf,['Preeti produced','Back to Unicode','Original']);
  h+=tbl('Changed by your saved fixes or rules (the built-in rule is correct)',r.ov,['Preeti typed','You get','Built-in result']);
+ h+=tbl('Punctuation & marker checks',r.ck,['Check','Got','Expected']);
  box.innerHTML=h;
 }
 $('rcrun').onclick=showRuleCheck;

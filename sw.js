@@ -1,6 +1,6 @@
 /* Update this version whenever a page or its local dependencies change. */
 const PREFIX = 'nepali-tools:' + self.registration.scope + ':';
-const VERSION = PREFIX + '31';
+const VERSION = PREFIX + '32';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'base.css', 'dashboard.css', 'tools.css', 'np-shell.js', 'dashboard.js', 'date-converter.js',
