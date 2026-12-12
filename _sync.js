@@ -13,21 +13,25 @@ const files = [
  'Bank_Interest_Calculator.html','Nepali_EMI_Loan_Calculator_BS.html','TDS_VAT_Calculator.html',
  'Nepali_Land_Measurement_Converter.html','Office_Organiser.html'
 ];
-const targets = [
- 'android-build/www',
- 'android-build/android/app/src/main/assets/public',
- '_backup/web',
- 'desktop-tauri/ui'
-];
-let n = 0, miss = [];
-for (const f of files) {
-  const src = path.join(D, f);
-  if (!fs.existsSync(src)) { miss.push(f); continue; }
-  for (const t of targets) {
-    const dst = path.join(D, t, f);
-    fs.mkdirSync(path.dirname(dst), { recursive: true });
-    fs.copyFileSync(src, dst);
-    n++;
+// The native build imports the allowlist without running the legacy copy step.
+module.exports = files;
+if (require.main === module) {
+  const targets = [
+   'android-build/www',
+   'android-build/android/app/src/main/assets/public',
+   '_backup/web',
+   'desktop-tauri/ui'
+  ];
+  let n = 0, miss = [];
+  for (const f of files) {
+    const src = path.join(D, f);
+    if (!fs.existsSync(src)) { miss.push(f); continue; }
+    for (const t of targets) {
+      const dst = path.join(D, t, f);
+      fs.mkdirSync(path.dirname(dst), { recursive: true });
+      fs.copyFileSync(src, dst);
+      n++;
+    }
   }
+  console.log('copied', n, 'files;', miss.length ? 'MISSING: ' + miss.join(', ') : 'all present');
 }
-console.log('copied', n, 'files;', miss.length ? 'MISSING: ' + miss.join(', ') : 'all present');

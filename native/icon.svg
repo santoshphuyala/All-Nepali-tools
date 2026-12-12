@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="105" y1="8" x2="350" y2="504">
+      <stop stop-color="#368aff"/><stop offset=".48" stop-color="#1454ec"/><stop offset="1" stop-color="#082494"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffcd58"/><stop offset="1" stop-color="#ff5946"/>
+    </linearGradient>
+    <linearGradient id="ice" x1="0" y1="0" x2=".95" y2=".6">
+      <stop stop-color="#bff6ff"/><stop offset="1" stop-color="#54c5ff"/>
+    </linearGradient>
+    <clipPath id="tile"><rect x="10" y="10" width="492" height="492" rx="116"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <path fill="url(#sky)" d="M0 0h512v512H0z"/>
+    <circle cx="44" cy="-192" r="472" fill="#b8f5ff" opacity=".09"/>
+    <path fill="#071965" opacity=".30" d="m0 374 170-125 76 67 79-87 187 101v182H0z"/>
+    <circle cx="147" cy="147" r="59" fill="url(#sun)"/>
+    <path fill="#081d78" d="m3 402 144-157 58 53 94-150 224 246-5 122-392-3z"/>
+    <path fill="url(#ice)" d="m52 381 108-148q9-12 20 0l37 46-78 102z"/>
+    <path fill="#fff" d="M42 381 157 227q12-15 24 0l40 51-22 21-26-33-51 115z"/>
+    <path fill="url(#ice)" d="m140 381 150-247 176 247H351l-55-99-37 41-15-18-45 76z"/>
+    <path fill="#fff" d="m121 381 156-259q12-20 25 0l172 259h-45L298 220l-9 59-28-21-70 123z"/>
+  </g>
+  <rect x="14" y="14" width="484" height="484" rx="112" stroke="#def7ff" stroke-opacity=".25" stroke-width="8" fill="none"/>
+</svg>

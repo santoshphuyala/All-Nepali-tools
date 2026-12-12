@@ -1473,25 +1473,6 @@ document.addEventListener('click',function(e){
  else toast('Saved '+name,'ok');
 },true);
 })();
-</script><script>
-/* Tauri desktop: route exports through the native save dialog + file write.
-   Inert in browsers and the Android WebView (window.__TAURI__ absent). */
-if(window.__TAURI__&&window.__TAURI__.core&&window.__TAURI__.core.invoke){
-window.claude={use:async()=>({save:async({filename,data})=>{
-  const inv=window.__TAURI__.core.invoke;
-  const path=await inv('plugin:dialog|save',{options:{defaultPath:filename||'download',title:'Save '+(filename||'file')}});
-  if(!path)throw Object.assign(new Error('declined'),{code:'declined'});
-  let u8;
-  if(typeof data==='string')u8=new TextEncoder().encode(data);
-  else if(data instanceof Uint8Array)u8=data;
-  else if(data instanceof ArrayBuffer)u8=new Uint8Array(data);
-  else if(data instanceof Blob)u8=new Uint8Array(await data.arrayBuffer());
-  else if(Array.isArray(data))u8=new Uint8Array(data);
-  else if(ArrayBuffer.isView(data))u8=new Uint8Array(data.buffer,data.byteOffset,data.byteLength);
-  else u8=new TextEncoder().encode(String(data));
-  await inv('plugin:fs|write_file',{path:path,contents:Array.from(u8)});
-}})};
-}
 </script>
 
 <script src="_qa.js"></script>

@@ -435,17 +435,33 @@ async function savePin(remove) {
 $('pin-form').onsubmit = event => { event.preventDefault(); savePin(false); };
 $('prem').onclick = () => savePin(true);
 if (window.nepaliDesktop) {
+  const desktop = window.nepaliDesktop;
+  const dialog = $('desktop-settings');
   const ws = $('wstart');
-  ws.hidden = false;
-  const setW = value => {
-    ws.setAttribute('aria-pressed', value);
-    ws.textContent = 'Start with Windows: ' + (value ? 'On' : 'Off');
+  const setStartup = value => ws.setAttribute('aria-checked', String(value));
+  async function startup(change) {
+    ws.disabled = true;
+    $('desktop-error').textContent = '';
+    try {
+      setStartup(change ? await desktop.setStartWithWindows(ws.getAttribute('aria-checked') !== 'true')
+                        : await desktop.getStartWithWindows());
+      ws.disabled = false;
+    } catch {
+      $('desktop-error').textContent = 'Could not access the Windows startup setting. Reopen settings to try again.';
+    }
+  }
+  $('desktop-open').hidden = false;
+  $('desktop-open').onclick = () => { dialog.showModal(); startup(false); };
+  ws.onclick = () => startup(true);
+  desktop.onStartupChange?.(setStartup).catch(() => {});
+  $('desktop-hide').onclick = () => {
+    dialog.close();
+    desktop.minimizeToTray().catch(() => toast('Could not minimize to the tray.', 'err'));
   };
-  window.nepaliDesktop.getStartWithWindows().then(setW);
-  ws.onclick = async () => setW(await window.nepaliDesktop.setStartWithWindows(ws.getAttribute('aria-pressed') !== 'true'));
+  $('desktop-quit').onclick = () => desktop.quit();
 }
 syncPinUI();
 syncPreferences();
-if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.TOOL_HTML) {
+if (!window.nepaliFiles && 'serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.TOOL_HTML) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }

@@ -328,7 +328,7 @@ $('rca').onclick=()=>{RC.push({dt:getDP('dpR'),rate:V('rcr')});calc()};
 $('rcl').onclick=e=>{const b=e.target.closest('button');if(b){RC.splice(+b.dataset.i,1);calc()}};
 $('lang').value=LANG;$('lang').onchange=e=>{LANG=e.target.value;localStorage.setItem('nepEmiLang',LANG);applyLang()};
 let DIP;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;$('inst').classList.remove('hid')});$('inst').onclick=()=>DIP&&DIP.prompt();
-if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!window.nepaliFiles&&'serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('sync').onclick=()=>syncBS();bsInfo();const T=ad2bs(new Date());initDP('dpS',T);initDP('dpA',T);initDP('dpR',T);$('today').textContent='आज: '+fb(T);initDP('dpD',T);initDP('dpF',T);banksUI();bkChk();calc();if(navigator.onLine&&Date.now()-(+localStorage.getItem(CKEY)||0)>7*864e5)syncBS(true);
 </script><script>
 /* Download bridge: works inside Android WebView (Capacitor) and toasts everywhere */

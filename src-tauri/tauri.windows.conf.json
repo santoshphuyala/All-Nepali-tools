@@ -1,0 +1,31 @@
+{
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Nepali Tools",
+        "url": "index.html",
+        "visible": false,
+        "width": 1240,
+        "height": 830,
+        "minWidth": 720,
+        "minHeight": 480,
+        "center": true,
+        "preventOverflow": true,
+        "useHttpsScheme": true,
+        "dragDropEnabled": false
+      }
+    ]
+  },
+  "bundle": {
+    "targets": ["nsis", "msi"],
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico"
+      }
+    }
+  }
+}
