@@ -104,7 +104,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-size:11px
 <div id="alerts"></div>
 <div class="tabs"><button class="on" data-t="list">My FDs</button><button data-t="mat">Matured</button><button data-t="ins">Insights</button><button data-t="post">Interest Posting</button><button data-t="add">Add / Calculate</button><button data-t="set">Settings</button></div>
 
-<div id="listWrap"><div class="tools"><button class="btn ghost" id="exJ">⬇ Export JSON</button><button class="btn ghost" id="exX">⬇ Export Excel</button><button class="btn ghost" id="imp">⬆ Import JSON / Excel</button><button class="btn ghost" id="shAll">📤 Share summary</button><button class="btn ghost" id="pdf">📄 PDF report</button><button class="btn ghost" id="rep">📊 Reports</button><button class="btn ghost" id="dedup">🧹 Remove duplicates</button><button class="btn ghost" id="bulk">🧮 Bulk edit</button><button class="btn ghost" id="clr">Clear all</button></div><input type="file" id="file" accept=".json,.xlsx,.xls,.csv" class="hide"><div class="note" id="msg" style="margin:0 0 12px"></div><div id="bk"></div><div id="fbar" class="hide" style="margin-bottom:12px"><div style="display:flex;gap:8px"><input id="q" placeholder="Search bank, holder, tag, amount…" style="flex:1;min-width:0"><select id="srt" style="width:auto;flex:0 0 auto;padding:8px 10px"><option value="end">Maturity</option><option value="P">Principal</option><option value="bank">Bank A–Z</option><option value="new">Recently added</option></select></div><div class="chips" id="chips"></div></div><div id="rem"></div><div id="list"></div></div>
+<div id="listWrap"><div class="tools"><button class="btn ghost" id="exJ">⬇ Export JSON</button><button class="btn ghost" id="exX">⬇ Export Excel</button><button class="btn ghost" id="imp" title="Import FD Manager, Bank Interest Calculator or Nepali Tools backups">⬆ Import JSON / Excel</button><button class="btn ghost" id="shAll">📤 Share summary</button><button class="btn ghost" id="pdf">📄 PDF report</button><button class="btn ghost" id="rep">📊 Reports</button><button class="btn ghost" id="dedup">🧹 Remove duplicates</button><button class="btn ghost" id="bulk">🧮 Bulk edit</button><button class="btn ghost" id="clr">Clear all</button></div><input type="file" id="file" accept=".json,application/json,.xlsx,.xls,.csv" class="hide"><div class="note" id="msg" role="status" style="margin:0 0 12px">FD Manager v2 JSON adds deposits to the selected profile.</div><div id="bk"></div><div id="fbar" class="hide" style="margin-bottom:12px"><div style="display:flex;gap:8px"><input id="q" placeholder="Search bank, holder, tag, amount…" style="flex:1;min-width:0"><select id="srt" style="width:auto;flex:0 0 auto;padding:8px 10px"><option value="end">Maturity</option><option value="P">Principal</option><option value="bank">Bank A–Z</option><option value="new">Recently added</option></select></div><div class="chips" id="chips"></div></div><div id="rem"></div><div id="list"></div></div>
 
 <div id="matWrap" class="hide"><div class="tools"><button class="btn ghost" id="exMat">🗂️ Matured register (.txt)</button></div><div class="note" id="matMsg" style="margin:0 0 12px">Completed FD history for audit — matured, closed early and renewed records.</div><div id="matList"></div></div>
 <div id="insights" class="hide"></div><div id="postWrap" class="hide"><div class="tools" style="flex-wrap:wrap"><select id="pFd" style="flex:1;min-width:120px"></select><select id="pFy" style="width:auto"></select><select id="pDur" style="width:auto"><option value="m">Monthly</option><option value="q">Quarterly · Q1–Q4</option><option value="a">Annual</option><option value="r">Manual BS dates</option></select><select id="pCtx" style="width:auto"></select><select id="pSt" style="width:auto"><option value="">All statuses</option><option value="pend">Pending</option><option value="ok">Matched</option><option value="diff">Difference</option><option value="rec">Recorded</option></select></div><div class="tools" id="pMan" style="flex-wrap:wrap;display:none"><span class="note" style="align-self:center;margin:0">BS start</span><select id="pSy" class="pdY"></select><select id="pSm" class="pdM"></select><select id="pSd" class="pdD"></select><span class="note" style="align-self:center;margin:0">end</span><select id="pEy" class="pdY"></select><select id="pEm" class="pdM"></select><select id="pEd" class="pdD"></select><span class="note" id="pAd" style="align-self:center;margin:0"></span></div><div class="tools"><button class="btn ghost" id="pAll">Post All</button><button class="btn ghost" id="pQ1">Post Q1</button><button class="btn ghost" id="pQ2">Post Q2</button><button class="btn ghost" id="pQ3">Post Q3</button><button class="btn ghost" id="pQ4">Post Q4</button><button class="btn ghost" id="pXls">⬇ Excel</button><button class="btn ghost" id="pPdf">📄 PDF</button></div><div class="stats" id="pSum" style="margin:12px 0"></div><div class="note" id="postMsg" style="margin:0 0 10px"></div><div id="postList"></div></div><div id="settings" class="hide"></div><div id="modal" class="modal hide"></div><div id="pmModal" class="modal hide"><div class="card" style="max-width:560px;margin:20px auto"><b>📋 Paste multiple FDs</b><p class="note" style="margin:8px 0">One FD per line: <b>Bank, Principal, Rate %, Term, Start date</b> (comma / tab / | separated). Term: <b>12m, 1y, 18</b> (months). Start optional: <b>2026-07-17</b> (AD) or <b>bs:2083-04-01</b> (BS); blank = today. Holder/tag optional 6th/7th fields.</p><textarea id="pmTx" rows="7" style="width:100%" placeholder="Nabil Bank, 5000000, 8.5, 5y, bs:2083-04-01, Personal
@@ -149,7 +149,7 @@ try{fds=JSON.parse(localStorage.getItem(kOf(PID))||'[]')}catch(e){fds=[]}
 const persist=()=>{try{localStorage.setItem(kOf(PID),JSON.stringify(fds));localStorage.setItem('fd-dirty','1');localStorage.removeItem('fd-quota')}catch(e){try{localStorage.setItem('fd-quota','1')}catch(x){}}};
 const uid=()=>Date.now()+Math.floor(Math.random()*1e6);
 const fkey=o=>[o.bank,o.holder||'',o.P,o.r,o.months,o.start].join('|');
-const dupKey=o=>JSON.stringify([o.bank,o.holder||'',o.tag||'',o.P,o.r,o.months,o.start,o.tds,o.mode,o.freq,o.f||0,o.basis||'simple',o.remind!==false,!!o.closed,!!o.renewed,o.cert||'',o.branch||'',o.nominee||'']);
+const dupKey=o=>JSON.stringify([o.bank,o.holder||'',o.tag||'',o.P,o.r,o.months,o.start,o.endBs||'',o.tds,o.mode,o.freq,o.f||0,o.basis||'simple',o.remind!==false,!!o.closed,!!o.renewed,o.cert||'',o.fdNo||'',o.branch||'',o.nominee||'',o.holderType||'',o.notes||'']);
 const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addM=(s,m)=>{const d=pd(s),day=d.getDate();const t=new Date(d.getFullYear(),d.getMonth()+m,1);const last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(day,last));return t};
@@ -170,9 +170,13 @@ function calc(o){if(o.basis==='bs'){const b=calcBS(o);if(b)return b}
 function readForm(){
   const fv=$('input[name=freq]:checked').value;
   const months=Math.round(parseFloat($('#term').value)*parseFloat($('#unit').value));
-  return{bank:$('#bank').value.trim()||'Fixed deposit',holder:$('#holder').value.trim(),P:parseFloat($('#P').value),r:parseFloat($('#r').value),months,start:getStart(),remind:$('#rmd').checked,tag:($('#tag').value||'').trim(),basis:fv==='q'?'bs':$('input[name=basis]:checked').value,tds:Math.min(100,Math.max(0,parseFloat($('#tds').value)||0)),
+  const o={bank:$('#bank').value.trim()||'Fixed deposit',holder:$('#holder').value.trim(),P:parseFloat($('#P').value),r:parseFloat($('#r').value),months,start:getStart(),remind:$('#rmd').checked,tag:($('#tag').value||'').trim(),basis:fv==='q'?'bs':$('input[name=basis]:checked').value,tds:Math.min(100,Math.max(0,parseFloat($('#tds').value)||0)),
     mode:$('input[name=mode]:checked').value,freq:fv,f:fv==='c'?Math.max(1,parseInt($('#cN').value)||1):fv==='q'?3:parseInt(fv),
     cert:($('#cert').value||'').trim(),branch:($('#branch').value||'').trim(),nominee:($('#nominee').value||'').trim()};
+  // A bank's stated maturity can differ from start + term by a day.
+  const old=editId==null?null:fds.find(x=>x.id===editId);
+  if(old&&old.endBs&&o.basis==='bs'&&o.start===old.start&&o.months===old.months)o.endBs=old.endBs;
+  return o;
 }
 const valid=o=>o.P>0&&o.r>=0&&o.months>=1&&o.start;
 const schedHTML=(c,comp,mark)=>`<table><tr><th>Date</th>${c.basis?'<th>Days</th>':''}<th>Interest</th><th>TDS</th><th>Net</th>${comp?'<th>Balance</th>':''}${mark?'<th>Recv</th>':''}</tr>${c.rows.map((x,i)=>`<tr><td>${dstr(x.d,1)}</td>${c.basis?`<td>${x.days}</td>`:''}<td>${NPR(x.int)}</td><td>${NPR(x.t)}</td><td><b>${NPR(x.net)}</b></td>${comp?`<td>${NPR(x.bal)}</td>`:''}${mark?`<td>${mark(x,i)}</td>`:''}</tr>`).join('')}</table>`+monHTML(c);
@@ -240,7 +244,7 @@ $('#list').addEventListener('click',e=>{
   if(swiped)return;
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.sc)$('#s'+b.dataset.sc).classList.toggle('hide');
-  if(b.dataset.ed){const o=fds.find(x=>String(x.id)===b.dataset.ed);if(o){setForm(o);setEdit(o.id);$('.tabs button[data-t=add]').click();window.scrollTo(0,0)}}
+  if(b.dataset.ed)editFD(b.dataset.ed);
   if(b.dataset.qe){openQuickEdit(b.dataset.qe)}
   if(b.dataset.cpz){dupFD(b.dataset.cpz)}
   if(b.dataset.del){if(b.dataset.sure){const od=b.dataset.del;fds=fds.filter(x=>String(x.id)!==od);idbDel(od);persist();render()}else{b.dataset.sure=1;b.textContent='Tap again to confirm'}}
@@ -248,7 +252,21 @@ $('#list').addEventListener('click',e=>{
 $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#listWrap').classList.toggle('hide',b.dataset.t!=='list');$('#matWrap').classList.toggle('hide',b.dataset.t!=='mat');$('#add').classList.toggle('hide',b.dataset.t!=='add');$('#insights').classList.toggle('hide',b.dataset.t!=='ins');if(b.dataset.t==='ins')renderIns();$('#settings').classList.toggle('hide',b.dataset.t!=='set');if(b.dataset.t==='set')renderSet();if(b.dataset.t==='mat')renderMat();$('#postWrap').classList.toggle('hide',b.dataset.t!=='post');if(b.dataset.t==='post')renderPost()});
 $$('#add input,#add select').forEach(el=>{el.addEventListener('input',preview);el.addEventListener('change',preview)});
 $('#save').onclick=()=>{const o=readForm();if(!valid(o)){alert('Please enter principal, rate, term and start date.');return}
-  remember(o);if(editId!=null){const old=fds.find(x=>x.id===editId);o.id=editId;if(old){if(old.closed)o.closed=true;if(old.renewed)o.renewed=true;o.rcv=old.rcv;o.settled=old.settled;o.certGot=old.certGot;o.certFile=old.certFile;if(old.psts)o.psts=old.psts;if(old.pstsM2)o.pstsM2=old.pstsM2}fds=fds.map(x=>x.id===editId?o:x);setEdit(null)}else{if(fds.some(x=>dupKey(x)===dupKey(o))&&!confirm('An identical FD is already saved. Save anyway?'))return;o.id=uid();fds.push(o);if(renewFrom!=null){const z=fds.find(x=>x.id===renewFrom);if(z)z.renewed=true;renewFrom=null}}persist();render();$('.tabs button[data-t=list]').click();window.scrollTo(0,0)};
+  remember(o);
+  if(editId!=null){
+    const old=fds.find(x=>x.id===editId);
+    if(old){
+      // Update only form fields; retain source IDs, receipts and certificate metadata.
+      Object.assign(old,o);
+      if(!o.endBs)delete old.endBs;
+    }
+    setEdit(null);
+  }else{
+    if(fds.some(x=>dupKey(x)===dupKey(o))&&!confirm('An identical FD is already saved. Save anyway?'))return;
+    o.id=uid();fds.push(o);
+    if(renewFrom!=null){const z=fds.find(x=>x.id===renewFrom);if(z)z.renewed=true;renewFrom=null}
+  }
+  persist();render();$('.tabs button[data-t=list]').click();window.scrollTo(0,0)};
 /* ---------- paste multiple FDs ---------- */
 function pmShow(){const m=$('#pmModal');m.classList.remove('hide');$('#pmMsg').textContent='';$('#pmTx').focus()}
 function pmHide(){$('#pmModal').classList.add('hide')}
@@ -289,19 +307,36 @@ const adDay=s=>{const[a,b,c]=s.split('-').map(Number);return Math.round(Date.UTC
 const monIdx=n=>{let i=0;while(i<NM-1&&MS[i+1]<=n)i++;return i};
 function ad2bs(s){if(!s)return null;const n=adDay(s);if(isNaN(n)||n<0||n>=MS[NM])return null;const i=monIdx(n);return{y:Y0+Math.floor(i/12),m:i%12+1,d:n-MS[i]+1}}
 function bs2adISO(y,m,d){if(!(y>=Y0&&y<Y0+BSD.length&&m>=1&&m<=12&&d>=1&&d<=bsDim(y,m)))return null;return dayISO(bsDay({y,m,d}))}
+function bsToAdIso(s){
+  if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return '';
+  return bs2adISO(...s.split('-').map(Number))||'';
+}
 function addBSM(b,n){const i=(b.y-Y0)*12+b.m-1+n;if(i<0||i>=NM)return null;const y=Y0+Math.floor(i/12),m=i%12+1;return{y,m,d:Math.min(b.d,bsDim(y,m))}}
 function calcBS(o){
   const sb=ad2bs(o.start);if(!sb)return null;
-  let Q=null;
-  if(o.freq==='q'){const eb=addBSM(sb,o.months);if(!eb)return null;const s0=bsDay(sb),e0=bsDay(eb);Q=[];for(let k=(sb.y-Y0)*12+sb.m;k<NM&&MS[k]<e0;k++)if(k%12%3===0&&MS[k]>s0)Q.push({nd:MS[k],pay:MS[k]-1});Q.push({nd:e0,pay:e0})}
-  const f=o.f>0?o.f:o.months,n=Q?Q.length:Math.ceil(o.months/f-1e-9),rows=[],acc={},comp=o.mode==='compound';
+  const eb=o.endBs?ad2bs(bsToAdIso(o.endBs)):addBSM(sb,o.months);
+  if(!eb||bsDay(eb)<=bsDay(sb))return null;
+  const end=bsDay(eb),cuts=[],rows=[],acc={},comp=o.mode==='compound';
+  // Accrue through each bank quarter-end, but not through the maturity day.
+  if(o.freq==='q'){
+    for(let k=(sb.y-Y0)*12+sb.m;k<NM&&MS[k]<end;k++){
+      if(k%3===0)cuts.push({nd:MS[k],pay:MS[k]-1});
+    }
+  }else if(o.f>0){
+    const interval=+o.f;
+    for(let m=interval;m<o.months;m+=interval){
+      const nb=addBSM(sb,m);
+      if(!nb||bsDay(nb)>=end)break;
+      cuts.push({nd:bsDay(nb),pay:bsDay(nb)});
+    }
+  }
+  cuts.push({nd:end,pay:end});
   let bal=o.P,gross=0,tax=0,tot=0,prev=bsDay(sb);
-  for(let i=1;i<=n;i++){
-    const nb=Q?{}:addBSM(sb,Math.min(i*f,o.months));if(!nb)return null;
-    const nd=Q?Q[i-1].nd:bsDay(nb),days=nd-prev,k0=(comp?bal:o.P)*o.r/36500,int=k0*days,t=int*o.tds/100;
+  for(const {nd,pay} of cuts){
+    const days=nd-prev,k0=(comp?bal:o.P)*o.r/36500,int=k0*days,t=int*o.tds/100;
     for(let k=monIdx(prev);k<NM&&MS[k]<nd;k++){const ov=Math.min(nd,MS[k+1])-Math.max(prev,MS[k]);if(ov>0){const a=acc[k]||(acc[k]={k,int:0,days:0});a.int+=k0*ov;a.days+=ov}}
     gross+=int;tax+=t;tot+=days;if(comp)bal+=int;
-    rows.push({d:pd(dayISO(Q?Q[i-1].pay:nd)),int,t,net:int-t,bal,days});prev=nd;
+    rows.push({d:pd(dayISO(pay)),int,t,net:int-t,bal,days});prev=nd;
   }
   if(!rows.length)return null;
   const net=gross-tax;
@@ -337,12 +372,13 @@ function setForm(o){
   const y=o.months%12===0;$('#term').value=y?o.months/12:o.months;$('#unit').value=y?12:1;
   $('#start').value=o.start;setBS(o.start);$('#tds').value=o.tds;$('#cN').value=o.f>0?o.f:2;
   $('#cert').value=o.cert||'';$('#branch').value=o.branch||'';$('#nominee').value=o.nominee||'';
-  $('input[name=mode][value="'+o.mode+'"]').checked=true;$('input[name=basis][value="'+(o.basis||'simple')+'"]').checked=true;$('input[name=freq][value="'+o.freq+'"]').checked=true;preview();
+  $('input[name=mode][value="'+o.mode+'"]').checked=true;$('input[name=basis][value="'+(o.basis||'simple')+'"]').checked=true;$('input[name=freq][value="'+o.freq+'"]').checked=true;
 }
 function setEdit(id){renewFrom=null;
   editId=id;const on=id!=null;$('#save').textContent=on?'Update FD':'Save this FD';
   $('#cancel').classList.toggle('hide',!on);$('#eb').classList.toggle('hide',!on);
   if(on)$('#eb').textContent='✏️ Editing: '+fds.find(x=>x.id===id).bank;
+  preview();
 }
 $('#cancel').onclick=()=>{setEdit(null);$('.tabs button[data-t=list]').click()};
 /* ---------- Import / Export ---------- */
@@ -375,6 +411,79 @@ function normDate(v,hint){
   const s=String(v||'').trim();const mm=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if(mm){const y=+mm[1];return hint==='bs'&&y>=Y0&&y<Y0+BSD.length?(bs2adISO(y,+mm[2],+mm[3])||null):s.slice(0,10)}const dm=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(dm)return dm[3]+'-'+dm[2].padStart(2,'0')+'-'+dm[1].padStart(2,'0');const d=new Date(s);return isNaN(d)?null:iso(d);
 }
+/* FD Manager v2. Only deposits are authoritative: profiles mirror them, and
+   interestRuns are calculations, not receipts. Dates are Bikram Sambat. */
+function fdManagerDeposit(d){
+  if(!d||typeof d!=='object'||/^(deleted|trash|trashed)$/i.test(d.status))return null;
+  const startBs=String(d.startDate||'').trim(),endBs=String(d.maturityDate||'').trim();
+  if(![startBs,endBs].every(s=>/^\d{4}-\d{2}-\d{2}$/.test(s)))return null;
+  const start=bsToAdIso(startBs),end=bsToAdIso(endBs);
+  const number=v=>(typeof v==='number'||(typeof v==='string'&&v.trim()))?Number(v):NaN;
+  const P=number(d.principal),r=number(d.rate),tds=d.tdsRate==null?5:number(d.tdsRate);
+  if(!start||!end||end<=start||![P,r,tds].every(Number.isFinite)||P<=0||r<0||tds<0||tds>100)return null;
+  const term=number(d.durationValue)*(/^years?$/i.test(d.durationUnit)?12:1);
+  const [sy,sm]=startBs.split('-').map(Number),[ey,em]=endBs.split('-').map(Number);
+  const months=Number.isInteger(term)&&term>0&&term<=2400&&/^(months?|years?)$/i.test(d.durationUnit)
+    ?term:Math.max(1,(ey-sy)*12+em-sm);
+  // A quarterly payout is not a request to reinvest each quarter's interest.
+  const compound=/^(compound|reinvest)$/i.test(d.payout);
+  const period=String((compound?d.compounding:d.payout)||'quarterly').toLowerCase();
+  const freq=({__proto__:null,monthly:'1',quarterly:'q',halfyearly:'6',yearly:'12',annually:'12',maturity:'0'})[period]||'q';
+  const renewed=d.status==='renewed'||!!d.renewalToId;
+  return {
+    src:String(d.id||''),sourceId:String(d.source&&d.source.id||''),
+    bank:String(d.bank||'Fixed deposit').trim(),branch:String(d.branch||'').trim(),
+    holder:String(d.holder||'').trim(),holderType:String(d.holderType||''),
+    P,r,tds,months,start,endBs,basis:'bs',mode:compound?'compound':'payout',freq,f:freq==='q'?3:+freq,
+    fdNo:String(d.fdNo||''),cert:String(d.certNo||d.fdNo||''),certGot:d.certStatus==='obtained',
+    certBs:String(d.certBs||''),notes:String(d.notes||''),tag:Array.isArray(d.tags)?d.tags.join(', '):'',
+    renewed,closed:!renewed&&/^(matured|closed|settled|resolved|cancelled)$/i.test(d.status)
+  };
+}
+// Each trip through FD Manager may add another imp_ to a web deposit's ID.
+function fdSourceKeys(o){
+  return [o.src,o.sourceId,o.id].filter(Boolean).map(id=>'id|'+String(id).replace(/^(?:imp_)+(?=\d+$)/,''));
+}
+// A value match can prevent a duplicate, but only an ID match can update a
+// saved deposit. Plan first so a single decision covers the entire import.
+function planFdImport(current,rows,key,fields=[]){
+  const ids=new Map(),seen=new Set(),values=new Set(),unlinked=new Set();
+  for(const old of current){
+    for(const id of fdSourceKeys(old))ids.set(id,old);
+    values.add(key(old));
+    if(!old.src)unlinked.add(key(old));
+  }
+  const add=[],changes=[];
+  let skip=0,bad=0;
+  rows.forEach((row,i)=>{
+    if(!row){bad++;return}
+    const refs=fdSourceKeys(row);
+    if(refs.some(id=>seen.has(id))){skip++;return}
+    refs.forEach(id=>seen.add(id));
+    const old=refs.map(id=>ids.get(id)).find(Boolean),k=key(row);
+    // Two distinct source IDs can have identical amounts, dates and rates.
+    // Use the value fallback for local entries without a source ID.
+    const duplicates=row.src?unlinked:values;
+    if(!old&&!duplicates.has(k)){
+      values.add(k);if(!row.src)unlinked.add(k);
+      add.push(i);return;
+    }
+    if(old&&!old.closed&&!old.renewed&&old.status!=='matured'&&!old.posted){
+      const patch={};
+      for(const field of fields){
+        const v=row[field];
+        if(v!=null&&v!==''&&v!==old[field])patch[field]=v;
+      }
+      if(Object.keys(patch).length){
+        if(row.src)patch.src=row.src;
+        if(row.sourceId)patch.sourceId=row.sourceId;
+        changes.push({old,patch});return;
+      }
+    }
+    skip++;
+  });
+  return {add,changes,skip,bad};
+}
 function norm(r){
   if(!r||typeof r!=='object')return null;
   const m={};for(const k in r)m[k.toLowerCase().replace(/[^a-z]/g,'')]=r[k];
@@ -388,10 +497,19 @@ function norm(r){
   const fr=pick('freq','frequency','frequencymonths'),isq=fr===undefined||/^q/i.test(String(fr));let f=parseInt(pick('f','freq','frequency','frequencymonths'));if(isNaN(f))f=3;
   o.f=f<=0?0:f;o.freq=isq?'q':[1,3,6,12].includes(f)?String(f):f<=0?'0':'c';if(isq)o.basis='bs';
   if(r.closed===true)o.closed=true;if(r.renewed===true)o.renewed=true;if(r.remind===false)o.remind=false;const st=String(pick('status')||'');if(/^closed/i.test(st))o.closed=true;if(/^renewed/i.test(st))o.renewed=true;if(/^(no|false|0)$/i.test(String(pick('remind')==null?'':pick('remind'))))o.remind=false;const sid=pick('id','src');if(sid!==undefined)o.src=String(r.src||sid);
+  const endBs=String(pick('endbs','maturitydatebs')||'');
+  if(o.basis==='bs'&&endBs){
+    const end=bsToAdIso(endBs);
+    if(end&&end>o.start)o.endBs=endBs;
+    else if(r.endBs)return null;
+  }
+  for(const k of ['sourceId','fdNo','holderType','certBs','notes'])if(r[k])o[k]=String(r[k]);
   o.cert=String(pick('cert','certno','certificate','fdnumber','certificatefdno','fdno')||'').trim();o.branch=String(pick('branch')||'').trim();o.nominee=String(pick('nominee')||'').trim();
   if(Array.isArray(r.rcv))o.rcv=r.rcv.filter(x=>x&&typeof x.k==='string');if(r.settled&&typeof r.settled==='object')o.settled=r.settled;
   if(Array.isArray(r.psts))o.psts=r.psts.filter(p=>p&&typeof p==='object'&&p.k).map(p=>{const av=p.act===''||p.act==null?null:parseFloat(p.act);return{k:String(p.k),per:String(p.per||''),act:isNaN(av)?null:av,dt:String(p.dt||''),note:String(p.note||'')}});
-  if(r.certGot===true)o.certGot=true;if(r.certFile&&typeof r.certFile==='object'&&r.certFile.name)o.certFile={name:String(r.certFile.name),mime:r.certFile.mime||'application/octet-stream',size:r.certFile.size||0};return valid(o)?o:null;
+  if(typeof r.certGot==='boolean')o.certGot=r.certGot;
+  else if(pick('certificatestatus'))o.certGot=/^(received|obtained|yes)$/i.test(pick('certificatestatus'));
+  if(r.certFile&&typeof r.certFile==='object'&&r.certFile.name)o.certFile={name:String(r.certFile.name),mime:r.certFile.mime||'application/octet-stream',size:r.certFile.size||0};return valid(o)?o:null;
 }
 $('#imp').onclick=()=>$('#file').click();
 /* remove duplicate FD records: identical in every field except id */
@@ -462,7 +580,7 @@ let FT='',FQ='',CFM='m',renewFrom=null,TPL=[];
 try{TPL=JSON.parse(localStorage.getItem('fd-tpl')||'[]')}catch(e){}
 const saveTpl=()=>{try{localStorage.setItem('fd-tpl',JSON.stringify(TPL))}catch(e){}};
 const saveProfs=()=>{try{localStorage.setItem('fd-profs',JSON.stringify(PROFS));localStorage.setItem('fd-pid',PID)}catch(e){}};
-const fmatch=o=>(!FT||o.tag===FT)&&(!FQ||[o.bank,o.holder,o.tag,o.P,o.r].join(' ').toLowerCase().includes(FQ));
+const fmatch=o=>(!FT||o.tag===FT)&&(!FQ||[o.bank,o.holder,o.tag,o.P,o.r,o.cert,o.fdNo,o.notes].join(' ').toLowerCase().includes(FQ));
 function renderF(){
   const tags=[...new Set(fds.map(o=>o.tag).filter(Boolean))];if(FT&&!tags.includes(FT))FT='';
   $('#chips').innerHTML=tags.length?['',...tags].map(t=>`<span class="chip${t===FT?' on':''}" data-ft="${esc(t)}">${t?esc(t):'All'}</span>`).join(''):'';
@@ -506,7 +624,12 @@ function openDetail(id){
   const o=fds.find(x=>String(x.id)===String(id));if(!o)return;
   const c=calc(o),done=c.end<=day0(),fq=o.freq==='q'?'Bank quarter-end':o.freq==='0'?'At maturity':o.freq==='c'?'Every '+o.f+' months':({1:'Monthly',3:'Quarterly',6:'Half-yearly',12:'Annually'})[o.f];
   const R=[['Principal',NPR(o.P)],['Interest rate',o.r+'%'],['Term',o.months+' months'],['Start date',dstr(pd(o.start))],['Maturity date',dstr(c.end)],['Payout',fq+' · '+(o.mode==='compound'?'Compounded':'Paid out')],['Basis',o.basis==='bs'?'BS days ÷365':'Simple months ÷12'],['Gross interest',NPR(c.gross)],['TDS deducted',NPR(c.tax)+' ('+o.tds+'%)'],['Net interest',NPR(c.net)],['Total at maturity',NPR(c.total)]];
-  if(o.cert)R.push(['Certificate / FD no',esc(o.cert)]);if(o.branch)R.push(['Branch',esc(o.branch)]);if(o.nominee)R.push(['Nominee',esc(o.nominee)]);
+  if(o.holderType)R.push(['Holder type',esc(o.holderType)]);
+  if(o.fdNo&&o.fdNo!==o.cert)R.push(['FD no',esc(o.fdNo)]);
+  if(o.cert)R.push(['Certificate / FD no',esc(o.cert)]);
+  if(o.certBs)R.push(['Certificate date (BS)',esc(o.certBs)]);
+  if(o.notes)R.push(['Notes',esc(o.notes)]);
+  if(o.branch)R.push(['Branch',esc(o.branch)]);if(o.nominee)R.push(['Nominee',esc(o.nominee)]);
   R.push(['Certificate status',(o.certGot?'<b style="color:var(--ok)">Received</b>':'<span>Pending</span>')+(o.certFile?' · '+esc(o.certFile.name):'')]);
   if(o.settled)R.push(['Settled early',dstr(pd(o.settled.d),1)+' · '+NPR(o.settled.total||0)]);
   const rs=rcvStats(o,c);if((o.rcv||[]).length||o.settled)R.push(['Interest received',NPR(rs.got.n)],['Principal received',NPR(rs.got.p)],['Pending receipt',NPR(rs.pend.n+rs.pend.p)]);
@@ -624,33 +747,58 @@ function bankRecToFd(r){
   const c=r.comp,cn=+c;let mode='payout',freq='0';
   if(c==='bs_q'){mode='compound';freq='q'}
   else if(cn>0){mode='compound';freq={12:'1',4:'3',2:'6',1:'12'}[cn]||'3'}
-  return{bank:String(r.bank||''),holder:String(r.label||''),tag:'',P,r:R,months,start,tds:r.tax===''||r.tax==null?5:+r.tax,mode,freq,basis:'simple',remind:true};
+  const endBs=r.src&&bsToAdIso(r.endBs)?r.endBs:'';
+  return{src:r.src,sourceId:r.sourceId,bank:String(r.bank||''),holder:String(r.label||''),tag:'',P,r:R,months,start,endBs,
+    tds:r.tax===''||r.tax==null?5:+r.tax,mode,freq,basis:endBs?'bs':'simple',remind:true};
 }
 function bankFdToFd(x){
-  x=x||{};const P=+x.principal||0,R=+x.rate||0;if(!(P>0)||!(R>=0))return null;
-  const start=adSer(x.startAd||'')||bsSer(x.startBs||'');if(!start)return null;
-  let months=0;const sm=String(x.startAd||'').match(/^(\d{4})-(\d{2})-(\d{2})/),em=String(x.endAd||'').match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if(sm&&em)months=Math.max(1,Math.round((Date.UTC(+em[1],+em[2]-1,+em[3])-Date.UTC(+sm[1],+sm[2]-1,+sm[3]))/2592e6));
-  if(!months&&x.startBs&&x.endBs){const b1=bsSer(x.startBs),b2=bsSer(x.endBs);if(b1&&b2){const d1=new Date((b1-25569)*864e5),d2=new Date((b2-25569)*864e5);months=Math.max(1,Math.round((d2-d1)/2592e6))}}
-  if(!months)months=12;
-  const fq={monthly:'1',quarterly:'3',annually:'12',daily:'1'}[x.freq]||'3';
-  return{bank:String(x.bank||''),holder:'',tag:'',P,r:R,months,start,tds:x.tax===''||x.tax==null?5:+x.tax,mode:'compound',freq:fq,basis:'simple',cert:String(x.fdNo||x.fdno||''),branch:'',nominee:''};
+  if(!x)return null;
+  const start=bsSer(x.startBs)||adSer(x.startAd);if(!start)return null;
+  const endBs=String(x.endBs||bst(x.endAd)||''),end=bsSer(endBs);
+  const months=+x.months||(end?Math.max(1,Math.round((end-start)/30.44)):12);
+  const freq={monthly:'1',quarterly:'q',annually:'12',daily:'1'}[x.freq]||'q';
+  const renewed=/^renew/i.test(x.maturedOutcome||'');
+  return{src:x.src||x.id,sourceId:x.sourceId,bank:x.bank,holder:x.holder,holderType:x.holderType,tag:x.tag,
+    P:x.principal,r:x.rate,months,start,endBs,tds:x.tax,mode:'payout',freq,basis:'bs',
+    fdNo:x.fdNo===x.certNo?'':x.fdNo,cert:x.certNo||x.fdNo||x.fdno,certGot:x.cert==='yes',certBs:x.certBs,
+    branch:x.branch,nominee:x.nominee,notes:x.notes,renewed,closed:!renewed&&x.status==='matured'};
 }
-function bankImportRows(j){const out=[];
-  (Array.isArray(j.records)?j.records:[]).forEach(r=>{const o=bankRecToFd(r);if(o)out.push(o)});
-  (Array.isArray(j.fds)?j.fds:[]).forEach(x=>{const o=bankFdToFd(x);if(o)out.push(o)});
-  return out}
+function bankImportRows(j){
+  // A full calculator backup may contain both views of the same deposit.
+  const out=(Array.isArray(j.fds)?j.fds:[]).map(bankFdToFd);
+  const sources=new Set(out.filter(Boolean).flatMap(fdSourceKeys));
+  for(const r of Array.isArray(j.records)?j.records:[]){
+    if(r&&!fdSourceKeys(r).some(k=>sources.has(k)))out.push(bankRecToFd(r));
+  }
+  return out;
+}
 $('#file').onchange=e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  const isJ=/\.json$/i.test(f.name),rd=new FileReader(),key=o=>o.src?'id|'+o.src:fkey(o);
-  const merge=(arr,rows)=>{const have=new Set(arr.flatMap(o=>[fkey(o),'id|'+(o.src||o.id)]));let a=0,dd=0,bad=0;rows.forEach((r,i)=>{const o=norm(r);if(!o){bad++;return}if(have.has(key(o))||have.has(fkey(o))){dd++;return}have.add(key(o));have.add(fkey(o));o.id=Date.now()+i+Math.floor(Math.random()*1e4);arr.push(o);
-    if(r.certFile&&typeof r.certFile.b64==='string'&&o.certFile)idbPut(String(o.id),{name:o.certFile.name,mime:o.certFile.mime,size:o.certFile.size,blob:b64ToBlob(r.certFile.b64,o.certFile.mime)}).catch(()=>{});a++});return{a,dd,bad}};
+  const isJ=/\.json$/i.test(f.name)||f.type==='application/json',rd=new FileReader();
+  const merge=(arr,rows,sync=false)=>{
+    const data=rows.map(norm);
+    const fields=['bank','holder','holderType','branch','tag','notes','P','r','tds','months','start','endBs',
+      'mode','basis','freq','f','fdNo','cert','certBs','certGot','closed','renewed'];
+    const {add,changes,skip,bad}=planFdImport(arr,data,fkey,sync?fields:[]);
+    const update=changes.length&&confirm('Update '+changes.length+' matching FD(s) with changed details from this file?\nCancel keeps your local values. New deposits will be added either way.');
+    if(update)for(const {old,patch} of changes)Object.assign(old,patch);
+    for(const i of add){
+      const o=data[i],r=rows[i];
+      o.id=uid();arr.push(o);
+      if(r.certFile&&typeof r.certFile.b64==='string'&&o.certFile)idbPut(String(o.id),{name:o.certFile.name,mime:o.certFile.mime,size:o.certFile.size,blob:b64ToBlob(r.certFile.b64,o.certFile.mime)}).catch(()=>{});
+    }
+    return {a:add.length,u:update?changes.length:0,dd:skip+(update?0:changes.length),bad};
+  };
   rd.onload=()=>{try{
     let T={a:0,dd:0,bad:0};
     if(isJ){const j=JSON.parse(rd.result);
       const fdTool=j&&(j.tools&&j.tools.fd?j.tools.fd:null);
       const profs=j&&j.profiles?j.profiles:(fdTool&&fdTool.profiles)||null;
-      if(j&&j.app==='bank-interest-calculator')T=merge(fds,bankImportRows(j));
+      if(j&&j.app==='FD Manager'){
+        if(!Array.isArray(j.deposits))return msg('Invalid FD Manager backup: missing deposits.');
+        if(!j.deposits.length)return msg('No deposits found in this FD Manager backup.');
+        T=merge(fds,j.deposits.map(fdManagerDeposit),true);
+      }else if(j&&(j.app==='bank-interest-calculator'||j.app==='bank-fd-records'))T=merge(fds,bankImportRows(j),true);
       else if(profs){profs.forEach(p=>{let pr=PROFS.find(x=>x.name===p.name);if(!pr){pr={id:'p'+Date.now()+Math.floor(Math.random()*1e3),name:p.name||'Imported'};PROFS.push(pr)}
         let arr=fds;if(pr.id!==PID){try{arr=JSON.parse(localStorage.getItem(kOf(pr.id))||'[]')}catch(x){arr=[]}}
         const r=merge(arr,p.fds||[]);T.a+=r.a;T.dd+=r.dd;T.bad+=r.bad;if(pr.id!==PID)localStorage.setItem(kOf(pr.id),JSON.stringify(arr))});
@@ -661,9 +809,10 @@ $('#file').onchange=e=>{
       groups.forEach((rs,pid)=>{const pr=PROFS.find(p=>p.id===pid);let arr=fds,other=false;
         if(pr&&pr.id!==PID){other=true;try{arr=JSON.parse(localStorage.getItem(kOf(pr.id))||'[]')}catch(x){arr=[]}}
         const r2=merge(arr,rs);T.a+=r2.a;T.dd+=r2.dd;T.bad+=r2.bad;if(other)localStorage.setItem(kOf(pr.id),JSON.stringify(arr))})}
-    persist();renderProfs();renderTpl();render();
-    msg('Imported '+T.a+' record(s)'+(T.dd?', skipped '+T.dd+' duplicate(s)':'')+(T.bad?', '+T.bad+' invalid row(s) ignored':'')+'.');
-  }catch(err){msg('Could not read that file. Use a JSON or Excel file exported from this app.')}};
+    if(T.a||T.u)persist();
+    renderProfs();renderTpl();render();
+    msg('Imported '+T.a+' record(s)'+(T.u?', updated '+T.u:'')+(T.dd?', skipped '+T.dd+' duplicate(s)':'')+(T.bad?', '+T.bad+' invalid row(s) ignored':'')+'.');
+  }catch(err){msg('Could not read that file. Use an FD Manager or Bank Interest Calculator JSON backup, or an FD spreadsheet.')}};
   isJ?rd.readAsText(f):rd.readAsArrayBuffer(f);
 };
 /* PDF with Nepali text: rendered through canvas so no font embedding is needed */
@@ -717,7 +866,7 @@ function monthAccrual(o){
   return out;
 }
 function periodExpected(o,spec,acc){
-  const R={gross:0,tax:0,net:0},add=(k,f)=>{const a=acc[k];if(!a||!a.int)return;const g=a.int*(f==null?1:f);R.gross+=g;R.tax+=g*(o.tds||5)/100};
+  const R={gross:0,tax:0,net:0},add=(k,f)=>{const a=acc[k];if(!a||!a.int)return;const g=a.int*(f==null?1:f);R.gross+=g;R.tax+=g*(o.tds==null?5:o.tds)/100};
   if(spec.g==='m')add(spec.k);
   else if(spec.g==='q')FYQ[spec.q-1].forEach(i=>add(FYK(spec.fy,i)));
   else if(spec.g==='a')for(let i=0;i<12;i++)add(FYK(spec.fy,i));
