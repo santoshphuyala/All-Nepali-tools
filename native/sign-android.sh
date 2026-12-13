@@ -37,7 +37,12 @@ unzip -Z1 "$out" > "$work/files"
 for asset in capacitor.config.json public/index.html public/native.js public/_qa.js public/_kpost.js public/assets/xlsx.full.min.js; do
   grep -Fx "assets/$asset" "$work/files"
 done
-[[ $(grep -cE '^assets/public/[^/]+[.]html$' "$work/files") == 19 ]]
+expected=$(node -p "const skip=new Set(['Nepali_Tools_All_in_One.html','sw.js','bs_calendar_2000_2199.json']);require('./_sync.js').filter(n=>n.endsWith('.html')&&!skip.has(n)).length")
+actual=$(grep -cE '^assets/public/[^/]+[.]html$' "$work/files")
+if [[ $actual != "$expected" ]]; then
+  echo "Expected $expected HTML payloads in the APK, found $actual." >&2
+  exit 1
+fi
 if grep -Eq '^lib/.*/libnepali_tools_lib[.]so$|^assets/public/(sw[.]js|Nepali_Tools_All_in_One[.]html)$' "$work/files"; then
   echo 'Unexpected Tauri or duplicate web payload in APK.' >&2
   exit 1
