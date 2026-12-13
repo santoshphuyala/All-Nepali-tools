@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ne" data-tool="typing">
+<head>
+<meta charset="utf-8">
+<script src="np-shell.js"></script>
+<link rel="stylesheet" href="base.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Typing Practice – Nepali and English tutor</title>
+<style>
+:root{--bg:#f7f6f2;--fg:#1d1d1b;--card:#fff;--bd:#d9d6cc;--ac:#037eaa;--mut:#6b685f;--ok:#06845b;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--fg:#ecebe6;--card:#222221;--bd:#3a3935;--ac:#57c6ee;--mut:#9d9a90;--ok:#4dd4a3;--bad:#ff8a80}}
+:root[data-theme="dark"]{--bg:#171716;--fg:#ecebe6;--card:#222221;--bd:#3a3935;--ac:#57c6ee;--mut:#9d9a90;--ok:#4dd4a3;--bad:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;margin:4px 0 2px}
+p.sub{margin:0 0 14px;color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+button,select,input[type=text]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
+button{cursor:pointer}
+button.pri{background:var(--ac);color:#06283a;border-color:var(--ac);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.ne{font-family:"Noto Sans Devanagari",Mangal,"Nirmala UI",sans-serif}
+.settings{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:.9rem}
+.settings label{display:flex;gap:6px;align-items:center;color:var(--mut);white-space:nowrap}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;padding:9px 6px;font-weight:600;border-radius:10px}
+.tabs button[aria-selected=true]{background:var(--ac);color:#06283a;border-color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.item{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;cursor:pointer;text-align:left;color:var(--fg);display:block;width:100%}
+.item:hover{border-color:var(--ac)}
+.item h3{margin:0 0 4px;font-size:1rem}
+.item .meta{font-size:.82rem;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.done{color:var(--ok);font-weight:600}
+.best{color:var(--ac);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px;text-align:center}
+.stat b{display:block;font-size:1.25rem}
+.stat span{font-size:.75rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+#target{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 14px;margin-bottom:10px;font-size:1.55rem;line-height:2.1;word-break:break-word;min-height:3.4em}
+#target .g{border-radius:4px;padding:0 1px}
+#target .ok{color:var(--ok)}
+#target .bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+#target .cur{border-bottom:3px solid var(--ac);animation:blink 1s step-end infinite}
+#target .pending{color:var(--mut)}
+@keyframes blink{50%{border-color:transparent}}
+#tin{width:100%;font-size:1.15rem;padding:10px 12px;margin-bottom:6px}
+#ghost{font-size:.85rem;color:var(--mut);min-height:1.2em;margin-bottom:8px;font-family:ui-monospace,monospace}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.dots{display:flex;gap:5px;align-items:center;margin-left:auto}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bd)}
+.dot.on{background:var(--ok)}
+.dot.cur{background:var(--ac)}
+.kbd{display:flex;flex-direction:column;gap:5px;align-items:center;user-select:none;margin-top:6px}
+.krow{display:flex;gap:5px;justify-content:center;width:100%}
+.key{position:relative;background:var(--card);border:1px solid var(--bd);border-bottom-width:3px;border-radius:7px;min-width:34px;height:40px;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--mut);padding:0 4px}
+.key.wide{min-width:150px}
+.key .out{position:absolute;top:2px;right:4px;font-size:.62rem;color:var(--ac);font-family:"Noto Sans Devanagari",sans-serif}
+.key .out2{position:absolute;bottom:2px;right:4px;font-size:.62rem;color:var(--mut);font-family:"Noto Sans Devanagari",sans-serif}
+.key .base{font-size:.72rem;opacity:.75}
+.key.next{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 30%,transparent);animation:pulse 1.1s ease-in-out infinite}
+.key.next.sh{border-style:dashed}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ac) 12%,transparent)}}
+@media (prefers-reduced-motion:reduce){#target .cur,.key.next{animation:none}}
+.kbd.off{opacity:.5}
+#prachead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+#prachead h2{font-size:1.05rem;margin:0}
+#prachead .ln{color:var(--mut);font-size:.85rem}
+.res{text-align:center;padding:20px 12px}
+.res .big{font-size:2.6rem;font-weight:700;color:var(--ac);line-height:1.1}
+.res .lbl{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.res .row{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.res .row>div{min-width:86px}
+.res .val{font-size:1.4rem;font-weight:600}
+.note{font-size:.82rem;color:var(--mut);margin-top:8px}
+.credit{font-size:.78rem;color:var(--mut);text-align:center;padding:12px 0 4px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:.88rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+#toast.on{opacity:.95}
+@media(max-width:560px){main{padding:12px}h1{font-size:1.2rem}#target{font-size:1.25rem;padding:10px}.key{min-width:26px;height:34px;font-size:.7rem}.key .out{font-size:.55rem}.key .out2{display:none}.key.wide{min-width:110px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<div class="np-top"><a class="np-back" href="index.html">All tools</a><span>Nepali Tools</span></div>
+<main>
+<h1>Typing Practice – Nepali &amp; English</h1>
+<p class="sub">Bite-sized lessons, common words and full lines in Nepali or English – with live speed and accuracy. Progress stays on this device.</p>
+
+<div class="card settings" id="settings">
+  <label>Layout
+    <select id="layout">
+      <option value="romanized">Romanized (k = क)</option>
+      <option value="traditional">Traditional (s = क)</option>
+      <option value="preeti">Preeti font (s = क)</option>
+      <option value="english">English (QWERTY)</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="hints"> Keyboard hints</label>
+  <label><input type="checkbox" id="translit"> Type with English keys</label>
+  <button type="button" id="reset" style="margin-left:auto">Reset progress</button>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Practice mode">
+  <button type="button" role="tab" id="tab-lesson" aria-selected="true" data-mode="lesson">Lessons</button>
+  <button type="button" role="tab" id="tab-words" aria-selected="false" data-mode="words">Words</button>
+  <button type="button" role="tab" id="tab-lines" aria-selected="false" data-mode="lines">Lines</button>
+</div>
+
+<div id="list" class="grid"></div>
+
+<section id="prac" hidden>
+  <div id="prachead">
+    <h2 id="ptitle"></h2>
+    <span class="ln" id="pcount"></span>
+    <span class="dots" id="pdots"></span>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="s-wpm">0</b><span>WPM</span></div>
+    <div class="stat"><b id="s-acc">100%</b><span>Accuracy</span></div>
+    <div class="stat"><b id="s-time">0s</b><span>Time</span></div>
+    <div class="stat"><b id="s-err">0</b><span>Errors</span></div>
+  </div>
+  <div id="target" class="ne" aria-live="polite"></div>
+  <input id="tin" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+         aria-label="Type the line shown above" inputmode="text">
+  <div id="ghost"></div>
+  <div class="bar">
+    <button type="button" id="btn-restart">Restart line</button>
+    <button type="button" id="btn-next">Next line</button>
+    <button type="button" id="btn-finish">Finish</button>
+    <button type="button" id="btn-back">Back</button>
+  </div>
+  <div class="kbd" id="kbd" aria-hidden="true"></div>
+  <p class="note" id="pnote"></p>
+</section>
+
+<section id="results" hidden>
+  <div class="card res">
+    <div class="big"><span id="r-wpm">0</span> <span class="lbl">WPM</span></div>
+    <div class="row">
+      <div><div class="val" id="r-acc">0%</div><div class="lbl">Accuracy</div></div>
+      <div><div class="val" id="r-time">0s</div><div class="lbl">Time</div></div>
+      <div><div class="val" id="r-err">0</div><div class="lbl">Errors</div></div>
+      <div><div class="val" id="r-best">–</div><div class="lbl">Best WPM</div></div>
+    </div>
+    <div class="bar" style="justify-content:center">
+      <button type="button" class="pri" id="r-retry">Practice again</button>
+      <button type="button" id="r-back">Back to list</button>
+    </div>
+  </div>
+</section>
+
+<p class="credit">Keyboard layouts follow nepalify by Suvash Thapaliya (ISC). Practice format inspired by sajilotyping.com.</p>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ---------- Keyboard layouts: key -> Unicode output (nepalify, ISC licence) ---------- */
+const KEYMAP = {
+romanized:{
+'a':'ा','b':'ब','c':'छ','d':'द','e':'े','f':'उ','g':'ग','h':'ह','i':'ि','j':'ज','k':'क','l':'ल','m':'म','n':'न','o':'ो','p':'प','q':'ट','r':'र','s':'स','t':'त','u':'ु','v':'व','w':'ौ','x':'ड','y':'य','z':'ष',
+'A':'आ','B':'भ','C':'च','D':'ध','E':'ै','F':'ऊ','G':'घ','H':'अ','I':'ी','J':'झ','K':'ख','L':'ळ','M':'ं','N':'ण','O':'ओ','P':'फ','Q':'ठ','R':'ृ','S':'श','T':'थ','U':'ू','V':'ँ','W':'औ','X':'ढ','Y':'ञ','Z':'ऋ',
+'0':'०','1':'१','2':'२','3':'३','4':'४','5':'५','6':'६','7':'७','8':'८','9':'९',
+'`':'ऽ','~':'़','_':'॒','+':'‌','=':'‍','[':'इ','{':'ई',']':'ए','}':'ऐ','\\':'ॐ','|':'ः','<':'ङ','.':'।','>':'॥','/':'्','?':'?','^':'^'},
+traditional:{
+'a':'ब','b':'द','c':'अ','d':'म','e':'भ','f':'ा','g':'न','h':'ज','i':'ष','j':'व','k':'प','l':'ि','m':'ः','n':'ल','o':'य','p':'उ','q':'त्र','r':'च','s':'क','t':'त','u':'ग','v':'ख','w':'ध','x':'ह','y':'थ','z':'श',
+'A':'आ','B':'ौ','C':'ऋ','D':'ङ्ग','E':'ऐ','F':'ँ','G':'द्द','H':'झ','I':'क्ष','J':'ो','K':'फ','L':'ी','M':'ड्ड','N':'द्य','O':'इ','P':'ए','Q':'त्त','R':'द्व','S':'ङ्क','T':'ट्ट','U':'ऊ','V':'ॐ','W':'ड्ढ','X':'ह्य','Y':'ठ्ठ','Z':'क्क',
+'0':'०','1':'१','2':'२','3':'३','4':'४','5':'५','6':'६','7':'७','8':'८','9':'९',
+'!':'ज्ञ','@':'ई','#':'घ','$':'द्ध','%':'छ','^':'ट','&':'ठ','*':'ड','(':'ढ',')':'ण','`':'ञ','~':'॥','-':'औ','_':'ओ','+':'‌','=':'‍','[':'र्','{':'ृ',']':'े','}':'ै','\\':'्','|':'ं',',':'ऽ','<':'ङ','.':'।','>':'श्र','/':'र','?':'रु',';':'स',':':'ट्ठ','\'':'ु','"':'ू'}};
+
+const SHIFTS = {'1':'!','2':'@','3':'#','4':'$','5':'%','6':'^','7':'&','8':'*','9':'(','0':')','-':'_','=':'+','[':'{',']':'}','\\':'|',';':':','\'':'"','/':'?',',':'<','.':'>','`':'~'};
+const ROWS = [['`','1','2','3','4','5','6','7','8','9','0','-','='],['q','w','e','r','t','y','u','i','o','p','[',']','\\'],['a','s','d','f','g','h','j','k','l',';','\''],['z','x','c','v','b','n','m',',','.','/'],[' ']];
+
+// English layout: identity QWERTY (key produces itself). Uppercase and shifted
+// symbols are registered so reverse hints can find them.
+KEYMAP.english = (() => {
+  const m = {};
+  for (const row of ROWS) for (const k of row) if (k !== ' ') m[k] = k;
+  for (const [base, shifted] of Object.entries(SHIFTS)) if (m[base]) m[shifted] = shifted;
+  for (const l of 'abcdefghijklmnopqrstuvwxyz') m[l.toUpperCase()] = l.toUpperCase();
+  return m;
+})();
+
+/* ---- Preeti layout: the repo converter's own P table with its p2u/u2p
+   engines, extracted verbatim from Nepali_Font_Converter_v4.html.
+   test/typing.test.js keeps this copy in sync with the converter (drift guard). ---- */
+const PREETI={a:'ब',b:'द',c:'अ',d:'म',e:'भ',f:'ा',g:'न',h:'ज',i:'ष्',j:'व',k:'प',l:'\uE001',m:'फ',n:'ल',o:'य',p:'उ',q:'त्र',r:'च',s:'क',t:'त',u:'ग',v:'ख',w:'ध',x:'ह',y:'थ',z:'श',
+A:'ब्',B:'द्य',C:'ऋ',D:'म्',E:'भ्',F:'ँ',G:'न्',H:'ज्',I:'क्ष्',J:'व्',K:'प्',L:'ी',M:'ः',N:'ल्',O:'इ',P:'ए',Q:'त्त',R:'च्',S:'क्',T:'त्',U:'ग्',V:'ख्',W:'ध्',X:'ह्',Y:'थ्',Z:'श्',
+'0':'ण्','1':'ज्ञ','2':'द्द','3':'घ','4':'द्ध','5':'छ','6':'ट','7':'ठ','8':'ड','9':'ढ',
+')':'०','!':'१','@':'२','#':'३','$':'४','%':'५','^':'६','&':'७','*':'८','(':'९',
+'`':'ञ','~':'ञ्','_':')','+':'ं','-':'(','=':'.','|':'्र','\\':'्','[':'ृ',']':'े','{':'\uE000','}':'ै',
+';':'स',':':'स्',"'":'ु','"':'ू','.':'।','/':'र','<':'?','>':'श्र','?':'रु','ª':'ङ','¢':'द्घ','£':'घ्','§':'ट्ट','¶':'ठ्ठ','å':'द्व','‰':'झ्','«':'्र','÷':'/','‘':'ॅ','’':'ु','“':'ू','”':'ू','¿':'रू','Í':'ङ्क','Ë':'ङ्ग','Î':'ङ्ख','Ï':'ङ्घ','Å':'हृ','ˆ':'फ्','¥':'र्','»':'्र','æ':'“','Æ':'”','Ù':';','Ú':'’','Û':'!','Ò':'¨','Ö':'=','Ü':'%','©':'र','…':'‘','˜':'ऽ','±':'+','ç':'ॐ','›':'द्र','‹':'ङ्घ','°':'ङ्ढ','¡':'ज्ञ्','•':'ड्ड','ß':'द्म','„':'ध्र','Ý':'ट्ठ','¤':'झ्','Ì':'न्न','´':'झ','Ø':'्य'};;
+const C='[\u0915-\u0939]',MT='[\u093E-\u094C\u0901-\u0903]',CL='(?:'+C+'\u094D)*'+C;
+;
+const PF={क:'s',ख:'v',ग:'u',घ:'3',ङ:'ª',च:'r',छ:'5',ज:'h',झ:'em',ञ:'`',ट:'6',ठ:'7',ड:'8',ढ:'9',ण:'0f',त:'t',थ:'y',द:'b',ध:'w',न:'g',प:'k',फ:'m',ब:'a',भ:'e',म:'d',य:'o',र:'/',ल:'n',व:'j',श:'z',ष:'if',स:';',ह:'x'};;
+const PH={क:'S',ख:'V',ग:'U',घ:'£',च:'R',ज:'H',झ:'‰',ञ:'~',ण:'0',त:'T',थ:'Y',ध:'W',न:'G',प:'K',ब:'A',भ:'E',म:'D',ल:'N',व:'J',श:'Z',ष:'i',स:':',ह:'X'};;
+const CJ=[['क्ष','If','I'],['ज्ञ','1',''],['त्र','q',''],['श्र','>',''],['त्त','Q',''],['द्य','B',''],['द्द','2',''],['द्ध','4',''],['द्व','å',''],['ट्ट','§',''],['ठ्ठ','¶','']];;
+const IV={अ:'c',आ:'cf',इ:'O',ई:'O{',उ:'p',ऊ:'pm',ऋ:'C',ए:'P',ऐ:'P}',ओ:'cf]',औ:'cf}'};;
+const PN={'०':')','१':'!','२':'@','३':'#','४':'$','५':'%','६':'^','७':'&','८':'*','९':'(','।':'.','.':'=','(':'-',')':'_','?':'<',':':':','!':'Û',';':'Ù','%':'Ü','=':'Ö','/':'÷','+':'±','-':'–','‘':'…','’':'Ú','“':'æ','”':'Æ','¨':'Ò'};;
+const MP={'\u093E':'f','\u0940':'L','\u0941':"'",'\u0942':'"','\u0943':'[','\u0947':']','\u0948':'}','\u094B':'f]','\u094C':'f}','\u0902':'+','\u0901':'F','\u0903':'M','\u0945':'‘'};;
+const UR=new RegExp('(र्)?((?:'+C+'\u094D)*'+C+')('+MT+'*)(\u094D)?|([\u0904-\u0914])|([०-९।.()?:!;/=%–‘’“”¨\-])','g');
+;
+function preetiP2u(w){
+ w=w.replace(/^M/,'\uE002').replace(/Qm/g,'क्त').replace(/qm/g,'क्र').replace(/km/g,'फ').replace(/em/g,'झ').replace(/O\{/g,'ई').replace(/pm/g,'ऊ');
+ let o='';for(const ch of w)o+=PREETI[ch]??ch;o=o.replace(/\uE002/g,':').replace(/\u094D{2,}/g,'\u094D');
+ o=o.replace(/\u094D\u093E/g,'').replace(/\u093E\u0947/g,'\u094B').replace(/\u093E\u0948/g,'\u094C')
+  .replace(/अ\u094B/g,'ओ').replace(/अ\u094C/g,'औ').replace(/अ\u093E/g,'आ').replace(/ए\u0947/g,'ऐ').replace(/ए\u0948/g,'ऐ');
+ o=o.replace(new RegExp('\uE001('+CL+')','g'),'$1\u093F').replace(new RegExp('('+CL+')\uE001','g'),'$1\u093F').replace(/\uE001/g,'');
+ o=o.replace(new RegExp('('+CL+MT+'*)\uE000','g'),'र्$1').replace(/\uE000/g,'र्');
+ return o;
+}
+function preetiU2p(s){s=s.replace(/\+/g,'±').replace(/([अ-औ])([ंँः])/g,(m,v,r)=>(IV[v]||v)+MP[r]).replace(/ॐ/g,'ç').replace(/(^|[^\u0900-\u097F])([ंँः])/g,(m,b,r)=>b+MP[r]);return s.replace(UR,(m,rf,cl,mt,hal,iv,pn,off)=>{
+ if(iv)return IV[iv]??iv;if(pn)return pn===':'&&off===0?'M':PN[pn];
+ const parts=[];let i=0;
+ while(i<cl.length){const j=CJ.find(x=>cl.startsWith(x[0],i));
+  if(j){parts.push([j[1],j[2]]);i+=j[0].length}else{const c=cl[i++];parts.push([PF[c]||c,PH[c]||''])}
+  if(cl[i]==='\u094D'){i++;if(cl[i]==='र'){const p=parts[parts.length-1];p[0]+='|';p[1]=p[0]+'\\';i++;if(cl[i]==='\u094D')i++}}}
+ let out='';parts.forEach((p,k)=>{out+=(k===parts.length-1&&!hal)?p[0]:(p[1]||p[0]+'\\')});
+ let pre='',post='';for(const ch of mt){if(ch==='\u093F')pre='l';else post+=MP[ch]||''}
+ if(cl==='र'&&mt==='\u0941'&&!hal)return '?'+(rf?'{':'');if(cl==='र'&&mt==='\u0942'&&!hal)return '¿'+(rf?'{':'');return pre+out+post+(rf?'{':'');}).replace(/[ािीुूृेैोौंँःऽॅ]/g,c=>({'ा':'f','ि':'l','ी':'L','ु':"'",'ू':'"','ृ':'[','े':']','ै':'}','ो':'f]','ौ':'f}','ं':'+','ँ':'F','ः':'M','ऽ':'˜','ॅ':'‘','्':'\\'}[c]||c));}
+KEYMAP.preeti = (() => {
+  const m = {};
+  for (const [k, v] of Object.entries(PREETI)) m[k] = v === '\uE001' ? 'ि' : v === '\uE000' ? 'र्' : v;
+  return m;
+})();
+
+const rev = {romanized:{},traditional:{},english:{},preeti:{}};
+for (const [name, map] of Object.entries(KEYMAP)) {
+  for (const [k, out] of Object.entries(map)) (rev[name][out] ||= []).push(k);
+}
+
+/* ---------- Content ---------- */
+const LESSONS = [
+ {title:'स्वर: अ देखि औ सम्म', lines:[
+   'अ आ इ ई उ ऊ',
+   'ऋ ए ऐ ओ औ',
+   'आमा इन्द्र ऊर्जा ईर्ष्या एक ऐनक औंला',
+   'अ आ इ ई उ ऊ ऋ ए ऐ ओ औ']},
+ {title:'क देखि ङ सम्म', lines:[
+   'क ख ग घ ङ',
+   'क क कख गघङ',
+   'किताब खाना गाउँ घर अङ्गालो',
+   'कल खोल्नु गोरा घडी क कख गघ ङ']},
+ {title:'च देखि ञ सम्म', lines:[
+   'च छ ज झ ञ',
+   'च छ ज झ ञ ज्ञ',
+   'चिया छोरी जुम्ला झण्डा ज्ञान',
+   'चरा छाता जंगल झ्याल ज ज्ञ']},
+ {title:'ट देखि ण सम्म', lines:[
+   'ट ठ ड ढ ण',
+   'ट ठ ड ढ ण ट्ट',
+   'टोपी ठाउँ डढेलो ढुङ्गा गणित',
+   'टमाटर ठूलो डब्बो ढक्कन चण्डी']},
+ {title:'त देखि न सम्म', lines:[
+   'त थ द ध न',
+   'त थ द ध न न्य',
+   'तरुण थलो दिन धर्म नेपाल',
+   'तितो थालो दही नमस्ते त थ द ध न']},
+ {title:'प देखि म सम्म', lines:[
+   'प फ ब भ म',
+   'प फ ब भ म म्य',
+   'पानी फूल बच्चा भात मानिस',
+   'पढ्नु फल बजार भएको मौसम']},
+ {title:'य देखि ह सम्म', lines:[
+   'य र ल व श ष स ह',
+   'य र ल व श ष स ह श्र',
+   'यात्रा राम लेखन विद्या शहर समय हामी',
+   'योजना रुपैयाँ लोक वन शीत हिमाल']},
+ {title:'मात्रा र स्वर संकेत', lines:[
+   'का कि की कु कू',
+   'के कै को कौ कं कः',
+   'कालो नीलो घुम्नु रेडियो चौको',
+   'नयाँ पाँच बुद्धि स्कूल किताब']},
+ {title:'संयुक्ताक्षर', lines:[
+   'क्ष त्र ज्ञ श्र द्य न्य',
+   'क्षेत्र त्रिकोण ज्ञान श्रेष्ठ न्यून',
+   'क्षमा त्रिशूल श्रद्धा देवदारु द्वार',
+   'क्ष त्र ज्ञ श्र द्य न्य क्षेत्र ज्ञान']},
+ {title:'अंक र चिह्न', lines:[
+   '० १ २ ३ ४',
+   '५ ६ ७ ८ ९',
+   '१२३ ४५६ ७८९०',
+   'समय बिहान १० बजे भयो ।',
+   'नेपाल २०८२ मा १२३४५ ६७८९० ।']}
+];
+
+const WORDS = ['राम','घर','पानी','मानिस','नेपाल','विद्यालय','किताब','बिहान','रात','दिन',
+'साँझ','हात','आँखा','नाम','शहर','गाउँ','खाना','लेखन','पढ्न','लेख्न',
+'दौड','खेल','मैत्री','परिवार','आमा','बुबा','दाइ','बहिनी','छोरा','छोरी',
+'गुरु','विद्यार्थी','शिक्षक','कक्षा','पेन्सिल','कागज','समय','वर्ष','महिना','हप्ता',
+'आज','भोलि','हिजो','जंगल','नदी','पहाड','मौसम','हावा','चिया','दूध',
+'रोटी','दाल','भात','तरकारी','फूल','फल','कुखुरा','कुकुर','गाई','बाख्रा',
+'घोडा','बस','कार','सडक','बाटो','पुल','मन्दिर','चरा','माछ','कलम',
+'बस्ता','पुस्तक','शिक्षा','ज्ञान','सत्य','कर्म','धर्म','काम','दाम','काल',
+'कान','नाक','मुख','छाती','पेट','खुट्टा','औंला','भाषा','लिपि','गीत',
+'स्वास्थ्य','अस्पताल','औषधि','बजार','मूल्य','सरकार','नगर','देश','विश्व','पृथ्वी'];
+
+const LINES = [
+ 'आज मौसम सफा छ ।',
+ 'म नेपाली लेख्न सिक्दैछु ।',
+ 'उहाँ बिहान समयमा विद्यालय जानुहुन्छ ।',
+ 'हाम्रो घर काठमाडौँ शहरमा छ ।',
+ 'मैले बोतलमा पानी भरिरहेको छु ।',
+ 'मेरो साथीले पुस्तक पढ्दैछन् ।',
+ 'वर्षाको मौसममा बाटो चिप्लो हुन्छ ।',
+ 'नेपाल एक सुन्दर देश हो ।',
+ 'आमाले खाना पकाउँदैछिन् ।',
+ 'बुबाले बजारबाट फलफूल ल्याउनुभयो ।',
+ 'छोराले खेलमा धेरै आनन्द लिन्छ ।',
+ 'स्कूलमा नयाँ विद्यार्थी आएका छन् ।',
+ 'हामी बिहान चिया पिउँदै कुरा गर्दैछौं ।',
+ 'समय सुन्दर सम्पत्ति हो ।',
+ 'पढ्ने मानिसले संसार जित्न सक्छ ।',
+ 'काठमाडौँबाट हिमाल स्पष्ट देखिन्छ ।'];
+
+// Word sets: 100 words -> 10 sets x 3 lines (~4 words each).
+const WORDSETS = [];
+for (let s = 0; s < 10; s++) {
+  const chunk = WORDS.slice(s * 10, s * 10 + 10);
+  WORDSETS.push([chunk.slice(0, 4).join(' '), chunk.slice(4, 7).join(' '), chunk.slice(7, 10).join(' ')]);
+}
+// Line sets: 16 sentences -> 4 sets x 4 lines.
+const LINESETS = [];
+for (let s = 0; s < 4; s++) LINESETS.push(LINES.slice(s * 4, s * 4 + 4));
+
+/* ---------- English tutor content ---------- */
+const EN_LESSONS = [
+ {title:'Home row: a s d f  j k l ;', lines:[
+   'asdf jkl; asdf jkl;',
+   'dad had a lad; all fall; ask',
+   'flash a glass; shall a lad fall',
+   'asdf jkl; sad flask; all half']},
+ {title:'Top row: q w e r t  y u i o p', lines:[
+   'qwerty uiop qwerty uiop',
+   'we type your report; quit try',
+   'out your tower; pretty white roof',
+   'qwerty uiop wire quiet power']},
+ {title:'Bottom row: z x c v b  n m , . /', lines:[
+   'zxcvbnm ,./ zxcvbnm ,./',
+   'zoom next; a mixed box of nuts',
+   'buzz and fizz; come next week',
+   'vexing numb claws; mix van box']},
+ {title:'Capital letters', lines:[
+   'The Quick Brown Fox Jumps',
+   'Nepal India China Japan',
+   'January Friday October Sunday',
+   'Mr Sharma Lives In Pokhara']},
+ {title:'Numbers and symbols', lines:[
+   '1 2 3 4 5 6 7 8 9 0',
+   '123 456 789 0 42 100',
+   'He has 42 apples and 15 mangoes.',
+   'Room 305 costs 1500 rupees.']},
+ {title:'Most common English words', lines:[
+   'the and for are but not you all',
+   'can her was one our out day get',
+   'has him his how man new now old see',
+   'two way who boy did its let put she use']},
+ {title:'Everyday sentences', lines:[
+   'The quick brown fox jumps over the lazy dog.',
+   'Pack my box with five dozen liquor jugs.',
+   'How vexingly quick daft zebras jump!',
+   'Sphinx of black quartz, judge my vow.']},
+ {title:'Speed lines', lines:[
+   'Typing every day makes fingers fast and sure.',
+   'She sells sea shells on the sea shore.',
+   'The five boxing wizards jump quickly.',
+   'Amazingly few discotheques provide jukeboxes.']}
+];
+
+const EN_WORDS = ['the','be','to','of','and','a','in','that','have','I',
+ 'it','for','not','on','with','he','as','you','do','at',
+ 'this','but','his','by','from','they','we','say','her','she',
+ 'or','an','will','my','one','all','would','there','their','what',
+ 'so','up','out','if','about','who','get','which','go','me',
+ 'when','make','can','like','time','no','just','him','know','take',
+ 'people','into','year','your','good','some','could','them','see','other',
+ 'than','then','now','look','only','come','its','over','think','also',
+ 'back','after','use','two','how','our','work','first','well','way',
+ 'even','new','want','because','any','these','give','day','most','us'];
+
+const EN_LINES = [
+ 'The quick brown fox jumps over the lazy dog.',
+ 'Pack my box with five dozen liquor jugs.',
+ 'I love to type in English every day.',
+ 'She sells sea shells on the sea shore.',
+ 'How vexingly quick daft zebras jump!',
+ 'Sphinx of black quartz, judge my vow.',
+ 'My friend lives in Kathmandu and works hard.',
+ 'The weather is cool and the sky is clear.',
+ 'Please close the door and open the window.',
+ 'We study at school and read books at home.',
+ 'He buys fresh fruit from the market daily.',
+ 'Typing practice makes fingers fast and sure.',
+ 'A journey of a thousand miles begins with a single step.',
+ 'Knowledge is power and time is gold.',
+ 'The five boxing wizards jump quickly.',
+ 'Amazingly few discotheques provide jukeboxes.'];
+
+const EN_WORDSETS = [];
+for (let s = 0; s < 10; s++) {
+  const chunk = EN_WORDS.slice(s * 10, s * 10 + 10);
+  EN_WORDSETS.push([chunk.slice(0, 4).join(' '), chunk.slice(4, 7).join(' '), chunk.slice(7, 10).join(' ')]);
+}
+const EN_LINESETS = [];
+for (let s = 0; s < 4; s++) EN_LINESETS.push(EN_LINES.slice(s * 4, s * 4 + 4));
+
+const MODES = {
+  lesson: {label: 'Lesson'},
+  words:  {label: 'Word set'},
+  lines:  {label: 'Line set'}};
+
+/* ---------- Settings + progress ---------- */
+const SKEY = 'np-typing-v1';
+let S = {layout:'romanized', hints:true, translit:false, prog:{}};
+try {
+  const raw = localStorage.getItem(SKEY);
+  if (raw) S = Object.assign(S, JSON.parse(raw));
+} catch {}
+const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch {} };
+const lang = () => (S.layout === 'english' ? 'en' : 'ne');
+const progKey = (mode, setId) => (lang() === 'en' ? 'en:' : '') + mode + ':' + setId;
+function itemsFor(mode) {
+  const en = lang() === 'en';
+  if (mode === 'lesson') return en ? EN_LESSONS : LESSONS;
+  if (mode === 'words') return en ? EN_WORDSETS : WORDSETS;
+  return en ? EN_LINESETS : LINESETS;
+}
+
+/* ---------- Graphemes ---------- */
+const seg = (typeof Intl !== 'undefined' && Intl.Segmenter) ? new Intl.Segmenter('ne', {granularity:'grapheme'}) : null;
+const COMBINING = /[\u093E-\u094D\u0951-\u0957\u0962-\u0963\u200C\u200D\u0900\u0901\u0902\u0903\u093B\u094E\u094F\u0950\u0955\u0956\u0957\u0962\u0963]/;
+function graphemes(str) {
+  if (seg) return Array.from(seg.segment(str), x => x.segment);
+  const out = [];
+  for (const ch of str) {
+    if (out.length && (COMBINING.test(ch) || COMBINING.test(out[out.length - 1].slice(-1)))) out[out.length - 1] += ch;
+    else out.push(ch);
+  }
+  return out;
+}
+const cps = str => Array.from(str);
+
+/* ---------- Practice state ---------- */
+let P = null;         // {mode, setId, idx, target, raws[], display, seq[], started, done, correct, wrong, lineMs, tot}
+let tick = 0;
+const LAYOUT_NAME = {romanized: 'Romanized', traditional: 'Traditional', preeti: 'Preeti'};
+
+function targetOf(mode, setId, idx) {
+  const items = itemsFor(mode);
+  if (mode === 'lesson') return items[setId].lines[idx];
+  return items[setId][idx];
+}
+function lineCount(mode, setId) {
+  return mode === 'lesson' ? itemsFor(mode)[setId].lines.length : itemsFor(mode)[setId].length;
+}
+
+function startSet(mode, setId) {
+  P = {mode, setId, idx: 0, target: '', raws: [], display: '', seq: [], started: 0, done: false,
+       correct: 0, wrong: 0, lineMs: 0, tot: {correct: 0, wrong: 0, ms: 0}};
+  $('list').hidden = true;
+  document.querySelector('.tabs').hidden = true;
+  $('results').hidden = true;
+  $('prac').hidden = false;
+  const label = mode === 'lesson' ? itemsFor(mode)[setId].title
+    : MODES[mode].label + ' ' + (setId + 1);
+  $('ptitle').textContent = label;
+  startLine();
+  renderKeyboard();
+  $('tin').focus();
+}
+
+function startLine() {
+  P.target = targetOf(P.mode, P.setId, P.idx);
+  P.raws = []; P.display = ''; P.started = 0; P.done = false;
+  P.correct = 0; P.wrong = 0; P.lineMs = 0;
+  P.seq = keySeq(P.target);
+  clearInterval(tick);
+  $('tin').value = '';
+  $('ghost').textContent = '';
+  renderTarget();
+  renderStats();
+  renderDots();
+  $('pcount').textContent = 'Line ' + (P.idx + 1) + ' / ' + lineCount(P.mode, P.setId);
+  $('btn-next').disabled = true;
+  if (S.layout === 'english') $('pnote').textContent = 'Type with your English keyboard.';
+  else if (S.layout === 'preeti' && S.translit) $('pnote').textContent = 'Preeti keys convert to Unicode – Preeti font positions (best with a Preeti keyboard installed).';
+  else if (S.translit) $('pnote').textContent = 'English keys are converting with the ' + LAYOUT_NAME[S.layout] + ' layout – watch the badges on the keyboard.';
+  else $('pnote').textContent = 'Type with your Nepali keyboard (' + LAYOUT_NAME[S.layout] + ' layout).';
+  renderTarget();
+}
+
+function backToList() {
+  clearInterval(tick);
+  P = null;
+  $('prac').hidden = true;
+  $('results').hidden = true;
+  document.querySelector('.tabs').hidden = false;
+  $('list').hidden = false;
+  renderList();
+}
+
+/* ---------- Typing engine ---------- */
+function mapKey(ch) {
+  return (KEYMAP[S.layout] && KEYMAP[S.layout][ch]) || ch;
+}
+// What the display should show for everything typed so far.
+function translitDisplay(raw) {
+  if (!S.translit) return raw;
+  if (S.layout === 'preeti') return preetiP2u(raw);
+  return Array.from(raw).map(mapKey).join('');
+}
+// Keystroke is "on track" when the display still matches the target prefix
+// (a trailing half-form virama is a valid intermediate, e.g. ष् before ष).
+function onTrack(display) {
+  return P.target.startsWith(display) ||
+    (display.endsWith('्') && P.target.startsWith(display.slice(0, -1)));
+}
+function typeChar(ch) {
+  if (!P || P.done) return;
+  if (!P.started) { P.started = performance.now(); startTick(); }
+  const raw = P.raws.join('') + ch;
+  const display = translitDisplay(raw);
+  if (cps(display).length > cps(P.target).length) return;   // never past the target
+  P.raws.push(ch);
+  P.display = display;
+  if (onTrack(display)) P.correct++;
+  else P.wrong++;
+  afterInput();
+}
+function backspace() {
+  if (!P || P.done || !P.raws.length) return;
+  P.raws.pop();
+  P.display = translitDisplay(P.raws.join(''));
+  afterInput();
+}
+function afterInput() {
+  $('tin').value = P.display;
+  const raw = P.raws.join('');
+  const ghostLabel = S.layout === 'preeti' ? 'Preeti keys' : 'English keys';
+  $('ghost').textContent = S.translit && raw ? ghostLabel + ': ' + raw : '';
+  renderTarget();
+  renderStats();
+  renderNextKey();
+  if (P.display === P.target) completeLine();
+}
+
+function startTick() {
+  clearInterval(tick);
+  tick = setInterval(renderStats, 300);
+}
+function elapsedMs() {
+  if (!P) return 0;
+  if (P.done) return P.lineMs;
+  return P.started ? performance.now() - P.started : 0;
+}
+function renderStats() {
+  if (!P) return;
+  const ms = elapsedMs();
+  const wpm = ms > 400 ? Math.round((P.correct / 5) / (ms / 60000)) : 0;
+  const total = P.correct + P.wrong;
+  $('s-wpm').textContent = wpm;
+  $('s-acc').textContent = (total ? Math.round(P.correct / total * 100) : 100) + '%';
+  $('s-time').textContent = (ms / 1000).toFixed(ms >= 10000 ? 0 : 1) + 's';
+  $('s-err').textContent = P.wrong;
+}
+
+function completeLine() {
+  P.done = true;
+  P.lineMs = elapsedMs();
+  clearInterval(tick);
+  P.tot.correct += P.correct;
+  P.tot.wrong += P.wrong;
+  P.tot.ms += P.lineMs;
+  renderDots();
+  $('btn-next').disabled = false;
+  if (P.idx + 1 >= lineCount(P.mode, P.setId)) setTimeout(showResults, 650);
+  else setTimeout(() => { if (P) { P.idx++; startLine(); $('tin').focus(); } }, 650);
+}
+
+function setWpm() {
+  const ms = P.tot.ms || 1;
+  return Math.max(0, Math.round((P.tot.correct / 5) / (ms / 60000)));
+}
+function setAccuracy() {
+  const t = P.tot.correct + P.tot.wrong;
+  return t ? Math.round(P.tot.correct / t * 100) : 100;
+}
+
+function showResults() {
+  if (!P) return;
+  clearInterval(tick);
+  const key = progKey(P.mode, P.setId);
+  const prev = S.prog[key];
+  const wpm = setWpm(), acc = setAccuracy();
+  const best = Math.max(wpm, prev && prev.best ? prev.best : 0);
+  S.prog[key] = {done: true, best};
+  save();
+  $('prac').hidden = true;
+  $('results').hidden = false;
+  $('r-wpm').textContent = wpm;
+  $('r-acc').textContent = acc + '%';
+  $('r-time').textContent = (P.tot.ms / 1000).toFixed(0) + 's';
+  $('r-err').textContent = P.tot.wrong;
+  $('r-best').textContent = best + ' WPM';
+}
+
+/* ---------- Target rendering ---------- */
+function renderTarget() {
+  const box = $('target');
+  if (!P) { box.textContent = ''; return; }
+  const gs = graphemes(P.target);
+  const typed = cps(P.display);
+  let offset = 0, html = '';
+  for (const g of gs) {
+    const len = cps(g).length;
+    const start = offset, end = offset + len;
+    let cls = 'pending';
+    if (typed.length >= end && P.target.slice(start, end) === P.display.slice(start, end)) cls = 'ok';
+    else if (typed.length > start) cls = typed.length >= end ? 'bad' : 'bad cur';
+    else if (typed.length === start) cls = 'pending cur';
+    html += '<span class="g ' + cls + '">' + g.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>';
+    offset = end;
+  }
+  box.innerHTML = html;
+}
+
+/* ---------- Keyboard ---------- */
+function renderKeyboard() {
+  const kbd = $('kbd');
+  kbd.textContent = '';
+  kbd.classList.toggle('off', !S.hints);
+  for (const row of ROWS) {
+    const r = document.createElement('div');
+    r.className = 'krow';
+    for (const base of row) {
+      const k = document.createElement('div');
+      k.className = 'key' + (base === ' ' ? ' wide' : '');
+      k.dataset.k = base;
+      if (base === ' ') {
+        k.innerHTML = '<span class="base">space</span>';
+      } else {
+        let out = KEYMAP[S.layout][base] || '';
+        const sh = SHIFTS[base];
+        let out2 = sh ? (KEYMAP[S.layout][sh] || '') : '';
+        if (S.layout === 'english') {
+          // Identity map: the base label already shows the letter, so show the
+          // shifted character instead ('A' or '!'), like a physical keyboard.
+          if (out === base) out = '';
+          out2 = sh || (/[a-z]/.test(base) ? base.toUpperCase() : '');
+        }
+        k.innerHTML = '<span class="base">' + base.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>'
+          + (S.hints && out ? '<span class="out">' + out + '</span>' : '')
+          + (S.hints && out2 ? '<span class="out2">' + out2 + '</span>' : '');
+      }
+      r.append(k);
+    }
+    kbd.append(r);
+  }
+  renderNextKey();
+}
+// The exact key sequence that types `target` under the current layout — one
+// entry per keystroke, so the highlight follows the physical keys.
+function keySeq(target) {
+  const out = [];
+  if (S.layout === 'preeti') {
+    for (const g of graphemes(target)) {
+      const keys = preetiU2p(g);
+      if (keys) out.push(...Array.from(keys));
+    }
+    return out;
+  }
+  const table = rev[S.layout];
+  for (const g of graphemes(target)) {
+    if (g === ' ') { out.push(' '); continue; }
+    const exact = table[g];
+    if (exact) { out.push(exact[0]); continue; }
+    for (const cp of cps(g)) {
+      if (cp === ' ') { out.push(' '); continue; }
+      let keys = table[cp];
+      if (!keys) {
+        for (const [o, ks] of Object.entries(table)) if (o.startsWith(cp)) { keys = ks; break; }
+      }
+      out.push(keys ? keys[0] : cp);
+    }
+  }
+  return out;
+}
+function renderNextKey() {
+  const kbd = $('kbd');
+  for (const el of kbd.querySelectorAll('.key')) el.classList.remove('next', 'sh');
+  if (!P || !S.hints) return;
+  const hit = P.seq[P.raws.length];
+  if (hit === undefined) return;
+  // Shifted symbols live on their base key ( ! on 1 ), uppercase letters on
+  // their lowercase key.
+  const baseKey = Object.keys(SHIFTS).find(b => SHIFTS[b] === hit)
+    || (hit !== hit.toLowerCase() && hit === hit.toUpperCase() ? hit.toLowerCase() : hit);
+  const el = kbd.querySelector('.key[data-k="' + cssEsc(baseKey) + '"]');
+  if (el) {
+    el.classList.add('next');
+    if (baseKey !== hit) el.classList.add('sh');
+  }
+}
+function cssEsc(s) { return s.replace(/["\\]/g, '\\$&'); }
+
+/* ---------- Lists ---------- */
+function renderList() {
+  const mode = currentMode();
+  const box = $('list');
+  box.textContent = '';
+  const items = itemsFor(mode);
+  items.forEach((item, i) => {
+    const lines = lineCount(mode, i);
+    const p = S.prog[progKey(mode, i)];
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'item';
+    const title = mode === 'lesson' ? item.title : MODES[mode].label + ' ' + (i + 1);
+    b.innerHTML = '<h3 class="ne">' + title + '</h3><div class="meta"><span>' + lines + ' lines</span>'
+      + (p && p.done ? '<span class="done">✓ done</span>' : '')
+      + (p && p.best ? '<span class="best">' + p.best + ' WPM best</span>' : '') + '</div>';
+    b.addEventListener('click', () => startSet(mode, i));
+    box.append(b);
+  });
+}
+function currentMode() {
+  return document.querySelector('.tabs button[aria-selected="true"]').dataset.mode;
+}
+
+/* ---------- Dots / toast ---------- */
+function renderDots() {
+  const box = $('pdots');
+  box.textContent = '';
+  if (!P) return;
+  const n = lineCount(P.mode, P.setId);
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('span');
+    d.className = 'dot' + (i < P.idx ? ' on' : i === P.idx ? ' cur' : '');
+    box.append(d);
+  }
+}
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 1800);
+}
+
+/* ---------- Events ---------- */
+$('tin').addEventListener('keydown', e => {
+  if (!P) return;
+  if (e.key === 'Backspace') { e.preventDefault(); backspace(); return; }
+  if (e.ctrlKey || e.metaKey) {
+    if ('vVxXzZ'.includes(e.key)) e.preventDefault();   // block paste/cut/undo into the managed field
+    return;
+  }
+  if (e.altKey) return;
+  if (e.key === 'Enter') { e.preventDefault(); restartLine(); return; }
+  if (e.key === 'Escape') { e.preventDefault(); backToList(); return; }
+  if (e.key.length === 1 && !e.isComposing) { e.preventDefault(); typeChar(e.key); }
+});
+$('tin').addEventListener('beforeinput', e => {
+  if (!P) return;
+  if (e.inputType === 'insertText' && e.data) { e.preventDefault(); if (!e.isComposing) typeChar(e.data); }
+  else if (e.inputType === 'deleteContentBackward') { e.preventDefault(); backspace(); }
+  else if (e.inputType.startsWith('insert')) e.preventDefault();
+});
+$('tin').addEventListener('paste', e => e.preventDefault());
+$('tin').addEventListener('drop', e => e.preventDefault());
+$('tin').addEventListener('click', () => { if (P && !P.done) $('tin').setSelectionRange(1e9, 1e9); });
+
+function restartLine() { if (P) { startLine(); $('tin').focus(); } }
+$('btn-restart').addEventListener('click', restartLine);
+$('btn-next').addEventListener('click', () => {
+  if (!P || P.done) return;
+  if (P.idx + 1 >= lineCount(P.mode, P.setId)) showResults();
+  else { P.idx++; startLine(); $('tin').focus(); }
+});
+$('btn-finish').addEventListener('click', () => { if (P) showResults(); });
+$('btn-back').addEventListener('click', backToList);
+$('r-retry').addEventListener('click', () => startSet(P.mode, P.setId));
+$('r-back').addEventListener('click', backToList);
+
+document.querySelector('.tabs').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-mode]');
+  if (!btn) return;
+  for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', String(b === btn));
+  renderList();
+});
+
+$('layout').addEventListener('change', () => {
+  S.layout = $('layout').value; save();
+  const en = S.layout === 'english';
+  $('translit').disabled = en;
+  if (en && S.translit) { S.translit = false; $('translit').checked = false; save(); }
+  document.documentElement.lang = en ? 'en' : 'ne';
+  renderKeyboard();
+  renderList();
+  if (P) restartLine();
+});
+$('hints').addEventListener('change', () => {
+  S.hints = $('hints').checked; save();
+  renderKeyboard();
+});
+$('translit').addEventListener('change', () => {
+  S.translit = $('translit').checked; save();
+  if (P) restartLine();
+});
+$('reset').addEventListener('click', () => {
+  if (!confirm('Reset all typing progress on this device?')) return;
+  S.prog = {}; save(); renderList(); toast('Progress reset.');
+});
+
+/* ---------- Init ---------- */
+$('layout').value = S.layout;
+$('hints').checked = !!S.hints;
+if (S.layout === 'english' && S.translit) { S.translit = false; save(); }
+$('translit').checked = !!S.translit;
+$('translit').disabled = S.layout === 'english';
+document.documentElement.lang = lang();
+renderList();
+renderKeyboard();
+})();
+</script>
+</body>
+</html>
