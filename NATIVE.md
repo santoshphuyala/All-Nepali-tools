@@ -12,7 +12,7 @@ Sign in to GitHub, open **Actions → Build native installers**, select a succes
 | `Nepali-Tools-Setup-x64.exe` | Windows x64, current-user NSIS setup |
 | `Nepali-Tools-x64.msi` | Windows x64, Windows Installer package |
 
-The Windows packages are not publisher-signed. Windows may show an unknown publisher warning. Setup includes the WebView2 bootstrapper; a connection is needed if WebView2 must be installed. The Android workflow signs with a disposable **test** key. It does not publish a production release or upload a signing key.
+The Windows packages are not publisher-signed. Windows may show an unknown publisher warning. Setup includes the WebView2 bootstrapper; a connection is needed if WebView2 must be installed. Ordinary CI builds use a disposable **test** key and are not published. An explicitly requested release from `main` uses a persistent signing key and is published only after installed-app checks pass.
 
 ### Android storage and migration
 
@@ -32,7 +32,7 @@ Android exports use the system **Save** dialog. Select a folder and confirm; no 
 
 ## Build from source
 
-Use Node 22. From the repository root, run `npm ci --ignore-scripts` and `npm test`. Both builds run `native/prepare.js` to stage the application files in `dist/native-ui`. Never point `webDir` or `frontendDist` at the repository. If you edit the shared UI, also rebuild `Nepali_Tools_All_in_One.html` with `node build_all_in_one.js` and bump the web cache version in `sw.js`.
+Use Node 22. From the repository root, run `npm ci --ignore-scripts` and `npm test`. Both builds run `native/prepare.js` to stage the application files in `dist/native-ui`. Never point `webDir` or `frontendDist` at the repository. If you edit the shared UI, also rebuild `Nepali_Tools_All_in_One.html` with `node build_all_in_one.js` and run `node cache-version.js` to update the web cache version. `npm test` checks both generated outputs.
 
 **Android:** use JDK 21, Android SDK platform 36 and build-tools 37.0.0. Set `JAVA_HOME` and `ANDROID_HOME`. No Rust toolchain or NDK is needed. From Bash with `keytool`, OpenSSL and `unzip` on PATH:
 
@@ -61,3 +61,16 @@ For a new build of web-only changes, run **Build native installers** manually. N
 **Check installed apps** runs on disposable GitHub-hosted machines. It verifies the downloaded hashes, compares the executable installed by NSIS with the MSI administrative image, and exercises `--tray`, second launch, minimize, close and restore on Windows. On an Android 15 x86-64 emulator it disables Wi-Fi and mobile data, installs the APK, opens the calendar, checks Back, cancels and then saves a JSON backup through the system picker, reads the saved file and checks persistence after a restart.
 
 The build workflow calls these checks after uploading the packages. Running the checks separately uses the latest successful push build on the selected branch. Do not run these installation tests on a workstation with existing app data.
+
+## Publishing Android releases
+
+Use the **Build native installers** workflow on `main` with `publish` selected.
+Configure the repository's `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, and
+`ANDROID_STORE_PASSWORD` secrets first; `ANDROID_KEY_PASSWORD` is optional.
+The first secret is the base64-encoded private keystore. Back it up securely
+outside this repository: losing it prevents in-place updates. The release job
+publishes only after both native builds and installed-app checks succeed.
+Test-key builds and older releases signed with a different key cannot be updated
+in place by this release; back up and migrate their data as described above.
+Do not expose the release signing secrets to untrusted workflow changes. Configure
+branch protections and, where appropriate, protected environments for releases.

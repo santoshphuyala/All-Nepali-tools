@@ -74,3 +74,8 @@ test('quick entry keeps dates and times out of the amount', () => {
 test('the portable build matches the current dashboard, tools and assets', () => {
   execFileSync(process.execPath, [source('build_all_in_one.js'), '--check']);
 });
+
+
+test('the service worker cache version matches all offline resources', () => {
+  execFileSync(process.execPath, [source('cache-version.js'), '--check']);
+});

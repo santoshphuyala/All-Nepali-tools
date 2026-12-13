@@ -9,7 +9,7 @@ no third-party source is vendored into this repository.
 ```bash
 cd api
 pip install -r requirements.txt
-uvicorn server:app --host 0.0.0.0 --port 8099
+uvicorn server:app --host 127.0.0.1 --port 8099
 ```
 
 Interactive docs: `http://localhost:8099/docs`
@@ -73,8 +73,10 @@ its source is deliberately not copied into this repository.
 ## Notes
 
 * `.txt` files must be UTF-8 (a UTF-8 BOM is accepted and stripped).
-* `.docx` font detection (`auto`) reads the fonts used inside the document; plain text
-  defaults to `Preeti` unless `font` is given (text files carry no font metadata).
+* The specified legacy font (default `Preeti`) is applied to DOCX and TXT input; invalid fonts are rejected.
+* P2U input that mixes Devanagari with ASCII letters or legacy structural characters is rejected: separate the runs before conversion. Pure Devanagari passes through unchanged. This conservative rule also rejects Unicode mixed with English.
+* Requests are limited to 5 MiB, text to 500,000 characters, and DOCX archives to 2,000 entries and 20 MiB expanded.
+* The API has no authentication or built-in rate limiting and currently permits all CORS origins. Bind to localhost for local use; for network deployments use a trusted reverse proxy with authentication, HTTPS, rate and concurrency limits, and appropriate origin restrictions.
 ## Live cross-check vs the bundled web converter
 
 Measured against `Nepali_Font_Converter_v4.html` (the repo's reference implementation,
@@ -88,3 +90,10 @@ Measured against `Nepali_Font_Converter_v4.html` (the repo's reference implement
 The web converter remains the reference for Preeti; this API adds what it does not:
 **Kantipur / Sagarmatha / PCS NEPALI / FONTASY_HIMALI_TT** input fonts, `.docx`
 conversion with font auto-detection, direction/font detection, and a REST surface.
+
+## Tests
+
+```bash
+python -m pip install -r api/requirements.txt pytest httpx
+python -m pytest api/test_server.py
+```
