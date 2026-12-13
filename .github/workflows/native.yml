@@ -51,6 +51,8 @@ jobs:
     name: Android · Capacitor release APK
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,6 +89,15 @@ jobs:
           path: dist/Nepali-Tools-Android.apk
           archive: false
           if-no-files-found: error
+      - name: Publish APK to the rolling GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android-apk --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create android-apk --repo "$GITHUB_REPOSITORY" \
+              --title "Android APK (Capacitor)" \
+              --notes "Rolling release: each green native build overwrites the asset. Source: ${GITHUB_SHA}."
+          gh release upload android-apk dist/Nepali-Tools-Android.apk --repo "$GITHUB_REPOSITORY" --clobber
 
   installed:
     needs: [windows, android]
