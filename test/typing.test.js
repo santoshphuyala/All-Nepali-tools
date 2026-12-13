@@ -239,6 +239,24 @@ test('the embedded Preeti engine matches the converter exactly (drift guard)', (
   }
 });
 
+test('the converter typing guide embeds the Preeti keyboard map', () => {
+  assert.match(converter, /kbdHTML\(P,'Preeti keyboard map'\)/, 'converter guide lacks the keycap map');
+  assert.match(converter, /function kbdHTML\(/, 'converter lacks kbdHTML');
+  const convShifts = parseConst(converter, 'SHIFTS', '{', '};');
+  const pageShifts = pageConst('SHIFTS', '{', '};');
+  assert.deepEqual(convShifts, pageShifts, 'converter SHIFTS drifted from typing SHIFTS');
+});
+
+test('the converter guide has a Preeti/Unicode dropdown with the Traditional table', () => {
+  assert.match(converter, /id="gmode"/, 'guide lacks the mode dropdown');
+  assert.match(converter, /value="uni"/, 'dropdown lacks the Unicode option');
+  assert.match(converter, /id="guni"/, 'guide lacks the Unicode panel');
+  const convTrad = parseConst(converter, 'UTRAD', '{', '};');
+  const pageTrad = pageConst('KEYMAP', '{', '};').traditional;
+  assert.deepEqual(convTrad, pageTrad, 'converter UTRAD drifted from typing KEYMAP.traditional');
+  assert.match(converter, /function tkey\(/, 'converter lacks tkey');
+});
+
 test('the practice script is valid JavaScript', () => {
   assert.doesNotThrow(() => new Function(script));
 });

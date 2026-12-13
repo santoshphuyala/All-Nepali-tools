@@ -50,6 +50,16 @@ textarea{width:100%;min-height:150px;resize:vertical;font-size:1.05rem}
 #dr .k b{font-size:1.2rem;font-weight:500}
 #dr code{font-size:.85rem;color:var(--ac)}
 #dr ul{margin:4px 0;padding-left:18px;font-size:.9rem}
+#dr .kbd{display:flex;flex-direction:column;gap:5px;align-items:center;margin:6px 0 2px;user-select:none}
+#dr .krow{display:flex;gap:5px;justify-content:center;width:100%}
+#dr .key{position:relative;background:var(--bg);border:1px solid var(--bd);border-bottom-width:3px;border-radius:7px;min-width:34px;height:40px;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--mut);padding:0 4px}
+#dr .key.wide{min-width:150px}
+#dr .key .base{font-size:.72rem;opacity:.75}
+#dr .key .out{position:absolute;top:2px;right:4px;font-size:.62rem;color:var(--ac);font-family:"Noto Sans Devanagari",Mangal,"Nirmala UI",sans-serif}
+#dr .key .out2{position:absolute;bottom:2px;right:4px;font-size:.62rem;color:var(--mut);font-family:"Noto Sans Devanagari",Mangal,"Nirmala UI",sans-serif}
+#dr .kbdnote{font-size:.8rem;color:var(--mut);margin:2px 0 6px}
+#gmode{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:5px 8px;font-size:.85rem}
+@media(max-width:560px){#dr .key{min-width:26px;height:34px;font-size:.7rem}#dr .key .out{font-size:.55rem}#dr .key .out2{display:none}#dr .key.wide{min-width:110px}}
 .dev{font-family:"Noto Sans Devanagari",Mangal,"Nirmala UI",sans-serif}
 .st{font-size:.85rem;color:var(--mut);margin:8px 0 0;min-height:1.2em}
 .words{max-height:340px;overflow-y:auto}
@@ -818,21 +828,63 @@ $('fxfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const 
  for(const r of (j.rules||[]))if(r&&r.f&&r.d&&!rules.some(x=>x.d===r.d&&x.s===r.s&&x.f===r.f)){rules.push({d:r.d,s:r.s==='src'?'src':'out',f:String(r.f),r:String(r.r||'')});n++}
  saveFx();run();msg(n+' item(s) imported.')}catch(err){msg('That file is not a valid fixes file.')}e.target.value=''};
 /* Typing guide */
+const SHIFTS={'1':'!','2':'@','3':'#','4':'$','5':'%','6':'^','7':'&','8':'*','9':'(','0':')','-':'_','=':'+','[':'{',']':'}','\\':'|',';':':','\'':'"','/':'?',',':'<','.':'>','`':'~'};
+/* Traditional Unicode layout (same table the typing practice tool teaches) */
+const UTRAD={'a':'ब','b':'द','c':'अ','d':'म','e':'भ','f':'ा','g':'न','h':'ज','i':'ष','j':'व','k':'प','l':'ि','m':'ः','n':'ल','o':'य','p':'उ','q':'त्र','r':'च','s':'क','t':'त','u':'ग','v':'ख','w':'ध','x':'ह','y':'थ','z':'श',
+'A':'आ','B':'ौ','C':'ऋ','D':'ङ्ग','E':'ऐ','F':'ँ','G':'द्द','H':'झ','I':'क्ष','J':'ो','K':'फ','L':'ी','M':'ड्ड','N':'द्य','O':'इ','P':'ए','Q':'त्त','R':'द्व','S':'ङ्क','T':'ट्ट','U':'ऊ','V':'ॐ','W':'ड्ढ','X':'ह्य','Y':'ठ्ठ','Z':'क्क',
+'0':'०','1':'१','2':'२','3':'३','4':'४','5':'५','6':'६','7':'७','8':'८','9':'९',
+'!':'ज्ञ','@':'ई','#':'घ','$':'द्ध','%':'छ','^':'ट','&':'ठ','*':'ड','(':'ढ',')':'ण','`':'ञ','~':'॥','-':'औ','_':'ओ','+':'‌','=':'‍','[':'र्','{':'ृ',']':'े','}':'ै','\\':'्','|':'ं',',':'ऽ','<':'ङ','.':'।','>':'श्र','/':'र','?':'रु',';':'स',':':'ट्ठ','\'':'ु','"':'ू'};
+const T2K={};for(const k in UTRAD)if(!(UTRAD[k] in T2K))T2K[UTRAD[k]]=k;
+const USK=k=>/^[\x20-\x7E]$/.test(k);
+function tkey(u){const d=T2K[u];if(d&&USK(d))return d;let o='';for(const ch of u){const k=T2K[ch];if(k&&USK(k))o+=k;}return o;}
+function kbdDisp(v){return v===''?'ि':v===''?'र्':v||'';}
+function kbdHTML(tbl,label){
+ const rows=[['`','1','2','3','4','5','6','7','8','9','0','-','='],['q','w','e','r','t','y','u','i','o','p','[',']','\\'],['a','s','d','f','g','h','j','k','l',';',"'"],['z','x','c','v','b','n','m',',','.','/'],[' ']];
+ const x=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ let h='<div class="kbd" aria-label="'+label+'">';
+ for(const row of rows){
+  h+='<div class="krow">';
+  for(const base of row){
+   const out=base===' '?'':kbdDisp(tbl[base]);
+   const sh=SHIFTS[base]||(/[a-z]/.test(base)?base.toUpperCase():'');
+   const out2=sh?kbdDisp(tbl[sh]):'';
+   h+='<div class="key'+(base===' '?' wide':'')+'">'
+     +'<span class="base">'+(base===' '?'space':x(base))+'</span>'
+     +(out?'<span class="out">'+x(out)+'</span>':'')
+     +(out2?'<span class="out2">'+x(out2)+'</span>':'')
+     +'</div>';
+  }
+  h+='</div>';
+ }
+ return h+'</div>';
+}
 function buildGuide(){
  const dr=$('dr');const cons='कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह'.split('');
- const sec=(t,items,kind)=>'<h3>'+t+'</h3><div class="g">'+items.map(x=>{
+ const sec=(t,items,kind,keyf)=>'<h3>'+t+'</h3><div class="g">'+items.map(x=>{
   const u=kind==='h'?x+'\u094D':x;
-  return '<div class="k" data-u="'+u+'"><b class="dev">'+u+'</b><span><code>'+esc(u2p(u))+'</code></span></div>'}).join('')+'</div>';
+  return '<div class="k" data-u="'+u+'"><b class="dev">'+u+'</b><span><code>'+(keyf?esc(keyf(u)):esc(u2p(u)))+'</code></span></div>'}).join('')+'</div>';
  const vow='अआइईउऊऋएऐओऔ'.split(''),mat=['का','कि','की','कु','कू','कृ','के','कै','को','कौ','कं','कँ','कः'];
  const conj=['क्ष','त्र','ज्ञ','श्र','त्त','द्य','द्द','द्ध','द्व','ट्ट','ठ्ठ','क्र','प्र','र्म','र्क','ङ्ग','न्न','स्त'];
  const dig='०१२३४५६७८९'.split('');
- dr.innerHTML='<div class="bar"><b style="flex:1">Typing guide \u2013 Preeti key</b><button id="drx">Close</button></div>'+
+  dr.innerHTML='<div class="bar"><b style="flex:1">Typing guide</b><select id="gmode" aria-label="Guide mode"><option value="preeti">Preeti keys</option><option value="uni">Unicode</option></select><button id="drx">Close</button></div>'+
  '<p class="st">Tap any box to add its key to the input (From style).</p>'+
+ '<div id="gpre">'+
+ '<h3>Keyboard map</h3>'+kbdHTML(P,'Preeti keyboard map')+
+ '<p class="kbdnote">Top-right on each key = the Unicode Preeti produces for it; bottom-right = Shift (capitals are half letters, e.g. <code>S</code> = क्). Some glyphs (ङ, र, ॐ …) come from special keys on a Preeti keyboard layout and are not on this map.</p>'+
  '<h3>Quick tips</h3><ul><li>Capital letters in Preeti are half letters: <code>S</code> = क्, <code>G</code> = न्. Half letter + <code>f</code> makes the full letter again.</li><li><code>l</code> (ि) is typed BEFORE the letter: <code>lstfa</code> = किताब.</li><li><code>{</code> (reph) is typed AFTER the letter it sits on: <code>wd{</code> = धर्म.</li><li><code>|</code> = ्र (ra-kar), <code>\\</code> = halant, <code>]</code> = े, <code>f]</code> = ो, <code>}</code> = ै, <code>f}</code> = ौ, <code>+</code> = ं, <code>F</code> = ँ.</li><li>Kantipur, Himali, Sagarmatha and Kanchan use the same key positions.</li></ul>'+
  sec('Vowels',vow,'v')+sec('Matras (shown on क)',mat,'m')+sec('Consonants',cons,'c')+sec('Half letters (with halant)',cons.filter(c=>PH[c]||c==='ङ'||c==='र'),'h')+sec('Conjuncts',conj,'j')+sec('Digits',dig,'d')+
- '<h3>Practice words</h3><div class="g">'+['नमस्ते','नेपाल','किताब','धर्म','क्षेत्र','विद्यालय','आमा','पत्रिका'].map(w=>'<div class="k" data-u="'+w+'"><b class="dev">'+w+'</b><span><code>'+esc(u2p(w))+'</code></span></div>').join('')+'</div>';
+ '<h3>Practice words</h3><div class="g">'+['नमस्ते','नेपाल','किताब','धर्म','क्षेत्र','विद्यालय','आमा','पत्रिका'].map(w=>'<div class="k" data-u="'+w+'"><b class="dev">'+w+'</b><span><code>'+esc(u2p(w))+'</code></span></div>').join('')+'</div>'+
+ '</div>'+
+ '<div id="guni" style="display:none">'+
+ '<h3>Keyboard map</h3>'+kbdHTML(UTRAD,'Traditional Unicode keyboard map')+
+ '<p class="kbdnote">Top-right on each key = the Unicode it types on the official Traditional layout; bottom-right = Shift (capitals give conjuncts and vowel signs, e.g. <code>S</code> = ङ्क, <code>I</code> = क्ष).</p>'+
+ '<h3>Quick tips</h3><ul><li>Small letters are full letters: <code>s</code> = क, <code>k</code> = प, <code>d</code> = म.</li><li>Capitals give conjuncts and vowel signs: <code>S</code> = ङ्क, <code>I</code> = क्ष, <code>A</code> = आ, <code>J</code> = ो.</li><li>Matras: <code>f</code> = ा, <code>l</code> = ि, <code>L</code> = ी, <code>]</code> = े, <code>J</code> = ो, <code>|</code> = ं.</li><li>Halant <code>\\</code> (Shift+\\) joins letters: <code>k\\/</code> = प्र — or one conjunct key like <code>q</code> = त्र.</li><li>This is the layout the typing practice tool teaches as “Traditional (s = क)”.</li></ul>'+
+  sec('Vowels',vow,'v',tkey)+sec('Matras (shown on क)',mat,'m',tkey)+sec('Consonants',cons,'c',tkey)+sec('Half letters (with halant)',cons.filter(c=>PH[c]||c==='ङ'||c==='र'),'h',tkey)+sec('Conjuncts',conj,'j',tkey)+sec('Digits',dig,'d',tkey)+
+ '<h3>Practice words</h3><div class="g">'+['नमस्ते','नेपाल','किताब','धर्म','क्षेत्र','विद्यालय','आमा','पत्रिका'].map(w=>'<div class="k" data-u="'+w+'"><b class="dev">'+w+'</b><span><code>'+esc(tkey(w))+'</code></span></div>').join('')+'</div>'+
+ '</div>';
  dr.querySelectorAll('.k').forEach(k=>k.onclick=()=>{const u=k.dataset.u;
   $('in').value+=fromS.value==='uni'?u:u2p(u);docBuf=null;run()});
+ $('gmode').onchange=()=>{const u=$('gmode').value==='uni';$('gpre').style.display=u?'none':'';$('guni').style.display=u?'':'none'};
  $('drx').onclick=()=>dr.classList.remove('on');
 }
 $('guide').onclick=()=>{const dr=$('dr');if(!dr.innerHTML)buildGuide();dr.classList.toggle('on')};
