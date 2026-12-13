@@ -17,7 +17,7 @@ built from these open-source engines (installed as dependencies — no source ve
 
 Run:
     pip install -r api/requirements.txt
-    uvicorn server:app --host 0.0.0.0 --port 8099      # from the api/ directory
+    uvicorn server:app --host 127.0.0.1 --port 8099    # from the api/ directory
 
 Endpoints
 ---------
@@ -31,6 +31,9 @@ POST /convert/file  multipart file (.txt / .docx) -> converted download
 from __future__ import annotations
 
 import os
+import io
+import zipfile
+from urllib.parse import quote
 import re
 import tempfile
 from typing import Optional
@@ -38,6 +41,7 @@ from typing import Optional
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 import npttf2utf
@@ -50,6 +54,46 @@ app = FastAPI(
     version="1.0.0",
     description="Preeti-family legacy font <-> Unicode conversion service.",
 )
+# Bound the entire HTTP request before multipart parsing, including chunked uploads.
+MAX_REQUEST_BYTES = 5 * 1024 * 1024
+MAX_TEXT_CHARS = 500_000
+MAX_DOCX_EXPANDED = 20 * 1024 * 1024
+MAX_DOCX_ENTRIES = 2000
+
+
+class RequestSizeLimit:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        chunks, size = [], 0
+        while True:
+            message = await receive()
+            if message["type"] != "http.request":
+                return
+            chunk = message.get("body", b"")
+            size += len(chunk)
+            if size > MAX_REQUEST_BYTES:
+                return await JSONResponse({"detail": "request too large"}, status_code=413)(scope, receive, send)
+            chunks.append(chunk)
+            if not message.get("more_body", False):
+                break
+        body = b"".join(chunks)
+        delivered = False
+
+        async def replay():
+            nonlocal delivered
+            if not delivered:
+                delivered = True
+                return {"type": "http.request", "body": body, "more_body": False}
+            return await receive()
+
+        await self.app(scope, replay, send)
+
+
+app.add_middleware(RequestSizeLimit)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -113,7 +157,7 @@ class ConvertRequest(BaseModel):
 
 
 class DetectRequest(BaseModel):
-    text: str
+    text: str = Field(..., max_length=500_000)
 
 
 def _devanagari_ratio(text: str) -> float:
@@ -218,11 +262,30 @@ def detect(req: DetectRequest):
     }
 
 
-def _convert_text(text: str, direction: str, font: str, engine: str) -> str:
+def _validate_options(direction: str, font: str, engine: str, docx: bool = False) -> None:
+    if direction not in ("p2u", "u2p"):
+        raise HTTPException(400, "direction must be p2u or u2p")
+    if engine not in ("npttf2utf", "preeti_unicode"):
+        raise HTTPException(400, "unknown engine")
+    if docx and engine != "npttf2utf":
+        raise HTTPException(400, "docx conversion uses engine 'npttf2utf'")
+    if direction == "u2p" and engine != "npttf2utf":
+        raise HTTPException(400, "direction 'u2p' is served by engine 'npttf2utf' only")
     if direction == "p2u":
-        # Already-Unicode input: pass through untouched (the npttf2utf table would
-        # otherwise garble Devanagari through its legacy post-rules).
-        if _devanagari_ratio(text) >= 0.3:
+        if engine == "preeti_unicode" and font.lower() != "preeti":
+            raise HTTPException(400, "engine 'preeti_unicode' supports font 'Preeti' only")
+        if engine == "npttf2utf" and font not in get_mapper().all_rules:
+            raise HTTPException(400, f"unknown legacy font '{font}'")
+
+
+def _convert_text(text: str, direction: str, font: str, engine: str) -> str:
+    _validate_options(direction, font, engine)
+    if direction == "p2u":
+        # Never silently skip mixed content or send Devanagari through legacy
+        # post-rules. Ambiguous mixed input needs to be separated by the caller.
+        if any("\u0900" <= ch <= "\u097f" for ch in text):
+            if re.search(r"[A-Za-z\[\]{};|`~]", text):
+                raise HTTPException(400, "mixed Unicode and possible legacy text: separate the runs before conversion")
             return text
         if engine == "preeti_unicode":
             if font.lower() != "preeti":
@@ -251,7 +314,7 @@ def _convert_text(text: str, direction: str, font: str, engine: str) -> str:
 def convert(req: ConvertRequest):
     if not req.text:
         raise HTTPException(400, "text is empty")
-    if len(req.text) > 500_000:
+    if len(req.text) > MAX_TEXT_CHARS:
         raise HTTPException(413, "text too large (500k chars max)")
     out = _convert_text(req.text, req.direction, req.font, req.engine)
     return {
@@ -270,35 +333,59 @@ async def convert_file(
     font: str = Form("Preeti"),
     engine: str = Form("npttf2utf"),
 ):
-    if direction not in ("p2u", "u2p"):
-        raise HTTPException(400, "direction must be p2u or u2p")
     name = file.filename or "input.txt"
     ext = os.path.splitext(name)[1].lower()
     if ext not in (".txt", ".docx"):
         raise HTTPException(400, "only .txt and .docx files are supported")
-    payload = await file.read()
+    _validate_options(direction, font, engine, docx=ext == ".docx")
+    payload = await file.read(MAX_REQUEST_BYTES + 1)
+    if len(payload) > MAX_REQUEST_BYTES:
+        raise HTTPException(413, "file too large")
 
     if ext == ".docx":
-        if engine != "npttf2utf":
-            raise HTTPException(400, "docx conversion uses engine 'npttf2utf'")
-        return _convert_docx(payload, name, direction, font)
+        return await run_in_threadpool(_convert_docx, payload, name, direction, font)
 
     # .txt
     try:
         text = payload.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
         raise HTTPException(400, "txt file must be UTF-8 encoded") from exc
-    out = _convert_text(text, direction, font, engine)
+    if len(text) > MAX_TEXT_CHARS:
+        raise HTTPException(413, "text too large (500k chars max)")
+    out = await run_in_threadpool(_convert_text, text, direction, font, engine)
     suffix = "-uni.txt" if direction == "p2u" else "-pre.txt"
     base = os.path.splitext(os.path.basename(name))[0]
     return Response(
         content=out.encode("utf-8"),
         media_type="text/plain; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{base}{suffix}"'},
+        headers={"Content-Disposition": _attachment(base + suffix)},
     )
 
 
+def _attachment(name: str) -> str:
+    # A fixed ASCII fallback avoids quoting/header injection and supports non-Latin names.
+    return "attachment; filename=\"download" + os.path.splitext(name)[1] + "\"; filename*=UTF-8''" + quote(name, safe="")
+
+
+def _check_docx(payload: bytes) -> None:
+    try:
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            entries = archive.infolist()
+            if len(entries) > MAX_DOCX_ENTRIES or sum(e.file_size for e in entries) > MAX_DOCX_EXPANDED:
+                raise HTTPException(413, "expanded docx too large")
+            total = 0
+            for entry in entries:
+                with archive.open(entry) as source:
+                    while chunk := source.read(65536):
+                        total += len(chunk)
+                        if total > MAX_DOCX_EXPANDED:
+                            raise HTTPException(413, "expanded docx too large")
+    except (zipfile.BadZipFile, RuntimeError, OSError, EOFError) as exc:
+        raise HTTPException(422, "invalid docx archive") from exc
+
+
 def _convert_docx(payload: bytes, name: str, direction: str, font: str) -> Response:
+    _check_docx(payload)
     handler = get_docx()
     with tempfile.TemporaryDirectory() as tmp:
         src = os.path.join(tmp, "in.docx")
@@ -307,7 +394,7 @@ def _convert_docx(payload: bytes, name: str, direction: str, font: str) -> Respo
             fh.write(payload)
         try:
             if direction == "p2u":
-                from_font = font if font in get_mapper().supported_maps else "auto"
+                from_font = font
                 handler.map_fonts(
                     original_file_path=src,
                     output_file_path=dst,
@@ -325,7 +412,7 @@ def _convert_docx(payload: bytes, name: str, direction: str, font: str) -> Respo
                     to_font="Preeti",
                 )
         except Exception as exc:
-            raise HTTPException(422, f"docx conversion failed: {exc}") from exc
+            raise HTTPException(422, "docx conversion failed") from exc
         out = open(dst, "rb").read()
     suffix = "-uni.docx" if direction == "p2u" else "-pre.docx"
     base = os.path.splitext(os.path.basename(name))[0]
@@ -333,7 +420,7 @@ def _convert_docx(payload: bytes, name: str, direction: str, font: str) -> Respo
         content=out,
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         headers={
-            "Content-Disposition": f'attachment; filename="{base}{suffix}"',
+            "Content-Disposition": _attachment(base + suffix),
             "Content-Length": str(len(out)),
         },
     )
@@ -342,4 +429,4 @@ def _convert_docx(payload: bytes, name: str, direction: str, font: str) -> Respo
 if __name__ == "__main__":  # pragma: no cover
     import uvicorn
 
-    uvicorn.run(app, host="0.0.0.0", port=8099)
+    uvicorn.run(app, host="127.0.0.1", port=8099)

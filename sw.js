@@ -1,6 +1,6 @@
-/* Update this version whenever a page or its local dependencies change. */
+/* Generated from the worker and precached resources by cache-version.js. */
 const PREFIX = 'nepali-tools:' + self.registration.scope + ':';
-const VERSION = PREFIX + '39';
+const VERSION = PREFIX + '20755928e78e1c73';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'base.css', 'dashboard.css', 'tools.css', 'np-shell.js', 'dashboard.js', 'date-converter.js',
