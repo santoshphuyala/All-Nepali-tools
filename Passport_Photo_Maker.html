@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" data-tool="passport">
+<head>
+<meta charset="utf-8">
+<script src="np-shell.js"></script>
+<link rel="stylesheet" href="base.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Passport Photo Maker – crop and print at exact cm</title>
+<style>
+:root{--bg:#f7f6f2;--fg:#1d1d1b;--card:#fff;--bd:#d9d6cc;--ac:#00796b;--mut:#6b685f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--fg:#ecebe6;--card:#22221f;--bd:#3a3935;--ac:#4db6ac;--mut:#9d9a90}}
+:root[data-theme="dark"]{--bg:#171716;--fg:#ecebe6;--card:#22221f;--bd:#3a3935;--ac:#4db6ac;--mut:#9d9a90}
+html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+.back{display:inline-block;margin-bottom:6px;font-size:.9rem;text-decoration:none}
+h1{font-size:1.35rem;margin:4px 0 2px}
+p.sub{margin:0 0 14px;color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,button,input{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
+button{cursor:pointer}
+button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.pri{color:#171716}}
+:root[data-theme="dark"] button.pri{color:#171716}
+label.l{font-size:.8rem;color:var(--mut);display:block;margin:6px 0 4px}
+.st{font-size:.85rem;color:var(--mut);margin:6px 0 0;min-height:1.2em}
+.ne{font-family:"Noto Sans Devanagari",Mangal,"Nirmala UI",sans-serif}
+#drop{border:2px dashed var(--bd);border-radius:12px;padding:26px 12px;text-align:center;color:var(--mut);cursor:pointer}
+#drop.hot{border-color:var(--ac);color:var(--ac)}
+#stage{display:block;width:100%;height:380px;background:#111;border-radius:10px;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+input[type=range]{accent-color:var(--ac);padding:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>div{flex:1;min-width:130px}
+.pxout{font-size:.95rem;font-weight:600}
+#cap{font-weight:600;color:var(--ac)}
+footer{text-align:center;color:var(--mut);font-size:.85rem;padding:14px 0 6px}
+#printarea{display:none}
+@media print{
+  body>*{display:none!important}
+  #printarea{display:block!important}
+  #printarea img{width:100%;height:auto;display:block}
+}
+@media(max-width:560px){main{padding:12px}h1{font-size:1.2rem}#stage{height:300px}}
+</style>
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<div class="np-top"><a class="np-back" href="index.html">All tools</a><span>Nepali Tools</span></div>
+<main>
+<h1>Passport Photo Maker <span class="ne">पासपोर्ट फोटो</span></h1>
+<p class="sub">Crop a photo to the exact form size and print a cut sheet — everything happens on your device. Nothing is uploaded.</p>
+
+<div class="card">
+  <div id="drop" tabindex="0" role="button">फोटो छान्नुहोस् — drag a photo here, or click to choose<input type="file" id="file" accept="image/*" hidden></div>
+  <canvas id="stage" hidden></canvas>
+  <div class="row" id="viewctl" hidden style="margin-top:8px">
+    <div>Zoom<input type="range" id="zoom" min="1" max="8" step="0.01" value="1" style="width:100%"></div>
+    <div class="bar" style="flex:0 0 auto">
+      <button id="rot" type="button">⟳ 90°</button>
+      <button id="fit" type="button">Fit</button>
+    </div>
+  </div>
+  <p class="st" id="hint">Drag to move the photo, mouse-wheel or slider to zoom. Dashed lines: eye level and centre — keep the head between them.</p>
+</div>
+
+<div class="card">
+  <h2>Size <span class="ne">साइज</span></h2>
+  <div class="row">
+    <div>
+      <label class="l" for="preset">Photo size</label>
+      <select id="preset">
+        <option value="3.5,4.5" selected>3.5 × 4.5 cm — passport / फारम (Nepal)</option>
+        <option value="4,6">4 × 6 cm — visa &amp; documents</option>
+        <option value="5.08,5.08">2 × 2 inch — US style</option>
+        <option value="custom">Custom साइज…</option>
+      </select>
+    </div>
+    <div id="cw" hidden><label class="l" for="wcm">Width cm</label><input type="number" id="wcm" min="1" max="30" step="0.1" value="3.5" style="width:100%"></div>
+    <div id="ch" hidden><label class="l" for="hcm">Height cm</label><input type="number" id="hcm" min="1" max="30" step="0.1" value="4.5" style="width:100%"></div>
+    <div>
+      <label class="l" for="dpi">Print quality</label>
+      <select id="dpi"><option value="300" selected>300 DPI — standard</option><option value="600">600 DPI — lab quality</option><option value="150">150 DPI — quick print</option></select>
+    </div>
+  </div>
+  <p class="st">Output: <span class="pxout" id="pxout">413 × 531 px</span></p>
+</div>
+
+<div class="card">
+  <h2>Adjust <span class="ne">समायोजन</span></h2>
+  <div class="row">
+    <div>Brightness<input type="range" id="bri" min="50" max="150" value="100" style="width:100%"></div>
+    <div>Contrast<input type="range" id="con" min="50" max="150" value="100" style="width:100%"></div>
+    <div>Saturation<input type="range" id="sat" min="0" max="200" value="100" style="width:100%"></div>
+  </div>
+  <div class="bar" style="margin-top:8px"><button id="adjrst" type="button">Reset adjustments</button></div>
+</div>
+
+<div class="card">
+  <h2>Download &amp; print <span class="ne">डाउनलोड र छपाई</span></h2>
+  <div class="row">
+    <div>
+      <label class="l" for="fmt">Format</label>
+      <select id="fmt"><option value="png" selected>PNG (best quality)</option><option value="jpg">JPG (smaller)</option></select>
+    </div>
+    <div id="qwrap" hidden><label class="l" for="qual">JPG quality <span id="qval">92%</span></label><input type="range" id="qual" min="50" max="100" value="92" style="width:100%"></div>
+    <div>
+      <label class="l" for="sheet">Sheet छपाई</label>
+      <select id="sheet"><option value="4x6" selected>4 × 6 inch photo paper</option><option value="a4">A4 home printer</option></select>
+    </div>
+  </div>
+  <p class="st" id="cap">Fits 8 copies on the sheet.</p>
+  <div class="bar" style="margin-top:8px">
+    <button id="dl1" class="pri" type="button">⬇ Single photo</button>
+    <button id="dl8" class="pri" type="button">⬇ Cut sheet (all copies)</button>
+    <button id="prn" type="button">🖨 Print sheet</button>
+  </div>
+</div>
+
+<footer>Developed by Santosh Phuyal · फोटो तपाईंको डिभाइसबाट बाहिर जाँदैन</footer>
+</main>
+<div id="printarea"><img id="printimg" alt=""></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage'),ctx=stage.getContext('2d');
+let img=null,view={s:1,ox:0,oy:0},win={x:0,y:0,w:0,h:0},dpi=300,cmW=3.5,cmH=4.5;
+const adj=()=>`brightness(${$('bri').value}%) contrast(${$('con').value}%) saturate(${$('sat').value}%)`;
+
+function aspect(){return cmW/cmH}
+function layout(){
+  const r=stage.getBoundingClientRect();
+  stage.width=Math.max(1,Math.round(r.width));stage.height=Math.max(1,Math.round(r.height));
+  const m=18,h=Math.min(stage.height-2*m,(stage.width-2*m)/aspect()),w=h*aspect();
+  win={x:(stage.width-w)/2,y:(stage.height-h)/2,w,h};
+}
+function coverScale(){
+  return Math.max(win.w/img.width,win.h/img.height);
+}
+function clamp(){
+  if(!img)return;
+  const w=img.width*view.s,h=img.height*view.s;
+  view.ox=Math.min(win.x,Math.max(win.x+win.w-w,view.ox));
+  view.oy=Math.min(win.y,Math.max(win.y+win.h-h,view.oy));
+  if(w<win.w)view.ox=win.x+(win.w-w)/2;
+  if(h<win.h)view.oy=win.y+(win.h-h)/2;
+}
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,stage.width,stage.height);
+  if(!img)return;
+  ctx.save();ctx.filter=adj();
+  ctx.drawImage(img,view.ox,view.oy,img.width*view.s,img.height*view.s);
+  ctx.restore();
+  ctx.fillStyle='rgba(0,0,0,.55)';
+  ctx.beginPath();
+  ctx.rect(0,0,stage.width,stage.height);
+  ctx.rect(win.x,win.y,win.w,win.h);
+  ctx.fill('evenodd');
+  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(win.x,win.y,win.w,win.h);
+  ctx.save();
+  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;ctx.setLineDash([6,5]);
+  const eye=win.y+win.h*0.35;
+  ctx.beginPath();ctx.moveTo(win.x,eye);ctx.lineTo(win.x+win.w,eye);
+  const cx=win.x+win.w/2;
+  ctx.moveTo(cx,win.y);ctx.lineTo(cx,win.y+win.h);
+  ctx.stroke();ctx.restore();
+}
+function fitView(){
+  if(!img)return;
+  view.s=coverScale();view.ox=win.x+(win.w-img.width*view.s)/2;view.oy=win.y+(win.h-img.height*view.s)/2;
+  $('zoom').value=1;
+}
+function relayout(){layout();fitView();draw();updatePx();}
+function updatePx(){
+  const w=Math.round(cmW/2.54*dpi),h=Math.round(cmH/2.54*dpi);
+  $('pxout').textContent=w+' × '+h+' px';
+  cap();
+}
+function cap(){
+  const p=sheetPx(),m=p.m,g=p.g;
+  const cols=Math.max(1,Math.floor((p.w-2*m+g)/(cmW/2.54*dpi+g)));
+  const rows=Math.max(1,Math.floor((p.h-2*m+g)/(cmH/2.54*dpi+g)));
+  $('cap').textContent='Fits '+(cols*rows)+' copies on the sheet ('+cols+'×'+rows+').';
+}
+function sheetPx(){
+  const A4=$('sheet').value==='a4';
+  const cm2=v=>Math.round(v/2.54*dpi);
+  return A4?{w:cm2(21),h:cm2(29.7),m:cm2(1),g:cm2(0.3)}:{w:cm2(10.16),h:cm2(15.24),m:cm2(0.4),g:cm2(0.2)};
+}
+function srcRect(){
+  return{x:(win.x-view.ox)/view.s,y:(win.y-view.oy)/view.s,w:win.w/view.s,h:win.h/view.s};
+}
+function renderPhoto(w,h){
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');
+  if($('fmt').value==='jpg'){x.fillStyle='#fff';x.fillRect(0,0,w,h);}
+  x.filter=adj();
+  const s=srcRect();
+  x.drawImage(img,s.x,s.y,s.w,s.h,0,0,w,h);
+  return c;
+}
+function sheetCanvas(){
+  const p=sheetPx(),pw=Math.round(cmW/2.54*dpi),ph=Math.round(cmH/2.54*dpi);
+  const c=document.createElement('canvas');c.width=p.w;c.height=p.h;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,p.w,p.h);
+  const one=renderPhoto(pw,ph);
+  const cols=Math.max(1,Math.floor((p.w-2*p.m+p.g)/(pw+p.g)));
+  const rows=Math.max(1,Math.floor((p.h-2*p.m+p.g)/(ph+p.g)));
+  const ox=(p.w-(cols*pw+(cols-1)*p.g))/2,oy=(p.h-(rows*ph+(rows-1)*p.g))/2;
+  for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)
+    x.drawImage(one,ox+k*(pw+p.g),oy+r*(ph+p.g));
+  return c;
+}
+function save(canvas,name){
+  const jpg=$('fmt').value==='jpg';
+  canvas.toBlob(b=>{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download=name;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  },jpg?'image/jpeg':'image/png',jpg?$('qual').value/100:undefined);
+}
+
+/* ---- input ---- */
+$('drop').onclick=()=>$('file').click();
+$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
+$('file').onchange=e=>{if(e.target.files[0])load(e.target.files[0])};
+['dragover','dragenter'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('hot')}));
+['dragleave','drop'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.remove('hot')}));
+$('drop').addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)load(f)});
+
+async function load(file){
+  try{
+    img=await createImageBitmap(file,{imageOrientation:'from-image'});
+  }catch(e){
+    img=await new Promise((ok,bad)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=bad;i.src=URL.createObjectURL(file)});
+  }
+  $('drop').hidden=true;stage.hidden=false;$('viewctl').hidden=false;
+  relayout();
+}
+$('rot').onclick=()=>{
+  if(!img)return;
+  const c=document.createElement('canvas');
+  c.width=img.height;c.height=img.width;
+  const x=c.getContext('2d');
+  x.translate(c.width/2,c.height/2);x.rotate(Math.PI/2);
+  x.drawImage(img,-img.width/2,-img.height/2);
+  img=c;relayout();
+};
+$('fit').onclick=fitView;
+$('zoom').oninput=()=>{
+  if(!img)return;
+  const target=coverScale()*+$('zoom').value;
+  const cx=win.x+win.w/2,cy=win.y+win.h/2;
+  const ix=(cx-view.ox)/view.s,iy=(cy-view.oy)/view.s;
+  view.s=target;view.ox=cx-ix*view.s;view.oy=cy-iy*view.s;
+  clamp();draw();
+};
+stage.addEventListener('wheel',e=>{
+  if(!img)return;e.preventDefault();
+  const r=stage.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  const ix=(mx-view.ox)/view.s,iy=(my-view.oy)/view.s;
+  const f=e.deltaY<0?1.1:1/1.1;
+  view.s=Math.min(coverScale()*8,Math.max(0.2,view.s*f));
+  view.ox=mx-ix*view.s;view.oy=my-iy*view.s;
+  clamp();draw();
+},{passive:false});
+let drag=null;
+stage.addEventListener('pointerdown',e=>{if(!img)return;drag={x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{
+  if(!drag||!img)return;
+  view.ox+=(e.clientX-drag.x);view.oy+=(e.clientY-drag.y);
+  drag={x:e.clientX,y:e.clientY};clamp();draw();
+});
+['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,()=>drag=null));
+
+/* ---- size & adjustments ---- */
+function applyPreset(){
+  const v=$('preset').value;
+  if(v==='custom'){$('cw').hidden=false;$('ch').hidden=false;cmW=Math.max(1,+$('wcm').value||3.5);cmH=Math.max(1,+$('hcm').value||4.5)}
+  else{$('cw').hidden=true;$('ch').hidden=true;const [w,h]=v.split(',').map(Number);cmW=w;cmH=h}
+  relayout();
+}
+$('preset').onchange=applyPreset;
+$('wcm').oninput=$('hcm').oninput=applyPreset;
+$('dpi').onchange=()=>{dpi=+$('dpi').value;updatePx()};
+['bri','con','sat'].forEach(id=>$(id).oninput=draw);
+$('adjrst').onclick=()=>{['bri','con','sat'].forEach(id=>$(id).value=100);draw()};
+$('fmt').onchange=()=>{$('qwrap').hidden=$('fmt').value!=='jpg'};
+$('qual').oninput=()=>$('qval').textContent=$('qual').value+'%';
+$('sheet').onchange=cap;
+
+/* ---- export ---- */
+$('dl1').onclick=()=>{
+  if(!img)return alert('पहिले फोटो छान्नुहोस् — choose a photo first.');
+  const w=Math.round(cmW/2.54*dpi),h=Math.round(cmH/2.54*dpi);
+  save(renderPhoto(w,h),'passport-'+cmW+'x'+cmH+'cm.'+$('fmt').value);
+};
+$('dl8').onclick=()=>{
+  if(!img)return alert('पहिले फोटो छान्नुहोस् — choose a photo first.');
+  save(sheetCanvas(),'passport-sheet.'+$('fmt').value);
+};
+$('prn').onclick=()=>{
+  if(!img)return alert('पहिले फोटो छान्नुहोस् — choose a photo first.');
+  const A4=$('sheet').value==='a4';
+  let st=$('pgstyle');
+  if(!st){st=document.createElement('style');st.id='pgstyle';document.head.appendChild(st)}
+  st.textContent='@page{size:'+(A4?'21cm 29.7cm':'10.16cm 15.24cm')+';margin:0}';
+  $('printimg').src=sheetCanvas().toDataURL('image/png');
+  setTimeout(()=>window.print(),120);
+};
+
+window.addEventListener('resize',()=>{if(img)relayout()});
+relayout();
+</script>
+</body>
+</html>
