@@ -68,6 +68,8 @@ jobs:
         run: |
           test -f "$ANDROID_HOME/platforms/android-36/android.jar" || sdkmanager 'platforms;android-36'
           test -x "$ANDROID_HOME/build-tools/37.0.0/apksigner" || sdkmanager 'build-tools;37.0.0'
+      - name: Set monotonic versionCode (1000 + run number, always above legacy releases)
+        run: sed -i "s/versionCode 1/versionCode $((1000 + ${{ github.run_number }}))/" android/app/build.gradle
       - name: Build optimized Capacitor APK
         run: npm run native:android
       - name: Sign and verify the APK

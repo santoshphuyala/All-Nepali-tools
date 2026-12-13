@@ -1,4 +1,4 @@
-package com.nepalitools.mobile;
+package com.nepalitools.app;
 
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
