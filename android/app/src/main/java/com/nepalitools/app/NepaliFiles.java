@@ -1,4 +1,4 @@
-package com.nepalitools.mobile;
+package com.nepalitools.app;
 
 import android.app.Activity;
 import android.content.Intent;

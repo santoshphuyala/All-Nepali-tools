@@ -68,8 +68,18 @@ jobs:
         run: |
           test -f "$ANDROID_HOME/platforms/android-36/android.jar" || sdkmanager 'platforms;android-36'
           test -x "$ANDROID_HOME/build-tools/37.0.0/apksigner" || sdkmanager 'build-tools;37.0.0'
+      - name: Set monotonic versionCode (1000 + run number, always above legacy releases)
+        run: sed -i "s/versionCode 1/versionCode $((1000 + ${{ github.run_number }}))/" android/app/build.gradle
       - name: Build optimized Capacitor APK
-        run: npm run native:android
+        run: |
+          set -o pipefail
+          npm run native:android 2>&1 | tee /tmp/native-build.log
+      - name: Surface build errors as annotations
+        if: failure()
+        run: |
+          echo "::error::LOG_LINES=$(wc -l < /tmp/native-build.log) HEAD=$(head -c 200 /tmp/native-build.log | tr '\n' '|')"
+          { grep -nE "error|Error|FAILURE|What went wrong|Caused by|Exception|OutOfMemory|Killed|FAILED" /tmp/native-build.log || true; } | head -50 | sed 's/^/::error::/'
+          tail -n 25 /tmp/native-build.log | sed 's/^/::error::TAIL: /'
       - name: Sign and verify the APK
         run: bash native/sign-android.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
