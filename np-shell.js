@@ -118,5 +118,23 @@ window.NepaliTools = (() => {
   for (const type of ['pointerdown', 'keydown', 'input', 'wheel']) {
     document.addEventListener(type, embedded ? window.parent.NepaliTools.activity : activity, {capture: true, passive: true});
   }
+
+  function addCredit() {
+    if (!document.documentElement.dataset.tool) return;
+    if (document.documentElement.innerHTML.includes('Santosh Phuyal')) return;
+    if (!document.getElementById('np-credit-css')) {
+      const css = document.createElement('style');
+      css.id = 'np-credit-css';
+      css.textContent = '.np-credit{display:block;box-sizing:border-box;width:100%;margin:0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--np-border,#dfe5ef);color:var(--np-muted,#586880);font-family:inherit;font-size:12px;font-weight:500;line-height:1.5;text-align:center}.np-credit:empty{display:none}@media print{.np-credit{display:none}}';
+      document.head.append(css);
+    }
+    if (document.querySelector('.np-credit')) return;
+    const foot = document.createElement('footer');
+    foot.className = 'np-credit';
+    foot.textContent = 'Developed by Santosh Phuyal';
+    document.body.append(foot);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addCredit, {once: true});
+  else addCredit();
   return {preference, applyTheme, toggleTheme, activity, lock, hasPin: () => !!pin(), setPin};
 })();
