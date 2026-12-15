@@ -11,7 +11,7 @@ const files = [
  'To-Do Manager.html','Engineering Unit Converter.html','final Nepali Calendar (BS_AD).html',
  'FD_Manager_Nepal.html','Agreement Renewal Tracker.html','Insurance Policy Reminder.html',
  'Bank_Interest_Calculator.html','Nepali_EMI_Loan_Calculator_BS.html','TDS_VAT_Calculator.html',
- 'Nepali_Land_Measurement_Converter.html','Office_Organiser.html'
+ 'Nepali_Land_Measurement_Converter.html','Office_Organiser.html','NFRS16_Lease_Calculator_BS.html'
 ];
 // The native build imports the allowlist without running the legacy copy step.
 module.exports = files;

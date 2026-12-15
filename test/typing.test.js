@@ -11,7 +11,7 @@ const read = name => readFileSync(source(name), 'utf8');
 
 const page = read('Nepali_Typing_Practice.html');
 const script = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].pop()[1];
-const converter = read('Nepali_Font_Converter_v4.html');
+const converter = read('Nepali_Font_Converter_v4.html').replace(/\r\n?/g, '\n');
 
 function parseConst(text, name, opener, closer) {
   const decl = text.indexOf('const ' + name);
