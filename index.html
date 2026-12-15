@@ -249,6 +249,9 @@ const TOOLS=[
  {id:'fd',title:'FD Manager',cat:'Finance',icon:'landmark',color:'blue',href:'FD_Manager_Nepal.html',
   desc:'Manage fixed deposits, interest and maturity dates.',
   tags:'मुद्दती निक्षेप बैंक ब्याज fixed deposit records interest calculator bank nepal nepali'},
+ {id:'fdpro',title:'FD Manager Pro',cat:'Finance',icon:'landmark',color:'indigo',href:'FD_Manager_Pro.html',
+  desc:'Fixed deposits with BS dates, interest runs, certificates and backups.',
+  tags:'fd manager fixed deposit मुद्दती निक्षेप ब्याज interest run maturity register tds certificate indexeddb backup nepal bs'},
  {id:'tds',title:'TDS & VAT Calculator',cat:'Finance',icon:'receipt-text',color:'purple',href:'TDS_VAT_Calculator.html',
   desc:'Calculate taxes and keep records of bills and parties.',
   tags:'कर भ्याट बिल tax calculator billing party deduction'},
@@ -279,9 +282,9 @@ const TOOLS=[
 <script src="bs_cal_data.js"></script>
 <script>
 /* ===== Backup & restore everything (JSON and Excel) ===== */
-const BK_VER=9;
+const BK_VER=10;
 const IDBS={kharcha:{name:'kharcha',stores:['tx','shop','wish','meta']},medbox:{name:'medbox',stores:['people','meds','exp','rx']},
- vehicle:{name:'vehicle-tracker',stores:['kv'],key:'db'},todo:{name:'todo-db',stores:['tasks','meta']},calendar:{name:'npcal',stores:['items','kv','panchang']}};
+ vehicle:{name:'vehicle-tracker',stores:['kv'],key:'db'},todo:{name:'todo-db',stores:['tasks','meta']},calendar:{name:'npcal',stores:['items','kv','panchang']},fdpro:{name:'fdmanager',stores:['deposits','kv','attachments']}};
 const LSK={trip:'tripSplitterV1',bills:'billsApp.v1',fd:'fd-nepal-v1',agr:'agr_tracker_v1',ins:'pr_pol'};
 const BANK_TABLES={records:'bank_interest_records_v1',ledger:'bank_ledger_v1',banks:'bank_names_v1',tpl:'bank_tpl_v1',fds:'bank_fds_v1'};
 const BANK_SETTINGS={meta:'bank_meta_v1',fyCfg:'bank_fy_cfg_v1',last:'bank_last_v1',pin:'bank_pin_v1'};
@@ -303,7 +306,7 @@ function normLease(d){
   dt:{items:(Array.isArray(dt.items)?dt.items:[]).filter(i=>i&&typeof i==='object'),info}};
 }
 const FD_EXTRA=['fd-profs','fd-pid','fd-bsov','fd-tpl','fd-dm','fd-rem','fd-sort','fd-lang','fd-banks','fd-last','fd-lastbk','fd-dirty','fd-sum-v1','fd-goals','fd-tdsth'];
-const TOOL_NAME={kharcha:'Kharcha Tracker',medbox:'MedBox',trip:'Trip Expense Splitter',bills:'Bills & Renewals Tracker',font:'Font Converter saved fixes',prefs:'Dashboard settings (pins, view, theme)',vehicle:'Vehicle Tracker',agr:'Agreement Renewal Tracker',ins:'Insurance Policy Reminder',todo:'To-Do Manager',units:'Engineering Unit Converter',calendar:'Nepali Calendar',fd:'FD Manager',bankint:'Bank Interest Calculator',office:'Office Organiser',emi:'EMI / Loan Calculator',tds:'TDS & VAT Calculator',lease:'NFRS 16 Lease Calculator'};
+const TOOL_NAME={kharcha:'Kharcha Tracker',medbox:'MedBox',trip:'Trip Expense Splitter',bills:'Bills & Renewals Tracker',font:'Font Converter saved fixes',prefs:'Dashboard settings (pins, view, theme)',vehicle:'Vehicle Tracker',agr:'Agreement Renewal Tracker',ins:'Insurance Policy Reminder',todo:'To-Do Manager',units:'Engineering Unit Converter',calendar:'Nepali Calendar',fd:'FD Manager',fdpro:'FD Manager Pro',bankint:'Bank Interest Calculator',office:'Office Organiser',emi:'EMI / Loan Calculator',tds:'TDS & VAT Calculator',lease:'NFRS 16 Lease Calculator'};
 const KH_SCHEMA=d=>{const t=d.createObjectStore('tx',{keyPath:'id',autoIncrement:true});t.createIndex('date','date');t.createIndex('type','type');t.createIndex('cat','cat');d.createObjectStore('shop',{keyPath:'id',autoIncrement:true}).createIndex('done','done');d.createObjectStore('wish',{keyPath:'id',autoIncrement:true}).createIndex('prio','prio');d.createObjectStore('meta',{keyPath:'k'})};
 const MB_SCHEMA=d=>['people','meds','exp','rx'].forEach(n=>d.createObjectStore(n,{keyPath:'id',autoIncrement:true}));
 const rq=r=>new Promise((s,j)=>{r.onsuccess=()=>s(r.result);r.onerror=()=>j(r.error)});
@@ -312,6 +315,13 @@ function idbOpenExisting(name){return new Promise(res=>{try{const r=indexedDB.op
 function idbCreate(name,schema){return new Promise((res,rej)=>{const r=indexedDB.open(name);r.onupgradeneeded=()=>schema(r.result);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('Another tab is using this data. Close it and try again.'))})}
 /* npcal is at schema version 2 (adds the "panchang" store); open it explicitly so restores work on fresh and upgraded installs alike */
 function ncalOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('npcal',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id',autoIncrement:true}).createIndex('date','date');if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv',{keyPath:'k'});if(!d.objectStoreNames.contains('panchang'))d.createObjectStore('panchang',{keyPath:'date'}).createIndex('ym','ym')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('Another tab is using this data. Close it and try again.'))})}
+function fdproOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('fdmanager',2);r.onupgradeneeded=()=>{const d=r.result;
+  if(!d.objectStoreNames.contains('deposits')){const st=d.createObjectStore('deposits',{keyPath:'id'});['holder','bank','maturity','status'].forEach(n=>st.createIndex(n,n,{unique:false}))}
+  else{const st=r.transaction.objectStore('deposits');['holder','bank','maturity','status'].forEach(n=>{if(!st.indexNames.contains(n))st.createIndex(n,n,{unique:false})})}
+  if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv',{keyPath:'k'});
+  if(!d.objectStoreNames.contains('audit')){const at=d.createObjectStore('audit',{keyPath:'id',autoIncrement:true});at.createIndex('ts','ts')}
+  if(!d.objectStoreNames.contains('attachments'))d.createObjectStore('attachments',{keyPath:'id'})};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('Another tab is using this data. Close it and try again.'))})}
 // Synchronous IndexedDB errors (such as an invalid key) must also roll back
 // the preceding clear(), not just reject the backup UI's Promise.
 function idbWriteRows(db,data,replace=true){
@@ -375,9 +385,11 @@ async function readIdb(key,files){const c=IDBS[key],db=await idbOpenExisting(c.n
   const out={};for(const n of c.stores)out[n]=db.objectStoreNames.contains(n)?await rq(db.transaction(n).objectStore(n).getAll()):[];
   if(key==='calendar'){const kv=Object.fromEntries(out.kv.map(m=>[m.k,m.v])),holidays=kv.npc_hol||lsGet('npc_hol')||{},lengths=kv.npc_len||lsGet('npc_len')||{};return{items:out.items,holidays,lengths,srcLengths:kv.npc_srclen||lsGet('npc_srclen')||{},sync:kv.npc_sync||lsGet('npc_sync')||{},auto:kv.npc_auto!==undefined?kv.npc_auto:!!lsGet('npc_auto'),panchang:out.panchang||[]}}
   if(key==='medbox')out.rx=await Promise.all(out.rx.map(async({blob,...o})=>({...o,data:files&&blob?await blob2url(blob):null})));
+  if(key==='fdpro')out.attachments=(out.attachments||[]).map(a=>{if(files||!a||typeof a.b64!=='string')return a;const {b64,...rest}=a;return rest});
   return out}finally{db.close()}}
 async function makeSnapshot(files=true){const t={};
  for(const k of Object.keys(IDBS)){const d=await readIdb(k,files);if(d)t[k]=d}
+ if(t.fdpro&&!t.fdpro.deposits.length&&!t.fdpro.kv.length&&!t.fdpro.attachments.length)delete t.fdpro;
  const trip=lsGet(LSK.trip);if(trip&&Array.isArray(trip.events))t.trip=trip;
  const bills=lsGet(LSK.bills);if(bills&&Array.isArray(bills.reminders))t.bills=bills;
  const agr=lsGet(LSK.agr);if(agr&&Array.isArray(agr.agreements))t.agr={agreements:agr.agreements,cal:agr.cal&&typeof agr.cal==='object'?agr.cal:{}};
@@ -450,6 +462,7 @@ const DESC = {
  todo: d => [tally(d.tasks,'task'), tally(Object.keys(d.presets || {}),'saved filter')].join(', '),
  calendar: d => [tally(d.items,'dated item'), tally(Object.values(d.holidays || {}).flat(),'holiday'), tally(d.panchang,'synced day')].join(', '),
  fd: d => `${tally((d.profiles || []).flatMap(p => p.fds || []),'fixed deposit')} across ${tally(d.profiles,'profile')}`,
+ fdpro: d => [tally(d.deposits,'fixed deposit'), tally(d.kv,'saved setting'), tally(d.attachments,'attachment')].join(', '),
  font: d => [tally(Object.keys(d.fixes || {}),'word fix','word fixes'), tally(d.rules,'rule')].join(', '),
  prefs: () => 'Pinned tools, layout, sort order and theme',
  bankint: d => [tally(d.records,'interest record'), tally(d.ledger,'ledger entry','ledger entries'), tally(d.fds,'FD tracker record')].join(', '),
@@ -490,6 +503,7 @@ function toWorkbook(snap){const wb=XLSX.utils.book_new(),T=snap.tools,add=(n,row
   add('Calendar_srclen',rowsOf(Object.entries(c.srcLengths||{}).map(([year,lengths])=>({year,lengths:JSON.stringify(lengths)}))));
   add('Calendar_kv',rowsOf(Object.entries({npc_sync:c.sync||{},npc_auto:!!c.auto}).map(([key,value])=>({key,value:JSON.stringify(value)}))))}
  if(T.fd){const f=T.fd;add('FD_profiles',rowsOf(f.profiles.map(p=>({id:p.id,name:p.name}))));add('FD_records',rowsOf((f.profiles||[]).flatMap(p=>(p.fds||[]).map(o=>({...o,profile:p.id})))));add('FD_templates',rowsOf(f.templates||[]));add('FD_settings',rowsOf(Object.entries(f.settings||{}).map(([key,value])=>({key,value:JSON.stringify(value)}))))}
+ if(T.fdpro){const f=T.fdpro;add('FDPro_deposits',rowsOf(f.deposits||[]));add('FDPro_kv',rowsOf(f.kv||[]));add('FDPro_attachments',rowsOf((f.attachments||[]).map(a=>{const {b64,...o}=a;return o})))}
  if(T.bankint){const b=T.bankint;add('Bankint_records',rowsOf(b.records||[]));add('Bankint_ledger',rowsOf(b.ledger||[]));add('Bankint_banks',rowsOf((b.banks||[]).map(n=>({name:n}))));add('Bankint_tpl',rowsOf(b.tpl||[]));add('Bankint_fds',rowsOf(b.fds||[]));add('Bankint_kv',kvRows({meta:JSON.stringify(b.meta||{}),fyCfg:b.fyCfg?JSON.stringify(b.fyCfg):'',last:JSON.stringify(b.last||{}),pin:b.pin||''}))}
  if(T.office){const o=T.office;add('Office_items',rowsOf(o.items||[]));add('Office_people',rowsOf(o.people||[]));add('Office_hol',rowsOf(o.hol||[]));add('Office_kv',kvRows({set:JSON.stringify(o.set||{}),tbl:JSON.stringify(o.tbl||{})}))}
  if(T.emi){const e=T.emi;add('Emi_loans',rowsOf(e.loans||[]));add('Emi_banks',rowsOf(e.banks||[]));add('Emi_kv',kvRows({lang:e.lang||'',bs:JSON.stringify(e.bs||{}),off:JSON.stringify(e.off||[])}))}
@@ -533,6 +547,7 @@ function fromWorkbook(wb){const R=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sh
   O('FD_records').forEach(r=>{const p=by(String(r.profile||'p1'));if(p)p.fds.push({...r,profile:undefined})});
   if(!profiles.length)profiles.push({id:'p1',name:'Personal',fds:O('FD_records')});
   const settings={};O('FD_settings').forEach(x=>settings[x.key]=j(x.value,null));T.fd={profiles,templates:O('FD_templates'),settings}}
+ if(have.includes('fdpro'))T.fdpro={deposits:O('FDPro_deposits'),kv:O('FDPro_kv').filter(r=>r&&r.k!=null),attachments:undefined};
  if(have.includes('bankint')){const jv=v=>{try{return JSON.parse(v)}catch(e){return null}},kv=KV('Bankint_kv');T.bankint={records:O('Bankint_records'),ledger:O('Bankint_ledger'),banks:O('Bankint_banks').map(x=>x.name).filter(Boolean),tpl:O('Bankint_tpl'),fds:O('Bankint_fds'),meta:jv(kv.meta)||{},fyCfg:jv(kv.fyCfg),last:jv(kv.last)||{},pin:kv.pin||null}}
  if(have.includes('office')){const kv=KV('Office_kv'),jv=v=>{try{return JSON.parse(v)}catch(e){return{}}};T.office={items:O('Office_items'),people:O('Office_people'),hol:O('Office_hol'),set:jv(kv.set),tbl:jv(kv.tbl)}}
  if(have.includes('emi')){const kv=KV('Emi_kv'),jv=(v,d)=>{try{return JSON.parse(v)}catch(e){return d}};T.emi={loans:O('Emi_loans'),banks:O('Emi_banks'),lang:kv.lang||'',bs:jv(kv.bs,{}),off:jv(kv.off,[])}}
@@ -624,6 +639,12 @@ async function applyTool(k,d){
   };
   writeLocal(new Map(Object.entries(data).map(([field,value])=>[LOCAL_FIELDS[k][field],value])));
  }
+ else if(k==='fdpro'){const depMap=new Map(),kvMap=new Map(),attMap=new Map();
+  for(const x of Array.isArray(d.deposits)?d.deposits:[])if(x&&x.id!=null)depMap.set(String(x.id),x);
+  for(const x of Array.isArray(d.kv)?d.kv:[])if(x&&x.k!=null)kvMap.set(String(x.k),{k:String(x.k),v:x.v===undefined?null:x.v});
+  for(const x of Array.isArray(d.attachments)?d.attachments:[])if(x&&x.id!=null)attMap.set(String(x.id),x);
+  const data={deposits:[...depMap.values()],kv:[...kvMap.values()]};if(Array.isArray(d.attachments))data.attachments=[...attMap.values()];
+  const db=await fdproOpen();try{await idbWriteRows(db,data)}finally{db.close()}}
  else if(k==='lease'){const data=normLease(d);if(!data)throw new Error('No leases found');lsSet('lekha',data)}
  else if(k==='font')writeLocal(new Map([['npfix',d.fixes||{}],['nprules',d.rules||[]]]));
  else if(k==='prefs'){
@@ -698,6 +719,7 @@ const ROWS={
  agr:d=>secA('agreements',d.agreements),
  ins:d=>secA('policies',d.policies),
  fd:d=>[...(d.profiles||[]).flatMap(p=>[{sec:'profile',rec:p},...secA('fd',(p.fds||[]).map(o=>({...o,profile:p.id})))]),...secA('templates',d.templates),...Object.entries(d.settings||{}).filter(([key])=>FD_EXTRA.includes(key)&&!['fd-profs','fd-tpl'].includes(key)).map(([key,value])=>({sec:'setting',rec:{key,value}}))],
+ fdpro:d=>[...secA('deposits',d.deposits||[]),...secA('setting',(d.kv||[]).filter(r=>r&&r.k!=null).map(r=>({k:String(r.k),value:r.v}))),...secA('attachments',d.attachments||[])],
  bankint:d=>[...secA('records',d.records),...secA('ledger',d.ledger),...secA('banks',(d.banks||[]).map(n=>({name:n}))),...secA('tpl',d.tpl),...secA('fds',d.fds),...secA('setting',Object.keys(BANK_SETTINGS).filter(key=>d[key]&&Object.keys(d[key]).length).map(key=>({key,value:d[key]})))],
  office:d=>[...secA('items',d.items),...secA('people',d.people),...secA('hol',d.hol),...secA('setting',[{key:'set',value:d.set},{key:'tbl',value:d.tbl}].filter(r=>r.value&&Object.keys(r.value).length))],
  emi:d=>[...secA('loans',d.loans),...secA('banks',d.banks),...secA('setting',[{key:'lang',value:d.lang},{key:'bs',value:d.bs},{key:'off',value:d.off}].filter(r=>r.value&&r.value!==''&&JSON.stringify(r.value)!=='{}'&&JSON.stringify(r.value)!=='[]'))],
@@ -740,6 +762,7 @@ const VAL={
  agr:(s,r)=>!!(r.title&&okDate(r.end)),
  ins:(s,r)=>!!(r.holder&&r.pno&&okDate(r.expiry)),
  fd:(s,r)=>s==='profile'?r.id!=null:s==='fd'?+r.P>0&&+r.r>=0&&Math.round(+r.months)>=1&&okDate(r.start):true,
+ fdpro:(s,r)=>s==='setting'?typeof r.k==='string'&&!!r.k:r.id!=null,
  font:(s,r)=>s==='fix'?typeof r.value==='string':!!(r.d&&r.s&&r.f),
  bankint:(s,r)=>s==='setting'?(r.key==='pin'?typeof r.value==='string':typeof r.value==='object'):s==='banks'||s==='tpl'?!!String(r.name||'').trim():s==='fds'?+r.principal>0&&+r.rate>=0:s==='ledger'?!!(r.date||r.d||r['BS Date']||r.description):+r.principal>0&&+r.rate>=0&&(!r.date||okDate(r.date)),
  office:(s,r)=>s==='setting'?true:s==='people'?!!String(r.name||'').trim():s==='hol'?!!(r.n&&(r.rec===''||r.rec==null||['bs','ad'].includes(r.rec))):!!(r.title||r.kind),
@@ -913,6 +936,8 @@ async function mergeTool(k,rows){const grp={};rows.forEach(r=>{(grp[r.sec]=grp[r
    const ch=new Set((cur.hol||[]).map(h=>[h.id,h.n,h.m,h.d,h.rec].join('|'))),hol=(cur.hol||[]).slice();(grp.hol||[]).forEach(r=>{const kk=[r.id,r.n,r.m,r.d,r.rec].join('|');if(r.n&&!ch.has(kk)){ch.add(kk);hol.push({...r})}});
    await new Promise((res,rej)=>{const tr=db.transaction(['items','meta'],'readwrite'),it=tr.objectStore('items'),mt=tr.objectStore('meta');tr.oncomplete=res;tr.onerror=()=>rej(tr.error);tr.onabort=()=>rej(tr.error||new Error('Write was cancelled'));
     addI.forEach(o=>it.put({...o}));mt.put(set,'set');mt.put(tbl,'tbl');mt.put(people,'people');mt.put(hol,'hol')})}finally{db.close()}return}
+ if(k==='fdpro'){const data={deposits:(grp.deposits||[]).filter(x=>x&&x.id!=null),kv:(grp.setting||[]).filter(r=>r&&r.k!=null).map(r=>({k:String(r.k),v:r.value===undefined?null:r.value})),attachments:(grp.attachments||[]).filter(x=>x&&x.id!=null)};
+  const db=await fdproOpen();try{await idbWriteRows(db,data,false)}finally{db.close()}return}
  if(k==='lease'){
   const cur=normLease(pend.cur.tools.lease)||{company:'',leases:[],notes:[],ad:false,fy:'NP',tax:25,dt:{items:[],info:{}}};
   const have=new Set(cur.leases.map(l=>KEY('lease','leases',l)));

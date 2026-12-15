@@ -18,7 +18,7 @@ test('the embedded UI contains every dashboard tool, without the repository or s
   const entries = readdirSync(ui);
   const tools = [...read('index.html').matchAll(/^\s*\{id:'\w+'.*?href:'([^']+\.html)'/gm)]
     .map(match => decodeURIComponent(match[1]));
-  assert.equal(tools.length, 20);
+  assert.equal(tools.length, 21);
   const pages = ['index.html', ...tools];
   assert.deepEqual(entries.filter(name => name.endsWith('.html')).sort(), pages.sort());
   for (const page of pages) {

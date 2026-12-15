@@ -1,6 +1,6 @@
 /* Update this version whenever a page or its local dependencies change. */
 const PREFIX = 'nepali-tools:' + self.registration.scope + ':';
-const VERSION = PREFIX + '40';
+const VERSION = PREFIX + '41';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'base.css', 'dashboard.css', 'tools.css', 'np-shell.js', 'dashboard.js', 'date-converter.js',
@@ -13,7 +13,7 @@ const CORE = [
   'To-Do%20Manager.html', 'Engineering%20Unit%20Converter.html', 'final%20Nepali%20Calendar%20(BS_AD).html',
   'FD_Manager_Nepal.html', 'Agreement%20Renewal%20Tracker.html', 'Insurance%20Policy%20Reminder.html',
   'Bank_Interest_Calculator.html', 'Nepali_EMI_Loan_Calculator_BS.html', 'TDS_VAT_Calculator.html',
-  'Nepali_Land_Measurement_Converter.html', 'Office_Organiser.html', 'NFRS16_Lease_Calculator_BS.html'
+  'Nepali_Land_Measurement_Converter.html', 'Office_Organiser.html', 'NFRS16_Lease_Calculator_BS.html', 'FD_Manager_Pro.html'
 ];
 const local = new Set(CORE.map(path => new URL(path, self.registration.scope).pathname));
 
