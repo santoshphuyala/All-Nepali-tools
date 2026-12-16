@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
+const path = require('node:path');
 const vm = require('node:vm');
 
 const html = readFileSync(require.resolve('../index.html'), 'utf8');
@@ -33,6 +34,17 @@ const jsonHelperStart = inline.indexOf('function parseFullBackupJSON(');
 assert.notEqual(jsonHelperStart, -1, 'dashboard defines a clear JSON backup parser');
 const jsonHelperEnd = inline.indexOf('\n}', jsonHelperStart) + 2;
 vm.runInContext(inline.slice(jsonHelperStart, jsonHelperEnd), context);
+
+test('representative older full backup fixture parses and legacy insurance defaults survive', () => {
+  const fixture = readFileSync(path.join(__dirname, 'fixtures/full-backup-v7.json'), 'utf8');
+  const backup = context.parseFullBackupJSON(fixture, Buffer.byteLength(fixture));
+  assert.equal(backup.v, 7);
+  assert.equal(backup.tools.bills.reminders[0].name, 'Rent');
+  const policy = context.normInsuranceBackupPolicy(backup.tools.ins.policies[0]);
+  assert.equal(policy.termMonths, 12);
+  assert.equal(policy.paymentFrequency, 'annual');
+  assert.equal(policy.coverageStart, '');
+});
 
 test('empty and truncated backup files report a useful restore diagnosis', () => {
   assert.throws(() => context.parseFullBackupJSON('', 2468), /0 text bytes.*2468 bytes.*PIN does not encrypt backups/i);

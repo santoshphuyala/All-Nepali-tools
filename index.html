@@ -1049,13 +1049,21 @@ function parseFullBackupJSON(text,reportedBytes){
  }
  try{return JSON.parse(text)}catch(error){if(error instanceof SyntaxError)throw new Error(`The selected backup is incomplete or is not valid JSON (${text.length} characters read${Number.isFinite(reportedBytes)?`, ${reportedBytes} file bytes reported`:''}). Keep the original unchanged and export a fresh backup from the old version.`);throw error}
 }
-$('bkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;bkMsg('Reading…');
- try{let snap;if(/\.json$/i.test(f.name)){snap=parseFullBackupJSON(await f.text(),f.size);if(!snap||snap.app!=='nepali-tools-all'||!snap.tools)throw new Error('This JSON file was not made by "Back up everything". Use each tool\'s own Restore for single-tool backups.')}
+async function processBackupFile(f){if(!f)return;bkMsg('Reading…');
+ try{let snap;if(/\.json$/i.test(f.name)){const text=typeof f.text==='function'?await f.text():new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());snap=parseFullBackupJSON(text,f.size);if(!snap||snap.app!=='nepali-tools-all'||!snap.tools)throw new Error('This JSON file was not made by "Back up everything". Use each tool\'s own Restore for single-tool backups.')}
   else if(/\.xlsx$/i.test(f.name)){await loadXLSX();snap=fromWorkbook(XLSX.read(await f.arrayBuffer(),{type:'array'}))}
   else throw new Error('Choose a .json or .xlsx file.');
   if(!Object.keys(snap.tools).some(k=>Object.hasOwn(ROWS,k)))throw new Error('The file has nothing to restore.');
   pend={snap,name:f.name};bkMsg('Comparing rows with your current data…');await buildPreview();bkMsg('')}
- catch(err){pend=null;$('bkr').textContent='';bkMsg(err.message||'Could not read that file.',true);toast(err.message||'Could not read that file.','err')}};
+ catch(err){pend=null;$('bkr').textContent='';bkMsg(err.message||'Could not read that file.',true);toast(err.message||'Could not read that file.','err')}}
+$('bkf').onclick=async e=>{
+ if(!window.nepaliFiles?.open)return;
+ e.preventDefault();try{const picked=await window.nepaliFiles.open();if(!picked?.selected)return;
+  const bytes=Uint8Array.from(atob(picked.payload),c=>c.charCodeAt(0));
+  if(bytes.byteLength!==picked.bytes)throw new Error(`Only ${bytes.byteLength} of ${picked.bytes} selected file bytes arrived. Please choose the file again.`);
+  await processBackupFile(new File([bytes],picked.filename||'backup.json',{type:'application/octet-stream'}));
+ }catch(error){pend=null;$('bkr').textContent='';bkMsg(error.message||'Could not read the selected backup.',true);toast(error.message||'Could not read the selected backup.','err')}};
+$('bkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';await processBackupFile(f)};
 
 </script>
 <script src="date-converter.js"></script>

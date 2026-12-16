@@ -65,6 +65,7 @@ function loadBridge(platform) {
           minimizeApp: () => calls.push(['minimize'])
         },
         NepaliFiles: {
+          async open() { calls.push(['NepaliFiles.open']); return {selected: true, filename: 'backup.json', bytes: 2, payload: 'e30='}; },
           async save(args) {
             calls.push(['NepaliFiles.save', args]);
             return {saved: acceptSave};
@@ -103,6 +104,19 @@ test('startup is opt-in and the Windows tray controls stay off Android', async (
   await desktop.minimizeToTray();
   await desktop.quit();
   assert.deepEqual(calls.slice(-2).map(([name]) => name), ['minimize_to_tray', 'quit_app']);
+});
+
+test('Android backup import uses a native document picker and returns bytes with metadata', async () => {
+  const {window, calls} = loadBridge('Android');
+  assert.deepEqual(await window.nepaliFiles.open(), {
+    selected: true, filename: 'backup.json', bytes: 2, payload: 'e30='
+  });
+  assert.deepEqual(calls, [['NepaliFiles.open']]);
+  const java = read('android/app/src/main/java/com/nepalitools/app/NepaliFiles.java');
+  assert.match(java, /ACTION_OPEN_DOCUMENT/);
+  assert.match(java, /MAX_IMPORT_BYTES/);
+  assert.match(java, /\.put\("bytes", total\)/);
+  assert.match(read('index.html'), /bytes\.byteLength!==picked\.bytes/);
 });
 
 test('native exports preserve Unicode and binary data and never report a cancelled backup as saved', async () => {

@@ -10,6 +10,12 @@ spec.loader.exec_module(backend)
 
 
 class BackupParsingTests(unittest.TestCase):
+    def test_representative_older_backup_fixture_is_accepted(self):
+        fixture = Path(__file__).parent / "fixtures" / "full-backup-v7.json"
+        parsed = backend.parse_backup(fixture.read_bytes())
+        self.assertEqual(parsed["v"], 7)
+        self.assertIn("bills", parsed["tools"])
+
     def test_empty_backup_has_actionable_error(self):
         with self.assertRaisesRegex(ValueError, "zero bytes"):
             backend.parse_backup(b"")
