@@ -1,5 +1,26 @@
 # Nepali Fonts REST API
 
+## Python-hosted full application shell
+
+The repository now also includes `api/fullstack_app.py`, a FastAPI host that serves
+the current dashboard and all local HTML/CSS/JS assets, plus a JSON-backup inspection
+endpoint. The frontend tools remain browser-native so their current offline behavior
+and interactive calculations are preserved during a gradual backend migration.
+
+Run it from the repository root:
+
+```bash
+pip install -r api/requirements.txt
+uvicorn api.fullstack_app:app --host 0.0.0.0 --port 8000
+```
+
+Open `/` for the dashboard, `/docs` for API documentation, and `/api/health` for a
+health check. `POST /api/backups/inspect` accepts multipart field `file` and validates
+full-suite JSON backups (64 MiB limit). It does not apply/restore data server-side;
+restores stay client-side until a deliberate persistence and account/security model
+is designed. The dashboard PIN is only a local screen lock and does not encrypt backups.
+
+
 Self-hosted REST endpoint for converting legacy Nepali font text (Preeti family) to
 Unicode and back. Built from open-source conversion engines installed as dependencies —
 no third-party source is vendored into this repository.

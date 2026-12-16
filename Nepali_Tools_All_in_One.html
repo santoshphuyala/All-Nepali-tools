@@ -3002,8 +3002,15 @@ $('bkopen').onclick=()=>{bkMsg('');$('bkr').textContent='';pend=null;$('bkd').sh
 $('bkx').onclick=()=>$('bkd').close();
 $('bkj').onclick=async()=>{bkMsg('Preparing…');try{const snap=await makeSnapshot(),tools=expTools(snap);if(!Object.keys(tools).length){bkMsg('Tick at least one tool to export.',true);return}const use={...snap,tools};if(await saveFile('nepali-tools-backup-'+stamp()+'.json',new Blob([JSON.stringify(use)],{type:'application/json'}))){markBk(snap,tools);bkMsg('JSON backup saved.');refreshBk()}else bkMsg('Cancelled.')}catch(e){bkMsg('Backup failed: '+(e.message||e),true)}};
 $('bkxl').onclick=async()=>{bkMsg('Preparing…');try{await loadXLSX();const snap=await makeSnapshot(false),tools=expTools(snap);if(!Object.keys(tools).length){bkMsg('Tick at least one tool to export.',true);return}const use={...snap,tools},out=XLSX.write(toWorkbook(use),{bookType:'xlsx',type:'array'});if(await saveFile('nepali-tools-backup-'+stamp()+'.xlsx',new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))){markBk(snap,tools,true);bkMsg('Excel backup saved. It does not include prescription files; use JSON for those.');refreshBk()}else bkMsg('Cancelled.')}catch(e){bkMsg('Backup failed: '+(e.message||e),true)}};
+function parseFullBackupJSON(text,reportedBytes){
+ if(typeof text!=='string'||!text.trim()){
+  const size=Number.isFinite(reportedBytes)?` The file picker reports ${reportedBytes} bytes.`:'';
+  throw new Error(`No JSON content was readable (0 text bytes).${size} The dashboard PIN does not encrypt backups. If the file is non-empty in your file manager, copy it to device storage (for example Downloads) and select it again; otherwise export a fresh backup.`);
+ }
+ try{return JSON.parse(text)}catch(error){if(error instanceof SyntaxError)throw new Error(`The selected backup is incomplete or is not valid JSON (${text.length} characters read${Number.isFinite(reportedBytes)?`, ${reportedBytes} file bytes reported`:''}). Keep the original unchanged and export a fresh backup from the old version.`);throw error}
+}
 $('bkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;bkMsg('Reading…');
- try{let snap;if(/\.json$/i.test(f.name)){snap=JSON.parse(await f.text());if(!snap||snap.app!=='nepali-tools-all'||!snap.tools)throw new Error('This JSON file was not made by "Back up everything". Use each tool\'s own Restore for single-tool backups.')}
+ try{let snap;if(/\.json$/i.test(f.name)){snap=parseFullBackupJSON(await f.text(),f.size);if(!snap||snap.app!=='nepali-tools-all'||!snap.tools)throw new Error('This JSON file was not made by "Back up everything". Use each tool\'s own Restore for single-tool backups.')}
   else if(/\.xlsx$/i.test(f.name)){await loadXLSX();snap=fromWorkbook(XLSX.read(await f.arrayBuffer(),{type:'array'}))}
   else throw new Error('Choose a .json or .xlsx file.');
   if(!Object.keys(snap.tools).some(k=>Object.hasOwn(ROWS,k)))throw new Error('The file has nothing to restore.');

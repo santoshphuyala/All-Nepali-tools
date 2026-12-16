@@ -29,6 +29,19 @@ test('dashboard insurance restore retains custom coverage and premium recurrence
   assert.equal(context.normInsuranceBackupPolicy({...incoming, status: 'active', renewed: true}).status, 'renewed');
 });
 
+const jsonHelperStart = inline.indexOf('function parseFullBackupJSON(');
+assert.notEqual(jsonHelperStart, -1, 'dashboard defines a clear JSON backup parser');
+const jsonHelperEnd = inline.indexOf('\n}', jsonHelperStart) + 2;
+vm.runInContext(inline.slice(jsonHelperStart, jsonHelperEnd), context);
+
+test('empty and truncated backup files report a useful restore diagnosis', () => {
+  assert.throws(() => context.parseFullBackupJSON('', 2468), /0 text bytes.*2468 bytes.*PIN does not encrypt backups/i);
+  assert.throws(() => context.parseFullBackupJSON('{"app":"nepali-tools-all"'), /incomplete or is not valid JSON/i);
+  const parsed = context.parseFullBackupJSON('{"app":"nepali-tools-all","tools":{}}');
+  assert.equal(parsed.app, 'nepali-tools-all');
+  assert.equal(Object.keys(parsed.tools).length, 0);
+});
+
 test('dashboard replacement uses the normalizer and legacy policy backups remain restorable', () => {
   assert.match(inline, /map\(normInsuranceBackupPolicy\)\.filter\(Boolean\)/);
   const restored = context.normInsuranceBackupPolicy({
