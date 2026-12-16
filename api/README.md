@@ -73,6 +73,10 @@ its source is deliberately not copied into this repository.
 ## Notes
 
 * `.txt` files must be UTF-8 (a UTF-8 BOM is accepted and stripped).
+* File uploads are limited to 10 MiB. DOCX packages are also checked before conversion:
+  at most 10,000 members, 25 MiB per expanded member, 100 MiB total expanded size,
+  and a maximum 200:1 expansion ratio for members larger than 1 MiB. Encrypted and
+  malformed DOCX files are rejected.
 * `.docx` font detection (`auto`) reads the fonts used inside the document; plain text
   defaults to `Preeti` unless `font` is given (text files carry no font metadata).
 ## Live cross-check vs the bundled web converter
