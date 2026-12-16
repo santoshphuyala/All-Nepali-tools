@@ -33,6 +33,8 @@ from __future__ import annotations
 import os
 import re
 import tempfile
+import io
+import zipfile
 from typing import Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -44,6 +46,13 @@ import npttf2utf
 from npttf2utf import DocxHandler, FontMapper, TxtHandler
 
 MAP_JSON = os.path.join(os.path.dirname(npttf2utf.__file__), "map.json")
+
+# Bound both the request body and the expanded OOXML package before handing it
+# to the DOCX conversion dependency. Compressed DOCX uploads can expand greatly.
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+MAX_DOCX_UNCOMPRESSED_BYTES = 100 * 1024 * 1024
+MAX_DOCX_MEMBER_BYTES = 25 * 1024 * 1024
+MAX_DOCX_MEMBERS = 10_000
 
 app = FastAPI(
     title="Nepali Fonts REST API",
@@ -276,9 +285,12 @@ async def convert_file(
     ext = os.path.splitext(name)[1].lower()
     if ext not in (".txt", ".docx"):
         raise HTTPException(400, "only .txt and .docx files are supported")
-    payload = await file.read()
+    payload = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(payload) > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "file too large (10 MiB max)")
 
     if ext == ".docx":
+        _validate_docx(payload)
         if engine != "npttf2utf":
             raise HTTPException(400, "docx conversion uses engine 'npttf2utf'")
         return _convert_docx(payload, name, direction, font)
@@ -296,6 +308,34 @@ async def convert_file(
         media_type="text/plain; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{base}{suffix}"'},
     )
+
+
+def _validate_docx(payload: bytes) -> None:
+    """Reject malformed or expansion-heavy OOXML packages before conversion."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            members = archive.infolist()
+            if len(members) > MAX_DOCX_MEMBERS:
+                raise HTTPException(413, "docx contains too many files")
+            names = {member.filename for member in members}
+            if "[Content_Types].xml" not in names or "word/document.xml" not in names:
+                raise HTTPException(400, "invalid docx package")
+            expanded = 0
+            for member in members:
+                if member.flag_bits & 0x1:
+                    raise HTTPException(400, "encrypted docx files are not supported")
+                if member.file_size > MAX_DOCX_MEMBER_BYTES:
+                    raise HTTPException(413, "docx member exceeds the 25 MiB limit")
+                expanded += member.file_size
+                if expanded > MAX_DOCX_UNCOMPRESSED_BYTES:
+                    raise HTTPException(413, "docx expands beyond the 100 MiB limit")
+                if member.file_size > 1024 * 1024 and member.compress_size == 0:
+                    raise HTTPException(413, "suspiciously compressed docx member")
+                if (member.file_size > 1024 * 1024 and member.compress_size
+                        and member.file_size / member.compress_size > 200):
+                    raise HTTPException(413, "docx compression ratio exceeds the safe limit")
+    except zipfile.BadZipFile as exc:
+        raise HTTPException(400, "invalid docx archive") from exc
 
 
 def _convert_docx(payload: bytes, name: str, direction: str, font: str) -> Response:
