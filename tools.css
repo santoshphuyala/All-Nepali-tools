@@ -361,6 +361,15 @@
   [data-tool=land] header .flex-wrap button { padding-inline: 8px; }
 }
 @media (max-width: 600px) {
+  /* EMI has six long-labelled sections: keep every destination visible without
+     forcing a tiny, horizontally scrolling tab strip on phones. */
+  [data-tool=emi] nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+  [data-tool=emi] nav button { min-width: 0; white-space: normal; line-height: 1.25; padding: 8px 5px; }
+  [data-tool=emi] header > .row { width: 100%; gap: 6px; }
+  [data-tool=emi] header > .row > * { min-width: 0; }
+  [data-tool=emi] main { padding-inline: 10px; }
+  [data-tool=emi] .dp { min-width: 0; }
+  [data-tool=emi] .dp select { min-width: 0; }
   [data-tool=calendar] .g { gap: 4px; }
   [data-tool=calendar] .wd { font-size: 11px; }
   [data-tool=calendar] .c { height: 58px; padding: 5px; border-radius: 8px; }
