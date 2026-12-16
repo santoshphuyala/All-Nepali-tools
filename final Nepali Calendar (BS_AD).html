@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-tool="calendar">
 <head>
 <meta charset="utf-8">
+<script src="np-shell.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f4e8c">
 <title>Nepali Calendar · BS 2000–2199</title>
@@ -347,9 +348,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .card{padding:16px}
   .title{font-size:24px}
 }
+.np-credit{display:block;box-sizing:border-box;width:100%;margin:0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--bd);color:var(--mu);font-size:12px;font-weight:500;line-height:1.5;text-align:center}
+@media print{.np-credit{display:none}}
 </style>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="tools.css">
 </head>
 <body>
+<div class="np-top"><a class="np-back" href="index.html">All tools</a><span>Nepali Tools</span></div>
 <main>
   <div class="topbar">
     <h1><span id="appTitle">नेपाली पात्रो</span> <span id="appSub" style="color:var(--mu);font-weight:500;font-size:13px">Nepali Calendar</span></h1>
@@ -801,7 +807,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </div>
 
 <!-- Local Excel library (downloaded by the app's build/setup; if missing, Excel buttons explain what to do) -->
-<script src="xlsx.full.min.js" defer></script>
+<script defer src="assets/xlsx.full.min.js"></script>
 <script>
 /* The app is written as a classic script so it also opens from file://; it exposes a small API on window for testing. */
 (function(){
@@ -1625,7 +1631,9 @@ $("info").onclick=async e=>{
     Object.keys(OCC).forEach(k=>{if(k.startsWith(it.id+"@"))delete OCC[k]});
     sv("npc_occ",OCC);EDIT=null;render();toast(t("Entry updated","प्रविष्टि अद्यावधिक भयो"));return;
   }
-  await addItem(o);render();
+  await addItem(o);
+  if(o.type==="txn")window.KPost?.post({type:o.kind,amount:o.amount,cat:o.cat||"Other",date:adStr(o.date),note:"Calendar: "+o.text});
+  render();
 };
 $("calSeg").onclick=e=>{const b=e.target.closest("[data-cv]");if(b)cvSet(b.dataset.cv)};
 $("gr").onclick=e=>{
@@ -1795,6 +1803,7 @@ async function qdSave(){
   }
   if(!o)return;
   await addItem(o);
+  if(o.type==="txn")window.KPost?.post({type:o.kind,amount:o.amount,cat:o.cat||"Other",date:adStr(o.date),note:"Calendar: "+o.text});
   render();syncDatePickerBoxes();
   const dn=spanDays(o);
   toast(t("Saved on ","सुरक्षित भयो: ")+bsStr(k)+(dn>1?` (${n(dn)} ${t("days","दिन")})`:""));
@@ -3192,6 +3201,8 @@ window.NPCal={Y0,Y1,S,MN,WDEN,WDNE,lens,sum,bs2ad,ad2bs,calcToday,shiftBs,bdayIn
 window.NPCal.app={get today(){return today},get Y(){return Y},get M(){return M},get SEL(){return SEL},get IT(){return IT},get H(){return H},get OV(){return OV},get PM(){return PM},get BUD(){return BUD},get OCC(){return OCC},get NOTIF(){return NOTIF},get SNOOZE(){return SNOOZE},get VIS(){return VIS},get EDIT(){return EDIT},render,renderPlanner,renderBudgets,renderReports,renderNotifHist,setTab,initConverter,initBudgets,initPan,initWorkdays,fillSet,fillBsSelects,fillDaySelect,up,upn,hol,info,applyFilter,filterItems,filterState,workCalc,panShow,printMonth,buildICS,dayShareText,checkReminders,fireNotif,snooze,dueList,shareText,sharePng,applyLang,qdOpen,qdClose,qdRender,qdSave,get QD(){return QD},get CV(){return CV},cvSet,cvStep,cvWeekStart,cvSumRange,get PIN(){return PIN},pinOpen,pinClose,pinKey,pinSubmit,pinLoad,pinSave,pinClear,pinCheck,pinSetHash,pinHid,pinHiddenAny,pinFinLocked,pinNoteLocked,pinLock,pinRefresh,pinRender,pinBtnPaint,renderPriv,pinSha,pinVis,pinFilterOpts,holSetBetween,leaveSetBetween,spanDays,itemEnd,isSpan,converterState:()=>({convMode,dobMode,asMode})};
 init().then(()=>{
   today=calcToday();Y=Math.min(Y1,Math.max(Y0,today[0]));M=today[1];SEL=[...today];
+  const dsrc=location.protocol==="about:"?(window.frameElement&&window.frameElement.dataset?window.frameElement.dataset.bs:""):new URLSearchParams((location.hash||"").slice(1)).get("bs");
+  if(dsrc&&/^\d{4}-\d{2}-\d{2}$/.test(dsrc)){const dp=parseBs(dsrc);if(dp){SEL=dp;Y=Math.min(Y1,Math.max(Y0,SEL[0]));M=SEL[1];}}
   pinLoad();
   fill();applyLang();render();syncDatePickerBoxes();renderNotifHist();tick();syncStatus();renderDataSummary();autoSync();pinBtnPaint();renderPriv();pinFilterOpts();
   if(location.hash&&location.hash.indexOf("bar")>=0)return;
@@ -3203,5 +3214,8 @@ init().then(()=>{
 }).catch(e=>{console.error(e);toast("Startup error: "+e.message,"err",6000)});
 })();
 </script>
+<footer class="np-credit">Developed by Santosh Phuyal</footer>
+<script src="_kpost.js"></script>
+<script>if(window.KPost)KPost.mount(".np-top");</script>
 </body>
 </html>
