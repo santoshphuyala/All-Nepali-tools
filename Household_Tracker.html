@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en" data-tool="household">
+<head>
+<script src="np-shell.js"></script>
+<link rel="stylesheet" href="base.css">
+<meta charset="utf-8">
+<title>Household Tracker</title>
+<meta name="claude:search" content="Household tracker with a Bikram Sambat date picker that also shows and accepts AD dates, and BS-month reports. Modules for LPG gas refills, submeter readings with bills, water tanker deliveries, milk delivery, rent received, recurring bills, spending, chores and shopping list. Edit and delete entries, remembers last used values, JSON, incremental and Excel backup with restore preview. Also monthly reports with charts, tenant statements, home reminders, festival and event dates, and meter usage trend charts. Touch-friendly mobile layout and a sidebar menu on desktop.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b6b">
+<script defer src="assets/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#eef2f1;--card:#fff;--tx:#16282b;--mu:#5e7275;--ac:#0f6b6b;--acs:#d9ecea;--wa:#c27d00;--da:#b3352b;--bd:#d3dcdb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b1d;--card:#172a2d;--tx:#e6f0ef;--mu:#93aaad;--ac:#4cc2b8;--acs:#1d3a3c;--wa:#f0b43c;--da:#ff7b6e;--bd:#2a4347}}
+:root[data-theme="dark"]{--bg:#0f1b1d;--card:#172a2d;--tx:#e6f0ef;--mu:#93aaad;--ac:#4cc2b8;--acs:#1d3a3c;--wa:#f0b43c;--da:#ff7b6e;--bd:#2a4347}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{max-width:760px;margin:0 auto;padding:18px 16px 4px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:24px;font-weight:800;margin:0;letter-spacing:-.4px}.mu,.sub{color:var(--mu);font-size:13px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;max-width:760px;margin:0 auto;padding:8px 12px;border-bottom:1px solid var(--bd)}
+nav a{padding:7px 14px;border-radius:99px;color:var(--mu);text-decoration:none;font-weight:500;white-space:nowrap}
+nav a.on{background:var(--ac);color:var(--bg);font-weight:700}
+main{max-width:760px;margin:0 auto;padding:14px 16px 60px}
+h2{font-size:17px;margin:20px 0 8px;font-weight:700}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border-left:5px solid var(--ac);border-radius:4px 10px 10px 4px;margin-bottom:8px}
+.row.w{border-color:var(--wa)}.row.d{border-color:var(--da)}.row.n{border-color:var(--bd)}
+.row .g{flex:1;min-width:0}.row small{color:var(--mu);font-size:13px}a.lk{text-decoration:none;color:inherit;display:block}
+.f{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.f label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:2px;flex:1 1 120px}
+.dp{display:flex;gap:4px}.dp select{padding:8px 4px}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,nav a:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+input[type=checkbox]{width:22px;height:22px}
+button{font:inherit;font-weight:700;background:var(--ac);color:var(--bg);border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+button.s{background:var(--acs);color:var(--ac)}button.x{background:none;color:var(--mu);padding:4px 8px;font-size:18px;line-height:1}
+.empty{color:var(--mu);padding:14px;border:1px dashed var(--bd);border-radius:10px;text-align:center}
+.pv{white-space:pre-wrap;font-size:13px;margin:8px 0}.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mu);font-weight:500}
+@media print{nav,header button,button{display:none}body{display:block}}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 12px;align-items:start}.cols>.empty{grid-column:1/-1}
+.row .g{overflow-wrap:anywhere}.row b{white-space:nowrap}.row .g b{white-space:normal}
+.f label:has(.dp){flex:1 1 260px}.dp select{flex:1;min-width:0}.adi{margin-top:4px;font-size:13px;padding:6px 8px}
+svg{max-width:560px;height:auto;display:block}
+main,header{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+button{min-height:40px}button.x{min-width:40px}
+@media (max-width:599px){nav{gap:6px;padding:8px 10px;justify-content:center;position:static}nav a,nav a.on{padding:7px 11px;font-size:13px}input,select,textarea{font-size:16px}h1{font-size:20px}header{padding-top:12px}#cal{font-size:12px;padding:7px 10px;min-height:36px}.f>button{flex:1 1 40%;min-height:44px}nav a{padding:9px 14px}.row{padding:10px}input[type=checkbox]{width:26px;height:26px}}
+@media (min-width:960px){body{display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}nav{grid-column:1;grid-row:1/3;position:sticky;top:0;height:100vh;flex-direction:column;flex-wrap:nowrap;overflow-y:auto;max-width:none;margin:0;padding:20px 12px;border-bottom:0;border-right:1px solid var(--bd)}nav a{border-radius:8px}header,main{grid-column:2;max-width:1000px;width:100%;margin:0;padding-left:32px;padding-right:32px}main{padding-top:16px}}
+/* Refreshed interface — all styles are local for offline use. */
+:root{--bg:#f4f6f1;--card:#fff;--tx:#182d29;--mu:#73857d;--ac:#176f59;--acs:#e8f3ec;--wa:#c58723;--da:#bd5549;--bd:#e4eae3;--ink:#163f36;--shadow:0 5px 22px rgba(29,63,48,.045)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111d1a;--card:#1b2d27;--tx:#edf5ef;--mu:#adc1b3;--ac:#80d9b4;--acs:#27483a;--wa:#e3b065;--da:#ff968d;--bd:#34483c;--ink:#d8f3e3;--shadow:none}}
+:root[data-theme="dark"]{--bg:#111d1a;--card:#1b2d27;--tx:#edf5ef;--mu:#adc1b3;--ac:#80d9b4;--acs:#27483a;--wa:#e3b065;--da:#ff968d;--bd:#34483c;--ink:#d8f3e3;--shadow:none}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.5;letter-spacing:-.01em} body::before{background:var(--bg)}
+header{max-width:1120px;padding:22px 26px 18px;gap:16px}.brand{display:flex;align-items:center;gap:11px}.brand-mark{width:38px;height:38px;display:grid;place-items:center;background:#1b6d55;border-radius:13px;flex:none;color:#fff;box-shadow:0 5px 12px #1b6d5526}.brand-mark svg{width:21px;height:21px}.brand h1{font-size:16px;line-height:1.2;letter-spacing:-.04em}.brand-sub{font-size:10px;text-transform:uppercase;letter-spacing:.13em;color:var(--mu);font-weight:700;margin-top:3px}.workspace-label{display:none}.today-box{display:flex;gap:10px;align-items:center;padding:7px 11px;border:1px solid var(--bd);border-radius:12px;background:var(--card);box-shadow:var(--shadow);font-weight:600;color:var(--tx);font-size:11px}.today-box svg{height:15px;width:15px;flex:none;color:var(--ac)}.today-box .sub{font-size:11px;color:var(--tx)}
+nav{max-width:1120px;padding:10px 20px 15px;gap:5px;border-bottom:1px solid var(--bd);justify-content:flex-start}.nav-brand,.nav-label,.nav-foot{display:none}nav a{display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 11px;color:var(--mu);font-size:12px;font-weight:650;border:1px solid transparent;border-radius:10px;transition:background .15s,color .15s}nav a svg{width:16px;height:16px;flex:none;display:none}nav a:hover{background:var(--acs);color:var(--ac)}nav a.on{color:#fff;background:#176f59;font-weight:700;box-shadow:0 4px 11px #176f5926}
+main{max-width:1120px;padding:25px 26px 70px}h2{font-size:16px;letter-spacing:-.025em;margin:28px 0 11px;font-weight:750}.mu,.sub{font-size:12px;line-height:1.55}.box{padding:18px;border-radius:16px;border-color:var(--bd);box-shadow:var(--shadow);margin-bottom:12px}.box .mu+.f{margin-top:14px}
+.row{background:var(--card);border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:13px;padding:14px;box-shadow:var(--shadow);margin-bottom:10px;min-width:0}.row.w{border-left-color:var(--wa)}.row.d{border-left-color:var(--da)}.row.n{border-left-color:#dce7df}.row small{font-size:12px;line-height:1.55}.row b{font-weight:700}.row .g{line-height:1.4}a.lk{color:inherit}.cols{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 12px}
+.f{gap:12px}.f label{font-size:11px;font-weight:700;letter-spacing:.01em;gap:6px;color:var(--mu)}.f label:has(.dp){flex-basis:260px}input,select,textarea{background:var(--bg);border-color:var(--bd);border-radius:10px;min-height:43px;padding:10px 12px}input[type=checkbox]{width:21px;height:21px;min-height:0;accent-color:#176f59}input[type=file]{padding:8px;font-size:12px}input:focus,select:focus,textarea:focus,button:focus-visible,nav a:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}.dp select{padding:8px 5px}.adi{margin-top:6px}
+button{border-radius:10px;min-height:43px;background:#176f59;color:white;padding:10px 15px;font-size:12px;font-weight:750;transition:filter .15s,transform .15s}button:hover{filter:brightness(.94)}button:active{transform:scale(.98)}button.s{background:var(--acs);color:var(--ac)}button.x{color:var(--mu);border:1px solid var(--bd);background:var(--card);border-radius:9px;font-size:17px;min-width:36px;min-height:36px;padding:4px 7px}.empty{border-radius:14px;background:var(--card);padding:22px 16px;font-size:13px}.sc{border-radius:14px;background:var(--card);border:1px solid var(--bd)}th,td{padding:12px}progress{accent-color:#176f59}
+.home-hero{position:relative;overflow:hidden;border-radius:21px;background:#194c3d;color:#f4fff8;padding:29px 32px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;box-shadow:0 16px 34px #1b584326}.home-hero:after{content:"";position:absolute;width:300px;height:300px;border:1px solid #ffffff1b;border-radius:50%;right:-82px;top:-190px;box-shadow:0 0 0 38px #ffffff09,0 0 0 76px #ffffff08;pointer-events:none}.hero-copy,.hero-stats{position:relative;z-index:1}.eyebrow{font-size:10px;letter-spacing:.15em;text-transform:uppercase;font-weight:800;color:#acd8ba}.home-hero h2{font-family:Georgia,serif;font-size:clamp(25px,3.2vw,36px);font-weight:400;line-height:1.1;letter-spacing:-.04em;margin:10px 0}.home-hero p{color:#c5dfcf;margin:0;font-size:12px}.hero-stats{display:flex;gap:32px;flex-shrink:0}.hero-stats span{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#b6d6c1;font-weight:700}.hero-stats strong{display:block;font-size:18px;margin-top:5px;white-space:nowrap}
+.section-title{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:28px 0 12px}.section-title h2{margin:0;font-size:17px}.section-title p{margin:3px 0 0;color:var(--mu);font-size:12px}.pill-count{padding:4px 9px;border-radius:99px;background:var(--acs);color:var(--ac);font-size:11px;font-weight:750;white-space:nowrap}.overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.overview-card{display:flex;flex-direction:column;min-width:0;text-decoration:none;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;min-height:136px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}.overview-card:hover{transform:translateY(-2px);box-shadow:0 10px 25px #1a493a14}.overview-top{display:flex;align-items:center;gap:9px;margin-bottom:13px}.overview-icon{height:32px;width:32px;border-radius:10px;display:grid;place-items:center;background:var(--acs);color:var(--ac);flex:none}.overview-icon svg{height:17px;width:17px}.overview-top span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--mu)}.overview-card strong{font-size:13px;line-height:1.35;overflow-wrap:anywhere}.overview-card small{font-size:11px;line-height:1.5;color:var(--mu);margin-top:5px;overflow-wrap:anywhere}.overview-top i{font-style:normal;margin-left:auto;color:#a4b5aa;font-size:16px}.reminder-settings{margin-top:20px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}.reminder-settings summary{padding:14px 16px;cursor:pointer;font-weight:700;font-size:12px;color:var(--mu)}.reminder-settings .box{box-shadow:none;border:0;border-top:1px solid var(--bd);border-radius:0;margin:0}
+.page-head{margin-bottom:20px}.page-head .eyebrow{color:var(--ac)}.page-head h2{font-family:Georgia,serif;font-size:30px;font-weight:400;line-height:1.15;margin:6px 0}.page-head p{margin:0;color:var(--mu);font-size:12px}.list-title{margin-top:26px}
+@media (min-width:960px){body{grid-template-columns:230px minmax(0,1fr)}nav{grid-column:1;grid-row:1/3;padding:25px 15px;background:var(--card);border-right:1px solid var(--bd);border-bottom:0;gap:3px;justify-content:flex-start;align-items:stretch;overflow-y:auto}nav a{justify-content:flex-start;border-radius:10px;padding:8px 12px;font-size:12px;min-height:38px}nav a svg{display:block}nav a.on{background:var(--acs);color:var(--ac);box-shadow:none}.nav-brand{display:flex;padding:0 8px 25px}.nav-label{display:block;color:var(--mu);font-size:9px;font-weight:800;letter-spacing:.15em;padding:0 12px 10px}.nav-foot{display:block;margin-top:auto;padding:18px 10px 0;color:var(--mu);font-size:10px;line-height:1.6}header,main{grid-column:2;max-width:1180px;padding-left:clamp(28px,4vw,56px);padding-right:clamp(28px,4vw,56px)}header{padding-top:26px;padding-bottom:20px;border-bottom:1px solid var(--bd);max-width:none}.brand-header{display:none}.workspace-label{display:block;color:var(--mu);font-size:12px}.workspace-label strong{display:block;color:var(--tx);font-size:15px}main{padding-top:28px}}
+@media (min-width:600px) and (max-width:959px){nav{position:static}nav a{padding:7px 10px}}
+@media (max-width:599px){header{padding:16px 16px 12px}.brand-mark{width:35px;height:35px;border-radius:11px}.brand h1{font-size:14px}.brand-sub{font-size:9px}.today-box{padding:7px 8px;gap:6px}.today-box .sub{font-size:10px}nav{position:static;justify-content:flex-start;gap:4px;padding:10px 16px 14px}nav a,nav a.on{font-size:12px;padding:8px 10px;min-height:40px}main{padding:18px 16px 65px}h2{margin-top:24px}input,select,textarea{font-size:16px}.f>button{flex:1 1 40%;min-height:44px}.box{padding:15px}.row{padding:12px;gap:8px}.row button.s{padding:8px;font-size:11px}.row button.x{min-width:34px}.home-hero{display:block;padding:23px 21px;border-radius:18px}.home-hero h2{font-size:27px}.hero-stats{gap:25px;margin-top:22px;padding-top:16px;border-top:1px solid #ffffff24}.hero-stats strong{font-size:16px}.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.overview-card{padding:13px;min-height:135px}.overview-card strong{font-size:12px}.overview-card small{font-size:12px}.overview-top{margin-bottom:11px}.overview-top span{font-size:9px}.overview-icon{width:29px;height:29px}.section-title{margin-top:24px}.page-head h2{font-size:27px}.today-box svg{display:none}}
+@media (max-width:350px){.today-box{font-size:9px}.brand h1{font-size:13px}.overview-grid{grid-template-columns:1fr 1fr}.hero-stats{gap:14px}.hero-stats strong{font-size:15px}}
+/* The shared top bar sits above the app's desktop sidebar grid. */
+@media (min-width:960px){body>.np-top{grid-column:1/-1}body{grid-template-rows:auto auto minmax(0,1fr)}nav{grid-row:2/4}}
+
+</style>
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<div class="np-top"><a class="np-back" href="index.html">‹ All tools</a></div>
+<header><div class="brand brand-header"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/></svg></span><div><h1>Household Tracker</h1><div class="brand-sub">A little more organised</div></div></div><div class="workspace-label">YOUR HOUSEHOLD<strong id="headerSection">Overview</strong></div><div class="today-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span class="sub" id="today"></span></div></header>
+<nav id="nav" aria-label="Sections"></nav>
+<main id="view"></main>
+<script>
+const $=s=>document.querySelector(s);
+const BL="132321110102223222101011223321101011232321110012132321110102223222101011223321101011232321110012222322011002223222101011223321101011232321110012222322011011223222101011223321101011232321110012222322011011223222101011232321101011232321110102222322101011223222101011232321110011232321110102222322101011223222101011232321110012132321110102223222101011223231101011232321110012132321110102223222101011223321101011232321110012132322011002223222101011223321101011232321110012222322011011223222101011223321101011232321110012222322011011223222101011232321101011232321110012222322101011223222101011232321110011232321110102222322101011223222101011232321110011232321110102223222101011223231101011232321110012132321110102223222101011223321101011232321110012222322010102223222101011223321101011232321110012222322011002223222101011223321101011232321110012222322011011223222101011232321101011232321110012222322101011223222101011232321110011232321110102222322101011223222101011232321110011232321110102223222101011223222101011223221110111232312110111132321110111223222110111123312110111132321110111132321110111223321101011232321110012222322011002223222101011223321101011232321110012222322011011223222101011223321101011232321110012222322011011223222101011232321101011232321110102222322101011223222101011232321110011232321110102222322101011223222101011232321110011232321110102223222101011223231101011232321110012132321110102223222101011223321101011232321110012132322011002223222101011223321101011232321110012222322011011223222101011223321101011232321110012222322011011223222101011232321101011232321110012222322101011223222101011232321110011232321110102222322101011223222101011232321110011232321110102223222101011223231101011232321110012132321110102223222101011223321101011232321110012132321110102223222101011223321101011232321110012222322011002223222101011223321101011232321110012222322011011223222101011232321101011232321110012222322101011223222101011232321110011232321110102222322101011223222101011232321110011232321110102222322101011223222101011232321110012132321110102223222101011223231101011232321110012132321110102223222101011223321101011232321110012132322011002223222101011223321101011232321110012222322011011223222101011223321101011232321110012222322011011223222101011232321101011232321110012222322101011223222101011232321110011232321110102222322101011223222101011232321110011232321110102223222101011223231101011";
+const MN=['Baisakh','Jestha','Ashadh','Shrawan','Bhadra','Ashwin','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'];
+const B0=Date.UTC(1943,3,14),sum=a=>a.reduce((x,y)=>x+y,0);
+const bl=y=>[...BL.substr((y-2000)*12,12)].map(c=>29+ +c);
+function bs2ad(y,m,d){let n=0;for(let k=2000;k<y;k++)n+=sum(bl(k));n+=sum(bl(y).slice(0,m-1))+d-1;return new Date(B0+n*864e5).toISOString().slice(0,10)}
+function ad2bs(iso){let r=Math.round((Date.parse(iso)-B0)/864e5);if(!(r>=0))return null;for(let y=2000;y<2200;y++){const L=bl(y),n=sum(L);if(r<n){for(let m=0;m<12;m++){if(r<L[m])return[y,m+1,r+1];r-=L[m]}}r-=n}return null}
+const uid=()=>Date.now()*100+Math.floor(Math.random()*100);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const dd=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const addD=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
+const rs=n=>'Rs '+Math.round(n).toLocaleString('en-IN');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const when=n=>n<0?-n+' days overdue':n==0?'today':n==1?'tomorrow':'in '+n+' days';
+const fd=i=>{if(S.cal!='BS')return esc(i);const b=ad2bs(i);return b?b[0]+' '+MN[b[1]-1]+' '+b[2]+' ('+i+')':esc(i)};
+const mkOf=i=>{if(S.cal!='BS')return i.slice(0,7);const b=ad2bs(i);return b?b[0]+'-'+String(b[1]).padStart(2,'0'):'?'};
+const cur=()=>mkOf(today()),bk=()=>{const b=ad2bs(today());return b[0]+'-'+b[1]};
+const perDef=()=>{const b=ad2bs(today());return b?MN[b[1]-1]+' '+b[0]:today().slice(0,7)};
+let S={cal:'BS',d:{},last:{},paid:{},del:[],bk:0},ED=null,T={},PV=null,RO=null,D=null;
+try{if(window.claude)claude.use('downloads').then(x=>D=x).catch(()=>{})}catch(e){}
+try{const r=localStorage.getItem('hh2');if(r)Object.assign(S,JSON.parse(r));else{const o=JSON.parse(localStorage.getItem('hh1')||'null');if(o){const t=Date.now();const w=a=>(a||[]).map(x=>({...x,u:t}));S.d={gas:w(o.gas),spend:w((o.exp||[]).map(x=>({...x}))),bills:w(o.bills),shop:w(o.shop),chore:w(o.tasks),meter:w((o.reads||[]).map(x=>{const m=(o.meters||[]).find(y=>y.id==x.m)||{};return{id:x.id,d:x.d,nm:m.name||'Meter',v:x.v,r:m.rate||0}}))}}}}catch(e){}
+const save=()=>{try{localStorage.setItem('hh2',JSON.stringify(S));return true}catch(e){try{const old=localStorage.getItem('hh2');if(old)S=JSON.parse(old);else{S={cal:'BS',d:{},last:{},paid:{},del:[],bk:0};for(const k in M)S.d[k]=[]}}catch(_){}alert('Storage is full or unavailable. Your latest change was not saved. Export a full JSON backup and free space, then try again.');return false}};
+const mo=(k,f)=>sum((S.d[k]||[]).filter(x=>mkOf(x.d)==cur()).map(f));
+const CATS=['Groceries','Vegetables','Fuel','Utilities','Repairs','Education','Health','Other'];
+const gasI=()=>{const g=[...S.d.gas].sort((a,b)=>a.d<b.d?-1:1);if(g.length<2)return null;const l=g[g.length-1],q=sum(g.map(x=>x.q))-l.q,sp=dd(g[0].d,l.d);if(q<=0||sp<=0)return null;const a=sp/q,nx=addD(l.d,Math.round(a*l.q));return{a,left:dd(today(),nx),c:sum(g.map(x=>x.c))/sum(g.map(x=>x.q))}};
+const tl=x=>dd(today(),addD(x.l,x.e));
+const bLeft=x=>{const b=ad2bs(today());return dd(today(),bs2ad(b[0],b[1],Math.min(x.day,bl(b[0])[b[1]-1])))};
+const cls=l=>l<0?'d':l<=7?'w':'';
+const M={
+gas:{n:'Gas',tt:'Gas refills',rp:1,f:[['d','date','Refill date'],['c','num','Total cost (Rs)'],['q','num','Cylinders',1]],
+ row:x=>[fd(x.d),x.q+' cylinder'+(x.q>1?'s':''),rs(x.c)],
+ s:()=>{const i=gasI();return i?[cls(i.left),'Gas refill '+when(i.left),'A cylinder lasts about '+Math.round(i.a)+' days; average '+rs(i.c)+' each']:['n','Gas','Log two refills for an estimate']}},
+meter:{n:'Meters',tt:'Submeter readings',f:[['d','date','Reading date'],['nm','text','Meter or tenant',,'onchange="mh()"'],['v','num','Reading','-'],['r','num','Rate per unit (Rs)']],
+ row:x=>{const u=T[x.id];return[esc(x.nm)+' · '+fd(x.d),'Reading '+x.v+(u==null?'':', used '+(+u.toFixed(2)))+(u<0?'. Lower than the previous reading, please check':''),u==null?'':rs(u*x.r),u<0?'d':'n']},
+ s:()=>['','Submeter bills '+rs(mo('meter',x=>(T[x.id]||0)*x.r))+' this month',new Set(S.d.meter.map(x=>x.nm)).size+' meters tracked']},
+water:{n:'Water',tt:'Water tanker',rp:1,f:[['d','date','Delivery date'],['q','num','Tankers',1],['c','num','Cost (Rs)'],['vn','text?','Vendor']],
+ row:x=>[fd(x.d),x.q+' tanker'+(x.q>1?'s':'')+(x.vn?' · '+esc(x.vn):''),rs(x.c)],
+ s:()=>{const a=[...S.d.water].sort((p,q)=>p.d<q.d?-1:1),n=a.length;return['','Water tankers '+mo('water',x=>x.q)+' this month ('+rs(mo('water',x=>x.c))+')',n>1?'One delivery about every '+Math.round(dd(a[0].d,a[n-1].d)/(n-1))+' days':'Log deliveries to see the usual gap']}},
+milk:{n:'Milk',tt:'Milk delivery',rp:1,f:[['d','date','Date'],['l','num','Litres',1],['r','num','Rate per litre (Rs)'],['vn','text?','Dairy or vendor']],
+ row:x=>[fd(x.d),x.l+' L'+(x.vn?' · '+esc(x.vn):''),rs(x.l*x.r)],
+ s:()=>['','Milk '+mo('milk',x=>x.l).toFixed(1)+' L this month ('+rs(mo('milk',x=>x.l*x.r))+')',S.d.milk.filter(x=>mkOf(x.d)==cur()).length+' days logged']},
+rent:{n:'Rent',tt:'Rent received',rp:1,f:[['d','date','Paid on'],['t','text','Tenant or property'],['p','per','Rent for'],['a','num','Amount (Rs)'],['m','sel','Mode',['Bank','Cash','eSewa','Cheque']]],
+ row:x=>[esc(x.t)+' · '+esc(x.p),fd(x.d)+' · '+x.m,rs(x.a)],
+ s:()=>{const l={};[...S.d.rent].sort((a,b)=>a.d<b.d?-1:1).forEach(x=>l[x.t]=x.p);return['','Rent received '+rs(mo('rent',x=>x.a))+' this month',Object.entries(l).slice(0,4).map(([t,p])=>esc(t)+': paid for '+esc(p)).join(' · ')||'No rent logged yet']}},
+bills:{n:'Bills',tt:'Bills',f:[['n','text','Bill'],['day','num','Due day of month',1],['a','num','Amount (Rs)']],
+ row:x=>{const p=S.paid[x.id+'_'+bk()],l=bLeft(x);return[esc(x.n),p?'Paid this month':'Due '+when(l)+' (day '+x.day+')',rs(x.a),p?'n':l<0?'d':l<=5?'w':'']},
+ x:x=>`<input type="checkbox" ${S.paid[x.id+'_'+bk()]?'checked':''} onclick="pay(${x.id})" aria-label="Paid">`,
+ s:()=>{const u=S.d.bills.filter(x=>!S.paid[x.id+'_'+bk()]);return[u.length?'w':'n','Bills',u.length?u.length+' unpaid, '+rs(sum(u.map(x=>x.a))):'All paid this month']}},
+spend:{n:'Spend',tt:'Spending',rp:1,f:[['d','date','Date'],['c','sel','Category',CATS],['a','num','Amount (Rs)'],['n','text?','Note']],
+ row:x=>[esc(x.c),fd(x.d)+(x.n?' · '+esc(x.n):''),rs(x.a)],
+ s:()=>{const b={};S.d.spend.filter(x=>mkOf(x.d)==cur()).forEach(x=>b[x.c]=(b[x.c]||0)+x.a);const t=Object.entries(b).sort((p,q)=>q[1]-p[1])[0];return['n','Spending '+rs(mo('spend',x=>x.a))+' this month',t?'Most on '+t[0]+': '+rs(t[1]):'Nothing logged this month']}},
+chore:{n:'Chores',tt:'Repeating chores',f:[['n','text','Chore'],['e','num','Every (days)',30],['l','date','Last done']],
+ row:x=>{const l=tl(x);return[esc(x.n),'Due '+when(l)+', every '+x.e+' days','',cls(l)]},
+ x:x=>`<button class="s" onclick="did(${x.id})">Done today</button>`,
+ s:()=>{const n=S.d.chore.filter(x=>tl(x)<=7);return[n.length?'w':'n','Chores',n.length?n.length+' due within a week: '+n.slice(0,3).map(x=>esc(x.n)).join(', '):'Nothing due soon']}},
+event:{n:'Events',tt:'Festivals and events',f:[['d','date','Date'],['n','text','Occasion (Dashain, Tihar, birthday)'],['y','sel','Repeats every BS year',['No','Yes']]],
+ row:x=>{const n=evN(x),l=dd(today(),n);return[esc(x.n),fd(n)+(x.y=='Yes'?' · yearly':''),l<0?-l+' days ago':when(l),l>=0&&l<=14?'w':'n']},
+ s:()=>{const u=S.d.event.map(x=>[x,dd(today(),evN(x))]).filter(a=>a[1]>=0).sort((a,b)=>a[1]-b[1])[0];return u?['','Next: '+esc(u[0].n)+' '+when(u[1]),fd(addD(today(),u[1]))]:['n','Events','Add festivals and dates to plan around. Lunar festivals move each year, so add each year\u2019s date.']}},
+budget:{n:'Budgets',tt:'Monthly category budgets',f:[['c','sel','Category',CATS],['a','num','Monthly limit (Rs)']],row:x=>[esc(x.c),'Monthly limit',rs(x.a)],s:()=>['n','Budgets','Category limits']},
+repeat:{n:'Recurring expenses',tt:'Recurring expenses',f:[['c','sel','Category',CATS],['a','num','Amount (Rs)'],['day','num','BS due day'],['n','text?','Note']],row:x=>[esc(x.n||x.c),'BS day '+x.day,rs(x.a)],s:()=>['n','Recurring expenses','Monthly prompts']},
+shop:{n:'Shop',tt:'Shopping list',init:{done:false},f:[['t','text','Item']],
+ row:x=>[x.done?'<s>'+esc(x.t)+'</s>':esc(x.t),'','','n'],
+ x:x=>`<input type="checkbox" ${x.done?'checked':''} onclick="tick(${x.id})" aria-label="Got it">`,
+ s:()=>{const n=S.d.shop.filter(x=>!x.done).length;return['n','Shopping list',n+' item'+(n==1?'':'s')+' to buy']}}
+};
+S.cal='BS';for(const k in M)S.d[k]=S.d[k]||[];
+function pre(){T={};const a=[...S.d.meter].sort((x,y)=>x.nm<y.nm?-1:x.nm>y.nm?1:x.d<y.d?-1:x.d>y.d?1:(x.u||0)-(y.u||0));a.forEach((x,i)=>{const p=a[i-1];if(p&&p.nm==x.nm)T[x.id]=x.v-p.v})}
+/* dates */
+const dateIn=(id,iso)=>`<div class="dd">${dateBS(id,iso)}<input type="date" class="adi" id="${id}_ad" value="${iso}" onchange="adc('${id}')" aria-label="AD date"></div>`;
+function adc(id){const i=$('#'+id+'_ad').value,e=$('#'+id);if(i&&ad2bs(i))e.outerHTML=dateBS(id,i)}
+function dateBS(id,iso){if(S.cal!='BS')return`<input type="date" id="${id}" value="${iso}">`;const b=ad2bs(iso)||[2083,1,1],o=(a,s)=>a.map(([v,t])=>`<option value="${v}"${v==s?' selected':''}>${t}</option>`).join(''),ys=[];for(let y=Math.max(2000,b[0]-10);y<=Math.min(2199,b[0]+5);y++)ys.push([y,y]);
+return`<span class="dp" id="${id}" data-v="${iso}"><select aria-label="Year" onchange="dp('${id}')">${o(ys,b[0])}</select><select aria-label="Month" onchange="dp('${id}')">${o(MN.map((n,i)=>[i+1,n]),b[1])}</select><select aria-label="Day" onchange="dp('${id}')">${o(bl(b[0])[b[1]-1]>0?Array.from({length:bl(b[0])[b[1]-1]},(_,i)=>[i+1,i+1]):[],b[2])}</select></span>`}
+function dp(id){const e=$('#'+id),s=e.children,y=+s[0].value,m=+s[1].value,n=bl(y)[m-1],d=Math.min(+s[2].value,n);s[2].innerHTML=Array.from({length:n},(_,i)=>`<option${i+1==d?' selected':''}>${i+1}</option>`).join('');e.dataset.v=bs2ad(y,m,d);const a=$('#'+id+'_ad');if(a)a.value=e.dataset.v}
+const gv=id=>{const e=$('#'+id);return e.tagName=='SPAN'?e.dataset.v:e.value.trim()};
+function tg(){S.cal=S.cal=='BS'?'AD':'BS';save();draw()}
+/* crud */
+function form(k){const m=M[k],ex=ED&&ED.k==k?S.d[k].find(x=>x.id==ED.id):null,L=S.last[k]||{};
+const h=m.f.map(([f,t,l,x,a])=>{const o=t.endsWith('?'),b=t.replace('?',''),id='f_'+f;let v=ex?ex[f]:b=='date'?today():b=='per'?perDef():x==='-'?'':L[f]!=null?L[f]:b=='sel'?x[0]:x??'',i;
+if(b=='date')i=dateIn(id,v);else if(b=='sel')i=`<select id="${id}">${x.map(c=>`<option${c==v?' selected':''}>${c}</option>`).join('')}</select>`;
+else i=`<input id="${id}" ${b=='num'?'type="number" inputmode="decimal" step="any"':`type="text" list="dl_${k}_${f}"`} ${a||''} value="${esc(v)}">`+(b=='num'?'':`<datalist id="dl_${k}_${f}">${[...new Set(S.d[k].map(y=>y[f]).filter(Boolean))].slice(-30).map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`);
+return`<label>${l}${o?' (optional)':''}${i}</label>`}).join('');
+return`<div class="box"><div class="f">${h}${k=='meter'?`<label>Meter photo (optional)<input type="file" accept="image/*" capture="environment" onchange="readMeterPhoto(this)"></label>${ex&&ex.photo?'<label><span>Remove existing photo</span><input type="checkbox" id="removePhoto"></label>':''}`:''}<button onclick="sv('${k}')">${ex?'Update':'Save'}</button>${ex?'<button class="s" onclick="ED=null;draw()">Cancel</button>':m.rp&&S.d[k].length?`<button class="s" onclick="rp('${k}')">Repeat last</button>`:''}</div><div class="mu" id="hint"></div></div>`}
+function sv(k){if(k=='meter'&&photoLoading){$('#hint').textContent='Please wait for the photo to finish processing.';return}const r={};for(const[f,t]of M[k].f){const v=gv('f_'+f);if(v===''&&!t.endsWith('?'))return $('#hint').textContent='Fill in every field except the optional ones.';r[f]=t=='num'?+v:v}
+if(k=='meter'){if(photoDraft)r.photo=photoDraft;else if($('#removePhoto')&&$('#removePhoto').checked)r.photo=''}
+const L={...r};delete L.d;delete L.l;delete L.photo;S.last[k]=L;
+if(ED&&ED.k==k){Object.assign(S.d[k].find(x=>x.id==ED.id),r,{u:Date.now()});ED=null}else S.d[k].push({id:uid(),u:Date.now(),...(M[k].init||{}),...r});photoDraft=null;save();draw()}
+function rp(k){const l=[...S.d[k]].sort((a,b)=>b.d<a.d?-1:1)[0],copy={...l,id:uid(),u:Date.now(),d:today(),...(k=='rent'?{p:perDef()}:{})};if(k=='spend'){delete copy.repeatId;delete copy.repeatMonth}S.d[k].push(copy);save();draw()}
+const ed=(k,id)=>{photoDraft=null;ED={k,id};draw();scrollTo(0,0)};
+function del(k,id){S.d[k]=S.d[k].filter(x=>x.id!==id);S.del.push({k,id,u:Date.now()});if(ED&&ED.id==id)ED=null;save();draw()}
+const upd=(k,id,f)=>{const x=S.d[k].find(y=>y.id==id);f(x);x.u=Date.now();save();draw()};
+const pay=id=>{const k=id+'_'+bk();S.paid[k]=!S.paid[k];save();draw()};
+const did=id=>upd('chore',id,x=>x.l=today()),tick=id=>upd('shop',id,x=>x.done=!x.done);
+function mh(){const n=gv('f_nm'),p=[...S.d.meter].filter(x=>x.nm==n).sort((a,b)=>a.d<b.d?1:-1)[0];if(p){$('#f_r').value=p.r;$('#hint').textContent='Previous reading '+p.v+' on '+fd(p.d)}}
+function list(k){const m=M[k],a=[...S.d[k]].sort((x,y)=>(y.d||'').localeCompare(x.d||'')||(y.u||0)-(x.u||0));
+return a.length?a.map(x=>{const[t,s,r,c]=m.row(x);return`<div class="row ${c??'n'}">${m.x?m.x(x):''}<div class="g"><b>${t}</b>${s?'<br><small>'+s+'</small>':''}${k=='meter'&&x.photo?`<br><a href="${esc(x.photo)}" target="_blank" rel="noopener" download="meter-${x.id}.jpg">View / download photo</a><br><img src="${esc(x.photo)}" alt="Meter reading photo" style="max-width:100px;max-height:85px;border-radius:6px;margin-top:5px">`:''}</div><b>${r||''}</b><button class="x" aria-label="Edit" onclick="ed('${k}',${x.id})">✎</button><button class="x" aria-label="Delete" onclick="del('${k}',${x.id})">×</button></div>`}).join(''):'<div class="empty">Nothing here yet. Add the first entry above.</div>'}
+const R=(r,l)=>`<${l?`a href="#${l}" class="lk"`:'div'}><div class="row ${r[0]}"><div class="g"><b>${r[1]}</b><br><small>${r[2]}</small></div></div></${l?'a':'div'}>`;
+/* backup */
+const iso=()=>today();
+const pl=s=>String(s).replace(/<[^>]*>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+const ln=(g,k,x)=>{const r=M[k].row(x);return g+' '+M[k].tt+': '+pl(r[0])+(r[2]?' · '+pl(r[2]):'')};
+const clone=o=>{try{return structuredClone(o)}catch(e){return JSON.parse(JSON.stringify(o))}};
+const fd0=i=>{const b=ad2bs(i);return b?b[0]+'-'+String(b[1]).padStart(2,'0')+'-'+String(b[2]).padStart(2,'0'):''};
+const XLSX_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',JSON_MIME='application/json';
+/* Trigger a real browser download. Uses the artifact downloads API when present, otherwise a Blob link. */
+function dlFile(name,data,mime){const blob=data instanceof Blob?data:new Blob([data],{type:mime||'application/octet-stream'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000)}
+/* ---- backup cleaning & validation (shared by JSON and Excel restore) ---- */
+function toISO(v){if(v instanceof Date)return isNaN(v)?'':v.toISOString().slice(0,10);if(typeof v==='number'&&isFinite(v)){const d=new Date(Math.round((v-25569)*86400e3));return isNaN(d)?'':d.toISOString().slice(0,10)}const m=String(v==null?'':v).trim().match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);if(!m)return'';const y=+m[1],mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31||y<1943||y>2200)return'';const dt=new Date(Date.UTC(y,mo-1,d));return dt.getUTCFullYear()==y&&dt.getUTCMonth()==mo-1&&dt.getUTCDate()==d?dt.toISOString().slice(0,10):''}
+const booly=v=>v===true||v===1||v==='1'||/^(true|yes)$/i.test(String(v).trim());
+const cleanStr=(v,n)=>String(v).replace(/[\u0000-\u001f]/g,' ').slice(0,n||500);
+function cleanRec(k,raw){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+  const rec={id:isFinite(+raw.id)&&+raw.id>0?Math.floor(+raw.id):uid(),u:isFinite(+raw.u)?Math.floor(+raw.u):0};
+  for(const[f,t,l,x]of M[k].f){const opt=t.endsWith('?'),bt=opt?t.slice(0,-1):t;let v=raw[f];const empty=v==null||v==='';
+    if(bt=='num'){const n=+v;if(!isFinite(n)){if(opt)continue;return null}rec[f]=n}
+    else if(bt=='date'){const s=toISO(empty?'':v);if(!s){if(opt)continue;return null}rec[f]=s}
+    else if(bt=='sel'){let s=String(empty?(Array.isArray(x)&&x[0]):v);if(Array.isArray(x)&&!x.includes(s))s=x[0];rec[f]=cleanStr(s,100)}
+    else if(bt=='per'){rec[f]=cleanStr(empty?perDef():v,50)}
+    else{if(empty){if(opt)continue;return null}rec[f]=cleanStr(v,500)}}
+  if(k=='shop')rec.done=booly(raw.done);
+  if(k=='meter'&&typeof raw.photo=='string'&&raw.photo.length<=180000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(raw.photo))rec.photo=raw.photo;
+  if(k=='spend'&&isFinite(+raw.repeatId)&&/^\d{4}-\d{2}$/.test(raw.repeatMonth||'')){rec.repeatId=+raw.repeatId;rec.repeatMonth=raw.repeatMonth}
+  return rec}
+function cleanBackup(o){const out={app:'hh',type:(o&&['full','inc','xlsx'].includes(o.type))?o.type:'inc',at:+(o&&o.at)||Date.now(),d:{},del:[]};let skipped=0;
+  const src=o&&o.d;for(const k in(src||{})){if(!M[k])continue;const arr=Array.isArray(src[k])?src[k]:[];const cons=[];for(const raw of arr){const rec=cleanRec(k,raw);if(rec)cons.push(rec);else skipped++}out.d[k]=cons}
+  if(o&&Array.isArray(o.del))for(const t of o.del){if(t&&M[t.k]&&isFinite(+t.id))out.del.push({k:t.k,id:Math.floor(+t.id),u:+t.u||0})}
+  if(o&&o.paid&&typeof o.paid=='object'&&!Array.isArray(o.paid)){out.paid={};for(const k in o.paid)out.paid[cleanStr(k,80)]=booly(o.paid[k])}
+  for(const f of['last','stm'])if(o&&o[f]&&typeof o[f]=='object'&&!Array.isArray(o[f]))out[f]=clone(o[f]);
+  if(o&&isFinite(+o.since))out.since=+o.since;
+  return{k:out,skipped}}
+/* ---- backup preview ---- */
+function showPV(o,name,lines,note){PV={o,name};const j=JSON.stringify(o);$('#pv').innerHTML=`<div class="box"><b>${esc(note)}</b><div class="pv">${lines.slice(0,12).map(esc).join('\n')}${lines.length>12?'\n… and '+(lines.length-12)+' more':''}</div><textarea readonly rows="3" onfocus="this.select()" aria-label="Backup JSON">${esc(j)}</textarea><div class="f" style="margin-top:8px"><button onclick="dlPV()">Save file</button><button class="s" onclick="markBk()">Mark as backed up</button></div><div class="mu" id="bm"></div></div>`}
+function markBk(){S.bk=Date.now();save();const m=$('#bm');if(m)m.textContent='Checkpoint set. Incremental backups from now will only include later changes.'}
+function bkFull(){const o={app:'hh',type:'full',at:Date.now(),d:clone(S.d),paid:clone(S.paid),last:clone(S.last),stm:clone(S.stm||{})};showPV(o,'hh-full-'+iso()+'.json',Object.entries(S.d).map(([k,a])=>M[k].tt+': '+a.length),'Full backup: '+sum(Object.values(S.d).map(a=>a.length))+' records')}
+function bkInc(){const b=S.bk,d={};let n=0;for(const k in M){const c=S.d[k].filter(x=>(x.u||0)>b);if(c.length){d[k]=clone(c);n+=c.length}}const dl=S.del.filter(x=>x.u>b).map(x=>({...x})),o={app:'hh',type:'inc',since:b,at:Date.now(),d,del:dl,paid:clone(S.paid),last:clone(S.last),stm:clone(S.stm||{})};
+if(!n&&!dl.length)return $('#pv').innerHTML='<div class="empty">Nothing has changed since the last backup.</div>';
+const ls=[];for(const k in d)d[k].forEach(x=>ls.push(ln('+',k,x)));dl.forEach(x=>ls.push('− '+M[x.k].tt+': removed entry'));showPV(o,'hh-incremental-'+iso()+'.json',ls,'Incremental backup: '+n+' new or changed, '+dl.length+' removed since '+(b?new Date(b).toDateString():'the start'))}
+function bkXls(){if(!window.XLSX)return $('#pv').innerHTML='<div class="empty">The Excel library did not load. Check your connection and reload.</div>';const wb=XLSX.utils.book_new(),ls=[];
+for(const k in M){const ks=M[k].f.map(f=>f[0]),hasD=ks.includes('d'),wd=k=='shop',head=['id','u',...ks,...(wd?['done']:[]),...(k=='spend'?['repeatId','repeatMonth']:[]),...(hasD?['bs_date']:[])],aoa=[head];
+ for(const x of S.d[k]){const row=[x.id,x.u||0];for(const f of ks)row.push(x[f]??'');if(wd)row.push(x.done?1:0);if(k=='spend')row.push(x.repeatId||'',x.repeatMonth||'');if(hasD)row.push(x.d?fd0(x.d):'');aoa.push(row)}
+ const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=head.map(h=>({wch:Math.max(10,String(h).length+2)}));XLSX.utils.book_append_sheet(wb,ws,k);ls.push(M[k].tt+': '+S.d[k].length+' rows')}
+XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['key','value'],['app','hh'],['kind','excel'],['at',String(Date.now())],['paid',JSON.stringify(S.paid||{})],['last',JSON.stringify(S.last||{})],['stm',JSON.stringify(S.stm||{})],['note','One sheet per section. Import this file in the app to restore. JSON backups remain the complete backup format.']]),'_backup');
+const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});PV={o:{type:'xlsx'},name:'hh-'+iso()+'.xlsx',buf};
+$('#pv').innerHTML=`<div class="box"><b>Excel workbook — one sheet per section (plus a _backup sheet holding paid status and statement settings)</b><div class="pv">${ls.join('\n')}</div><button onclick="dlPV()">Save file</button><div class="mu" id="bm"></div></div>`}
+/* ---- file download ---- */
+async function dlPV(){const m=$('#bm');if(!PV)return;const name=PV.name,isX=!!PV.buf,data=PV.buf||JSON.stringify(PV.o),mime=isX?XLSX_MIME:JSON_MIME;const done=()=>{if(m)m.textContent='Saved.';if(!isX){S.bk=Date.now();save()}};
+if(D&&D.save){try{await D.save({filename:name,data});done();return}catch(e){if(e&&e.code=='declined'){if(m)m.textContent='Save cancelled.';return}/* fall through to browser download */}}
+dlFile(name,data,mime);done()}
+/* ---- restore ---- */
+function rfile(f){if(!f)return;const r=new FileReader();
+ if(/\.xlsx$/i.test(f.name)){r.onload=()=>{if(!window.XLSX)return $('#rv').innerHTML='<div class="empty">The Excel library did not load. Check your connection and reload.</div>';const o=x2o(r.result);if(!o)return rbad();const c=cleanBackup(o);rpv(c.k,c.skipped)};r.readAsArrayBuffer(f)}
+ else{r.onload=()=>ptxt(r.result);r.readAsText(f)}
+ r.onerror=()=>rbad()}
+function x2o(buf){try{const wb=XLSX.read(buf,{type:'array',cellDates:true}),meta={},ms=wb.Sheets['_backup'];
+ if(ms)for(const row of XLSX.utils.sheet_to_json(ms,{header:1})){const k=row&&row[0];if(k)meta[String(k)]=row[1]}
+ const o={app:'hh',type:'xlsx',at:+meta.at||Date.now(),d:{},del:[]};let found=false;
+ for(const k in M){const ws=wb.Sheets[k];if(!ws)continue;found=true;o.d[k]=XLSX.utils.sheet_to_json(ws)}
+ if(!found&&meta.app!='hh')return null;
+ for(const f of['paid','last','stm']){try{if(meta[f])o[f]=JSON.parse(meta[f])}catch(e){}}
+ return o}catch(e){return null}}
+const rbad=()=>$('#rv').innerHTML='<div class="empty">That does not look like a backup from this app.</div>';
+function ptxt(t){try{const o=JSON.parse(t);if(!o||o.app!='hh')throw 0;const c=cleanBackup(o);rpv(c.k,c.skipped)}catch(e){rbad()}}
+function plan(o){const p={add:[],upd:[],del:[],rep:o.type=='full'};for(const k in o.d||{}){if(!M[k])continue;for(const x of o.d[k]){const c=S.d[k].find(y=>y.id==x.id);if(!p.rep&&!c&&S.del.some(t=>t.k==k&&t.id==x.id&&t.u>=(x.u||0)))continue;if(p.rep||!c)p.add.push([k,x]);else if((x.u||0)>(c.u||0))p.upd.push([k,x])}}
+if(!p.rep)for(const t of o.del||[]){const c=(S.d[t.k]||[]).find(y=>y.id==t.id);if(c&&(t.u||0)>=(c.u||0))p.del.push([t.k,c])}return p}
+function rpv(o,skipped){RO=o;const p=plan(o),ls=[...p.add.map(([k,x])=>ln('+',k,x)),...p.upd.map(([k,x])=>ln('~',k,x)),...p.del.map(([k,x])=>ln('−',k,x))];
+$('#rv').innerHTML=`<div class="box"><b>${p.rep?'This replaces all current data ('+sum(Object.values(S.d).map(a=>a.length))+' records) with the backup ('+p.add.length+' records)':p.add.length+' to add, '+p.upd.length+' to update, '+p.del.length+' to remove'}</b>${skipped?`<div class="mu" style="margin-top:4px">${skipped} invalid record(s) in the file were skipped.</div>`:''}<div class="pv">${ls.length?ls.slice(0,12).map(esc).join('\n')+(ls.length>12?'\n… and '+(ls.length-12)+' more':''):'Nothing new in this file.'}</div><button onclick="applyR()">Apply restore</button></div>`}
+function applyR(){const o=RO;if(!o)return;RO=null;const p=plan(o);
+if(p.rep){for(const k in M)S.d[k]=[];S.paid=o.paid&&typeof o.paid=='object'?clone(o.paid):{};S.last=o.last&&typeof o.last=='object'?clone(o.last):{};S.stm=o.stm&&typeof o.stm=='object'?clone(o.stm):{};S.del=[]}
+else{if(o.paid)Object.assign(S.paid,o.paid);if(o.last)Object.assign(S.last,o.last);if(o.stm){S.stm=S.stm||{};Object.assign(S.stm,o.stm)}}
+p.add.forEach(([k,x])=>S.d[k].push(x));p.upd.forEach(([k,x])=>{const y=S.d[k].find(y=>y.id==x.id);if(y){if(k=='meter'&&o.type!='xlsx'&&!('photo' in x))delete y.photo;Object.assign(y,x)}});p.del.forEach(([k,c])=>{S.d[k]=S.d[k].filter(y=>y.id!==c.id);S.del.push({k,id:c.id,u:Date.now()})});if(!save()){draw();return}draw();$('#view').insertAdjacentHTML('afterbegin','<div class="box">Restore applied.</div>')}
+function vBackup(){return`<div class="mu">${sum(Object.values(S.d).map(a=>a.length))} records. Last backup: ${S.bk?new Date(S.bk).toDateString():'never'}. Incremental backups include entries added, edited or removed since then. “Mark as backed up” sets the checkpoint if you copy the JSON text instead of downloading. Excel workbooks carry all records plus paid status and statement settings, but do not advance the incremental checkpoint. Meter photos are included in JSON backups only; Excel does not contain photos. Keep regular full JSON backups.</div>
+<h2>Back up</h2><div class="f"><button onclick="bkInc()">Incremental</button><button class="s" onclick="bkFull()">Full (JSON)</button><button class="s" onclick="bkXls()">Excel</button></div><div id="pv"></div>
+<h2>Restore</h2><div class="box"><label class="mu">Choose a JSON or Excel backup<input type="file" accept=".json,.xlsx" onchange="rfile(this.files[0])"></label><div class="mu" style="margin:8px 0">or paste backup text</div><textarea id="rt" rows="3"></textarea><div style="margin-top:8px"><button class="s" onclick="ptxt($('#rt').value)">Preview pasted text</button></div></div><div id="rv"></div>`}
+/* insights */
+function evN(x){if(x.y!='Yes')return x.d;const b=ad2bs(x.d),c=ad2bs(today()),f=y=>bs2ad(y,b[1],Math.min(b[2],bl(y)[b[1]-1]));let n=f(c[0]);if(n<today())n=f(c[0]+1);return n}
+const ml=k=>S.cal=='BS'?MN[+k.slice(5)-1]+' '+k.slice(0,4):k,ms2=k=>S.cal=='BS'?MN[+k.slice(5)-1].slice(0,3):k.slice(2);
+const pm=k=>{const[y,m]=k.split('-').map(Number);return m==1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0')};
+const monthList=()=>{const s=new Set([cur()]);for(const k in S.d)if(k!='event')S.d[k].forEach(x=>x.d&&s.add(mkOf(x.d)));return[...s].filter(k=>k!='?').sort().reverse()};
+const sm=(k,m,f)=>sum(S.d[k].filter(x=>mkOf(x.d)==m).map(f));
+const figs=m=>({gas:sm('gas',m,x=>x.c),water:sm('water',m,x=>x.c),milk:sm('milk',m,x=>x.l*x.r),spend:sm('spend',m,x=>x.a),meter:sm('meter',m,x=>(T[x.id]||0)*x.r),rent:sm('rent',m,x=>x.a)});
+const bars=(l,v)=>{const mx=Math.max(...v,1),w=300/v.length;return`<svg viewBox="0 0 300 120" width="100%" role="img" aria-label="Bar chart">`+v.map((y,i)=>{const h=y/mx*72;return`<rect x="${i*w+8}" y="${94-h}" width="${w-16}" height="${h}" rx="3" fill="var(--ac)"/><text x="${i*w+w/2}" y="${89-h}" font-size="9" text-anchor="middle" fill="var(--tx)">${Math.round(y)}</text><text x="${i*w+w/2}" y="110" font-size="8" text-anchor="middle" fill="var(--mu)">${esc(l[i])}</text>`}).join('')+'</svg>'};
+function trend(){return[...new Set(S.d.meter.map(x=>x.nm))].map(n=>{const b={};S.d.meter.filter(x=>x.nm==n&&T[x.id]!=null).forEach(x=>b[mkOf(x.d)]=(b[mkOf(x.d)]||0)+T[x.id]);const ks=Object.keys(b).sort().slice(-6);if(ks.length<2)return'';const v=ks.map(k=>b[k]),l=v[v.length-1],p=v.slice(0,-1),a=sum(p)/p.length;return`<h2>${esc(n)}: units per month</h2>`+(a>0&&l>a*1.5?`<div class="row d"><div class="g">Latest month is ${Math.round((l/a-1)*100)}% above this meter\u2019s usual use. Check for a leak or a faulty meter.</div></div>`:'')+bars(ks.map(ms2),v)}).join('')}
+function alerts(){const a=[],i=gasI();if(i&&i.left<=7)a.push([i.left<0?'d':'w','Gas refill '+when(i.left),'gas']);
+S.d.bills.filter(x=>!S.paid[x.id+'_'+bk()]&&bLeft(x)<=5).forEach(x=>a.push([bLeft(x)<0?'d':'w',esc(x.n)+' bill due '+when(bLeft(x)),'bills']));
+S.d.chore.filter(x=>tl(x)<=3).forEach(x=>a.push([tl(x)<0?'d':'w',esc(x.n)+': '+when(tl(x)),'chore']));
+[...new Set(S.d.meter.map(x=>x.nm))].filter(n=>!S.d.meter.some(x=>x.nm==n&&mkOf(x.d)==cur())).forEach(n=>a.push(['w','No reading yet this month for '+esc(n),'meter']));
+[...new Set(S.d.rent.map(x=>x.t))].filter(t=>!S.d.rent.some(x=>x.t==t&&mkOf(x.d)==cur())).forEach(t=>a.push(['w','Rent not received yet from '+esc(t),'rent']));
+S.d.event.forEach(x=>{const n=evN(x),l=dd(today(),n);if(l>=0&&l<=14)a.push(['',esc(x.n)+' '+when(l)+', '+fd(n),'event'])});
+budgetWarnings().forEach(x=>a.push(x));repeatWarnings().forEach(x=>a.push(x));return a.filter(x=>!isSnoozed(x)).sort((x,y)=>(y[0]=='d')-(x[0]=='d'))}
+function vHome(){const a=alerts(),f=figs(cur()),out=f.gas+f.water+f.milk+f.spend;return `${installPrompt?'<div class="box"><button onclick="installApp()">Install app</button><div class="mu">Install for quicker access and offline use.</div></div>':''}<section class="home-hero"><div class="hero-copy"><div class="eyebrow">A LITTLE MORE ORGANISED · ${esc(ml(cur()))}</div><h2>Your home, at a glance.</h2><p>Expenses include gas, water, milk and spending.</p></div><div class="hero-stats"><div><span>Expenses this month</span><strong>${rs(out)}</strong></div><div><span>Rent received</span><strong>${rs(f.rent)}</strong></div></div></section><div class="section-title"><div><h2>Needs attention</h2><p>A gentle nudge for things coming up.</p></div><span class="pill-count">${a.length} ${a.length==1?'reminder':'reminders'}</span></div>`+(a.length?'<div class="cols">'+a.map(x=>alertRow(x)).join('')+'</div>':'<div class="empty">All clear. Nothing needs attention right now.</div>')+'<div class="section-title"><div><h2>Your household</h2><p>Everything you track, all in one place.</p></div></div><div class="overview-grid">'+Object.keys(M).filter(k=>!internal(k)).map(overviewCard).join('')+'</div><details class="reminder-settings"><summary>Reminder &amp; notification settings</summary>'+reminderControls()+'</details>'} 
+let RM='',SM={t:'',m:''};
+function vReport(){const ms=monthList(),m=ms.includes(RM)?RM:cur(),p=pm(m),a=figs(m),b=figs(p),ex=o=>o.gas+o.water+o.milk+o.spend,ch=(x,y)=>y?(x>=y?'+':'\u2212')+Math.abs(Math.round((x-y)/y*100))+'%':'\u2013',rw=(n,x,y)=>`<tr><td>${n}</td><td>${rs(x)}</td><td>${rs(y)}</td><td>${ch(x,y)}</td></tr>`,ks=[],cat={};let q=m;for(let i=0;i<6;i++){ks.unshift(q);q=pm(q)}
+S.d.spend.filter(x=>mkOf(x.d)==m).forEach(x=>cat[x.c]=(cat[x.c]||0)+x.a);
+return`<div class="box"><div class="f"><label>Month<select onchange="RM=this.value;draw()">${ms.map(k=>`<option value="${k}"${k==m?' selected':''}>${ml(k)}</option>`).join('')}</select></label></div></div><h2>${ml(m)} compared with ${ml(p)}</h2><div class="sc"><table><tr><th></th><th>${ml(m)}</th><th>${ml(p)}</th><th>Change</th></tr>${rw('Gas',a.gas,b.gas)}${rw('Water tankers',a.water,b.water)}${rw('Milk',a.milk,b.milk)}${rw('Household spending',a.spend,b.spend)}${rw('<b>Total expenses</b>',ex(a),ex(b))}${rw('Rent received',a.rent,b.rent)}${rw('Submeter charges billed',a.meter,b.meter)}${rw('<b>Rent received minus expenses</b>',a.rent-ex(a),b.rent-ex(b))}</table></div><h2>Total expenses, last 6 months</h2>${bars(ks.map(ms2),ks.map(k=>ex(figs(k))))}<h2>Spending by category</h2><div class="cols">${Object.entries(cat).sort((x,y)=>y[1]-x[1]).map(([c,n])=>`<div class="row n"><div class="g">${esc(c)}</div><b>${rs(n)}</b></div>`).join('')||'<div class="empty">No spending logged this month.</div>'}</div><div class="mu">To save a PDF, use Export \u2192 PDF on this artifact page.</div>`}
+function vStmt(){const ts=[...new Set([...S.d.meter.map(x=>x.nm),...S.d.rent.map(x=>x.t)])],ms=monthList();if(!ts.length)return'<div class="empty">Add meter readings or rent entries first. Tenants are taken from those names.</div>';if(!ts.includes(SM.t))SM.t=ts[0];if(!SM.m)SM.m=cur();
+const L=(S.stm||{})[SM.t]||{},lr=[...S.d.rent].filter(x=>x.t==SM.t).sort((a,b)=>b.d<a.d?-1:1)[0];
+return`<div class="box"><div class="f"><label>Tenant<select onchange="SM.t=this.value;draw()">${ts.map(t=>`<option${t==SM.t?' selected':''}>${esc(t)}</option>`).join('')}</select></label><label>Month<select onchange="SM.m=this.value;draw()">${ms.map(m=>`<option value="${m}"${m==SM.m?' selected':''}>${ml(m)}</option>`).join('')}</select></label></div><div class="f" style="margin-top:8px"><label>Rent (Rs)<input id="s_r" type="number" value="${L.r??(lr?lr.a:0)}" oninput="stc()"></label><label>Water share (Rs)<input id="s_w" type="number" value="${L.w??0}" oninput="stc()"></label><label>Other charges (Rs)<input id="s_o" type="number" value="${L.o??0}" oninput="stc()"></label></div></div><div id="stout"></div>`}
+function stc(){const t=SM.t,m=SM.m,r=+$('#s_r').value||0,w=+$('#s_w').value||0,o=+$('#s_o').value||0;(S.stm=S.stm||{})[t]={r,w,o};save();
+const me=S.d.meter.filter(x=>x.nm==t&&mkOf(x.d)==m).sort((a,b)=>a.d<b.d?-1:1),un=sum(me.map(x=>T[x.id]||0)),ea=sum(me.map(x=>(T[x.id]||0)*x.r)),ls=me[me.length-1],pd=sum(S.d.rent.filter(x=>x.t==t&&mkOf(x.d)==m).map(x=>x.a)),tot=r+ea+w+o;
+const tx=['Statement for '+t+', '+ml(m),'Rent: '+rs(r),'Electricity: '+(+un.toFixed(2))+' units x '+(ls?ls.r:0)+' = '+rs(ea)+(ls?' (latest reading '+ls.v+')':''),'Water share: '+rs(w),'Other charges: '+rs(o),'Total: '+rs(tot),'Paid so far: '+rs(pd),'Balance due: '+rs(tot-pd)].join('\n');
+$('#stout').innerHTML='<div class="box"><textarea readonly rows="9" onfocus="this.select()">'+esc(tx)+'</textarea><div class="mu">Tap the box to select the text, then copy it into a message. For a PDF, use Export \u2192 PDF on this artifact page.</div></div>'}
+/* Budgets, monthly expense prompts, reminders and meter photos */
+const internal=k=>k=='budget'||k=='repeat';
+let photoDraft=null,photoLoading=false;
+async function readMeterPhoto(input){const file=input.files[0];photoDraft=null;if(!file)return;photoLoading=true;$('#hint').textContent='Processing photo…';try{
+ if(!file.type.startsWith('image/')||file.size>15*1024*1024)throw Error('Choose an image smaller than 15 MB.');
+ const blobUrl=URL.createObjectURL(file),im=new Image();try{await new Promise((ok,bad)=>{im.onload=ok;im.onerror=bad;im.src=blobUrl});const scale=Math.min(1,600/Math.max(im.width,im.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(im.width*scale));canvas.height=Math.max(1,Math.round(im.height*scale));canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);let q=.72, data=canvas.toDataURL('image/jpeg',q);while(data.length>120000&&q>.3){q-=.1;data=canvas.toDataURL('image/jpeg',q)}if(data.length>180000)throw Error('Photo is too large after compression.');photoDraft=data;$('#hint').textContent='Photo ready. Save the reading to attach it.'}finally{URL.revokeObjectURL(blobUrl)}
+ }catch(e){input.value='';$('#hint').textContent=e.message||'Could not read this image.'}finally{photoLoading=false}}
+const spentCat=c=>sum(S.d.spend.filter(x=>mkOf(x.d)==cur()&&x.c==c).map(x=>x.a));
+function budgetWarnings(){return S.d.budget.map(x=>{const n=spentCat(x.c),pct=x.a>0?n/x.a:0;return pct>=.8?[pct>=1?'d':'w',esc(x.c)+' budget '+Math.round(pct*100)+'% used ('+rs(n)+' of '+rs(x.a)+')','spend']:null}).filter(Boolean)}
+function budgetUI(){return `<h2>Monthly budgets · ${ml(cur())}</h2><div class="box"><div class="mu">Limits apply to spending entries in each BS month. Set an amount to add or update a category.</div><div class="f"><label>Category<select id="budCat">${CATS.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><label>Monthly limit (Rs)<input id="budAmount" type="number" min="1" step="any"></label><button onclick="setBudget()">Set budget</button></div></div>`+(S.d.budget.length?S.d.budget.map(x=>{const v=spentCat(x.c),pct=Math.round(v/x.a*100);return `<div class="box"><b>${esc(x.c)}</b> · ${rs(v)} of ${rs(x.a)} · ${pct}%<progress value="${Math.max(0,Math.min(100,pct))}" max="100" style="display:block;width:100%;margin:8px 0"></progress><button class="s" onclick="del('budget',${x.id})">Remove limit</button></div>`}).join(''):'<div class="empty">No budgets set.</div>')}
+function setBudget(){const c=$('#budCat').value,a=Number($('#budAmount').value);if(!Number.isFinite(a)||a<=0){alert('Enter a monthly budget greater than zero.');return}const x=S.d.budget.find(x=>x.c==c);if(x){x.a=a;x.u=Date.now()}else S.d.budget.push({id:uid(),u:Date.now(),c,a});save();draw()}
+const repeatDone=x=>S.d.spend.some(y=>y.repeatId==x.id&&y.repeatMonth==cur());
+const repeatDue=x=>{const b=ad2bs(today());return b[2]>=Math.min(x.day,bl(b[0])[b[1]-1])};
+function repeatWarnings(){return S.d.repeat.filter(x=>repeatDue(x)&&!repeatDone(x)).map(x=>['w','Recurring expense due: '+esc(x.n||x.c)+' · '+rs(x.a),'spend'])}
+function repeatUI(){return `<h2>Recurring expenses</h2><div class="box"><div class="mu">A monthly prompt, not an automatic charge. Log it once when due; missed months are not backfilled. To change a schedule, remove it and add a new one.</div><div class="f"><label>Category<select id="repCat">${CATS.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><label>Amount (Rs)<input id="repAmount" type="number" min="0" step="any"></label><label>BS due day (1–32)<input id="repDay" type="number" min="1" max="32" value="1"></label><label>Note (optional)<input id="repNote" maxlength="500"></label><button onclick="addRepeat()">Add schedule</button></div></div>`+(S.d.repeat.map(x=>`<div class="row ${repeatDone(x)?'n':repeatDue(x)?'w':'n'}"><div class="g"><b>${esc(x.n||x.c)}</b><br><small>${esc(x.c)} · ${rs(x.a)} · BS day ${x.day} · ${repeatDone(x)?'Logged this month':repeatDue(x)?'Due now':'Not due yet'}</small></div>${!repeatDone(x)&&repeatDue(x)?`<button onclick="logRepeat(${x.id})">Log</button>`:''}<button class="x" aria-label="Remove schedule" onclick="del('repeat',${x.id})">×</button></div>`).join('')||'<div class="empty">No recurring expenses set.</div>')}
+function addRepeat(){const c=$('#repCat').value,a=Number($('#repAmount').value),day=Number($('#repDay').value),n=$('#repNote').value.trim();if($('#repAmount').value===''||!Number.isFinite(a)||a<0||!Number.isInteger(day)||day<1||day>32){alert('Enter an amount and a BS due day from 1 to 32.');return}S.d.repeat.push({id:uid(),u:Date.now(),c,a,day,n});save();draw()}
+function logRepeat(id){const x=S.d.repeat.find(y=>y.id==id);if(!x||repeatDone(x)||!repeatDue(x))return;S.d.spend.push({id:uid(),u:Date.now(),d:today(),c:x.c,a:x.a,n:x.n||'',repeatId:x.id,repeatMonth:cur()});save();draw()}
+const alertKey=x=>encodeURIComponent(x[2]+'|'+x[1]).replace(/'/g,'%27');
+function isSnoozed(x){return !!(S.snooze&&S.snooze[alertKey(x)]>Date.now())}
+function snoozeAlert(key){S.snooze=S.snooze||{};S.snooze[key]=Date.now()+86400000;save();draw()}
+function alertRow(x){return `<div class="row ${x[0]}"><div class="g"><a class="lk" href="#${x[2]}"><b>${x[1]}</b><br><small>Tap to open</small></a></div><button class="s" onclick="snoozeAlert('${alertKey(x)}')" aria-label="Snooze for 24 hours">Snooze 24h</button></div>`}
+let installPrompt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(typeof tab!='undefined'&&tab=='home')draw()});
+async function installApp(){if(!installPrompt)return;const p=installPrompt;installPrompt=null;await p.prompt();await p.userChoice;draw()}
+function reminderControls(){let status=typeof Notification=='undefined'?'Notifications unavailable in this browser.':Notification.permission=='granted'?'Notifications enabled while this page is open.':Notification.permission=='denied'?'Notifications blocked in browser settings.':'Enable notifications for reminders while this page is open.';return `<div class="box"><b>Reminders</b><div class="mu">${status} Snooze hides an alert for 24 hours on this device. BS dates are used for bills and scheduled expenses; event dates must be entered by you.</div>${typeof Notification!='undefined'&&Notification.permission=='default'?'<button class="s" onclick="enableNotifications()">Enable notifications</button>':''}</div>`}
+async function enableNotifications(){try{await Notification.requestPermission();draw();checkNotifications()}catch(e){alert('Notifications are not available here.')}}
+function checkNotifications(){if(typeof Notification=='undefined'||Notification.permission!='granted'||document.visibilityState!='visible')return;const a=alerts();if(!a.length)return;const key=today(),prior=S.noticeDay;if(prior==key)return;try{new Notification('Household Tracker',{body:a.length+' reminder'+(a.length==1?'':'s')+' need attention. Open the app to review.'});S.noticeDay=key;save()}catch(e){}}
+
+/* Small, inline icons keep the interface fast and available offline. */
+const iconPaths={home:'<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/>',gas:'<path d="M12 3c1 4-3 4-3 8-2-1-2-3-2-3-3 3-4 5-4 7a9 9 0 0 0 18 0c0-5-4-8-6-10 1 4-1 5-1 5"/>',meter:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h3"/>',water:'<path d="M12 3S5 11 5 15a7 7 0 0 0 14 0c0-4-7-12-7-12z"/><path d="M8 15c0 2 1 3 3 4"/>',milk:'<path d="M9 3h6v3l2 3v11H7V9l2-3z"/><path d="M7 12h10"/>',rent:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18m-4 5h1"/>',bills:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',spend:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18M16 15h2"/>',chore:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 3v3m8-3v3M8 13l2 2 5-5"/>',event:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m5 4h3"/>',shop:'<path d="M4 8h16l-1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/>',report:'<path d="M4 20V4m0 16h17M8 16v-4m4 4V8m4 8v-6m4 6V5"/>',stmt:'<path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h8"/>',backup:'<path d="M12 3v12m-4-4 4 4 4-4"/><path d="M4 16v4h16v-4"/>'};
+function icon(k){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[k]||iconPaths.home}</svg>`}
+function brand(){return `<div class="brand nav-brand"><span class="brand-mark">${icon('home')}</span><div><h1>Household Tracker</h1><div class="brand-sub">A little more organised</div></div></div>`}
+function overviewCard(k){const a=M[k].s();return `<a class="overview-card" href="#${k}"><div class="overview-top"><div class="overview-icon">${icon(k)}</div><span>${esc(M[k].n)}</span><i aria-hidden="true">↗</i></div><strong>${a[1]}</strong><small>${a[2]}</small></a>`}
+function pageHead(k){const titles={backup:['Backup & restore','Keep a safe copy of your household data.'],report:['Monthly report','A closer look at your household activity.'],stmt:['Tenant statement','Bring rent and meter charges together.']};const t=titles[k]||[M[k].tt,'Keep your records organised in one place.'];return `<div class="page-head"><div class="eyebrow">YOUR HOUSEHOLD</div><h2>${esc(t[0])}</h2><p>${esc(t[1])}</p></div>`}
+
+
+/* views */
+let tab=location.hash.slice(1)||'home';
+function draw(){if(tab!='home'&&tab!='backup'&&tab!='report'&&tab!='stmt'&&!M[tab])tab='home';pre();
+$('#nav').innerHTML=brand()+'<div class="nav-label">YOUR SPACE</div>'+[['home','Home'],...Object.keys(M).filter(k=>!internal(k)).map(k=>[k,M[k].n]),['report','Report'],['stmt','Statement'],['backup','Backup']].map(([k,l])=>`<a href="#${k}" class="${k==tab?'on':''}"${k==tab?' aria-current="page"':''}>${icon(k)}<span>${l}</span></a>`).join('')+'<div class="nav-foot">Made for the everyday.<br>Saved on this device.</div>';
+$('#today').textContent='BS '+fd(today());$('#headerSection').textContent=tab=='home'?'Overview':tab=='backup'?'Backup & restore':tab=='report'?'Monthly report':tab=='stmt'?'Tenant statement':M[tab].tt;
+$('#view').innerHTML=tab=='home'?vHome():pageHead(tab)+(tab=='backup'?vBackup():tab=='report'?vReport():tab=='stmt'?vStmt():R(M[tab].s())+'<h2>Add an entry</h2>'+form(tab)+(tab=='shop'&&S.d.shop.some(x=>x.done)?'<button class="s" style="margin-bottom:8px" onclick="S.d.shop.filter(x=>x.done).forEach(x=>del(\'shop\',x.id))">Clear ticked items</button>':'')+'<h2 class="list-title">Recent entries</h2><div class="cols">'+list(tab)+'</div>'+(tab=='spend'?budgetUI()+repeatUI():'')+(tab=='meter'?trend():''));if(tab=='stmt'&&$('#s_r'))stc()}
+addEventListener('hashchange',()=>{tab=location.hash.slice(1)||'home';ED=null;photoDraft=null;draw();scrollTo(0,0)});
+draw();
+setTimeout(checkNotifications,1500);setInterval(checkNotifications,60000);
+</script>
+</body>
+</html>

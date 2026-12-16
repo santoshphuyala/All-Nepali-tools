@@ -70,6 +70,9 @@
    <button type="button" id="bkopen" class="action" title="Backup &amp; restore" aria-label="Backup &amp; restore" aria-haspopup="dialog">
     <svg class="icon" aria-hidden="true"><use href="#i-database"/></svg><span>Backup</span>
    </button>
+   <button type="button" id="tools-open" class="action" title="Choose visible tools" aria-label="Choose visible tools" aria-haspopup="dialog">
+    <svg class="icon" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg><span>Tools</span>
+   </button>
    <span class="separator"></span>
    <button type="button" id="lkbtn" class="icon-btn" hidden title="Lock now" aria-label="Lock now"><svg class="icon" aria-hidden="true"><use href="#i-lock-keyhole"/></svg></button>
    <button type="button" id="pinopen" class="icon-btn" title="Set dashboard PIN" aria-label="Dashboard PIN" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-lock-keyhole"/></svg></button>
@@ -153,6 +156,17 @@
   <button type="button" id="desktop-quit">Quit Nepali Tools</button>
  </div>
  <p id="desktop-error" class="bkn" role="alert"></p>
+</div></dialog>
+
+<dialog class="bkd" id="tools-dlg" aria-labelledby="toolst"><div class="bkb">
+ <div class="bkh"><h2 id="toolst">Choose tools</h2><button class="icon-btn" type="button" data-close aria-label="Close tool picker"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+ <p class="bkn">Hidden tools leave the dashboard but keep their data and stay included in backups.</p>
+ <div id="toolslist" class="bkpick"></div>
+ <div class="bkrow">
+  <button type="button" id="tools-all">Show all</button>
+  <button type="button" id="tools-none">Hide all</button>
+  <button class="bkp" type="button" data-close>Done</button>
+ </div>
 </div></dialog>
 
 <dialog id="date-converter" class="bkd" aria-labelledby="date-title">
@@ -273,6 +287,9 @@ const TOOLS=[
  {id:'agr',title:'Agreement Renewal Tracker',cat:'Life',icon:'file-text',color:'blue',href:'Agreement%20Renewal%20Tracker.html',
   desc:'Track contract expiry dates and renewal history in BS or AD.',
   tags:'सम्झौता नवीकरण करार vendor lease service insurance license alert backup'},
+ {id:'household',title:'Household Tracker',cat:'Life',icon:'layers',color:'green',href:'Household_Tracker.html',
+  desc:'Track gas, utilities, rent, chores and household spending.',
+  tags:'घर खर्च ग्यास युटिलिटी भाडा milk chores shopping meter tenant bs ad household home budget backup'},
  {id:'office',title:'Office Organiser',cat:'Productivity',icon:'briefcase-business',color:'purple',href:'Office_Organiser.html',
   desc:'Manage office meetings, tasks, files and schedules.',
   tags:'कार्यालय आयोजक बैठक कार्य office organizer items meeting task files bs ad date sync'}
@@ -282,7 +299,7 @@ const TOOLS=[
 <script src="bs_cal_data.js"></script>
 <script>
 /* ===== Backup & restore everything (JSON and Excel) ===== */
-const BK_VER=10;
+const BK_VER=11;
 const IDBS={kharcha:{name:'kharcha',stores:['tx','shop','wish','meta']},medbox:{name:'medbox',stores:['people','meds','exp','rx']},
  vehicle:{name:'vehicle-tracker',stores:['kv'],key:'db'},todo:{name:'todo-db',stores:['tasks','meta']},calendar:{name:'npcal',stores:['items','kv','panchang']},fdpro:{name:'fdmanager',stores:['deposits','kv','attachments']}};
 const LSK={trip:'tripSplitterV1',bills:'billsApp.v1',fd:'fd-nepal-v1',agr:'agr_tracker_v1',ins:'pr_pol'};
@@ -306,7 +323,7 @@ function normLease(d){
   dt:{items:(Array.isArray(dt.items)?dt.items:[]).filter(i=>i&&typeof i==='object'),info}};
 }
 const FD_EXTRA=['fd-profs','fd-pid','fd-bsov','fd-tpl','fd-dm','fd-rem','fd-sort','fd-lang','fd-banks','fd-last','fd-lastbk','fd-dirty','fd-sum-v1','fd-goals','fd-tdsth'];
-const TOOL_NAME={kharcha:'Kharcha Tracker',medbox:'MedBox',trip:'Trip Expense Splitter',bills:'Bills & Renewals Tracker',font:'Font Converter saved fixes',prefs:'Dashboard settings (pins, view, theme)',vehicle:'Vehicle Tracker',agr:'Agreement Renewal Tracker',ins:'Insurance Policy Reminder',todo:'To-Do Manager',units:'Engineering Unit Converter',calendar:'Nepali Calendar',fd:'FD Manager',fdpro:'FD Manager Pro',bankint:'Bank Interest Calculator',office:'Office Organiser',emi:'EMI / Loan Calculator',tds:'TDS & VAT Calculator',lease:'NFRS 16 Lease Calculator'};
+const TOOL_NAME={kharcha:'Kharcha Tracker',medbox:'MedBox',trip:'Trip Expense Splitter',bills:'Bills & Renewals Tracker',font:'Font Converter saved fixes',prefs:'Dashboard settings (pins, view, theme)',vehicle:'Vehicle Tracker',agr:'Agreement Renewal Tracker',ins:'Insurance Policy Reminder',todo:'To-Do Manager',units:'Engineering Unit Converter',calendar:'Nepali Calendar',fd:'FD Manager',fdpro:'FD Manager Pro',bankint:'Bank Interest Calculator',office:'Office Organiser',emi:'EMI / Loan Calculator',tds:'TDS & VAT Calculator',lease:'NFRS 16 Lease Calculator',household:'Household Tracker'};
 const KH_SCHEMA=d=>{const t=d.createObjectStore('tx',{keyPath:'id',autoIncrement:true});t.createIndex('date','date');t.createIndex('type','type');t.createIndex('cat','cat');d.createObjectStore('shop',{keyPath:'id',autoIncrement:true}).createIndex('done','done');d.createObjectStore('wish',{keyPath:'id',autoIncrement:true}).createIndex('prio','prio');d.createObjectStore('meta',{keyPath:'k'})};
 const MB_SCHEMA=d=>['people','meds','exp','rx'].forEach(n=>d.createObjectStore(n,{keyPath:'id',autoIncrement:true}));
 const rq=r=>new Promise((s,j)=>{r.onsuccess=()=>s(r.result);r.onerror=()=>j(r.error)});
@@ -394,6 +411,9 @@ async function makeSnapshot(files=true){const t={};
  const bills=lsGet(LSK.bills);if(bills&&Array.isArray(bills.reminders))t.bills=bills;
  const agr=lsGet(LSK.agr);if(agr&&Array.isArray(agr.agreements))t.agr={agreements:agr.agreements,cal:agr.cal&&typeof agr.cal==='object'?agr.cal:{}};
  const ins=lsGet(LSK.ins);if(Array.isArray(ins)){const cal=lsGet('pr_cal');t.ins={policies:ins,calendar:cal&&typeof cal==='object'?cal:{}}};
+ {const hh=lsGet('hh2');
+  if(hh&&typeof hh==='object'&&hh.d&&typeof hh.d==='object')t.household=hh;
+  else{const o=lsGet('hh1');if(o&&typeof o==='object'){const now=Date.now(),arr=v=>Array.isArray(v)?v:[],w=a=>arr(a).map(x=>({...x,u:now})),meters=arr(o.meters);t.household={cal:'BS',d:{gas:w(o.gas),spend:w(arr(o.exp)),bills:w(o.bills),shop:w(o.shop),chore:w(o.tasks),meter:w(arr(o.reads).map(x=>{const m=meters.find(y=>y.id==x.m)||{};return{id:x.id,d:x.d,nm:m.name||'Meter',v:x.v,r:m.rate||0}}))},last:{},paid:{},del:[],bk:0}}}}
  let hasFd=localStorage.getItem(LSK.fd)!==null||FD_EXTRA.some(key=>localStorage.getItem(key)!==null);
   if(!hasFd)for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith(LSK.fd+':')){hasFd=true;break}}
   if(hasFd){
@@ -469,7 +489,8 @@ const DESC = {
  office: d => [tally(d.items,'item'), tally(d.people,'person','people'), tally(d.hol,'holiday')].join(', '),
  emi: d => [tally(d.loans,'saved loan'), tally(d.banks,'bank comparison')].join(', '),
  tds: d => [tally(d.bills,'bill'), tally(d.parties,'party','parties')].join(', '),
- lease: d => [tally(d.leases,'lease'), tally(d.notes||[],'note'), d.dt?tally(d.dt.items||[],'deferred tax item'):''].filter(Boolean).join(', ')
+ lease: d => [tally(d.leases,'lease'), tally(d.notes||[],'note'), d.dt?tally(d.dt.items||[],'deferred tax item'):''].filter(Boolean).join(', '),
+ household: d => tally(Object.values(d.d||{}).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0),'record')
 };
 /* ---- Excel: one sheet per table. Columns ending :json hold lists/objects. ---- */
 const rowsOf=a=>(a||[]).map(o=>{const r={};for(const k in o){const v=o[k];if(v===undefined||v===null)continue;if(typeof v==='object')r[k+':json']=JSON.stringify(v);else r[k]=v}return r});
@@ -509,6 +530,7 @@ function toWorkbook(snap){const wb=XLSX.utils.book_new(),T=snap.tools,add=(n,row
  if(T.emi){const e=T.emi;add('Emi_loans',rowsOf(e.loans||[]));add('Emi_banks',rowsOf(e.banks||[]));add('Emi_kv',kvRows({lang:e.lang||'',bs:JSON.stringify(e.bs||{}),off:JSON.stringify(e.off||[])}))}
  if(T.tds){const t=T.tds;add('Tds_bills',rowsOf(t.bills||[]));add('Tds_parties',rowsOf(t.parties||[]));add('Tds_kv',kvRows({cfg:t.cfg?JSON.stringify(t.cfg):'',cfg1:t.cfg1?JSON.stringify(t.cfg1):''}))}
  if(T.lease){const l=T.lease;add('Lease_leases',rowsOf(l.leases||[]));add('Lease_notes',rowsOf((l.notes||[]).map(note=>({note}))));add('Lease_dt_items',rowsOf(l.dt?.items||[]));add('Lease_dt_info',rowsOf(Object.entries(l.dt?.info||{}).map(([key,value])=>({key,value:JSON.stringify(value)}))));add('Lease_kv',rowsOf(Object.entries({company:l.company||'',ad:!!l.ad,fy:l.fy||'NP',tax:l.tax??25}).map(([key,value])=>({key,value:String(value)}))))}
+ if(T.household){const h=T.household,d=h.d||{};for(const k in d)if(Array.isArray(d[k]))add('HH_'+k,rowsOf(d[k].map(x=>{const r={...(x&&typeof x==='object'?x:{})};delete r.photo;return r})));add('HH_kv',kvRows({cal:h.cal||'BS',last:JSON.stringify(h.last||{}),paid:JSON.stringify(h.paid||{}),del:JSON.stringify(h.del||[]),stm:JSON.stringify(h.stm||{}),bk:h.bk||0,noticeDay:h.noticeDay||''}))}
  if(T.font){add('Fonts_fixes',kvRows(T.font.fixes||{}));add('Fonts_rules',rowsOf(T.font.rules))}
  if(T.prefs){const p=T.prefs;add('Prefs',kvRows({pins:JSON.stringify(p.pins||[]),recent:JSON.stringify(p.recent||[]),view:p.view||'grid',theme:p.theme||'',sort:p.sort||'recent',manual:JSON.stringify(p.manual||[])}))}
  return wb}
@@ -555,6 +577,9 @@ function fromWorkbook(wb){const R=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sh
  if(have.includes('lease')){const kv=Object.fromEntries(R('Lease_kv').map(r=>[String(r.key),r.value])),info={};
   O('Lease_dt_info').forEach(r=>{try{info[String(r.key)]=JSON.parse(r.value)}catch(e){}});
   T.lease={company:String(kv.company||''),leases:O('Lease_leases'),notes:O('Lease_notes').map(r=>String(r.note??'')).filter(Boolean),ad:kv.ad==='true'||kv.ad===true,fy:kv.fy==='IN'?'IN':'NP',tax:Number.isFinite(+kv.tax)?+kv.tax:25,dt:{items:O('Lease_dt_items'),info}}}
+ if(have.includes('household')){const kv=KV('HH_kv'),jv=(v,d0)=>{try{return JSON.parse(v)}catch(e){return d0}},d={};
+  for(const n of wb.SheetNames)if(n.indexOf('HH_')===0&&n!=='HH_kv')d[n.slice(3)]=O(n);
+  T.household={cal:kv.cal||'BS',d,last:jv(kv.last,{}),paid:jv(kv.paid,{}),del:jv(kv.del,[]),stm:jv(kv.stm,{}),bk:+kv.bk||0,noticeDay:String(kv.noticeDay||'')}}
  if(have.includes('font'))T.font={fixes:Object.fromEntries(Object.entries(KV('Fonts_fixes')).map(([k,v])=>[k,String(v)])),rules:O('Fonts_rules').map(r=>({d:String(r.d),s:r.s==='src'?'src':'out',f:String(r.f??''),r:String(r.r??'')}))};
  if(have.includes('prefs')){const p=KV('Prefs'),j=(v,d)=>{try{return JSON.parse(v)}catch(e){return d}};T.prefs={pins:j(p.pins,[]),recent:j(p.recent,[]),view:p.view==='list'?'list':'grid',theme:p.theme||null,sort:['recent','alpha','manual'].includes(p.sort)?p.sort:'recent',manual:Array.isArray(j(p.manual,[]))?j(p.manual,[]).filter(x=>typeof x==='string'):[]}}
  return{app:'nepali-tools-all',v:BK_VER,at:ab.created,tools:T}}
@@ -645,6 +670,11 @@ async function applyTool(k,d){
   for(const x of Array.isArray(d.attachments)?d.attachments:[])if(x&&x.id!=null)attMap.set(String(x.id),x);
   const data={deposits:[...depMap.values()],kv:[...kvMap.values()]};if(Array.isArray(d.attachments))data.attachments=[...attMap.values()];
   const db=await fdproOpen();try{await idbWriteRows(db,data)}finally{db.close()}}
+ else if(k==='household'){if(d.app==='hh'&&d.type==='inc')throw new Error('Incremental backups must be restored inside Household Tracker.');
+  const dd=d.d;if(!dd||typeof dd!=='object'||Array.isArray(dd))throw new Error('No household data found');
+  const clean={};for(const k in dd)if(Array.isArray(dd[k]))clean[k]=dd[k].filter(x=>x&&typeof x==='object');
+  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},arr=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
+  writeLocal(new Map([['hh2',{cal:String(d.cal||'BS'),d:clean,last:obj(d.last),paid:obj(d.paid),del:arr(d.del),stm:obj(d.stm),bk:+d.bk||0,noticeDay:String(d.noticeDay||'')}],['hh1',null]]))}
  else if(k==='lease'){const data=normLease(d);if(!data)throw new Error('No leases found');lsSet('lekha',data)}
  else if(k==='font')writeLocal(new Map([['npfix',d.fixes||{}],['nprules',d.rules||[]]]));
  else if(k==='prefs'){
@@ -726,6 +756,7 @@ const ROWS={
  tds:d=>[...secA('bills',d.bills),...secA('parties',d.parties),...secA('setting',[{key:'cfg',value:d.cfg},{key:'cfg1',value:d.cfg1}].filter(r=>r.value))],
  lease:d=>[...secA('leases',d.leases||[]),...secA('notes',(d.notes||[]).map(note=>({note:String(note)}))),...secA('dtItems',d.dt?.items||[]),...Object.entries(d.dt?.info||{}).map(([key,value])=>({sec:'dtInfo',rec:{key,value}})),...Object.entries({company:d.company,ad:d.ad,fy:d.fy,tax:d.tax}).filter(([,value])=>value!==undefined&&value!==null&&value!=='').map(([key,value])=>({sec:'settings',rec:{key,value}}))],
  font:d=>[...Object.entries(d.fixes||{}).map(([key,value])=>({sec:'fix',rec:{key,value}})),...secA('rules',d.rules)],
+ household:d=>[{sec:'settings',rec:d}],
  prefs:d=>Object.keys(d).length?[{sec:'settings',rec:d}]:[]};
 const KEY=(k,s,r)=>{if(k==='lease'){
  if(s==='leases')return 'lease|'+String(r.id??jstr(r));
@@ -774,7 +805,8 @@ const VAL={
   if(s==='dtItems')return!!String(r.name||'').trim()&&['Asset','Liability','Tax loss / credit'].includes(r.type)&&['NP','IN'].includes(r.basis)&&Number.isInteger(+r.fy)&&['Profit or loss','OCI','Equity'].includes(r.where)&&leaseNum(r.carrying)&&leaseNum(r.base)&&leaseNum(r.rate,0,100)&&leaseNum(r.opening)&&leaseNum(r.recog,0,100);
   return true;
  },
- prefs:(s,r)=>Array.isArray(r.pins)&&Array.isArray(r.recent)};
+ prefs:(s,r)=>Array.isArray(r.pins)&&Array.isArray(r.recent),
+ household:(s,r)=>r&&typeof r==='object'&&r.d&&typeof r.d==='object'&&!Array.isArray(r.d)};
 const LAB=(s,r)=>{const a=[r.name,r.title,r.label,r.holder,r.bank,r.company,r.party,r.p,r.pan,r.pno,r.fdNo,r.k,r.key,r.task,r.text,r.code,r.n,r.f,r.t,r.desc,r.note].find(x=>x!=null&&x!=='');const raw=[r.date,r.due,r.expiry,r.start,r.on,r.end,r.endAd,r['BS Date']].find(x=>x!=null&&x!=='');const b=raw&&typeof raw==='object'?`${raw.y}-${String(raw.m).padStart(2,'0')}-${String(raw.d).padStart(2,'0')}`:raw;const t=String(a??'').slice(0,60);return t+(b?' · '+b:'')||jstr(r).slice(0,60)};
 let pend=null;
 async function buildPreview(){const T=pend.snap.tools,cur=pend.cur=await makeSnapshot(false);pend.rows=new Map();

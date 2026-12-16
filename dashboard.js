@@ -34,7 +34,7 @@ const arr = key => {
   const value = store.get(key, []);
   return Array.isArray(value) ? [...new Set(value.filter(id => ids.has(id)))] : [];
 };
-let pins, recent, man, view, sort;
+let pins, recent, man, view, sort, hidden;
 let tab = 'all', cat = 'all', query = '';
 
 function syncPreferences() {
@@ -44,6 +44,7 @@ function syncPreferences() {
   view = store.get('np-view') === 'list' ? 'list' : 'grid';
   const order = store.get('np-sort');
   sort = ['recent', 'alpha', 'manual'].includes(order) ? order : 'recent';
+  hidden = new Set(arr('np-hidden'));
   $('sortsel').value = sort;
   NepaliTools.applyTheme();
   applyView();
@@ -154,7 +155,7 @@ window.addEventListener('pageshow', event => {
   if (event.persisted) syncPreferences();
 });
 window.addEventListener('storage', event => {
-  if (!event.key || ['np-pins', 'np-recent', 'np-manual', 'np-view', 'np-sort'].includes(event.key)) syncPreferences();
+  if (!event.key || ['np-pins', 'np-recent', 'np-manual', 'np-view', 'np-sort', 'np-hidden'].includes(event.key)) syncPreferences();
 });
 
 /* Match every search word, in any order, in English or Nepali. */
@@ -163,6 +164,7 @@ const searchable = new Map(TOOLS.map(tool => [tool.id, normalize([tool.title, to
 function collection() {
   const words = normalize(query).split(/\s+/);
   return TOOLS.filter(tool => {
+    if (hidden.has(tool.id)) return false;
     if (tab === 'pinned' && !pins.includes(tool.id)) return false;
     if (tab === 'recent' && !recent.includes(tool.id)) return false;
     return words.every(word => searchable.get(tool.id).includes(word));
@@ -287,7 +289,9 @@ function emptyMessage() {
   const li = el('li', 'empty');
   let symbol = 'search-x', title = 'No matching tools', detail = 'Try a different keyword or category.';
   if (!query.trim() && cat === 'all') {
-    if (tab === 'pinned') {
+    if (TOOLS.every(tool => hidden.has(tool.id))) {
+      symbol = 'sliders-horizontal'; title = 'No tools selected'; detail = 'Choose which tools appear from the Tools button above.';
+    } else if (tab === 'pinned') {
       symbol = 'star'; title = 'No pinned tools yet'; detail = 'Use the star on a tool to keep it here.';
     } else {
       symbol = 'history'; title = 'No recent tools yet'; detail = 'Tools you open will appear here.';
@@ -295,10 +299,47 @@ function emptyMessage() {
   }
   const reset = el('button', 'text-btn', 'Show all tools');
   reset.type = 'button';
-  reset.onclick = resetFilters;
+  reset.onclick = TOOLS.every(tool => hidden.has(tool.id))
+    ? () => { renderToolPicker(); $('tools-dlg').showModal(); }
+    : resetFilters;
   li.append(icon(symbol), el('h2', '', title), el('p', '', detail), reset);
   return li;
 }
+
+/* Per-tool visibility. Data and backups are unaffected; only the grid hides them. */
+function renderToolPicker() {
+  const box = $('toolslist');
+  box.textContent = '';
+  for (const catName of CATS) {
+    const list = TOOLS.filter(tool => tool.cat === catName);
+    if (!list.length) continue;
+    box.append(el('h3', '', catName));
+    for (const tool of list) {
+      const label = el('label'), cb = el('input');
+      cb.type = 'checkbox';
+      cb.checked = !hidden.has(tool.id);
+      cb.dataset.tid = tool.id;
+      label.append(cb, document.createTextNode(' ' + tool.title));
+      box.append(label);
+    }
+  }
+}
+function setHidden(next) {
+  hidden = next;
+  store.set('np-hidden', [...next]);
+  renderToolPicker();
+  draw();
+}
+$('tools-open').onclick = () => { renderToolPicker(); $('tools-dlg').showModal(); };
+$('toolslist').onchange = event => {
+  const cb = event.target.closest('input[data-tid]');
+  if (!cb) return;
+  const next = new Set(hidden);
+  if (cb.checked) next.delete(cb.dataset.tid); else next.add(cb.dataset.tid);
+  setHidden(next);
+};
+$('tools-all').onclick = () => setHidden(new Set());
+$('tools-none').onclick = () => setHidden(new Set(TOOLS.map(tool => tool.id)));
 function draw() {
   const items = collection();
   const list = visible(items);
