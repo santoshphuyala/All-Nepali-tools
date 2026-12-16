@@ -35,7 +35,7 @@ const jsonHelperEnd = inline.indexOf('\n}', jsonHelperStart) + 2;
 vm.runInContext(inline.slice(jsonHelperStart, jsonHelperEnd), context);
 
 test('empty and truncated backup files report a useful restore diagnosis', () => {
-  assert.throws(() => context.parseFullBackupJSON(''), /empty \(0 bytes\).*PIN does not encrypt backups/i);
+  assert.throws(() => context.parseFullBackupJSON('', 2468), /0 text bytes.*2468 bytes.*PIN does not encrypt backups/i);
   assert.throws(() => context.parseFullBackupJSON('{"app":"nepali-tools-all"'), /incomplete or is not valid JSON/i);
   const parsed = context.parseFullBackupJSON('{"app":"nepali-tools-all","tools":{}}');
   assert.equal(parsed.app, 'nepali-tools-all');
