@@ -41,7 +41,7 @@ npm run native:android      # stage the UI, sync Capacitor, assemble a shrunk re
 bash native/sign-android.sh # sign and verify dist/Nepali-Tools-Android.apk
 ```
 
-For Android Studio, run `npm run native:android:sync` and open `android/`. Repeat the sync after web, plugin or Capacitor config changes. Edit the activity, `NepaliFiles` plugin and launcher resources in `android/app/src/main/`, not the generated assets. The signing script checks the APK signature, alignment, application ID, launcher, page count and shared helpers.
+For a locally installable debug APK, run `npm run native:android:debug`; it builds `dist/Nepali-Tools-debug.apk` signed with Gradle's debug key. To build it on a configured GitHub runner, manually run **Actions → Build debug Android APK** and download its 14-day artifact. The Android launcher uses the mountain-at-sunrise artwork from `native/icon.svg`. For Android Studio, run `npm run native:android:sync` and open `android/`. Repeat the sync after web, plugin or Capacitor config changes. Edit the activity, `NepaliFiles` plugin and launcher resources in `android/app/src/main/`, not the generated assets. The signing script checks the APK signature, alignment, application ID, launcher, page count and shared helpers.
 
 For repeatable Android upgrades, supply a private keystore **outside** the repository using `ANDROID_KEYSTORE` (absolute file path), `ANDROID_KEY_ALIAS`, `ANDROID_STORE_PASSWORD` and optionally `ANDROID_KEY_PASSWORD` in the local environment. Keep that keystore and its passwords private and backed up. Without those settings the script generates and deletes a fresh test key. Increment `versionCode` in `android/app/build.gradle` for each published update.
 

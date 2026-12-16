@@ -9,7 +9,8 @@
     "native:icons": "tauri icon native/icon.svg",
     "native:windows": "npm run native:icons && tauri build --ci --bundles nsis,msi",
     "native:android:sync": "npm run native:prepare && cap sync android",
-    "native:android": "npm run native:android:sync && cd android && ./gradlew :app:assembleRelease"
+    "native:android": "npm run native:android:sync && cd android && ./gradlew :app:assembleRelease",
+    "native:android:debug": "npm run native:android:sync && cd android && ./gradlew :app:assembleDebug && cd .. && mkdir -p dist && cp android/app/build/outputs/apk/debug/app-debug.apk dist/Nepali-Tools-debug.apk"
   },
   "devDependencies": {
     "@capacitor/cli": "8.7.1",
