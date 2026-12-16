@@ -19,12 +19,14 @@ test('dashboard insurance restore retains custom coverage and premium recurrence
   const incoming = {
     id: 'pol-1', holder: 'Sita', pno: 'L-123', type: 'Life', premium: '24000',
     paymentFrequency: 'monthly', paymentDue: '2027-01-15', coverageStart: '2026-01-15',
-    termMonths: 6, expiry: '2026-07-14', status: 'active', renewed: true
+    termMonths: 6, expiry: '2026-07-14', status: 'surrendered', resolvedOn: '2026-08-01', renewed: false
   };
   const restored = context.normInsuranceBackupPolicy(incoming);
-  for (const field of ['paymentFrequency', 'paymentDue', 'coverageStart', 'termMonths']) {
+  for (const field of ['paymentFrequency', 'paymentDue', 'coverageStart', 'termMonths', 'status', 'resolvedOn']) {
     assert.equal(restored[field], incoming[field], `${field} should survive dashboard restore`);
   }
+  assert.equal(context.normInsuranceBackupPolicy({...incoming, status: 'renewed'}).status, 'renewed');
+  assert.equal(context.normInsuranceBackupPolicy({...incoming, status: 'active', renewed: true}).status, 'renewed');
 });
 
 test('dashboard replacement uses the normalizer and legacy policy backups remain restorable', () => {
