@@ -1,0 +1,39 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const vm = require('node:vm');
+
+const html = readFileSync(require.resolve('../index.html'), 'utf8');
+const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]).find(script => script.includes('normInsuranceBackupPolicy'));
+assert.ok(inline, 'dashboard backup code is present');
+const context = vm.createContext({Date, Math});
+const dateValidator = inline.split('\n').find(line => line.startsWith('const okDate='));
+assert.ok(dateValidator, 'backup code defines its date validator');
+vm.runInContext(dateValidator, context);
+const helperStart = inline.indexOf('function normInsuranceBackupPolicy(');
+assert.notEqual(helperStart, -1, 'insurance restore normalizer exists');
+const helperEnd = inline.indexOf('\n}', helperStart) + 2;
+vm.runInContext(inline.slice(helperStart, helperEnd), context);
+
+test('dashboard insurance restore retains custom coverage and premium recurrence fields', () => {
+  const incoming = {
+    id: 'pol-1', holder: 'Sita', pno: 'L-123', type: 'Life', premium: '24000',
+    paymentFrequency: 'monthly', paymentDue: '2027-01-15', coverageStart: '2026-01-15',
+    termMonths: 6, expiry: '2026-07-14', status: 'active', renewed: true
+  };
+  const restored = context.normInsuranceBackupPolicy(incoming);
+  for (const field of ['paymentFrequency', 'paymentDue', 'coverageStart', 'termMonths']) {
+    assert.equal(restored[field], incoming[field], `${field} should survive dashboard restore`);
+  }
+});
+
+test('dashboard replacement uses the normalizer and legacy policy backups remain restorable', () => {
+  assert.match(inline, /map\(normInsuranceBackupPolicy\)\.filter\(Boolean\)/);
+  const restored = context.normInsuranceBackupPolicy({
+    holder: 'Ram', pno: 'P-2', expiry: '2027-04-30'
+  });
+  assert.equal(restored.termMonths, 12);
+  assert.equal(restored.paymentFrequency, 'annual');
+  assert.equal(restored.coverageStart, '');
+  assert.equal(restored.paymentDue, '');
+});
