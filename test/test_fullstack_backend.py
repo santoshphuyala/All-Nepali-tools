@@ -1,0 +1,36 @@
+import importlib.util
+import json
+from pathlib import Path
+import unittest
+
+MODULE = Path(__file__).resolve().parents[1] / "api" / "backup_validation.py"
+spec = importlib.util.spec_from_file_location("fullstack_app", MODULE)
+backend = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(backend)
+
+
+class BackupParsingTests(unittest.TestCase):
+    def test_empty_backup_has_actionable_error(self):
+        with self.assertRaisesRegex(ValueError, "zero bytes"):
+            backend.parse_backup(b"")
+
+    def test_utf8_bom_legacy_version_and_supported_tools(self):
+        body = {"app": "nepali-tools-all", "v": 4, "at": "2024-01-01", "tools": {"bills": {}}}
+        parsed = backend.parse_backup(b"\xef\xbb\xbf" + json.dumps(body).encode())
+        self.assertEqual(parsed["v"], 4)
+
+    def test_malformed_json_rejected(self):
+        with self.assertRaisesRegex(ValueError, "complete, valid UTF-8 JSON"):
+            backend.parse_backup(b'{"app":')
+
+    def test_non_full_backup_rejected(self):
+        with self.assertRaisesRegex(ValueError, "not a Nepali Tools"):
+            backend.parse_backup(b'{"app":"single-tool"}')
+
+    def test_unknown_only_tools_rejected(self):
+        with self.assertRaisesRegex(ValueError, "no recognized tool"):
+            backend.parse_backup(b'{"app":"nepali-tools-all","tools":{"removed":{}}}')
+
+
+if __name__ == "__main__":
+    unittest.main()
