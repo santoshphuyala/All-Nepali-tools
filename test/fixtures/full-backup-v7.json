@@ -1,0 +1,16 @@
+{
+  "app": "nepali-tools-all",
+  "v": 7,
+  "at": "2024-11-05T08:30:00.000Z",
+  "tools": {
+    "bills": {
+      "cur": "Rs",
+      "reminders": [{"id":"rent-1","name":"Rent","cat":"Rent","amt":18000,"cycle":"monthly","due":"2024-11-10","remind":3,"notes":"Old backup format"}],
+      "expenses": [{"id":"expense-1","date":"2024-11-02","title":"Internet","cat":"Internet","amt":1200,"notes":""}]
+    },
+    "ins": {
+      "policies": [{"id":"policy-old-1","holder":"Sita","pno":"L-321","company":"Nepal Life","type":"Life","premium":24000,"expiry":"2025-11-04","notes":"Legacy policy without recurrence fields"}],
+      "calendar": {}
+    }
+  }
+}

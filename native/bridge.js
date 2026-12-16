@@ -50,7 +50,11 @@
     }
     return api.core.invoke('save_export', options);
   }
-  window.nepaliFiles = {save};
+  async function open() {
+    if (!android) throw new Error('Native file picker is available only in the Android app.');
+    return window.Capacitor.Plugins.NepaliFiles.open();
+  }
+  window.nepaliFiles = {save, open};
 
   // Some tools already use the asynchronous downloads adapter. Return a
   // cancellation rather than falling through to a second download prompt.

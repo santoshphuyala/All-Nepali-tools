@@ -5,6 +5,9 @@ import android.content.Intent;
 import android.net.Uri;
 import android.util.Base64;
 import android.webkit.MimeTypeMap;
+import android.provider.OpenableColumns;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -20,7 +23,75 @@ import java.util.concurrent.atomic.AtomicReference;
 /** Save only to a document the user picks, with no general storage permissions. */
 @CapacitorPlugin(name = "NepaliFiles")
 public class NepaliFiles extends Plugin {
+    private static final int MAX_IMPORT_BYTES = 64 * 1024 * 1024;
     private final AtomicReference<String> pending = new AtomicReference<>();
+    private final java.util.concurrent.atomic.AtomicBoolean opening = new java.util.concurrent.atomic.AtomicBoolean(false);
+
+    @PluginMethod
+    public void open(PluginCall call) {
+        if (!opening.compareAndSet(false, true)) {
+            call.reject("Another file is already being opened");
+            return;
+        }
+        Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*")
+            .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/json", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/octet-stream"});
+        getBridge().executeOnMainThread(() -> {
+            try {
+                startActivityForResult(call, picker, "onDocumentOpened");
+            } catch (RuntimeException error) {
+                opening.set(false);
+                call.reject("Could not open the backup picker", error);
+            }
+        });
+    }
+
+    @ActivityCallback
+    private void onDocumentOpened(PluginCall call, ActivityResult result) {
+        opening.set(false);
+        if (call == null) return;
+        if (result.getResultCode() != Activity.RESULT_OK) {
+            call.resolve(new JSObject().put("selected", false));
+            return;
+        }
+        Intent data = result.getData();
+        Uri document = data == null ? null : data.getData();
+        if (document == null || !"content".equals(document.getScheme())) {
+            call.reject("The selected backup could not be accessed");
+            return;
+        }
+        getBridge().execute(() -> {
+            try (InputStream in = getContext().getContentResolver().openInputStream(document);
+                 ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                if (in == null) throw new IOException("Document provider returned no data");
+                byte[] buffer = new byte[16 * 1024];
+                int total = 0, count;
+                while ((count = in.read(buffer)) != -1) {
+                    total += count;
+                    if (total > MAX_IMPORT_BYTES) throw new IOException("Backup exceeds the 64 MiB import limit");
+                    out.write(buffer, 0, count);
+                }
+                String name = queryDisplayName(document);
+                call.resolve(new JSObject()
+                    .put("selected", true)
+                    .put("filename", name)
+                    .put("bytes", total)
+                    .put("payload", Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)));
+            } catch (IOException | RuntimeException error) {
+                call.reject("Could not read selected backup: " + error.getMessage(), error);
+            }
+        });
+    }
+
+    private String queryDisplayName(Uri uri) {
+        String name = null;
+        try (android.database.Cursor cursor = getContext().getContentResolver().query(uri,
+                new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) name = cursor.getString(0);
+        } catch (RuntimeException ignored) { }
+        return name == null || name.trim().isEmpty() ? "backup.json" : name;
+    }
 
     @PluginMethod
     public void save(PluginCall call) {
