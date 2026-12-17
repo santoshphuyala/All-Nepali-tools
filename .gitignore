@@ -17,3 +17,6 @@ local.properties
 # Python (api/) byte-compiled files.
 __pycache__/
 *.pyc
+
+# Generated API backup archives.
+/api/backups/

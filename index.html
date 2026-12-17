@@ -202,6 +202,18 @@
  <details class="bkpick"><summary>Choose which tools to export</summary><div id="bkex"></div></details>
  <div class="bkrow"><button class="bkp" id="bkj" type="button">Back up as JSON</button><button id="bkxl" type="button">Back up as Excel</button></div>
  <p class="bkn">Use JSON to include prescription files. Excel is editable but skips those files. Save Office Organiser attachments and FD certificate files separately.</p>
+ <hr><h3>Automatic backup</h3>
+ <p class="bkn">Save a full backup on a schedule. On the desktop app, choose your Dropbox or Google Drive folder — the sync client uploads each file for you, no sign-in needed. In a browser, each backup is downloaded as a file.</p>
+ <div class="bkrow"><label><input type="checkbox" id="abkon"> Back up automatically</label>
+  <select id="abevery" aria-label="Backup interval">
+   <option value="30">Every 30 min</option><option value="60">Every hour</option><option value="360">Every 6 hours</option><option value="1440">Daily</option>
+  </select>
+  <select id="abdest" aria-label="Backup destination">
+   <option value="auto">Best available</option><option value="folder">Sync folder</option><option value="download">Download</option>
+  </select></div>
+ <div class="bkrow"><button type="button" id="abpick">Choose sync folder</button><button type="button" id="abclear">Clear folder</button><button type="button" id="abnow">Back up now</button></div>
+ <p class="bkn" id="abdir"></p>
+ <p id="abm" role="status"></p>
  <hr><h3><label for="bkf">Restore from a backup file</label></h3>
  <input type="file" id="bkf" accept=".json,.xlsx"><div class="bkpick" id="bkr"></div>
  <p id="bkm" role="status"></p></div></dialog>
@@ -1066,6 +1078,7 @@ $('bkf').onclick=async e=>{
 $('bkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';await processBackupFile(f)};
 
 </script>
+<script src="backup-auto.js"></script>
 <script src="date-converter.js"></script>
 </body>
 </html>

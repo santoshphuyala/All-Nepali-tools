@@ -28,6 +28,15 @@
       quit: () => invoke('quit_app'),
       trayDate: text => invoke('set_tray_tip', {text})
     };
+    // Automatic backups write into the folder chosen once via the native
+    // picker (a Dropbox / Google Drive sync folder). The path never comes
+    // from the page.
+    window.nepaliAutoBackup = {
+      dir: () => invoke('backup_dir'),
+      pickDir: () => invoke('pick_backup_dir'),
+      clearDir: () => invoke('clear_backup_dir'),
+      write: (filename, content) => invoke('write_backup', {filename, content, keep: 60})
+    };
   }
 
   const notify = (text, type) => (window.ntoast || window.toast || window.alert)(text, type);

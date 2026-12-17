@@ -91,6 +91,18 @@ curl -s localhost:8099/convert/file -F file=@legacy.docx -F direction=p2u -o leg
 Because `npttf2utf` is GPL-3.0, it is consumed as an **installed dependency** (PyPI);
 its source is deliberately not copied into this repository.
 
+## Optional automatic backup
+
+`backup.py` zips this directory into `backups/` (or `NEPALI_BACKUP_DIR`) and keeps
+the newest `NEPALI_BACKUP_KEEP` copies (default 30). Set `NEPALI_CLOUD_DIR` to a
+Dropbox or Google Drive for desktop sync folder and each run also drops a copy
+there — the cloud client uploads it automatically, no OAuth needed. Schedule it
+with Task Scheduler or cron for unattended backups:
+
+```bash
+python backup.py
+```
+
 ## Notes
 
 * `.txt` files must be UTF-8 (a UTF-8 BOM is accepted and stripped).

@@ -3,7 +3,7 @@ const path = require('path');
 const D = __dirname;
 const files = [
  'index.html','Nepali_Tools_All_in_One.html','sw.js','manifest.webmanifest',
- 'base.css','dashboard.css','tools.css','np-shell.js','dashboard.js','date-converter.js',
+ 'base.css','dashboard.css','tools.css','np-shell.js','dashboard.js','date-converter.js','backup-auto.js',
  ...fs.readdirSync(path.join(D, 'assets')).map(name => path.join('assets', name)),
  'bs_cal_data.js','bs_calendar_2000_2199.json','_qa.js','_kpost.js',
  'Nepali_Font_Converter_v4.html','Nepali_Typing_Practice.html','rupees-in-words.html','Trip_Expense_Splitter.html',

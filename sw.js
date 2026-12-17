@@ -3,7 +3,7 @@ const PREFIX = 'nepali-tools:' + self.registration.scope + ':';
 const VERSION = PREFIX + '48';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
-  'base.css', 'dashboard.css', 'tools.css', 'np-shell.js', 'dashboard.js', 'date-converter.js',
+  'base.css', 'dashboard.css', 'tools.css', 'np-shell.js', 'dashboard.js', 'date-converter.js', 'backup-auto.js',
   'bs_cal_data.js', '_qa.js', '_kpost.js', 'assets/land.css',
   'assets/xlsx.full.min.js', 'assets/jspdf.umd.min.js', 'assets/jspdf.plugin.autotable.min.js',
   'assets/logo.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/kathmandu.webp',
