@@ -23,6 +23,8 @@ const DEFAULTS = {on: false, every: 60, dest: 'auto', last: 0};
 
 let cfg = {...DEFAULTS};
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+if (!INTERVALS.includes(cfg.every)) cfg.every = 60;
+if (!['auto', 'folder', 'download'].includes(cfg.dest)) cfg.dest = 'auto';
 const persist = () => {
   try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
 };
@@ -55,6 +57,7 @@ function b64(blob) {
 
 async function writeAndroid(name, text) {
   const FS = window.Capacitor.Plugins.Filesystem;
+  if (!FS || !FS.writeFile) throw new Error('The Android file plugin is not available in this build.');
   const data = await b64(new Blob([text], {type: 'application/json'}));
   await FS.writeFile({path: ANDROID_DIR + '/' + name, data, directory: 'DOCUMENTS', recursive: true});
   try {
@@ -96,14 +99,36 @@ function kind() {
   return 'download';
 }
 
+// Small non-crypto fingerprint: skip rewriting identical snapshots so cloud
+// sync folders and Downloads don't fill with duplicates.
+function fingerprint(text) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 97) {
+    h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  }
+  return h.toString(36) + ':' + text.length;
+}
+
 let busy = false;
 async function run(manual) {
   if (busy || typeof makeSnapshot !== 'function') return false;
   busy = true;
   const name = fileName();
   try {
-    const snap = await makeSnapshot();
-    const text = JSON.stringify(snap);
+    let snap = await makeSnapshot();
+    let text = JSON.stringify(snap);
+    // Prescription files and Office attachments ride along as base64; if the
+    // snapshot is too large for a single native write, retry without them.
+    if (text.length > 32 * 1024 * 1024) {
+      snap = await makeSnapshot(false);
+      text = JSON.stringify(snap);
+    }
+    const fp = fingerprint(text);
+    if (fp === cfg.lastHash && !manual) {
+      cfg.last = Date.now();
+      persist();
+      return true;
+    }
     const result = await deliver(kind(), name, text);
     if (result === 'nofolder') {
       status('Automatic backup is on, but no sync folder is chosen. Press "Choose sync folder" and pick your Dropbox or Google Drive folder.');
@@ -114,6 +139,7 @@ async function run(manual) {
       return false;
     }
     cfg.last = Date.now();
+    cfg.lastHash = fp;
     persist();
     try { markBk(snap, snap.tools || {}); } catch (e) {}
     const where = kind() === 'folder' ? 'sync folder' : kind() === 'documents' ? 'Documents/Backups' : 'downloads';
