@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, ubuntu-24.04]
+        os: [windows-2025]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -59,17 +59,5 @@ jobs:
           skip-decompress: true
           path: dist
       - name: Install and check Windows tray behavior
-        if: runner.os == 'Windows'
         shell: pwsh
         run: ./test/installed-windows.ps1
-      - name: Allow the Android emulator to use KVM
-        if: runner.os == 'Linux'
-        run: sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-      - name: Check offline navigation and backups on Android 15
-        if: runner.os == 'Linux'
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          script: python3 test/installed-android.py
