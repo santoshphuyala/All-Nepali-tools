@@ -337,11 +337,46 @@ function normLease(d){
 const FD_EXTRA=['fd-profs','fd-pid','fd-bsov','fd-tpl','fd-dm','fd-rem','fd-sort','fd-lang','fd-banks','fd-last','fd-lastbk','fd-dirty','fd-sum-v1','fd-goals','fd-tdsth'];
 const TOOL_NAME={kharcha:'Kharcha Tracker',medbox:'MedBox',trip:'Trip Expense Splitter',bills:'Bills & Renewals Tracker',font:'Font Converter saved fixes',prefs:'Dashboard settings (pins, view, theme)',vehicle:'Vehicle Tracker',agr:'Agreement Renewal Tracker',ins:'Insurance Policy Reminder',todo:'To-Do Manager',units:'Engineering Unit Converter',calendar:'Nepali Calendar',fd:'FD Manager',fdpro:'FD Manager Pro',bankint:'Bank Interest Calculator',office:'Office Organiser',emi:'EMI / Loan Calculator',tds:'TDS & VAT Calculator',lease:'NFRS 16 Lease Calculator',household:'Household Tracker'};
 const KH_SCHEMA=d=>{const t=d.createObjectStore('tx',{keyPath:'id',autoIncrement:true});t.createIndex('date','date');t.createIndex('type','type');t.createIndex('cat','cat');d.createObjectStore('shop',{keyPath:'id',autoIncrement:true}).createIndex('done','done');d.createObjectStore('wish',{keyPath:'id',autoIncrement:true}).createIndex('prio','prio');d.createObjectStore('meta',{keyPath:'k'})};
+/* Kharcha Tracker's records now live in localStorage; IndexedDB 'kharcha' is its older store. */
+const KH_PARTS=[['entries','entry','kharcha_pro_tx_v3'],['categories','category','kharcha_pro_cat_v3'],['accounts','account','kharcha_pro_acc_v3'],['shopping','shopping','kharcha_pro_shop_v3'],['wishlist','wishlist','kharcha_pro_wish_v3']];
+const KH_SET='kharcha_pro_set_v3';
+// Kharcha's own passcode is never written to a backup, and restoring keeps the one on this device.
+const khOptions=o=>{const{passcode,passcodeEnabled,...rest}=o&&typeof o==='object'?o:{};return rest};
+function khRead(){if(!Array.isArray(lsGet('kharcha_pro_tx_v3')))return null;
+ const pro={options:khOptions(lsGet(KH_SET))};for(const[field,,key]of KH_PARTS){const v=lsGet(key);pro[field]=Array.isArray(v)?v:[]}return pro}
+// Valid rows from a backup, with what a round trip through Excel drops (empty text) put back.
+const khClean=(field,sec,rows)=>(rows||[]).filter(r=>r&&VAL.kharcha(sec,r)).map(r=>
+ field==='entries'?{...r,amount:+r.amount,notes:String(r.notes??''),party:String(r.party??''),settled:!!r.settled}:
+ field==='accounts'?{...r,initialBalance:+r.initialBalance||0}:
+ field==='shopping'?{...r,qty:+r.qty||1,price:+r.price||0,done:!!r.done}:
+ field==='wishlist'?{...r,price:+r.price||0,note:String(r.note??'')}:r);
+function khReplace(pro){const values=new Map([[KH_SET,{...lsGet(KH_SET),...khOptions(pro.options)}]]);
+ for(const[field,sec,key]of KH_PARTS){const rows=khClean(field,sec,pro[field]);
+  // no categories or accounts at all: leave them for Kharcha to fill in
+  if(rows.length||field!=='categories'&&field!=='accounts')values.set(key,rows)}
+ writeLocal(values)}
+/* Merge: `added` holds the new rows of the current data, `older` those of the previous database. */
+function khMerge(added,older){const backup=pend.snap.tools.kharcha.pro;
+ // a backup made before this only has the older records: add them to Kharcha, remove nothing
+ if(!backup){window.KPost?.toPro(older,true);return}
+ if(!Object.keys(added).length)return;
+ const fresh=!khRead(),values=new Map();   // fresh: Kharcha has not been opened on this device
+ for(const[field,sec,key]of KH_PARTS){
+  const whole=fresh&&(field==='categories'||field==='accounts');
+  const rows=khClean(field,sec,whole?backup[field]:added[field]);
+  if(rows.length||fresh&&!whole)values.set(key,[...(lsGet(key)||[]),...rows]);
+ }
+ if(fresh||added.options)values.set(KH_SET,{...lsGet(KH_SET),...khOptions(added.options?.[0]||backup.options)});
+ writeLocal(values);
+ // Kharcha would have read this device's older records itself on first launch
+ if(fresh)window.KPost?.toPro(pend.cur.tools.kharcha||{},true)}
 const MB_SCHEMA=d=>['people','meds','exp','rx'].forEach(n=>d.createObjectStore(n,{keyPath:'id',autoIncrement:true}));
 const rq=r=>new Promise((s,j)=>{r.onsuccess=()=>s(r.result);r.onerror=()=>j(r.error)});
 /* Opens an existing database only. Never creates an empty one (that would stop the tool from building its tables). */
 function idbOpenExisting(name){return new Promise(res=>{try{const r=indexedDB.open(name);r.onupgradeneeded=()=>{try{r.transaction.abort()}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}})}
-function idbCreate(name,schema){return new Promise((res,rej)=>{const r=indexedDB.open(name);r.onupgradeneeded=()=>schema(r.result);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('Another tab is using this data. Close it and try again.'))})}
+/* A database without any tables (Kharcha could leave one behind) blocks its tool, so rebuild it. */
+function idbCreate(name,schema){return new Promise((res,rej)=>{const r=indexedDB.open(name),busy=()=>rej(new Error('Another tab is using this data. Close it and try again.'));r.onupgradeneeded=()=>schema(r.result);r.onerror=()=>rej(r.error);r.onblocked=busy;
+ r.onsuccess=()=>{const db=r.result;if(db.objectStoreNames.length)return res(db);db.close();const gone=indexedDB.deleteDatabase(name);gone.onsuccess=()=>idbCreate(name,schema).then(res,rej);gone.onerror=()=>rej(gone.error);gone.onblocked=busy}})}
 /* npcal is at schema version 2 (adds the "panchang" store); open it explicitly so restores work on fresh and upgraded installs alike */
 function ncalOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('npcal',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id',autoIncrement:true}).createIndex('date','date');if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv',{keyPath:'k'});if(!d.objectStoreNames.contains('panchang'))d.createObjectStore('panchang',{keyPath:'date'}).createIndex('ym','ym')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('Another tab is using this data. Close it and try again.'))})}
 function fdproOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('fdmanager',2);r.onupgradeneeded=()=>{const d=r.result;
@@ -417,7 +452,9 @@ async function readIdb(key,files){const c=IDBS[key],db=await idbOpenExisting(c.n
   if(key==='fdpro')out.attachments=(out.attachments||[]).map(a=>{if(files||!a||typeof a.b64!=='string')return a;const {b64,...rest}=a;return rest});
   return out}finally{db.close()}}
 async function makeSnapshot(files=true){const t={};
+ await window.KPost?.recover();
  for(const k of Object.keys(IDBS)){const d=await readIdb(k,files);if(d)t[k]=d}
+ {const pro=khRead();if(pro)t.kharcha={tx:[],shop:[],wish:[],meta:[],...t.kharcha,pro}}
  if(t.fdpro&&!t.fdpro.deposits.length&&!t.fdpro.kv.length&&!t.fdpro.attachments.length)delete t.fdpro;
  const trip=lsGet(LSK.trip);if(trip&&Array.isArray(trip.events))t.trip=trip;
  const bills=lsGet(LSK.bills);if(bills&&Array.isArray(bills.reminders))t.bills=bills;
@@ -483,7 +520,8 @@ function tally(rows, one, many = one + 's') {
  return `${count} ${count === 1 ? one : many}`;
 }
 const DESC = {
- kharcha: d => [tally(d.tx,'transaction'), tally(d.shop,'shopping item'), tally(d.wish,'wishlist item')].join(', '),
+ kharcha: d => { const [tx,shop,wish] = d.pro ? [d.pro.entries,d.pro.shopping,d.pro.wishlist] : [d.tx,d.shop,d.wish];
+  return [tally(tx,'transaction'), tally(shop,'shopping item'), tally(wish,'wishlist item')].join(', ') },
  medbox: d => [tally(d.people,'person','people'), tally(d.meds,'medicine'), tally(d.exp,'expense'),
   d.rx ? tally(d.rx,'prescription') : 'prescription files not included (existing files are kept)'].join(', '),
  trip: d => [tally(d.events,'event'), tally((d.events || []).reduce((n,e) => n + (e.expenses?.length || 0), 0),'expense')].join(', '),
@@ -520,7 +558,8 @@ function loadXLSX(){
 }
 function toWorkbook(snap){const wb=XLSX.utils.book_new(),T=snap.tools,add=(n,rows)=>{if(rows&&rows.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),n.slice(0,31))};
  add('_About',kvRows({app:'nepali-tools-all',version:String(BK_VER),created:snap.at,tools:Object.keys(T).join(','),note:'Edit values only. Columns ending :json hold lists and are read back as lists. Prescription files are only in the JSON backup.'}));
- if(T.kharcha){const k=T.kharcha;add('Kharcha_tx',rowsOf(k.tx));add('Kharcha_shop',rowsOf(k.shop));add('Kharcha_wish',rowsOf(k.wish));add('Kharcha_meta',rowsOf(k.meta))}
+ if(T.kharcha){const k=T.kharcha;add('Kharcha_tx',rowsOf(k.tx));add('Kharcha_shop',rowsOf(k.shop));add('Kharcha_wish',rowsOf(k.wish));add('Kharcha_meta',rowsOf(k.meta));
+  if(k.pro){for(const[field]of KH_PARTS)add('Kharcha_'+field,rowsOf(k.pro[field]));add('Kharcha_options',rowsOf([k.pro.options]))}}
  if(T.medbox){const m=T.medbox;add('MedBox_people',rowsOf(m.people));add('MedBox_meds',rowsOf(m.meds));add('MedBox_exp',rowsOf(m.exp));add('MedBox_rx_info',rowsOf((m.rx||[]).map(({data,...o})=>o)))}
  if(T.trip){const t=T.trip,E=t.events||[];add('Trip_events',rowsOf(E.map(e=>({id:e.id,name:e.name}))));add('Trip_friends',rowsOf(E.flatMap(e=>(e.friends||[]).map(f=>({eventId:e.id,id:f.id,name:f.name})))));add('Trip_expenses',rowsOf(E.flatMap(e=>(e.expenses||[]).map(x=>({eventId:e.id,...x})))));add('Trip_currencies',Object.entries(t.cur||{}).map(([code,rate])=>({code,rate})));add('Trip_settings',kvRows({disp:t.disp||'NPR'}))}
  if(T.bills){add('Bills_reminders',rowsOf(T.bills.reminders));add('Bills_expenses',rowsOf(T.bills.expenses));add('Bills_settings',kvRows({cur:T.bills.cur||'Rs'}))}
@@ -550,6 +589,7 @@ function fromWorkbook(wb){const R=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sh
  if(ab.app!=='nepali-tools-all')throw new Error('This Excel file was not made by "Back up everything".');
  const have=String(ab.tools||'').split(',').filter(Boolean),T={};
  if(have.includes('kharcha'))T.kharcha={tx:O('Kharcha_tx'),shop:O('Kharcha_shop'),wish:O('Kharcha_wish'),meta:O('Kharcha_meta')};
+ if(T.kharcha&&wb.Sheets.Kharcha_options){const pro=T.kharcha.pro={options:O('Kharcha_options')[0]||{}};for(const[field]of KH_PARTS)pro[field]=O('Kharcha_'+field)}
  if(have.includes('medbox')){
   // Dashboard workbooks (including v7) use raw lower-case fields and :json
   // columns. Keep IDs, person references, dosage slots, stock dates, etc.
@@ -646,7 +686,9 @@ async function applyTool(k,d){
  else if(k==='kharcha'){const TY=['expense','income','loan_given','loan_taken'],okD=v=>/^\d{4}-\d\d-\d\d$/.test(String(v||''));
   const data={tx:(d.tx||[]).filter(x=>x&&TY.includes(x.type)&&okD(x.date)&&Number.isFinite(+x.amount)).map(x=>({...fixId(x),amount:+x.amount,date:String(x.date),cat:String(x.cat||'Other'),party:String(x.party||''),note:String(x.note||''),settled:!!x.settled})),
    shop:(d.shop||[]).filter(x=>x&&x.name).map(fixId),wish:(d.wish||[]).filter(x=>x&&x.name).map(fixId),meta:(d.meta||[]).filter(m=>m&&typeof m.k==='string')};
-  const db=await idbCreate('kharcha',KH_SCHEMA);try{await idbWriteRows(db,data)}finally{db.close()}}
+  const db=await idbCreate('kharcha',KH_SCHEMA);try{await idbWriteRows(db,data)}finally{db.close()}
+  // a backup made before this only has the older records: add them to Kharcha, remove nothing
+  if(d.pro)khReplace(d.pro);else window.KPost?.toPro(data,true)}
  else if(k==='medbox'){const data={people:(d.people||[]).filter(x=>x&&x.name).map(fixId),meds:(d.meds||[]).filter(x=>x&&x.name).map(fixId),exp:(d.exp||[]).filter(x=>x&&Number.isFinite(+x.amount)).map(fixId)};
   if(Array.isArray(d.rx))data.rx=d.rx.filter(x=>x&&x.data).map(({data:u,...o})=>({...fixId(o),blob:url2blob(u)}));
   const db=await idbCreate('medbox',MB_SCHEMA);try{await idbWriteRows(db,data)}finally{db.close()}}
@@ -757,7 +799,7 @@ const okD8k=v=>{const t=String(v||'');if(!/^\d{8}$/.test(t))return false;const y
 const secA=(s,a)=>(Array.isArray(a)?a:[]).map(rec=>({sec:s,rec}));
 const jstr=v=>{try{return JSON.stringify(v)}catch(e){return''}};
 const ROWS={
- kharcha:d=>[...secA('tx',d.tx),...secA('shop',d.shop),...secA('wish',d.wish),...secA('meta',d.meta)],
+ kharcha:d=>[...secA('tx',d.tx),...secA('shop',d.shop),...secA('wish',d.wish),...secA('meta',d.meta),...KH_PARTS.flatMap(([field,sec])=>secA(sec,d.pro?.[field])),...(d.pro?.options&&Object.keys(d.pro.options).length?[{sec:'options',rec:d.pro.options}]:[])],
  medbox:d=>[...secA('people',d.people),...secA('meds',d.meds),...secA('exp',d.exp),...secA('rx',d.rx)],
  vehicle:d=>[...secA('vehicles',d.vehicles),...secA('renewals',d.renewals),...secA('services',d.services),...secA('checklist',d.checklist)],
  todo:d=>[...secA('tasks',d.tasks),...secA('templates',d.templates),...Object.entries(d.presets||{}).map(([k,v])=>({sec:'presets',rec:{k,v}})),...(d.settings&&Object.keys(d.settings).length?[{sec:'settings',rec:{v:d.settings}}]:[])],
@@ -785,6 +827,7 @@ const KEY=(k,s,r)=>{if(k==='lease'){
 }
  if(r&&typeof r==='object'&&r.id!=null&&r.id!=='')return '#'+r.id;
  if(s==='meta'||s==='presets'||s==='setting'||s==='fix')return s+'|'+String(r.k??r.key??'');
+ if(s==='options')return 'options';
  if(s==='holidays')return 'h|'+[r.year,r.m,r.d,r.n].join('|');if(s==='lengths')return 'l|'+r.year;if(s==='srclen')return 'sl|'+r.year;if(s==='panchang')return 'p|'+r.date;
  if(k==='bankint'&&s==='banks')return 'bank|'+String(r.name).trim().toLowerCase();
  if(s==='currency')return 'c|'+r.code;if(s==='checklist')return 't|'+String(r).trim().toLowerCase();
@@ -793,7 +836,7 @@ const KEY=(k,s,r)=>{if(k==='lease'){
 const leaseBS=v=>v&&typeof v==='object'&&bsCal2ad(+v.y,+v.m,+v.d)!=null;
 const leaseNum=(v,min=-Infinity,max=Infinity)=>Number.isFinite(+v)&&+v>=min&&+v<=max;
 const VAL={
- kharcha:(s,r)=>s==='meta'?typeof r.k==='string'&&!!r.k:s==='tx'?['expense','income','loan_given','loan_taken'].includes(r.type)&&okDate(r.date)&&isFinite(+r.amount):!!String(r.name||'').trim(),
+ kharcha:(s,r)=>s==='meta'?typeof r.k==='string'&&!!r.k:s==='tx'||s==='entry'?(s==='tx'||!!r.id)&&['expense','income','loan_given','loan_taken'].includes(r.type)&&okDate(r.date)&&isFinite(+r.amount):s==='options'?typeof r==='object':(['category','account','shopping','wishlist'].includes(s)?!!r.id:true)&&!!String(r.name||'').trim(),
  medbox:(s,r)=>s==='rx'?typeof r.data==='string'&&r.data.indexOf('data:')===0:s==='exp'?isFinite(+r.amount):!!String(r.name||'').trim(),
  vehicle:(s,r)=>s==='vehicles'?!!(r.name||r.plate):s==='renewals'?!!(r.kind&&r.vid&&okDate(r.due)):s==='services'?!!(r.vid&&okDate(r.date)):typeof r==='string'&&!!r.trim(),
  todo:(s,r)=>s==='tasks'?!!String(r.title||'').trim():s==='presets'?typeof r.k==='string'&&!!r.k:s==='templates'?!!r:true,
@@ -825,7 +868,7 @@ const VAL={
  },
  prefs:(s,r)=>Array.isArray(r.pins)&&Array.isArray(r.recent),
  household:(s,r)=>r&&typeof r==='object'&&r.d&&typeof r.d==='object'&&!Array.isArray(r.d)};
-const LAB=(s,r)=>{const a=[r.name,r.title,r.label,r.holder,r.bank,r.company,r.party,r.p,r.pan,r.pno,r.fdNo,r.k,r.key,r.task,r.text,r.code,r.n,r.f,r.t,r.desc,r.note].find(x=>x!=null&&x!=='');const raw=[r.date,r.due,r.expiry,r.start,r.on,r.end,r.endAd,r['BS Date']].find(x=>x!=null&&x!=='');const b=raw&&typeof raw==='object'?`${raw.y}-${String(raw.m).padStart(2,'0')}-${String(raw.d).padStart(2,'0')}`:raw;const t=String(a??'').slice(0,60);return t+(b?' · '+b:'')||jstr(r).slice(0,60)};
+const LAB=(s,r)=>{if(s==='options')return'Kharcha settings';if(s==='entry')return String(r.notes||r.type).slice(0,60)+' · '+r.amount+' · '+r.date;const a=[r.name,r.title,r.label,r.holder,r.bank,r.company,r.party,r.p,r.pan,r.pno,r.fdNo,r.k,r.key,r.task,r.text,r.code,r.n,r.f,r.t,r.desc,r.note].find(x=>x!=null&&x!=='');const raw=[r.date,r.due,r.expiry,r.start,r.on,r.end,r.endAd,r['BS Date']].find(x=>x!=null&&x!=='');const b=raw&&typeof raw==='object'?`${raw.y}-${String(raw.m).padStart(2,'0')}-${String(raw.d).padStart(2,'0')}`:raw;const t=String(a??'').slice(0,60);return t+(b?' · '+b:'')||jstr(r).slice(0,60)};
 let pend=null;
 async function buildPreview(){const T=pend.snap.tools,cur=pend.cur=await makeSnapshot(false);pend.rows=new Map();
  for(const k of Object.keys(T)){if(!Object.hasOwn(ROWS,k))continue;
@@ -909,13 +952,19 @@ async function safetyCopy(){if(!$('bksafe').checked)return true;
 async function mergeTool(k,rows){const grp={};rows.forEach(r=>{(grp[r.sec]=grp[r.sec]||[]).push(r.rec)});
  if(k==='prefs'){await applyTool('prefs',pend.snap.tools.prefs);return}
  if(k==='kharcha'||k==='medbox'){
-  const data={};
+  const data={},pro={};
   for(const [name,added] of Object.entries(grp)){
-   if(name==='rx')data.rx=added.map(({data,...row})=>({...fixId(row),blob:url2blob(data)}));
+   const part=k==='kharcha'&&KH_PARTS.find(p=>p[1]===name);
+   if(part)pro[part[0]]=added;
+   else if(k==='kharcha'&&name==='options')pro.options=added;
+   else if(name==='rx')data.rx=added.map(({data,...row})=>({...fixId(row),blob:url2blob(data)}));
    else data[name]=name==='meta'?added:added.map(fixId);
   }
-  const db=await idbCreate(IDBS[k].name,k==='kharcha'?KH_SCHEMA:MB_SCHEMA);
-  try{await idbWriteRows(db,data,false)}finally{db.close()}
+  if(Object.keys(data).length){
+   const db=await idbCreate(IDBS[k].name,k==='kharcha'?KH_SCHEMA:MB_SCHEMA);
+   try{await idbWriteRows(db,data,false)}finally{db.close()}
+  }
+  if(k==='kharcha')khMerge(pro,data);
   return;
  }
  if(k==='vehicle'){const db=await idbCreate('vehicle-tracker',dv=>dv.createObjectStore('kv'));
@@ -1079,6 +1128,7 @@ $('bkf').onclick=async e=>{
 $('bkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';await processBackupFile(f)};
 
 </script>
+<script src="_kpost.js"></script>
 <script src="backup-auto.js"></script>
 <script src="date-converter.js"></script>
 </body>
