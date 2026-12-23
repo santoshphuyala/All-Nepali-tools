@@ -474,7 +474,7 @@ async function makeSnapshot(files=true){const t={};
   if(tc||t1||(Array.isArray(tb)&&tb.length)||(Array.isArray(tp)&&tp.length))t.tds={cfg:tc||null,bills:Array.isArray(tb)?tb:[],parties:Array.isArray(tp)?tp:[],cfg1:t1||null}}
  {const lease=normLease(lsGet('lekha'));
   if(lease&&(lease.leases.length||lease.notes.length||lease.dt.items.length||Object.keys(lease.dt.info).length))t.lease=lease}
- const fx=lsGet('npfix')||{},ru=lsGet('nprules')||[];if(Object.keys(fx).length||ru.length)t.font={fixes:fx,rules:ru};
+ const fx=lsGet('npfix')||{},ru=lsGet('nprules')||[],ok=lsGet('npok')||[];if(Object.keys(fx).length||ru.length||ok.length)t.font={fixes:fx,rules:ru,ok};
  let th=null;try{th=localStorage.getItem('np-theme')}catch(e){}
  t.prefs={pins,recent,view,theme:th,sort,manual:man};
  return{app:'nepali-tools-all',v:BK_VER,at:new Date().toISOString(),tools:t}}
@@ -495,7 +495,7 @@ const DESC = {
  calendar: d => [tally(d.items,'dated item'), tally(Object.values(d.holidays || {}).flat(),'holiday'), tally(d.panchang,'synced day')].join(', '),
  fd: d => `${tally((d.profiles || []).flatMap(p => p.fds || []),'fixed deposit')} across ${tally(d.profiles,'profile')}`,
  fdpro: d => [tally(d.deposits,'fixed deposit'), tally(d.kv,'saved setting'), tally(d.attachments,'attachment')].join(', '),
- font: d => [tally(Object.keys(d.fixes || {}),'word fix','word fixes'), tally(d.rules,'rule')].join(', '),
+ font: d => [tally(Object.keys(d.fixes || {}),'word fix','word fixes'), tally(d.rules,'rule'), tally(d.ok,'word marked correct','words marked correct')].join(', '),
  prefs: () => 'Pinned tools, layout, sort order and theme',
  bankint: d => [tally(d.records,'interest record'), tally(d.ledger,'ledger entry','ledger entries'), tally(d.fds,'FD tracker record')].join(', '),
  office: d => [tally(d.items,'item'), tally(d.people,'person','people'), tally(d.hol,'holiday')].join(', '),
@@ -543,7 +543,7 @@ function toWorkbook(snap){const wb=XLSX.utils.book_new(),T=snap.tools,add=(n,row
  if(T.tds){const t=T.tds;add('Tds_bills',rowsOf(t.bills||[]));add('Tds_parties',rowsOf(t.parties||[]));add('Tds_kv',kvRows({cfg:t.cfg?JSON.stringify(t.cfg):'',cfg1:t.cfg1?JSON.stringify(t.cfg1):''}))}
  if(T.lease){const l=T.lease;add('Lease_leases',rowsOf(l.leases||[]));add('Lease_notes',rowsOf((l.notes||[]).map(note=>({note}))));add('Lease_dt_items',rowsOf(l.dt?.items||[]));add('Lease_dt_info',rowsOf(Object.entries(l.dt?.info||{}).map(([key,value])=>({key,value:JSON.stringify(value)}))));add('Lease_kv',rowsOf(Object.entries({company:l.company||'',ad:!!l.ad,fy:l.fy||'NP',tax:l.tax??25}).map(([key,value])=>({key,value:String(value)}))))}
  if(T.household){const h=T.household,d=h.d||{};for(const k in d)if(Array.isArray(d[k]))add('HH_'+k,rowsOf(d[k].map(x=>{const r={...(x&&typeof x==='object'?x:{})};delete r.photo;return r})));add('HH_kv',kvRows({cal:h.cal||'BS',last:JSON.stringify(h.last||{}),paid:JSON.stringify(h.paid||{}),del:JSON.stringify(h.del||[]),stm:JSON.stringify(h.stm||{}),bk:h.bk||0,noticeDay:h.noticeDay||''}))}
- if(T.font){add('Fonts_fixes',kvRows(T.font.fixes||{}));add('Fonts_rules',rowsOf(T.font.rules))}
+ if(T.font){add('Fonts_fixes',kvRows(T.font.fixes||{}));add('Fonts_rules',rowsOf(T.font.rules));add('Fonts_ok',(T.font.ok||[]).map(word=>({word})))}
  if(T.prefs){const p=T.prefs;add('Prefs',kvRows({pins:JSON.stringify(p.pins||[]),recent:JSON.stringify(p.recent||[]),view:p.view||'grid',theme:p.theme||'',sort:p.sort||'recent',manual:JSON.stringify(p.manual||[])}))}
  return wb}
 function fromWorkbook(wb){const R=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n]):[],O=n=>objsOf(R(n)),KV=n=>Object.fromEntries(R(n).filter(r=>r.key!==undefined).map(r=>[String(r.key),r.value])),ab=KV('_About');
@@ -592,7 +592,7 @@ function fromWorkbook(wb){const R=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sh
  if(have.includes('household')){const kv=KV('HH_kv'),jv=(v,d0)=>{try{return JSON.parse(v)}catch(e){return d0}},d={};
   for(const n of wb.SheetNames)if(n.indexOf('HH_')===0&&n!=='HH_kv')d[n.slice(3)]=O(n);
   T.household={cal:kv.cal||'BS',d,last:jv(kv.last,{}),paid:jv(kv.paid,{}),del:jv(kv.del,[]),stm:jv(kv.stm,{}),bk:+kv.bk||0,noticeDay:String(kv.noticeDay||'')}}
- if(have.includes('font'))T.font={fixes:Object.fromEntries(Object.entries(KV('Fonts_fixes')).map(([k,v])=>[k,String(v)])),rules:O('Fonts_rules').map(r=>({d:String(r.d),s:r.s==='src'?'src':'out',f:String(r.f??''),r:String(r.r??'')}))};
+ if(have.includes('font'))T.font={fixes:Object.fromEntries(Object.entries(KV('Fonts_fixes')).map(([k,v])=>[k,String(v)])),rules:O('Fonts_rules').map(r=>({d:String(r.d),s:r.s==='src'||r.s==='word'?r.s:'out',f:String(r.f??''),r:String(r.r??'')})),...(wb.Sheets.Fonts_ok?{ok:O('Fonts_ok').map(r=>String(r.word??'')).filter(Boolean)}:{})};
  if(have.includes('prefs')){const p=KV('Prefs'),j=(v,d)=>{try{return JSON.parse(v)}catch(e){return d}};T.prefs={pins:j(p.pins,[]),recent:j(p.recent,[]),view:p.view==='list'?'list':'grid',theme:p.theme||null,sort:['recent','alpha','manual'].includes(p.sort)?p.sort:'recent',manual:Array.isArray(j(p.manual,[]))?j(p.manual,[]).filter(x=>typeof x==='string'):[]}}
  return{app:'nepali-tools-all',v:BK_VER,at:ab.created,tools:T}}
 /* ---- apply (replace) one tool ---- */
@@ -694,7 +694,7 @@ async function applyTool(k,d){
   const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},arr=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
   writeLocal(new Map([['hh2',{cal:String(d.cal||'BS'),d:clean,last:obj(d.last),paid:obj(d.paid),del:arr(d.del),stm:obj(d.stm),bk:+d.bk||0,noticeDay:String(d.noticeDay||'')}],['hh1',null]]))}
  else if(k==='lease'){const data=normLease(d);if(!data)throw new Error('No leases found');lsSet('lekha',data)}
- else if(k==='font')writeLocal(new Map([['npfix',d.fixes||{}],['nprules',d.rules||[]]]));
+ else if(k==='font')writeLocal(new Map([['npfix',d.fixes||{}],['nprules',d.rules||[]],...(Array.isArray(d.ok)?[['npok',d.ok]]:[])]));
  else if(k==='prefs'){
   const known=list=>Array.isArray(list)?list.filter(id=>ids.has(id)):[];
   writeLocal(new Map([
@@ -773,7 +773,7 @@ const ROWS={
  emi:d=>[...secA('loans',d.loans),...secA('banks',d.banks),...secA('setting',[{key:'lang',value:d.lang},{key:'bs',value:d.bs},{key:'off',value:d.off}].filter(r=>r.value&&r.value!==''&&JSON.stringify(r.value)!=='{}'&&JSON.stringify(r.value)!=='[]'))],
  tds:d=>[...secA('bills',d.bills),...secA('parties',d.parties),...secA('setting',[{key:'cfg',value:d.cfg},{key:'cfg1',value:d.cfg1}].filter(r=>r.value))],
  lease:d=>[...secA('leases',d.leases||[]),...secA('notes',(d.notes||[]).map(note=>({note:String(note)}))),...secA('dtItems',d.dt?.items||[]),...Object.entries(d.dt?.info||{}).map(([key,value])=>({sec:'dtInfo',rec:{key,value}})),...Object.entries({company:d.company,ad:d.ad,fy:d.fy,tax:d.tax}).filter(([,value])=>value!==undefined&&value!==null&&value!=='').map(([key,value])=>({sec:'settings',rec:{key,value}}))],
- font:d=>[...Object.entries(d.fixes||{}).map(([key,value])=>({sec:'fix',rec:{key,value}})),...secA('rules',d.rules)],
+ font:d=>[...Object.entries(d.fixes||{}).map(([key,value])=>({sec:'fix',rec:{key,value}})),...secA('rules',d.rules),...secA('ok',(d.ok||[]).map(word=>({word,text:String(word).slice(String(word).indexOf('|')+1)})))],
  household:d=>[{sec:'settings',rec:d}],
  prefs:d=>Object.keys(d).length?[{sec:'settings',rec:d}]:[]};
 const KEY=(k,s,r)=>{if(k==='lease'){
@@ -812,7 +812,7 @@ const VAL={
  ins:(s,r)=>!!(r.holder&&r.pno&&okDate(r.expiry)),
  fd:(s,r)=>s==='profile'?r.id!=null:s==='fd'?+r.P>0&&+r.r>=0&&Math.round(+r.months)>=1&&okDate(r.start):true,
  fdpro:(s,r)=>s==='setting'?typeof r.k==='string'&&!!r.k:r.id!=null,
- font:(s,r)=>s==='fix'?typeof r.value==='string':!!(r.d&&r.s&&r.f),
+ font:(s,r)=>s==='fix'?typeof r.value==='string':s==='ok'?typeof r.word==='string'&&!!r.word:!!(r.d&&r.s&&r.f),
  bankint:(s,r)=>s==='setting'?(r.key==='pin'?typeof r.value==='string':typeof r.value==='object'):s==='banks'||s==='tpl'?!!String(r.name||'').trim():s==='fds'?+r.principal>0&&+r.rate>=0:s==='ledger'?!!(r.date||r.d||r['BS Date']||r.description):+r.principal>0&&+r.rate>=0&&(!r.date||okDate(r.date)),
  office:(s,r)=>s==='setting'?true:s==='people'?!!String(r.name||'').trim():s==='hol'?!!(r.n&&(r.rec===''||r.rec==null||['bs','ad'].includes(r.rec))):!!(r.title||r.kind),
  emi:(s,r)=>s==='setting'?(r.key==='lang'?['en','ne','both'].includes(r.value):r.key==='off'?Array.isArray(r.value):typeof r.value==='object'):s==='banks'?!!(r.n||r.name||r.bank):!!(r.name&&+r.P>0),
@@ -966,7 +966,8 @@ async function mergeTool(k,rows){const grp={};rows.forEach(r=>{(grp[r.sec]=grp[r
   if(grp.templates&&grp.templates.length){const cur=lsGet('fd-tpl')||[],have=new Set(cur.map(jstr));grp.templates.forEach(t=>{if(!have.has(jstr(t))){cur.push(t);have.add(jstr(t))}});lsSet('fd-tpl',cur)}
   (grp.setting||[]).forEach(r=>{if(!FD_EXTRA.includes(r.key))return;const cur=lsGet(r.key),v=r.value;if(v&&typeof v==='object'&&!Array.isArray(v)&&cur&&typeof cur==='object'&&!Array.isArray(cur))lsSet(r.key,{...cur,...v});else lsSet(r.key,v)});return}
  if(k==='font'){const cur=lsGet('npfix')||{};(grp.fix||[]).forEach(r=>{cur[r.key]=r.value});lsSet('npfix',cur);
-  const rules=lsGet('nprules')||[],have=new Set(rules.map(r=>[r.d,r.s,r.f].join('|')));(grp.rules||[]).forEach(r=>{const kk=[r.d,r.s,r.f].join('|');if(!have.has(kk)){rules.push(r);have.add(kk)}});lsSet('nprules',rules);return}
+  const rules=lsGet('nprules')||[],have=new Set(rules.map(r=>[r.d,r.s,r.f].join('|')));(grp.rules||[]).forEach(r=>{const kk=[r.d,r.s,r.f].join('|');if(!have.has(kk)){rules.push(r);have.add(kk)}});lsSet('nprules',rules);
+  if(grp.ok){const ok=lsGet('npok')||[];grp.ok.forEach(r=>{if(!ok.includes(r.word))ok.push(r.word)});lsSet('npok',ok)}return}
  if(k==='bankint'){
   const current=pend.cur.tools.bankint||{},fields={};
   for(const key of Object.keys(BANK_TABLES)){

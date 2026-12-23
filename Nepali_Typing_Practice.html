@@ -186,46 +186,106 @@ KEYMAP.english = (() => {
   return m;
 })();
 
-/* ---- Preeti layout: the repo converter's own P table with its p2u/u2p
-   engines, extracted verbatim from Nepali_Font_Converter_v4.html.
-   test/typing.test.js keeps this copy in sync with the converter (drift guard). ---- */
-const PREETI={a:'ब',b:'द',c:'अ',d:'म',e:'भ',f:'ा',g:'न',h:'ज',i:'ष्',j:'व',k:'प',l:'\uE001',m:'फ',n:'ल',o:'य',p:'उ',q:'त्र',r:'च',s:'क',t:'त',u:'ग',v:'ख',w:'ध',x:'ह',y:'थ',z:'श',
+/* ---- Preeti layout: the converter's own engine, copied verbatim from
+   Nepali_Font_Converter_v4.html (the LEG line, and from the "Preeti -> Unicode" comment up to
+   its pipeline section). test/typing.test.js keeps the two copies identical (drift guard). ---- */
+const ENGINE = (() => {
+const LEG=['pre','kan','him','hmb','sag','kch'];
+/* Preeti -> Unicode. \uE000 reph, \uE001 ikar, \uE003 the hook stroke that turns प into फ, भ into झ, उ into ऊ */
+const P={a:'ब',b:'द',c:'अ',d:'म',e:'भ',f:'ा',g:'न',h:'ज',i:'ष्',j:'व',k:'प',l:'\uE001',m:'\uE003',n:'ल',o:'य',p:'उ',q:'त्र',r:'च',s:'क',t:'त',u:'ग',v:'ख',w:'ध',x:'ह',y:'थ',z:'श',
 A:'ब्',B:'द्य',C:'ऋ',D:'म्',E:'भ्',F:'ँ',G:'न्',H:'ज्',I:'क्ष्',J:'व्',K:'प्',L:'ी',M:'ः',N:'ल्',O:'इ',P:'ए',Q:'त्त',R:'च्',S:'क्',T:'त्',U:'ग्',V:'ख्',W:'ध्',X:'ह्',Y:'थ्',Z:'श्',
 '0':'ण्','1':'ज्ञ','2':'द्द','3':'घ','4':'द्ध','5':'छ','6':'ट','7':'ठ','8':'ड','9':'ढ',
 ')':'०','!':'१','@':'२','#':'३','$':'४','%':'५','^':'६','&':'७','*':'८','(':'९',
 '`':'ञ','~':'ञ्','_':')','+':'ं','-':'(','=':'.','|':'्र','\\':'्','[':'ृ',']':'े','{':'\uE000','}':'ै',
-';':'स',':':'स्',"'":'ु','"':'ू','.':'।','/':'र','<':'?','>':'श्र','?':'रु','ª':'ङ','¢':'द्घ','£':'घ्','§':'ट्ट','¶':'ठ्ठ','å':'द्व','‰':'झ्','«':'्र','÷':'/','‘':'ॅ','’':'ु','“':'ू','”':'ू','¿':'रू','Í':'ङ्क','Ë':'ङ्ग','Î':'ङ्ख','Ï':'ङ्घ','Å':'हृ','ˆ':'फ्','¥':'र्','»':'्र','æ':'“','Æ':'”','Ù':';','Ú':'’','Û':'!','Ò':'¨','Ö':'=','Ü':'%','©':'र','…':'‘','˜':'ऽ','±':'+','ç':'ॐ','›':'द्र','‹':'ङ्घ','°':'ङ्ढ','¡':'ज्ञ्','•':'ड्ड','ß':'द्म','„':'ध्र','Ý':'ट्ठ','¤':'झ्','Ì':'न्न','´':'झ','Ø':'्य'};;
-const C='[\u0915-\u0939]',MT='[\u093E-\u094C\u0901-\u0903]',CL='(?:'+C+'\u094D)*'+C;
-;
-const PF={क:'s',ख:'v',ग:'u',घ:'3',ङ:'ª',च:'r',छ:'5',ज:'h',झ:'em',ञ:'`',ट:'6',ठ:'7',ड:'8',ढ:'9',ण:'0f',त:'t',थ:'y',द:'b',ध:'w',न:'g',प:'k',फ:'m',ब:'a',भ:'e',म:'d',य:'o',र:'/',ल:'n',व:'j',श:'z',ष:'if',स:';',ह:'x'};;
-const PH={क:'S',ख:'V',ग:'U',घ:'£',च:'R',ज:'H',झ:'‰',ञ:'~',ण:'0',त:'T',थ:'Y',ध:'W',न:'G',प:'K',ब:'A',भ:'E',म:'D',ल:'N',व:'J',श:'Z',ष:'i',स:':',ह:'X'};;
-const CJ=[['क्ष','If','I'],['ज्ञ','1',''],['त्र','q',''],['श्र','>',''],['त्त','Q',''],['द्य','B',''],['द्द','2',''],['द्ध','4',''],['द्व','å',''],['ट्ट','§',''],['ठ्ठ','¶','']];;
-const IV={अ:'c',आ:'cf',इ:'O',ई:'O{',उ:'p',ऊ:'pm',ऋ:'C',ए:'P',ऐ:'P}',ओ:'cf]',औ:'cf}'};;
-const PN={'०':')','१':'!','२':'@','३':'#','४':'$','५':'%','६':'^','७':'&','८':'*','९':'(','।':'.','.':'=','(':'-',')':'_','?':'<',':':':','!':'Û',';':'Ù','%':'Ü','=':'Ö','/':'÷','+':'±','-':'–','‘':'…','’':'Ú','“':'æ','”':'Æ','¨':'Ò'};;
-const MP={'\u093E':'f','\u0940':'L','\u0941':"'",'\u0942':'"','\u0943':'[','\u0947':']','\u0948':'}','\u094B':'f]','\u094C':'f}','\u0902':'+','\u0901':'F','\u0903':'M','\u0945':'‘'};;
-const UR=new RegExp('(र्)?((?:'+C+'\u094D)*'+C+')('+MT+'*)(\u094D)?|([\u0904-\u0914])|([०-९।.()?:!;/=%–‘’“”¨\-])','g');
-;
-function preetiP2u(w){
- w=w.replace(/^M/,'\uE002').replace(/Qm/g,'क्त').replace(/qm/g,'क्र').replace(/km/g,'फ').replace(/em/g,'झ').replace(/O\{/g,'ई').replace(/pm/g,'ऊ');
- let o='';for(const ch of w)o+=PREETI[ch]??ch;o=o.replace(/\uE002/g,':').replace(/\u094D{2,}/g,'\u094D');
- o=o.replace(/\u094D\u093E/g,'').replace(/\u093E\u0947/g,'\u094B').replace(/\u093E\u0948/g,'\u094C')
-  .replace(/अ\u094B/g,'ओ').replace(/अ\u094C/g,'औ').replace(/अ\u093E/g,'आ').replace(/ए\u0947/g,'ऐ').replace(/ए\u0948/g,'ऐ');
- o=o.replace(new RegExp('\uE001('+CL+')','g'),'$1\u093F').replace(new RegExp('('+CL+')\uE001','g'),'$1\u093F').replace(/\uE001/g,'');
- o=o.replace(new RegExp('('+CL+MT+'*)\uE000','g'),'र्$1').replace(/\uE000/g,'र्');
- return o;
+';':'स',':':'स्',"'":'ु','"':'ू','.':'।','/':'र','<':'?','>':'श्र','?':'रु',
+'¡':'ज्ञ्','¢':'द्घ','£':'घ्','¥':'र्\u200D','§':'ट्ट','ª':'ङ','«':'्र','°':'ड्ढ','±':'+','´':'झ','¶':'ठ्ठ','»':'्र','¿':'रू',
+'Å':'हृ','Æ':'”','Ë':'ङ्ग','Ì':'न्न','Í':'ङ्क','Î':'ङ्ख','Ï':'ङ्घ','Ò':'¨','Ö':'=','Ø':'्य','Ù':';','Ú':'’','Û':'!','Ü':'%','Ý':'ट्ठ','Þ':'़','ß':'द्म',
+'å':'द्व','æ':'“','ç':'ॐ','÷':'/','ˆ':'फ्','˜':'ऽ','„':'ध्र','•':'ड्ड','…':'‘','‰':'झ्','‹':'ङ्घ','›':'द्र',
+/* ‘ is a candra in the font. ’ “ ” have no Preeti glyph: they are Word "smart quotes" of the ' and " keys */
+'‘':'ॅ','’':'ु','“':'ू','”':'ू'};
+/* Where the other fonts' glyphs differ from Preeti (checked against the TTF files). Kanchan matches Preeti. */
+const DIF={
+kan:{F:'ा',X:'हृ','¤':'झ्','¨':'ङ्ग','©':'र','¬':'…','®':'र','µ':'र','º':'फ्','Â':'र','È':'ष','Î':'फ्','Ï':'फ्','Ô':'क्ष','ø':'य्','ı':'द्र','Œ':'त्त्','œ':'त्र्','˘':'श्','˚':'फ','Σ':'झ्','π':'!','“':'ँ','†':'!','›':'ऽ','™':'र','∂':'र','∆':'झ्','∕':'र','√':'झ्','∞':'%','≈':'ह्','≠':'=','≤':';','≥':'़','◊':'ङ्ख','\uF000':'फ्','\uF002':'ट्ठ'},
+him:{'!':'ज्ञ','@':'द्द','#':'घ','$':'द्ध','%':'छ','^':'ट','&':'ठ','*':'ड','(':'ढ',')':'ण्','0':'०','1':'१','2':'२','3':'३','4':'४','5':'५','6':'६','7':'७','8':'८','9':'९',F:'ा',X:'हृ','¤':'ँ','®':'+','°':'ङ्क','»':'…','Ñ':'ङ','Ò':'ू','Ô':'क्ष','Ù':'ह','Ú':'ु','é':'ङ्ग','í':'ष','ø':'य्','ú':'ू','…':'…','‘':'ु'},
+hmb:{F:'ा',X:'हृ','¬':'ु','°':'ङ्क','·':'ङ्ग','»':'…','È':'ष','Ê':'त्र्','Í':'क्त','Ò':'ू','Ô':'क्ष','Ù':'ह','ø':'य्','ı':'द्र','Œ':'त्त्','œ':'त्र्','˚':'फ','π':'ऊ','‘':'‘','’':'’','“':'ँ','†':'त्र','…':'…','∕':'!','∙':'ङ्ग','∞':'%','∫':'द्भ','≈':'ह्','≠':'=','≤':';','≥':'़','\uF000':'फ्'},
+sag:{X:'हृ','\x81':'(','¤':'!','¬':'ु','®':'र','°':'ङ्क','µ':'झ','·':'ङ्ग','¸':'ड्ड','»':'…','Å':'फ','Ç':'फ्','È':'ष','É':'स','Ò':'ू','Ô':'क्ष','Ù':'ह','Þ':'ह्','è':'द्भ','ø':'य्','ı':'द्र','Œ':'त्त्','œ':'त्र्','Š':'\uE000','ƒ':'द्र','ˆ':'ृ','˚':'फ','‘':'‘','’':'’','‚':')','“':'ँ','„':'्','†':';','‡':'े','…':'…','‹':'ै','∏':'ऊ','∕':'!','∙':'ङ्ग','∞':'%','∫':'द्भ','≈':'ह्','≠':'=','≤':';','≥':'़','\uF000':'फ्'},
+kch:{}};
+const MAP={pre:P};for(const k in DIF)MAP[k]={...P,...DIF[k]};
+/* consonant (+nukta), consonant cluster, vowel/nasal signs */
+const C='[\\u0915-\\u0939\\uE004]\\u093C?',MT='[\\u093E-\\u094C\\u0901-\\u0903]',CL='(?:'+C+'\\u094D\\u200D?)*'+C;
+/* symbol fonts (Fantasy Himali) may store a key byte as U+F0xx */
+const unsym=s=>s.replace(/[\uF020-\uF0FF]/g,c=>new TextDecoder('windows-1252').decode(new Uint8Array([c.charCodeAt(0)&255])));
+const HOOK={'प':'फ','भ':'झ','उ':'ऊ','त्र':'क्र','त्त':'क्त'};
+function p2u(w,f='pre'){
+ const M=MAP[f]||P;
+ w=unsym(w).replace(/^M/,'\uE002').replace(/O\{/g,'ई');
+ let o='';for(const ch of w)o+=M[ch]??ch;
+ return o.replace(/\uE002/g,':')
+  .replace(/(त्र|त्त|[पभउ])((?:्र|[\u093C\u093E-\u094D\u0901-\u0903\uE000])*)\uE003/g,(m,b,k)=>HOOK[b]+k).replace(/\uE003/g,'फ')
+  .replace(/\u094D{2,}/g,'\u094D').replace(/\u200D(?![\u0915-\u0939\uE001])/g,'')
+  .replace(/\u094D([\u0947\u0948]?)\u093E/g,'$1') /* half letter + ा = full letter */
+  .replace(new RegExp('\\uE001('+CL+')','g'),'$1\u093F')
+  .replace(new RegExp('('+CL+')\\uE001','g'),'$1\u093F').replace(/\uE001/g,'') /* typed after the last consonant */
+  .replace(/([\u093E-\u094C\u0901-\u0903]+)(\u094Dर)/g,'$2$1') /* ्र typed after a vowel sign */
+  .replace(new RegExp('\\u094D([\\u093E-\\u094C\\u0901\\u0902]+)('+CL+')','g'),'\u094D$2$1') /* sign typed after a half letter */
+  .replace(new RegExp('('+CL+MT+'*)\\uE000','g'),'र्$1').replace(/\uE000/g,'')
+  .replace(/([\u0901-\u0903]+)([\u093E-\u094C]+)/g,'$2$1') /* ं ँ ः go after the vowel sign */
+  .replace(/\u0947\u093E|\u093E\u0947/g,'\u094B').replace(/\u0948\u093E|\u093E\u0948/g,'\u094C').replace(/\u0945\u093E|\u093E\u0945/g,'\u0949')
+  .replace(/अ\u094B/g,'ओ').replace(/अ\u094C/g,'औ').replace(/अ\u093E/g,'आ').replace(/अ\u0949/g,'ऑ').replace(/ए[\u0947\u0948]/g,'ऐ')
+  .replace(/(^|[^।])।।(?!।)/g,'$1॥')
+  .replace(/([\u0966-\u096F])(?:\u0903|\u0938\u094D)(?=[\u0966-\u096F])/g,'$1:'); /* १२:३०, २:१ */
 }
-function preetiU2p(s){s=s.replace(/\+/g,'±').replace(/([अ-औ])([ंँः])/g,(m,v,r)=>(IV[v]||v)+MP[r]).replace(/ॐ/g,'ç').replace(/(^|[^\u0900-\u097F])([ंँः])/g,(m,b,r)=>b+MP[r]);return s.replace(UR,(m,rf,cl,mt,hal,iv,pn,off)=>{
- if(iv)return IV[iv]??iv;if(pn)return pn===':'&&off===0?'M':PN[pn];
+/* Unicode -> Preeti keys; the other fonts override below */
+const PF={क:'s',ख:'v',ग:'u',घ:'3',ङ:'ª',च:'r',छ:'5',ज:'h',झ:'em',ञ:'`',ट:'6',ठ:'7',ड:'8',ढ:'9',ण:'0f',त:'t',थ:'y',द:'b',ध:'w',न:'g',प:'k',फ:'km',ब:'a',भ:'e',म:'d',य:'o',र:'/',ल:'n',व:'j',श:'z',ष:'if',स:';',ह:'x','\uE004':'¥'};
+const PH={क:'S',ख:'V',ग:'U',घ:'£',च:'R',ज:'H',झ:'‰',ञ:'~',ण:'0',त:'T',थ:'Y',ध:'W',न:'G',प:'K',फ:'ˆ',ब:'A',भ:'E',म:'D',ल:'N',व:'J',श:'Z',ष:'i',स:':',ह:'X','\uE004':'¥'};
+const CJ=[['क्ष','If','I'],['ज्ञ','1',''],['त्र','q',''],['श्र','>',''],['त्त','Q','TT'],['द्य','B',''],['द्द','2',''],['द्ध','4',''],['द्व','å',''],['ट्ट','§',''],['ठ्ठ','¶',''],
+ /* joined shapes, used only where the cluster ends (the 4th value): before another letter the half letters read better */
+ ['क्त','Qm','',1],['द्म','ß','',1],['द्घ','¢','',1],['द्भ','','',1]]; /* द्भ: only some fonts have it */
+const IV={अ:'c',आ:'cf',इ:'O',ई:'O{',उ:'p',ऊ:'pm',ऋ:'C',ए:'P',ऐ:'P]',ओ:'cf]',औ:'cf}',ऍ:'P‘',ऑ:'cf‘'};
+const PN={'०':')','१':'!','२':'@','३':'#','४':'$','५':'%','६':'^','७':'&','८':'*','९':'(','।':'.','॥':'..','.':'=','(':'-',')':'_','?':'<',':':'M',
+'!':'Û','%':'Ü',';':'Ù','+':'±','=':'Ö','/':'÷','-':'–',"'":'Ú','‘':'…','’':'Ú','“':'æ','”':'Æ','…':'===','ॐ':'ç','ऽ':'˜','॰':'=','़':'Þ'};
+const MP={'\u093E':'f','\u0940':'L','\u0941':"'",'\u0942':'"','\u0943':'[','\u0947':']','\u0948':'}','\u094B':'f]','\u094C':'f}','\u0902':'+','\u0901':'F','\u0903':'M','\u0945':'‘','\u0949':'f‘'};
+/* f full consonant, h half, j conjuncts, v vowels, n digits and punctuation, m vowel signs. undefined = no such glyph in that font */
+const UOV={
+kan:{h:{फ:'º',ह:'≈'},n:{'!':'†','%':'∞',';':'≤','=':'≠','…':'¬','़':'≥'},m:{'\u0901':'“'}},
+him:{f:{घ:'#',छ:'%',ट:'^',ठ:'&',ड:'*',ढ:'(',ण:')f'},h:{झ:undefined,ण:')',फ:undefined,ह:undefined},j:{'ज्ञ':'!','द्द':'@','द्ध':'$'},v:{ऍ:undefined,ऑ:undefined},
+ n:{'०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9','+':'®','…':'»','!':undefined,'%':undefined,';':undefined,'=':undefined,'-':undefined,"'":undefined,'‘':undefined,'’':undefined,'ऽ':undefined,'़':undefined},
+ m:{'\u0901':'¤','\u0945':undefined,'\u0949':undefined}},
+hmb:{h:{फ:undefined,ह:'≈'},j:{'द्भ':'∫'},v:{ऍ:undefined,ऑ:undefined},n:{'!':'∕','%':'∞',';':'≤','=':'≠',"'":'’','‘':'‘','’':'’','…':'…','ऽ':undefined,'़':'≥'},m:{'\u0901':'“','\u0945':undefined,'\u0949':undefined}},
+sag:{h:{फ:'Ç',ह:'Þ'},j:{'द्भ':'∫'},v:{ऍ:undefined,ऑ:undefined},n:{'!':'¤',';':'†','=':'≠',"'":'’','‘':'‘','’':'’','…':'…','ऽ':undefined,'़':'≥'},m:{'\u0945':undefined,'\u0949':undefined}},
+kch:{j:{'ठ्ठ':'7\\7'}}}; /* ¶ is blank in Kanchan */
+const U2P={};for(const k of LEG){const o=UOV[k]||{};U2P[k]={f:{...PF,...o.f},h:{...PH,...o.h},j:CJ.map(x=>o.j&&o.j[x[0]]?[x[0],o.j[x[0]],...x.slice(2)]:x).filter(x=>x[1]),v:{...IV,...o.v},n:{...PN,...o.n},m:{...MP,...o.m}}}
+const UR=new RegExp('(र्)?((?:'+C+'\\u094D)*'+C+')('+MT+'*)(\\u094D)?|([\\u0904-\\u0914])|([\\u0901-\\u0903०-९।॥.()?:!%;+=/\\-\'"‘’“”…ॐऽ॰])','g');
+function u2p(s,t='pre'){
+ const T=U2P[t]||U2P.pre;
+ s=s.replace(/[\u0958-\u095F]/g,c=>c.normalize('NFD')).replace(/र्\u200D/g,'\uE004्'); /* eyelash र् */
+ return s.replace(UR,(m,rf,cl,mt,hal,iv,pn,at)=>{
+ if(iv)return T.v[iv]??iv;
+ if(pn==='"')return T.n[at&&!/[\s([{]/.test(s[at-1])?'”':'“']??pn;
+ if(pn)return T.n[pn]??T.m[pn]??pn; /* T.m: ँ ं ः after a standalone vowel */
  const parts=[];let i=0;
- while(i<cl.length){const j=CJ.find(x=>cl.startsWith(x[0],i));
-  if(j){parts.push([j[1],j[2]]);i+=j[0].length}else{const c=cl[i++];parts.push([PF[c]||c,PH[c]||''])}
-  if(cl[i]==='\u094D'){i++;if(cl[i]==='र'){const p=parts[parts.length-1];p[0]+='|';p[1]=p[0]+'\\';i++;if(cl[i]==='\u094D')i++}}}
- let out='';parts.forEach((p,k)=>{out+=(k===parts.length-1&&!hal)?p[0]:(p[1]||p[0]+'\\')});
- let pre='',post='';for(const ch of mt){if(ch==='\u093F')pre='l';else post+=MP[ch]||''}
- if(cl==='र'&&mt==='\u0941'&&!hal)return '?'+(rf?'{':'');if(cl==='र'&&mt==='\u0942'&&!hal)return '¿'+(rf?'{':'');return pre+out+post+(rf?'{':'');}).replace(/[ािीुूृेैोौंँःऽॅ]/g,c=>({'ा':'f','ि':'l','ी':'L','ु':"'",'ू':'"','ृ':'[','े':']','ै':'}','ो':'f]','ौ':'f}','ं':'+','ँ':'F','ः':'M','ऽ':'˜','ॅ':'‘','्':'\\'}[c]||c));}
+ while(i<cl.length){const j=T.j.find(x=>cl.startsWith(x[0],i)&&!(x[3]&&cl[i+x[0].length]==='\u094D'));
+  if(j){parts.push([j[1],j[2]]);i+=j[0].length}else{const c=cl[i++];parts.push([T.f[c]||c,T.h[c]||'',c])}
+  const p=parts[parts.length-1];
+  if(cl[i]==='\u093C'){i++;const nk=T.n['़']??'़';p[0]+=nk;if(p[1])p[1]+=nk}
+  if(cl[i]==='\u094D'){i++;if(cl[i]==='र'){
+    /* क्र has its own shape (त्र + hook); in फ and झ the stroke goes before the hook; ङ and round-bottom letters take it underneath */
+    const bare=p[0]===T.f[p[2]];
+    if(bare&&p[2]==='क')p[0]='qm';else if(bare&&(p[2]==='फ'||p[2]==='झ'))p[0]=p[0].replace('m','|m');else p[0]+=/[ङछटठडढ]/.test(p[2])?'«':'|';
+    p[1]=p[0]+'\\';i++;if(cl[i]==='\u094D')i++}}}
+ let out='';parts.forEach((p,k)=>{out+=k<parts.length-1?(p[1]||p[0]+'\\'):hal?p[0]+'\\':p[0]});
+ const signs=x=>[...x].map(ch=>T.m[ch]??ch).join(''),reph=rf?'{':'';
+ if(cl==='र'&&!hal&&/^[\u0941\u0942]/.test(mt)&&!mt.includes('\u093F'))return (mt[0]==='\u0941'?'?':'¿')+signs(mt.slice(1))+reph;
+ return (mt.includes('\u093F')?'l':'')+out+signs(mt.replace(/\u093F/g,''))+reph;
+ }).replace(/[\u200C\u200D]/g,'');
+}
+/* end of the converter engine */
+return {P, p2u, u2p};
+})();
+const PREETI = ENGINE.P, preetiP2u = ENGINE.p2u, preetiU2p = ENGINE.u2p;
 KEYMAP.preeti = (() => {
   const m = {};
-  for (const [k, v] of Object.entries(PREETI)) m[k] = v === '\uE001' ? 'ि' : v === '\uE000' ? 'र्' : v;
+  for (const [k, v] of Object.entries(PREETI)) m[k] = v === '\uE001' ? 'ि' : v === '\uE000' ? 'र्' : v === '\uE003' ? 'फ' : v;
   return m;
 })();
 
@@ -525,10 +585,12 @@ function typeChar(ch) {
   if (!P.started) { P.started = performance.now(); startTick(); }
   const raw = P.raws.join('') + ch;
   const display = translitDisplay(raw);
-  if (cps(display).length > cps(P.target).length) return;   // never past the target
+  // Following the Preeti key hints is always right, though a letter in progress can show as another (k, then m = फ).
+  const hinted = S.layout === 'preeti' && P.seq.join('').startsWith(raw);
+  if (!hinted && cps(display).length > cps(P.target).length) return;   // never past the target
   P.raws.push(ch);
   P.display = display;
-  if (onTrack(display)) P.correct++;
+  if (hinted || onTrack(display)) P.correct++;
   else P.wrong++;
   afterInput();
 }
