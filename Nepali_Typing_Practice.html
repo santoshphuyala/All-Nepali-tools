@@ -586,7 +586,7 @@ function typeChar(ch) {
   const raw = P.raws.join('') + ch;
   const display = translitDisplay(raw);
   // Following the Preeti key hints is always right, though a letter in progress can show as another (k, then m = फ).
-  const hinted = S.layout === 'preeti' && P.seq.join('').startsWith(raw);
+  const hinted = S.translit && S.layout === 'preeti' && P.seq.join('').startsWith(raw);
   if (!hinted && cps(display).length > cps(P.target).length) return;   // never past the target
   P.raws.push(ch);
   P.display = display;

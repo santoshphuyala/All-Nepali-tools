@@ -368,7 +368,7 @@ body.dragging .dropover{display:grid}
  </ul>
 </section>
 </main>
-<footer>Developed by Santosh Phuyal · Version <span id="ver">4.5.0</span></footer>
+<footer>Developed by Santosh Phuyal · Version <span id="ver">4.5.1</span></footer>
 <div id="dr" role="dialog" aria-label="Typing guide"></div><div class="backdrop" id="drb"></div>
 <div class="dropover" aria-hidden="true">Drop the file to convert it</div>
 <div class="job" id="job" hidden><div><p><span id="jobname" role="status"></span><b id="jobpct"></b></p><progress id="jobbar" max="100" value="0" aria-label="Progress"></progress></div><button id="jobstop">Cancel</button></div>
@@ -661,8 +661,82 @@ async function bySize(items,size,fn){
 async function recording(fn){REC=new Map();try{return{res:await fn(),rec:REC}}finally{REC=null;REC_N=1}}
 const quiet=fn=>{const r=REC;REC=null;try{return fn()}finally{REC=r}};
 
+/* ---------- An opened Office file's text, piece by piece ----------
+   A saved file converts the text set in a Nepali font, or in none, and leaves English in its own font alone.
+   So that the boxes show the same, each run keeps its font: {s:text, fn:font}; fn:null marks a break. */
+const BRK=s=>({s,fn:null});
+/* whether text in the font fn is converted from f; strict: only if the font is a Nepali one */
+const isSource=(fn,text,f,strict)=>LEG.includes(f)
+ ?(strict?!!(fn&&PRE_F.test(fn)):!(fn&&!PRE_F.test(fn)))
+ :f!=='uni'||DEVN.test(text)||!/[A-Za-z]/.test(text);
+const textOf=a=>a.map(p=>p.s).join('');
+const joinPieces=(lists,sep)=>lists.flatMap((a,i)=>i?[BRK(sep),...a]:a);
+function trimPieces(a){
+ let i=0,j=a.length;
+ while(i<j&&!a[i].s.trim())i++;
+ while(j>i&&!a[j-1].s.trim())j--;
+ const out=a.slice(i,j);
+ if(out.length){
+  out[0]={...out[0],s:out[0].s.trimStart()};
+  out[out.length-1]={...out[out.length-1],s:out[out.length-1].s.trimEnd()};
+ }
+ return out;
+}
+/* the pieces before and from position n of their text */
+function cutPieces(a,n){
+ let i=0,at=0;
+ while(i<a.length&&at+a[i].s.length<=n)at+=a[i++].s.length;
+ const head=a.slice(0,i),tail=a.slice(i);
+ if(at<n&&tail.length){head.push({...tail[0],s:tail[0].s.slice(0,n-at)});tail[0]={...tail[0],s:tail[0].s.slice(n-at)}}
+ return[head,tail];
+}
+/* the pieces after the input box was edited: typing within a run or a word keeps its font, other new text
+   is ordinary typed text, which has none. caret: where the edit ended, to tell repeated letters apart */
+function followEdit(a,text,caret){
+ const old=textOf(a);
+ if(old===text)return a;
+ let head=0,tail=0;const max=Math.min(old.length,text.length);
+ while(head<max&&old[head]===text[head])head++;
+ while(tail<max&&old[old.length-1-tail]===text[text.length-1-tail])tail++;
+ /* z unchanged characters follow the edit and i precede it */
+ const same=Math.min(max,head+tail),z=Math.min(tail,Math.max(same-head,caret===undefined?0:text.length-caret)),i=same-z;
+ const end=old.length-z,added=text.slice(i,text.length-z),removed=old.slice(i,end);
+ const at=k=>{if(k>=0)for(const p of a){if(k<p.s.length)return p.fn===null?null:p;k-=p.s.length}return null};
+ const left=at(i-1),right=at(end);
+ const from=left&&left===right?left:/\s/.test(added+removed)?null:removed?at(i)
+  :left&&/\S/.test(old[i-1])?left:right&&/\S/.test(old[end])?right:null;
+ const out=[];
+ for(const p of [...cutPieces(a,i)[0],{s:added,fn:from?from.fn:''},...cutPieces(a,end)[1]]){
+  const last=out[out.length-1];
+  if(p.fn===null)out.push(p);
+  else if(last&&last.fn===p.fn)out[out.length-1]={s:last.s+p.s,fn:p.fn};
+  else if(p.s)out.push(p);
+ }
+ return out;
+}
+/* the texts that are converted in one go, as convGroups does it; keep: left as it is */
+function segments(a,f){
+ const out=[];let s='';
+ const flush=()=>{if(s)out.push({s,keep:f==='uni'&&!DEVN.test(s)});s=''};
+ for(const p of a){
+  if(p.fn!==null&&isSource(p.fn,p.s,f))s+=p.s;
+  else{flush();if(p.s)out.push({s:p.s,keep:true})}
+ }
+ flush();return out;
+}
+const convPieces=(a,f,t)=>segments(a,f).map(x=>x.keep?x.s:conv(x.s,f,t)).join('');
+async function convPiecesLong(a,f,t){
+ const out=[],total=textOf(a).length||1;let done=0,shown=0;
+ for(const x of segments(a,f)){
+  out.push(x.keep?x.s:conv(x.s,f,t));
+  if((done+=x.s.length)-shown>5e4){shown=done;await progress(done/total)}
+ }
+ return out.join('');
+}
+
 /* UI */
 let docBuf=null,docName='',docRest='',docWords=0; /* docRest: text of a large file beyond what the boxes show */
+let pieces=null,restPieces=null; /* the text of an opened Office file with its fonts: in the boxes, and beyond */
 const PREVIEW=50000;
 function cutAt(s){
  if(s.length<=PREVIEW)return s.length;
@@ -671,7 +745,7 @@ function cutAt(s){
  return i>0?i+1:PREVIEW;
 }
 /* forgets the open file */
-function dropFile(){stopScan();docBuf=null;docRest='';pasted=false;$('in').readOnly=false}
+function dropFile(){stopScan();docBuf=null;docRest='';restPieces=null;pasted=false;$('in').readOnly=false}
 /* A very long paste is handled like an opened file: the boxes show only the first part */
 const BIGTEXT=2e5;
 let pasted=false;
@@ -679,16 +753,20 @@ function bigPaste(s){
  const i=$('in'),all=docRest?s:i.value.slice(0,i.selectionStart)+s+i.value.slice(i.selectionEnd);
  if(all.length<=BIGTEXT){
   if(!docRest)return false;
-  dropFile();i.value=all;$('st').textContent='';run();autoDetectTyped();return true; /* replaces a file shown in part */
+  dropFile();pieces=null;i.value=all;$('st').textContent='';run();autoDetectTyped();return true; /* replaces a file shown in part */
  }
  openFile(new File([all],'Pasted text.txt',{type:'text/plain'}),true);
  return true;
 }
+/* what the output box shows */
+const convShown=(f,t)=>pieces?convPieces(pieces,f,t):conv($('in').value,f,t);
+/* the text of a large file beyond the boxes */
+const convRest=(rest,a,f,t)=>a?convPiecesLong(a,f,t):convLong(rest,f,t);
 /* the output box, followed by the rest of a file too large to show in it */
 async function outputText(){
  const shown=$('out').value;if(!docRest)return shown;
- const f=fromS.value,t=toS.value,rest=docRest;stopScan();
- try{return shown+await runJob('Converting the whole text…',()=>convLong(rest,f,t))}
+ const f=fromS.value,t=toS.value,rest=docRest,a=restPieces;stopScan();
+ try{return shown+await runJob('Converting the whole text…',()=>convRest(rest,a,f,t))}
  finally{resume()}
 }
 const fromS=$('from'),toS=$('to');
@@ -698,7 +776,8 @@ const cls=k=>LEG.includes(k)?'pre '+k:'dev';
 function run(words=true){
  const f=fromS.value,t=toS.value;
  $('in').className=cls(f);$('out').className=cls(t);
- $('out').value=quiet(()=>conv($('in').value,f,t));
+ if(pieces)pieces=followEdit(pieces,$('in').value);
+ $('out').value=quiet(()=>convShown(f,t));
  if(words)renderWords();
  $('fxn').textContent=Object.keys(fx).length+' word fix(es), '+rules.length+' rule(s)'+(okw.size?', '+okw.size+' marked correct':'');renderFixes();
  showState();
@@ -779,7 +858,8 @@ async function keepWords(buf,f,t,rec){
 }
 let typed={};
 function textWords(){
- const text=applyRules($('in').value,fromS.value,toS.value,'src');
+ const f=fromS.value,own=pieces?segments(pieces,f).filter(x=>!x.keep).map(x=>x.s).join(' '):$('in').value;
+ const text=applyRules(own,f,toS.value,'src');
  if(typed.text!==text){
   const m=new Map();
   for(const w of text.split(/\s+/))if(w)m.set(w,(m.get(w)||0)+1);
@@ -1001,11 +1081,11 @@ $('cadd').onclick=addTyped;
 $('cwrong').oninput=foundWords;
 $('cright').onkeydown=e=>{if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey)addTyped()};
 
-let tm;$('in').addEventListener('input',()=>{dropFile();$('st').textContent='';clearTimeout(tm);tm=setTimeout(run,150)});
+let tm;$('in').addEventListener('input',()=>{if(pieces)pieces=followEdit(pieces,$('in').value,$('in').selectionEnd);dropFile();$('st').textContent='';clearTimeout(tm);tm=setTimeout(run,150)});
 fromS.onchange=toS.onchange=()=>run();$('eng').onchange=$('num').onchange=()=>redraw();
-$('swap').onclick=()=>{const part=!!docRest,a=fromS.value;fromS.value=toS.value;toS.value=a;$('in').value=$('out').value;dropFile();run();
+$('swap').onclick=()=>{const part=!!docRest,a=fromS.value;fromS.value=toS.value;toS.value=a;$('in').value=$('out').value;pieces=null;dropFile();run();
  if(part)$('st').textContent='Only the part shown was swapped, not the whole file.'};
-$('clr').onclick=()=>{$('in').value='';$('out').value='';dropFile();$('st').textContent='';run()};
+$('clr').onclick=()=>{$('in').value='';$('out').value='';pieces=null;dropFile();$('st').textContent='';run()};
 let cc=0;$('clrfx').onclick=()=>{if(!cc){$('clrfx').textContent='Tap again to delete all';cc=setTimeout(()=>{cc=0;$('clrfx').textContent='Clear all saved fixes'},3000);return}clearTimeout(cc);cc=0;$('clrfx').textContent='Clear all saved fixes';fx={};rules=[];okw=new Set();saveFx();redraw(()=>{run();say('')})};
 $('copy').onclick=async()=>{
  if(busy())return;
@@ -1180,28 +1260,30 @@ function collectParagraphTokens(node,out){
   else if(!IN_WORD.has(ln))out.push({type:'brk'});
  }
 }
-/* the text of one piece of a Word body, a line per paragraph */
-function docxLines(d,lines){
+/* the text of one piece of a Word body: the pieces of each paragraph */
+function docxLines(d,lines,styles){
  for(const p of d.getElementsByTagNameNS(W,'p')){
-  let s='';
+  const line=[];
   const walk=node=>{
    for(const ch of node.children){
     const ln=ch.localName;
-    if(ln==='pPr'||ln==='drawing'||ln==='pict'||ln==='p'||ln==='tbl')continue;
     if(ln==='r'){
+     const fn=resolveRunFont(ch,p,styles);
      for(const rc of ch.children){
-      if(rc.localName==='t')s+=rc.textContent;
-      else if(rc.localName==='br'||rc.localName==='cr')s+='\n';
-      else if(rc.localName==='tab')s+='\t';
+      const n=rc.localName;
+      if(n==='t')line.push({s:rc.textContent,fn});
+      else if(!IN_WORD.has(n))line.push(BRK(n==='br'||n==='cr'?'\n':n==='tab'?'\t':''));
      }
     }else if(INLINE_WRAP.has(ln))walk(ch);
+    else if(!IN_WORD.has(ln))line.push(BRK(''));
    }
   };
-  walk(p);lines.push(s);
+  walk(p);lines.push(line);
  }
 }
 async function previewDocx(z,lines){
- await eachPart(await z.file('word/document.xml').async('string'),'body',d=>docxLines(d,lines));
+ const styles=await parseStyleFonts(z);
+ await eachPart(await z.file('word/document.xml').async('string'),'body',d=>docxLines(d,lines,styles));
 }
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 /* converts one piece of a Word part; true if it changed. dry: only record the words */
@@ -1412,10 +1494,7 @@ function convGroups(toks,f,t,o){
  const flush=()=>{if(cur.length){segs.push(cur);cur=[]}};
  for(const tk of toks){
   if(tk.type==='brk'){flush();continue}
-  const fn=o.fontOf(tk),txt=tk.t.textContent;let ok=true;
-  if(LEG.includes(f)){ok=o.strict?!!(fn&&PRE_F.test(fn)):!(fn&&!PRE_F.test(fn))}
-  if(f==='uni'&&!DEVN.test(txt)&&/[A-Za-z]/.test(txt))ok=false;
-  if(!ok){flush();continue}
+  if(!isSource(o.fontOf(tk),tk.t.textContent,f,o.strict)){flush();continue}
   cur.push(tk);
  }
  flush();
@@ -1476,17 +1555,21 @@ function keepSpacing(d,p,base,k){
   put('buSzPct',own).setAttribute('val',String(Math.min(4e5,Math.round(was/k))));
  }
 }
-/* o.defaults(p): what a paragraph inherits (see slideDefaults) */
-function procDML(d,f,t,o){
- const font=outFont(t),fitFor=o.fit||(()=>null);let any=false;
+/* the font of a DrawingML run: its own, else its list style's, else the default */
+function dmlFontOf(theme,defFont){
  const typeOf=rp=>{const l=rp?kids(rp,'latin')[0]:null;return l?(l.getAttribute('typeface')||''):''};
- const th=tf=>tf==='+mn-lt'?o.theme.min:tf==='+mj-lt'?o.theme.maj:tf.charAt(0)==='+'?'':tf;
- const fontOf=tk=>{
+ const th=tf=>tf==='+mn-lt'?theme.min:tf==='+mj-lt'?theme.maj:tf.charAt(0)==='+'?'':tf;
+ return tk=>{
   let fn=typeOf(getChild(tk.r,'rPr'));if(fn)return th(fn);
   const p=tk.r.parentNode,pp=getChild(p,'pPr'),lv=((pp&&+pp.getAttribute('lvl'))||0)+1,ls=getChild(p.parentNode,'lstStyle');
   if(ls){const lp=getChild(ls,'lvl'+lv+'pPr')||getChild(ls,'lvl1pPr');fn=typeOf(getChild(lp,'defRPr'));if(fn)return th(fn)}
-  return o.defFont||'';
+  return defFont||'';
  };
+}
+/* o.defaults(p): what a paragraph inherits (see slideDefaults) */
+function procDML(d,f,t,o){
+ const font=outFont(t),fitFor=o.fit||(()=>null);let any=false;
+ const fontOf=dmlFontOf(o.theme,o.defFont);
  for(const p of [...d.getElementsByTagNameNS(A_NS,'p')]){
   const toks=[],done=new Set(),base=o.defaults?o.defaults(p):{};let fit=null;
   for(const ch of p.children){const ln=ch.localName;
@@ -1587,15 +1670,18 @@ async function slideDefaults(z){
 }
 
 /* ---------- PowerPoint ---------- */
-async function procPptx(z,f,t,dry){
- const theme=await themeFonts(z),fit=layoutFit(f,t),inherit=await slideDefaults(z);let defFont=theme.min,count=0;
- if(LEG.includes(f)){
-  for(const n of Object.keys(z.files).filter(x=>/^ppt\/(slideMasters|slideLayouts)\/[^\/]+\.xml$/.test(x))){
-   const s=await z.file(n).async('string');
-   const m=[...s.matchAll(/<a:latin[^>]*typeface="([^"]+)"/g)].map(x=>x[1]).find(x=>PRE_F.test(x));
-   if(m){defFont=m;break}
-  }
+/* a Nepali font set on the masters or layouts, for slide text in a legacy font that names none */
+async function masterFont(z){
+ for(const n of Object.keys(z.files).filter(x=>/^ppt\/(slideMasters|slideLayouts)\/[^\/]+\.xml$/.test(x))){
+  const s=await z.file(n).async('string');
+  const m=[...s.matchAll(/<a:latin[^>]*typeface="([^"]+)"/g)].map(x=>x[1]).find(x=>PRE_F.test(x));
+  if(m)return m;
  }
+ return '';
+}
+async function procPptx(z,f,t,dry){
+ const theme=await themeFonts(z),fit=layoutFit(f,t),inherit=await slideDefaults(z);let count=0;
+ const defFont=LEG.includes(f)&&await masterFont(z)||theme.min;
  const names=Object.keys(z.files).filter(n=>/^ppt\/(slides\/slide|notesSlides\/notesSlide|slideLayouts\/slideLayout|slideMasters\/slideMaster|notesMasters\/notesMaster|handoutMasters\/handoutMaster|charts\/chart|diagrams\/data|diagrams\/drawing)\d+\.xml$/.test(n));
  for(const [i,n] of names.entries()){
   const d=xparse(await z.file(n).async('string'));
@@ -1610,21 +1696,23 @@ async function procPptx(z,f,t,dry){
  return count;
 }
 async function previewPptx(z){
+ const theme=await themeFonts(z),fontOf=dmlFontOf(theme,await masterFont(z)||theme.min);
  const out=[],names=byNum(z,/^ppt\/slides\/slide\d+\.xml$/);
  for(const [i,n] of names.entries()){
   await progress(i/names.length);
   const d=xparse(await z.file(n).async('string')),ls=[];
   for(const p of d.getElementsByTagNameNS(A_NS,'p')){
-   let s='';
+   const line=[];
    for(const ch of p.children){
-    if(ch.localName==='r'){const te=getChild(ch,'t');if(te)s+=te.textContent}
-    else if(ch.localName==='br')s+='\n';
+    if(ch.localName==='r'){const te=getChild(ch,'t');if(te)line.push({s:te.textContent,fn:fontOf({r:ch})})}
+    else if(ch.localName==='br')line.push(BRK('\n'));
+    else if(ch.localName==='fld')line.push(BRK(''));
    }
-   if(s.trim())ls.push(s);
+   if(textOf(line).trim())ls.push(line);
   }
-  out.push(ls.join('\n'));
+  out.push(joinPieces(ls,'\n'));
  }
- return out.join('\n\n').trim();
+ return trimPieces(joinPieces(out,'\n\n'));
 }
 
 /* ---------- Excel ---------- */
@@ -1634,6 +1722,12 @@ const sstTokens=si=>{
  const te=kids(si,'t')[0];return te?[{type:'t',t:te,r:null}]:[];
 };
 const plainSi=si=>[...si.getElementsByTagNameNS(S_NS,'t')].filter(e=>e.parentNode.localName!=='rPh').map(e=>e.textContent).join('');
+/* the font of each cell style of a workbook */
+async function cellFonts(z){
+ const sf=z.file('xl/styles.xml'),sd=sf?xparse(await sf.async('string')):null;
+ const part=n=>sd&&sd.getElementsByTagNameNS(S_NS,n)[0],fonts=kids(part('fonts'),'font'),xfs=kids(part('cellXfs'),'xf');
+ return s=>{const xf=xfs[s]||xfs[0];if(!xf)return '';const fo=fonts[+xf.getAttribute('fontId')||0],nm=fo&&kids(fo,'name')[0];return nm?(nm.getAttribute('val')||''):''};
+}
 async function procXlsx(z,f,t,dry){
  const font=outFont(t),size=outSize(),fit=layoutFit(f,t),theme=await themeFonts(z);let count=0;
  const szOf=el=>{const s=el&&kids(el,'sz')[0];return s?+s.getAttribute('val')||0:0};
@@ -1751,8 +1845,10 @@ async function procXlsx(z,f,t,dry){
  return count;
 }
 async function previewXlsx(z){
- const sst=[],sf=z.file('xl/sharedStrings.xml');
- if(sf)await eachPart(await sf.async('string'),'sst',d=>{kids(d.documentElement,'si').forEach(si=>sst.push(plainSi(si)))});
+ const sst=[],sf=z.file('xl/sharedStrings.xml'),fname=await cellFonts(z),first=new Map();
+ /* each run of a string, with its own font if it has one */
+ const runs=si=>sstTokens(si).map(x=>{const rp=x.r&&getChild(x.r,'rPr'),rf=rp&&kids(rp,'rFont')[0];return{s:x.t.textContent,fn:(rf&&rf.getAttribute('val'))||''}});
+ if(sf)await eachPart(await sf.async('string'),'sst',d=>{kids(d.documentElement,'si').forEach(si=>sst.push(runs(si)))});
  const out=[];let rows=0;
  for(const n of byNum(z,/^xl\/worksheets\/sheet\d+\.xml$/)){
   await eachPart(await z.file(n).async('string'),'sheetData',d=>{
@@ -1760,17 +1856,21 @@ async function previewXlsx(z){
     if(rows>=400)return STOP;
     const cells=[];
     for(const c of kids(r,'c')){
-     const ty=c.getAttribute('t');let s='';
-     if(ty==='s'){const v=getChild(c,'v');s=v?(sst[+v.textContent]||''):''}
-     else if(ty==='inlineStr'){const is=getChild(c,'is');s=is?plainSi(is):''}
-     if(s)cells.push(s);
+     const ty=c.getAttribute('t');let a=null,font=fname(+c.getAttribute('s')||0);
+     if(ty==='s'){
+      const v=getChild(c,'v');if(!v)continue;
+      /* a shared string is converted once, by the font of the first cell that shows it */
+      if(!first.has(+v.textContent))first.set(+v.textContent,font);
+      a=sst[+v.textContent];font=first.get(+v.textContent);
+     }else if(ty==='inlineStr'){const is=getChild(c,'is');a=is&&runs(is)}
+     if(a&&textOf(a))cells.push(a.map(x=>({s:x.s,fn:x.fn||font})));
     }
-    if(cells.length){out.push(cells.join('\t'));rows++}
+    if(cells.length){out.push(joinPieces(cells,'\t'));rows++}
    }
   });
-  out.push('');if(rows>=400)break;
+  out.push([]);if(rows>=400)break;
  }
- return out.join('\n').trim();
+ return trimPieces(joinPieces(out,'\n'));
 }
 
 /* ---------- Text files (.txt .csv .tsv) ---------- */
@@ -1814,8 +1914,8 @@ async function openFile(f,isPaste){
  try{
   if(!['docx','xlsx','pptx'].concat(TXTX).includes(ext))throw new Error('type');
   const auto=$('autodet').checked;
-  const {buf,text,det,info}=await runJob('Opening '+f.name+'…',async()=>{
-   const buf=await f.arrayBuffer();let text='',det=null,info='';
+  const {buf,text,runs,det,info}=await runJob('Opening '+f.name+'…',async()=>{
+   const buf=await f.arrayBuffer();let text='',runs=null,det=null,info='';
    const detect=async lines=>{if(auto)try{det=await detectFonts(buf,ext,lines)}catch(e){if(e===CANCELLED)throw e}};
    if(TXTX.includes(ext)){text=decodeTxt(buf);await detect()}
    else{
@@ -1823,18 +1923,21 @@ async function openFile(f,isPaste){
     if(ext==='docx'){ /* detection reads the whole body, so it collects the preview on the way */
      const lines=[];await detect(lines);
      if(!det){lines.length=0;await previewDocx(z,lines)}
-     text=lines.join('\n');
+     runs=joinPieces(lines,'\n');
     }else{
-     text=await share(0,.5,()=>ext==='xlsx'?previewXlsx(z):previewPptx(z));
-     if(ext==='xlsx'&&text.split('\n').length>=400)info=' Preview shows the first rows only; Saving converts the whole workbook.';
+     runs=await share(0,.5,()=>ext==='xlsx'?previewXlsx(z):previewPptx(z));
+     if(ext==='xlsx'&&textOf(runs).split('\n').length>=400)info=' Preview shows the first rows only; Saving converts the whole workbook.';
      await share(.5,1,()=>detect());
     }
+    for(const p of runs)p.s=p.s.replace(/\r\n?/g,'\n'); /* as the input box will have them */
+    text=textOf(runs);
    }
-   return{buf,text,det,info};
+   return{buf,text,runs,det,info};
   });
   const dm=det?applyDetect(det):'';
   dropFile();docBuf=buf;docName=f.name;pasted=!!isPaste;
   const end=cutAt(text);docRest=text.slice(end);docWords=docRest?(text.match(/\S+/g)||[]).length:0;
+  [pieces,restPieces]=runs?cutPieces(runs,end):[null,null];
   $('in').value=text.slice(0,end);$('in').readOnly=!!docRest;
   run();
   const part=!docRest?'':ext==='xlsx'?' The boxes show only the first part.':' The boxes show only the first part of this large file; Copy and Save .txt include all of it.';
@@ -1867,9 +1970,9 @@ $('dl').onclick=async()=>{
    if(r.n===0)extra=' No text matching the From setting was found, so nothing was changed. Check the From font.';
    if(r.enc==='ANSI')extra=' Saved as ANSI so legacy apps read it; set the text font to '+FONT[t]+' to view it.';
   }else{
-   const shown=$('out').value,rest=docRest; /* the rest of a very long paste is converted first */
+   const shown=$('out').value,rest=docRest,a=restPieces; /* the rest of a very long paste is converted first */
    if(rest)stopScan();
-   blob=await runJob('Saving…',async()=>buildDocx(rest?shown+await share(0,.7,()=>convLong(rest,f,t)):shown,outFont(t),outSize()));
+   blob=await runJob('Saving…',async()=>buildDocx(rest?shown+await share(0,.7,()=>convRest(rest,a,f,t)):shown,outFont(t),outSize()));
    name='nepali-text-'+t+'.docx';
   }
   await saveFile(name,blob,blob.type);
@@ -1902,7 +2005,7 @@ function renderFixes(){const b=$('fixlist');b.innerHTML='';
 $('radd').onclick=()=>{const f=$('rf').value;if(!f){msg('Type the text to find.');return}
  rules.push({d:NL(fromS.value)+'>'+NL(toS.value),s:$('rs').value,f,r:$('rr').value});saveFx();$('rf').value=$('rr').value='';redraw();msg('Rule saved for '+NL(fromS.value)+' \u2192 '+NL(toS.value)+'.')};
 $('svedits').onclick=()=>{const f=fromS.value,t=toS.value,tk=x=>x.split(/\s+/).filter(Boolean);
- const ins=tk($('in').value),cur=tk(quiet(()=>conv($('in').value,f,t))),ed=tk($('out').value);
+ const ins=tk($('in').value),cur=tk(quiet(()=>convShown(f,t))),ed=tk($('out').value);
  if(ed.length!==cur.length||ins.length!==cur.length){msg('Your edit changed the number of words, so it cannot be matched. Fix words one by one in the list above, or add a rule.');return}
  let n=0;quiet(()=>ed.forEach((e,i)=>{if(e!==cur[i]){correct(ins[i],f,t,e);n++}}));saveFx();redraw();msg(n?n+' fix(es) saved and applied.':'No changes found in the output.')};
 $('fxexp').onclick=async()=>{try{await saveFile('nepali-converter-fixes.json',JSON.stringify({fixes:fx,rules,ok:[...okw]},null,1),'application/json');msg('Fixes exported.')}catch(e){msg(e&&e.code==='declined'?'Export cancelled.':'Export failed: '+(e&&(e.code||e.message)||e))}};
@@ -1966,7 +2069,7 @@ function buildGuide(){
  '<h3>Quick tips</h3><ul><li>Small letters are full letters: <code>s</code> = क, <code>k</code> = प, <code>d</code> = म.</li><li>Capitals give conjuncts and vowel signs: <code>S</code> = ङ्क, <code>I</code> = क्ष, <code>A</code> = आ, <code>J</code> = ो.</li><li>Matras: <code>f</code> = ा, <code>l</code> = ि, <code>L</code> = ी, <code>]</code> = े, <code>J</code> = ो, <code>|</code> = ं.</li><li>Halant <code>\\</code> (Shift+\\) joins letters: <code>k\\/</code> = प्र — or one conjunct key like <code>q</code> = त्र.</li><li>This is the layout the typing practice tool teaches as “Traditional (s = क)”.</li></ul>'+
  all(tkey)+'</div>';
  dr.querySelectorAll('.k').forEach(k=>k.onclick=()=>{const u=k.dataset.u;
-  if(docRest)$('in').value=''; /* typing replaces a file shown in part */
+  if(docRest){$('in').value='';pieces=null} /* typing replaces a file shown in part */
   $('in').value+=fromS.value==='uni'?u:u2p(u,fromS.value);dropFile();run()});
  $('gmode').onchange=()=>{const u=$('gmode').value==='uni';$('gpre').hidden=u;$('guni').hidden=!u};
  $('drx').onclick=()=>dr.classList.remove('on');
@@ -1999,14 +2102,10 @@ async function detectFonts(buf,ext,lines){
      let p=r.parentNode;while(p&&p.localName!=='p')p=p.parentNode;
      addW(m,classify(resolveRunFont(r,p||r.parentNode,info),tx),tx.length);
     }
-    if(lines)docxLines(d,lines);
+    if(lines)docxLines(d,lines,info);
    });
   }else if(ext==='xlsx'){
-   const sf=z.file('xl/styles.xml'),sd=sf?xparse(await sf.async('string')):null;
-   const fontsEl=sd&&sd.getElementsByTagNameNS(S_NS,'fonts')[0],xfsEl=sd&&sd.getElementsByTagNameNS(S_NS,'cellXfs')[0];
-   const fonts=fontsEl?kids(fontsEl,'font'):[],xfs=xfsEl?kids(xfsEl,'xf'):[];
-   const fname=s=>{const xf=xfs[s]||xfs[0];if(!xf)return '';const fo=fonts[+xf.getAttribute('fontId')||0],nm=fo&&kids(fo,'name')[0];return nm?(nm.getAttribute('val')||''):''};
-   const sst=[],ssf=z.file('xl/sharedStrings.xml');
+   const fname=await cellFonts(z),sst=[],ssf=z.file('xl/sharedStrings.xml');
    if(ssf)await eachPart(await ssf.async('string'),'sst',d=>{kids(d.documentElement,'si').forEach(si=>sst.push(plainSi(si)))});
    for(const n of byNum(z,/^xl\/worksheets\/sheet\d+\.xml$/)){
     await eachPart(await z.file(n).async('string'),'sheetData',d=>{
@@ -2172,7 +2271,7 @@ $('rpbuild').onclick=async()=>{
  try{
   const buf=docBuf,name=docName;if(buf)stopScan();
   await runJob('Building the report…',async()=>{
-   const {rec}=await share(0,.85,()=>recording(()=>buf?convertFile(buf,extOf(name),f,t,true):convLong($('in').value,f,t)));
+   const {rec}=await share(0,.85,()=>recording(()=>buf?convertFile(buf,extOf(name),f,t,true):pieces?convPiecesLong(pieces,f,t):convLong($('in').value,f,t)));
    await share(.85,.95,()=>makeReport(rec,f,t,buf?name:'Typed or pasted text'));
    if(buf)await share(.95,1,()=>keepWords(buf,f,t,rec));
   });
@@ -2306,12 +2405,12 @@ lstfa किताब
 pk/f]Qm उपरोक्त
 e'QmfgLsf] भुक्तानीको
 M6]nLkmf]g :टेलीफोन
-b'Mv दुःख
-s]Gb| केन्द्र
-/fi6« राष्ट्र
 kl पि
 !@M#) १२:३०
-@:! २:१`.split('\n').map(l=>l.split(' '));
+@:! २:१
+b'Mv दुःख
+s]Gb| केन्द्र
+/fi6« राष्ट्र`.split('\n').map(l=>l.split(' '));
 const RT='१२:३० निश्चित विकास विश्व शिक्षक अतिथि स्थिति परिस्थिति विद्यार्थी विज्ञान अधिकारी नियमित पहिचान महिला क्रियाकलाप अनिश्चित विश्वास सिद्धान्त कार्यक्रम कार्यालय निर्माण पूर्वाधार अन्तर्राष्ट्रिय राष्ट्रपति आर्थिक संविधान क्षमता क्षेत्र ज्ञान कृतज्ञता विज्ञापन उद्योग विद्यालयमा उद्देश्य सिद्ध बुद्ध द्वन्द्व विद्वान् आश्चर्य श्रीमान् श्रीमती अङ्क शङ्का मङ्गलबार गङ्गा सङ्कट पञ्चम पञ्चायत चञ्चल जञ्जाल दण्ड खण्ड घण्टा पण्डा सम्मान सम्मेलन अन्ततः सम्बन्ध संविधानसभा औषधी कैदाली चाँदनी गाउँ ठाउँ हाँसो उल्लेख कल्याण व्यवस्था व्यक्तिगत तत्पश्चात् सम्पत्ति उत्कृष्ट प्रशासन प्रकृति प्रतिवेदन प्रभावकारी प्रयोजन प्रश्नावली प्रथम प्रमाणपत्र प्रतिभा प्रतिष्ठान प्रसिद्ध प्रारम्भ प्रार्थना प्रश्नोत्तर ब्रह्माण्ड चिह्न संकल्पना र्कका क्र क्रम क्रा फ फल झ झा ऊ धर्म निर्णय नेपाल फ् र् फ्ल ङ्गा ट्र औज मान्छ प्रमाण किताब उपरोक्त भुक्तानीको :टेलीफोन दुःख केन्द्र राष्ट्र'.split(' ');
 /* checks for font differences and typing order: font, typed, expected */
 const FT=String.raw`pre k¥of] पर्‍यो
