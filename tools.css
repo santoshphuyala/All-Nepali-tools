@@ -136,17 +136,34 @@
 @media print { .np-top { display: none; } }
 
 /* Reading and converting */
-:root:is([data-tool=font], [data-tool=rupees]) { --page: 828px; --ac: var(--np-blue); }
-:is([data-tool=font], [data-tool=rupees]) main { padding-block: clamp(16px, 3vw, 32px); }
-:is([data-tool=font], [data-tool=rupees]) h1 { font-size: clamp(23px, 3vw, 30px); }
-:is([data-tool=font], [data-tool=rupees]) p.sub { margin: 5px 0 20px; max-width: 76ch; }
-:is([data-tool=font], [data-tool=rupees]) .card { padding: clamp(14px, 2vw, 24px); margin-bottom: 18px; border-radius: 17px; }
-:is([data-tool=font], [data-tool=rupees]) label.l { font-size: 14px; margin-top: 10px; }
-:is([data-tool=font], [data-tool=rupees]) button { font-size: 14px; font-weight: 600; min-height: 42px; }
-[data-tool=font] #swap { color: var(--np-blue); }
-[data-tool=font] #swap svg { display: block; }
+:root[data-tool=rupees] { --page: 828px; --ac: var(--np-blue); }
+[data-tool=rupees] main { padding-block: clamp(16px, 3vw, 32px); }
+[data-tool=rupees] h1 { font-size: clamp(23px, 3vw, 30px); }
+[data-tool=rupees] p.sub { margin: 5px 0 20px; max-width: 76ch; }
+[data-tool=rupees] .card { padding: clamp(14px, 2vw, 24px); margin-bottom: 18px; border-radius: 17px; }
+[data-tool=rupees] label.l { font-size: 14px; margin-top: 10px; }
+[data-tool=rupees] button { font-size: 14px; font-weight: 600; min-height: 42px; }
+/* Font converter: its own layout in the shared palette; errors stay red. */
+:root[data-tool=font] {
+  --page: 1160px;
+  --surface: var(--np-panel);
+  --surface-2: var(--np-bg);
+  --border: var(--np-border);
+  --border-2: color-mix(in srgb, var(--np-muted) 35%, var(--np-border));
+  --text: var(--np-text);
+  --muted: var(--np-muted);
+  --brand: var(--np-blue);
+  --brand-2: color-mix(in srgb, var(--np-blue) 85%, var(--np-text));
+  --on-brand: #fff;
+  --brand-soft: var(--np-tint);
+  --blue: var(--np-blue);
+  --blue-soft: var(--np-tint);
+}
+:root[data-tool=font][data-theme=dark] { --on-brand: #0b1526; }
+[data-tool=font] :is(.chip.err, .cats button.err, .ghead .gtitle.err) { color: var(--np-error); }
+[data-tool=font] .chip.err { background: color-mix(in srgb, var(--np-error) 12%, transparent); }
 [data-tool=font] textarea:not(.pre) { font-family: var(--np-font); }
-[data-tool=font] #num { width: 100%; }
+[data-tool=font] .pane textarea:focus-visible { outline: 0; }
 [data-tool=rupees] .res { padding: 14px; }
 [data-tool=rupees] #amt { font-size: 24px; font-weight: 600; }
 :root[data-tool=units] { --page: 728px; --ac: var(--np-blue); }
@@ -341,12 +358,8 @@
   [data-tool=todo] :is(#fs, #full) { grid-column: 1 / -1; }
   [data-tool=todo] .cg { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   [data-tool=todo] .cd { padding-inline: 2px; }
-  [data-tool=font] .font-select { display: grid; grid-template-columns: 1fr 44px 1fr; }
-  [data-tool=font] .font-select select { width: 100%; min-width: 0; padding-inline: 5px; }
-  [data-tool=font] #det { grid-column: 1 / -1; }
-  [data-tool=font] #swap { display: grid; place-items: center; }
-  [data-tool=font] :is(#in, #out) { min-height: 120px; }
-  [data-tool=font] #num { font-size: 14px; }
+  [data-tool=font] .editors .pane textarea { min-height: 190px; font-size: 1.1rem; }
+  [data-tool=font] .chip { min-height: 0; }
   [data-tool=units] td:last-child { overflow-wrap: anywhere; }
   [data-tool=vehicle] nav { display: grid; grid-template-columns: .78fr 1.22fr 1fr .95fr 1.08fr .92fr; }
   [data-tool=vehicle] nav button { font-size: clamp(10px, 3.12vw, 13px); padding-inline: 0; }

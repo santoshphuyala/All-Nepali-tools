@@ -36,51 +36,31 @@ function layoutsWithEnglish() {
   for (const [base, shifted] of Object.entries(SHIFTS)) if (m[base]) m[shifted] = shifted;
   for (const l of 'abcdefghijklmnopqrstuvwxyz') m[l.toUpperCase()] = l.toUpperCase();
   KEYMAP.english = m;
-  // Preeti map: PREETI literal + the page's sanitising pass.
-  const PREETI = pageConst('PREETI', '{', '};');
-  KEYMAP.preeti = {};
-  for (const [k, v] of Object.entries(PREETI)) {
-    KEYMAP.preeti[k] = v === '' ? 'ि' : v === '' ? 'र्' : v;
-  }
+  // Preeti map: built by the page's own engine block.
+  const {P: PREETI, preeti} = pagePreetiEngine();
+  KEYMAP.preeti = preeti;
   return {KEYMAP, ROWS, SHIFTS, PREETI};
 }
 
-// Evaluate the page's embedded Preeti engine (tables + p2u + u2p).
+// Evaluate the page's embedded Preeti engine, its aliases and its keycap map.
 function pagePreetiEngine() {
-  const start = script.indexOf('const PREETI={');
-  assert.notEqual(start, -1, 'PREETI block missing');
+  const start = script.indexOf('const ENGINE = (() => {');
+  assert.notEqual(start, -1, 'Preeti engine block missing');
   const end = script.indexOf('const rev =', start);
-  assert.notEqual(end, -1, 'PREETI block terminator missing');
-  const sandbox = {KEYMAP: {}};
+  assert.notEqual(end, -1, 'Preeti engine terminator missing');
   return new Function('KEYMAP', script.slice(start, end) +
-    '; return {p2u: preetiP2u, u2p: preetiU2p, P: PREETI, PF, PH, CJ, IV, PN, MP, UR, C, MT, CL};')(sandbox.KEYMAP);
+    '; return {p2u: preetiP2u, u2p: preetiU2p, P: PREETI, preeti: KEYMAP.preeti};')({});
 }
 
-// The converter's own copies of the same data/functions, for the drift guard.
-function converterPreetiEngine() {
-  const obj = name => {
-    const s = converter.indexOf('const ' + name + '={');
-    const e = converter.indexOf('};', s);
-    return eval('(' + converter.slice(converter.indexOf('{', s), e + 1) + ')');
-  };
-  const P = obj('P');
-  const grab = (start, endmark) => {
-    const s = converter.indexOf(start);
-    assert.notEqual(s, -1, start + ' missing from converter');
-    return converter.slice(s, converter.indexOf(endmark, s) + endmark.length);
-  };
-  const consts = grab("const C='[", ';\n').replace(/^const /, '').replace(/;\n$/, '');
-  const {C, MT, CL} = new Function('const ' + consts + '; return {C, MT, CL};')();
-  const PF = obj('PF'), PH = obj('PH'), IV = obj('IV'), PN = obj('PN'), MP = obj('MP');
-  const CJ = (() => { const s = converter.indexOf('const CJ=[');
-    return eval(converter.slice(converter.indexOf('[', s), converter.indexOf('];', s) + 1)); })();
-  const UR = (() => { const s = converter.indexOf('const UR=new RegExp');
-    return eval(converter.slice(converter.indexOf('new RegExp', s), converter.indexOf(';\n', s))); })();
-  const ps = converter.indexOf('function p2u(w){');
-  const p2u = eval('(' + converter.slice(ps, converter.indexOf('\n/* Unicode', ps)) + ')');
-  const us = converter.indexOf('function u2p(s){');
-  const u2p = eval('(' + converter.slice(us, converter.indexOf('\n/* pipeline', us)) + ')');
-  return {p2u, u2p, P: obj('P'), PF, PH, CJ, IV, PN, MP, UR, C, MT, CL};
+// The stretch of the converter that the typing page copies.
+function engineSource(text, endmark) {
+  const leg = text.match(/^const LEG=.*$/m);
+  assert.ok(leg, 'LEG line missing');
+  const start = text.indexOf('/* Preeti -> Unicode.');
+  assert.notEqual(start, -1, 'engine start missing');
+  const end = text.indexOf(endmark, start);
+  assert.notEqual(end, -1, 'engine end missing');
+  return leg[0] + '\n' + text.slice(start, end);
 }
 
 test('the dashboard registers the typing practice page and the build can inline it', () => {
@@ -127,6 +107,7 @@ test('all four keyboard layouts are complete, conflict-free key maps', () => {
   const asciiOut = ascii.map(([, v]) => v);
   assert.equal(new Set(asciiOut).size, asciiOut.length, 'preeti ascii keys have duplicate outputs');
   assert.equal(Object.keys(SHIFTS).length, 21);
+  assert.doesNotMatch(Object.values(preeti).join(''), /[\uE000-\uF8FF]/, 'preeti keycap shows an internal marker');
 });
 
 test('every practice character is typable in its layout', () => {
@@ -196,47 +177,14 @@ test('every practice character is typable in its layout', () => {
 });
 
 test('the embedded Preeti engine matches the converter exactly (drift guard)', () => {
-  const pageEngine = pagePreetiEngine();
-  const conv = converterPreetiEngine();
-
-  // Tables must be identical.
-  assert.deepEqual(pageEngine.P, conv.P, 'PREETI table drifted from converter P');
-  for (const name of ['PF', 'PH', 'CJ', 'IV', 'PN', 'MP']) {
-    assert.deepEqual(pageEngine[name], conv[name], name + ' table drifted from converter');
-  }
-  assert.equal(String(pageEngine.UR), String(conv.UR), 'UR regex drifted from converter');
-  assert.equal(pageEngine.C, conv.C);
-  assert.equal(pageEngine.MT, conv.MT);
-  assert.equal(pageEngine.CL, conv.CL);
-
-  // Behavioural equality of p2u on every single key and every pair of
-  // printable-ASCII keys (covers the table AND the combination rules).
-  const asciiKeys = Object.keys(conv.P).filter(k => k.length === 1 && k.charCodeAt(0) >= 0x20 && k.charCodeAt(0) <= 0x7e);
-  for (const a of asciiKeys) {
-    assert.equal(pageEngine.p2u(a), conv.p2u(a), 'p2u drifted on ' + JSON.stringify(a));
-  }
-  for (const a of asciiKeys) {
-    for (const b of asciiKeys) {
-      const probe = a + b;
-      assert.equal(pageEngine.p2u(probe), conv.p2u(probe), 'p2u drifted on ' + JSON.stringify(probe));
-    }
-  }
-
-  // u2p on every Devanagari codepoint and every practice grapheme.
-  const segmenter = new Intl.Segmenter('ne', {granularity: 'grapheme'});
-  const LESSONS = pageConst('LESSONS', '[', '];');
-  const WORDS = pageConst('WORDS', '[', '];');
-  const LINES = pageConst('LINES', '[', '];');
-  const probes = new Set();
-  for (let cp = 0x0900; cp <= 0x097f; cp++) probes.add(String.fromCodePoint(cp));
-  for (const line of LESSONS.flatMap(l => l.lines).concat(WORDS, LINES)) {
-    for (const {segment: g} of segmenter.segment(line)) probes.add(g);
-  }
-  for (const g of probes) {
-    assert.equal(pageEngine.u2p(g), conv.u2p(g), 'u2p drifted on ' + JSON.stringify(g));
-    assert.equal(pageEngine.p2u(pageEngine.u2p(g)), conv.p2u(conv.u2p(g)),
-      'round key sequence differs on ' + JSON.stringify(g));
-  }
+  const copy = engineSource(converter, '\n/* pipeline + fixes */');
+  assert.equal(engineSource(script, '\n/* end of the converter engine */'), copy,
+    'the typing page engine drifted from the converter');
+  const {p2u, u2p} = pagePreetiEngine();
+  // An i-kar typed before or after the last consonant stays on it.
+  assert.equal(p2u('kl'), 'पि');
+  assert.equal(p2u('lk'), 'पि');
+  assert.equal(p2u(u2p('किताब')), 'किताब');
 });
 
 test('the converter typing guide embeds the Preeti keyboard map', () => {
