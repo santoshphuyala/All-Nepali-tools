@@ -7,11 +7,11 @@ const {readFileSync} = require('node:fs');
 const {execFileSync} = require('node:child_process');
 const path = require('node:path');
 const source = name => path.join(__dirname, '..', name);
-const read = name => readFileSync(source(name), 'utf8');
+const read = name => readFileSync(source(name), 'utf8').replace(/\r\n?/g, '\n');
 
 const page = read('Nepali_Typing_Practice.html');
 const script = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].pop()[1];
-const converter = read('Nepali_Font_Converter_v4.html').replace(/\r\n?/g, '\n');
+const converter = read('Nepali_Font_Converter_v4.html');
 
 function parseConst(text, name, opener, closer) {
   const decl = text.indexOf('const ' + name);
