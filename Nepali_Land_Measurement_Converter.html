@@ -1011,10 +1011,10 @@
                 remDaam -= aana * 16;
 
                 let paisa = Math.floor((remDaam + 1e-7) / 4);
-                let daam = remDaam - paisa * 4;
+                let daam = Number((remDaam - paisa * 4).toFixed(2));
 
                 // Clean floating-point rollover
-                if (daam >= 3.9999) { daam = 0; paisa += 1; }
+                if (daam >= 4) { daam = 0; paisa += 1; }
                 if (paisa >= 4) { paisa = 0; aana += 1; }
                 if (aana >= 16) { aana = 0; ropani += 1; }
                 if (Math.abs(daam) < 1e-5) daam = 0;
@@ -1023,7 +1023,7 @@
                     ropani,
                     aana,
                     paisa,
-                    daam: Number(daam.toFixed(2))
+                    daam
                 };
             };
 
@@ -1036,16 +1036,16 @@
                 let remDhur = totalDhur - bigha * 400;
 
                 let kattha = Math.floor((remDhur + 1e-7) / 20);
-                let dhur = remDhur - kattha * 20;
+                let dhur = Number((remDhur - kattha * 20).toFixed(2));
 
-                if (dhur >= 19.9999) { dhur = 0; kattha += 1; }
+                if (dhur >= 20) { dhur = 0; kattha += 1; }
                 if (kattha >= 20) { kattha = 0; bigha += 1; }
                 if (Math.abs(dhur) < 1e-5) dhur = 0;
 
                 return {
                     bigha,
                     kattha,
-                    dhur: Number(dhur.toFixed(2))
+                    dhur
                 };
             };
 

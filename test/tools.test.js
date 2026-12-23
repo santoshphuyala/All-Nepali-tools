@@ -71,6 +71,24 @@ test('quick entry keeps dates and times out of the amount', () => {
   assert.equal(QA.whenAD('2028-02-29'), '2028-02-29');
 });
 
+test('land measurement conversion rolls over boundary daam and dhur values cleanly', () => {
+  const page = readFileSync(source('Nepali_Land_Measurement_Converter.html'), 'utf8');
+  const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const start = script.indexOf('const SQFT_PER_ROPANI');
+  const end = script.indexOf('const formatRAPDChain');
+  const {sqFtToRAPD, sqFtToBKD} = new Function(script.slice(start, end) + '; return {sqFtToRAPD, sqFtToBKD};')();
+
+  // 3.996 daam (85.4769375 sq.ft) rounds to 4.00 and must roll over to 1 paisa, not 4 daam
+  const rapd = sqFtToRAPD(85.4769375);
+  assert.equal(rapd.daam, 0);
+  assert.equal(rapd.paisa, 1);
+
+  // 19.996 dhur (3644.271 sq.ft) rounds to 20.00 and must roll over to 1 kattha, not 20 dhur
+  const bkd = sqFtToBKD(3644.271);
+  assert.equal(bkd.dhur, 0);
+  assert.equal(bkd.kattha, 1);
+});
+
 test('the portable build matches the current dashboard, tools and assets', () => {
   execFileSync(process.execPath, [source('build_all_in_one.js'), '--check']);
 });
