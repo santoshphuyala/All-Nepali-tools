@@ -248,7 +248,7 @@
  <p class="bkn">Clearing site data erases your records. Keep a backup file somewhere safe.</p>
  <ul class="bkul" id="bkl"></ul>
  <details class="bkpick"><summary>Choose which tools to export</summary><div id="bkex"></div></details>
- <div class="bkrow"><button class="bkp" id="bkj" type="button">Back up as JSON</button><button id="bkxl" type="button">Back up as Excel</button></div>
+ <div class="bkrow"><button class="bkp" id="bkj" type="button">Back up as JSON</button><button id="bkxl" type="button">Back up as Excel</button><button id="bkshare" type="button" hidden>Share JSON backup</button></div>
  <p class="bkn">Use JSON to include prescription files. Excel is editable but skips those files. Save Office Organiser attachments and FD certificate files separately.</p>
  <hr><h3>Automatic backup</h3>
  <p class="bkn">Save a full backup on a schedule. On the desktop app, choose your Dropbox or Google Drive folder — the sync client uploads each file for you, no sign-in needed. In a browser, each backup is downloaded as a file.</p>
@@ -1194,6 +1194,8 @@ async function restoreSelected(replace){
 $('bkopen').onclick=()=>{bkMsg('');$('bkr').textContent='';pend=null;$('bkd').showModal();refreshBk()};
 $('bkx').onclick=()=>$('bkd').close();
 $('bkj').onclick=async()=>{bkMsg('Preparing…');try{const snap=await makeSnapshot(),tools=expTools(snap);if(!Object.keys(tools).length){bkMsg('Tick at least one tool to export.',true);return}const use={...snap,tools};if(await saveFile('nepali-tools-backup-'+stamp()+'.json',new Blob([JSON.stringify(use)],{type:'application/json'}))){markBk(snap,tools);bkMsg('JSON backup saved.');refreshBk()}else bkMsg('Cancelled.')}catch(e){bkMsg('Backup failed: '+(e.message||e),true)}};
+$('bkshare').onclick=async()=>{bkMsg('Preparing…');try{const snap=await makeSnapshot(),tools=expTools(snap);if(!Object.keys(tools).length){bkMsg('Tick at least one tool to export.',true);return}await window.nepaliShare('nepali-tools-backup-'+stamp()+'.json',new Blob([JSON.stringify({...snap,tools})],{type:'application/json'}));bkMsg('Share sheet opened. Shared copies are not marked as saved.')}catch(e){bkMsg('Share failed: '+(e.message||e),true)}};
+$('bkshare').hidden=!window.nepaliShare;
 $('bkxl').onclick=async()=>{bkMsg('Preparing…');try{await loadXLSX();const snap=await makeSnapshot(false),tools=expTools(snap);if(!Object.keys(tools).length){bkMsg('Tick at least one tool to export.',true);return}const use={...snap,tools},out=XLSX.write(toWorkbook(use),{bookType:'xlsx',type:'array'});if(await saveFile('nepali-tools-backup-'+stamp()+'.xlsx',new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))){markBk(snap,tools,true);bkMsg('Excel backup saved. It does not include prescription files; use JSON for those.');refreshBk()}else bkMsg('Cancelled.')}catch(e){bkMsg('Backup failed: '+(e.message||e),true)}};
 function parseFullBackupJSON(text,reportedBytes){
  if(typeof text!=='string'||!text.trim()){

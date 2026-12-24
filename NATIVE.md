@@ -22,6 +22,14 @@ The Capacitor release (`com.nepalitools.mobile`) installs **alongside** the prev
 2. Install `Nepali-Tools-Android.apk`, open **Backup → Restore from a backup file**, select the JSON file, review the preview and restore.
 3. Check your records and attachments before removing the previous app. Uninstalling clears its local data. Future CI builds signed by different test keys cannot update this APK in place; back up first.
 
+### Android features
+
+- **Lock-screen reminders:** open **Reminders** and choose **Turn on lock-screen reminders**. The app asks for notification permission once. It schedules one notification per reminder in the next 30 days at 09:00. Notifications are private and show generic text only; open the app for names and amounts. Scheduled notifications are restored after the phone restarts.
+- **Add to calendar:** each reminder in the **Reminders** dialog has **Add to calendar**. It opens the system calendar with an all-day event; you confirm the save there. The app needs no calendar permission.
+- **Fingerprint or face unlock:** when the PIN lock is on and the device supports biometrics, the lock screen offers **Use fingerprint or face** and tries it automatically. The PIN always remains available.
+- **Photos:** image-only file pickers (receipts, prescriptions, certificates) offer **Take photo** or **Choose from photos**. Pickers that also accept PDFs keep the system chooser.
+- **Share backup:** **Backup & restore** has **Share JSON backup**, which opens the Android share sheet.
+
 Android exports use the system **Save** dialog. Select a folder and confirm; no general storage permission is needed. Cancelling a dashboard backup does not mark it complete. Back closes a dialog, returns from a tool or backgrounds the dashboard.
 
 ### Windows controls

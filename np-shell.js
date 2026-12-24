@@ -75,6 +75,7 @@ window.NepaliTools = (() => {
         <label for="np-unlock-pin">Enter your PIN to continue</label>
         <input id="np-unlock-pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" required>
         <button type="submit">Unlock</button>
+        <button type="button" id="np-bio" hidden>Use fingerprint or face</button>
         <small role="alert"></small>
       </form>`;
       lockDialog.addEventListener('cancel', event => event.preventDefault());
@@ -94,10 +95,28 @@ window.NepaliTools = (() => {
         input.value = '';
         input.focus();
       };
+      lockDialog.querySelector('#np-bio').onclick = tryBiometric;
       document.body.append(lockDialog);
     }
     if (!lockDialog.open) lockDialog.showModal();
     lockDialog.querySelector('input').focus();
+    // Offer the device's fingerprint or face when the app provides it. The PIN always remains.
+    window.nepaliBiometric?.available().then(ok => {
+      if (!ok || !lockDialog?.open) return;
+      lockDialog.querySelector('#np-bio').hidden = false;
+      tryBiometric();
+    }).catch(() => {});
+  }
+  async function tryBiometric() {
+    const button = lockDialog?.querySelector('#np-bio');
+    if (!button || !window.nepaliBiometric || button.dataset.busy) return;
+    button.dataset.busy = '1';
+    try {
+      await window.nepaliBiometric.unlock('Unlock Nepali Tools');
+      unlock();
+    } catch { /* Cancelled or rejected: the PIN form stays open. */ } finally {
+      delete button.dataset.busy;
+    }
   }
   function unlock() {
     delete root.dataset.locked;
