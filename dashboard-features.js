@@ -1,0 +1,497 @@
+/* Dashboard feature layer (loaded after dashboard.js and bs_cal_data.js).
+   Uses globals declared by the other dashboard scripts: $, el, icon, TOOLS,
+   CATS, go, draw, pins, hidden, sort, man, visible, setHidden, store,
+   syncPreferences, openId, dragId, bsCalToday, ad2bsCal, QA, toast. */
+(function () {
+  'use strict';
+
+  const MONTHS_BS = ['Baisakh', 'Jestha', 'Ashadh', 'Shrawan', 'Bhadra', 'Ashwin',
+    'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chaitra'];
+  const DAY = 864e5;
+
+  /* ---------- helpers ---------- */
+  const lsGet = k => { try { const v = localStorage.getItem(k); return v == null ? null : JSON.parse(v); } catch (e) { return null; } };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toolById = id => TOOLS.find(t => t.id === id);
+  const money = n => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+  const isNe = () => document.documentElement.dataset.lang === 'ne';
+  const todayMs = () => bsCalToday(); // midnight UTC of today's date in Nepal
+  // Days from today (Nepal) to an ISO yyyy-mm-dd date. Negative = past.
+  function daysFromToday(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return null;
+    return Math.round((Date.parse(iso + 'T00:00:00Z') - todayMs()) / DAY);
+  }
+  function whenText(n) {
+    if (n === 0) return 'today';
+    if (n === 1) return 'tomorrow';
+    if (n === -1) return 'yesterday';
+    return n < 0 ? (-n) + ' days ago' : 'in ' + n + ' days';
+  }
+  function openIdb(name) {
+    // Open without a version so we read whatever version exists. Never upgrade.
+    return new Promise(res => {
+      try {
+        const r = indexedDB.open(name);
+        r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} };
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => res(null);
+        r.onblocked = () => res(null);
+      } catch (e) { res(null); }
+    });
+  }
+  async function idbGetAll(name, store) {
+    const db = await openIdb(name);
+    if (!db) return [];
+    try {
+      if (!db.objectStoreNames.contains(store)) return [];
+      return await new Promise(res => {
+        const t = db.transaction(store, 'readonly').objectStore(store).getAll();
+        t.onsuccess = () => res(t.result || []);
+        t.onerror = () => res([]);
+      });
+    } catch (e) { return []; }
+    finally { db.close(); }
+  }
+
+  /* ---------- verified data readers (keys from the tool pages) ---------- */
+  const readBills = () => { const v = lsGet('billsApp.v1'); return v && Array.isArray(v.reminders) ? v.reminders : []; }; // name, due
+  const readIns = () => { const v = lsGet('pr_pol'); return Array.isArray(v) ? v : []; };                              // holder, expiry
+  const readAgr = () => { const v = lsGet('agr_tracker_v1'); return v && Array.isArray(v.agreements) ? v.agreements : []; }; // title, end
+  const readKharcha = () => { const v = lsGet('kharcha_pro_tx_v3'); return Array.isArray(v) ? v.filter(Boolean) : []; };
+  const txDate = r => String(r.date || r.d || '');
+  async function readTodo() {
+    return (await idbGetAll('todo-db', 'tasks')).filter(t => t && !t.done && !t.trashed && t.due); // title, due
+  }
+  async function readCalNotes() {
+    // The calendar stores items in IDB 'npcal' (store 'items'). Only ISO-dated items are used.
+    return (await idbGetAll('npcal', 'items')).filter(i => i && !i.done && /^\d{4}-\d{2}-\d{2}$/.test(String(i.date || '')));
+  }
+
+  /* ---------- unified reminders (11) ---------- */
+  async function collectReminders() {
+    const out = [];
+    const push = (tool, title, iso) => {
+      const n = daysFromToday(iso);
+      if (n === null || n > 60 || n < -30) return;
+      out.push({ tool, title: title || 'Untitled', n, text: whenText(n), soon: n <= 7 });
+    };
+    readBills().forEach(r => push('bills', r.name, r.due));
+    readIns().forEach(p => push('ins', p.holder, p.expiry));
+    readAgr().forEach(a => push('agr', a.title, a.end));
+    (await readTodo()).forEach(t => push('todo', t.title, t.due));
+    (await readCalNotes()).forEach(i => push('calendar', i.text || i.type || 'Event', i.date));
+    return out.sort((a, b) => a.n - b.n);
+  }
+
+  /* ---------- usage streaks (10) ---------- */
+  const DAYKEY = d => d.toISOString().slice(0, 10);
+  function recordUse(id) {
+    const map = lsGet('np-usage') || {};
+    const k = DAYKEY(new Date());
+    map[k] = [...new Set([...(map[k] || []), id])];
+    try { localStorage.setItem('np-usage', JSON.stringify(map)); } catch (e) {}
+  }
+  function streak() {
+    const map = lsGet('np-usage') || {};
+    const d = new Date();
+    let n = 0;
+    for (let i = 0; i < 400; i++) {
+      if (map[DAYKEY(d)] && map[DAYKEY(d)].length) n++;
+      else if (i > 0) break;
+      d.setDate(d.getDate() - 1);
+    }
+    return n;
+  }
+  function expenseNudge(tx) {
+    if (!tx.length) return 'Start logging expenses in Kharcha Tracker to see your monthly totals here.';
+    const latest = tx.map(txDate).filter(Boolean).sort().pop();
+    if (!latest) return '';
+    const days = Math.round((Date.now() - Date.parse(latest + 'T00:00:00')) / DAY);
+    return days >= 3 ? `You haven't logged an expense in ${days} days.` : '';
+  }
+
+  /* ---------- home panel (6, 7, 10, 18) ---------- */
+  async function renderHome() {
+    const panel = $('home-panel');
+    if (!panel) return;
+    const b = ad2bsCal(todayMs());
+    const bsStr = b ? `${b.d} ${MONTHS_BS[b.m - 1]} ${b.y}` : '';
+    const adStr = new Date(todayMs()).toISOString().slice(0, 10);
+    const rem = await collectReminders();
+    const tx = readKharcha();
+    const ym = adStr.slice(0, 7);
+    const spent = tx.filter(r => r.type === 'expense' && txDate(r).startsWith(ym)).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const pinned = (pins || []).map(toolById).filter(Boolean).slice(0, 6);
+    const nudge = expenseNudge(tx);
+    const last = lsGet('np-bk-all');
+    const lastBk = last ? new Date(Number(last)).toLocaleDateString('en-GB') : '';
+    const dueWeek = rem.filter(r => r.n <= 7 && r.n >= 0).length;
+
+    panel.innerHTML = `
+      <section class="hp-card">
+        <div class="hp-greet"><h2>${isNe() ? 'आजको सारांश' : 'Today'}</h2><span class="hp-date">${esc(bsStr)} BS · ${esc(adStr)} AD</span></div>
+        <div class="hp-stats">
+          <div class="hp-stat"><b>${dueWeek}</b><span>due this week</span></div>
+          <div class="hp-stat"><b>${money(spent)}</b><span>spent this month</span></div>
+          <div class="hp-stat"><b>${streak()}</b><span>day streak</span></div>
+        </div>
+        ${nudge ? `<p class="hp-streak">${esc(nudge)}</p>` : ''}
+        <p class="hp-streak">${navigator.onLine ? 'Online' : 'Offline — everything still works on this device'}${lastBk ? ' · last backup ' + esc(lastBk) : ' · no backup yet'}</p>
+        <div class="hp-actions">
+          <button type="button" data-act="reminders">Reminders</button>
+          <button type="button" data-act="digest">This month</button>
+          <button type="button" data-act="backup">Back up${lastBk ? ' · last ' + esc(lastBk) : ''}</button>
+          <button type="button" data-act="palette">Find anything ⌘K</button>
+        </div>
+      </section>
+      <section class="hp-card">
+        <h2>${isNe() ? 'अब के छ' : 'Up next'}</h2>
+        ${rem.length ? '<ul class="hp-list">' + rem.slice(0, 5).map(r => {
+          const t = toolById(r.tool);
+          return `<li><span>${esc(t ? t.title : r.tool)}</span><span>${esc(r.title)}</span><span class="hp-when${r.soon ? ' soon' : ''}">${esc(r.text)}</span></li>`;
+        }).join('') + '</ul>' : '<p class="hp-empty">Nothing due in the next two months. Bills, insurance, agreements, tasks and calendar notes appear here.</p>'}
+        <h2 style="margin-top:14px">${isNe() ? 'पिन गरिएका' : 'Pinned'}</h2>
+        ${pinned.length ? '<div class="hp-widgets">' + pinned.map(t => `<a class="hp-widget" href="#" data-go="${t.id}"><b>${esc(t.title)}</b><span>${esc(t.desc)}</span></a>`).join('') + '</div>'
+          : '<p class="hp-empty">Pin a tool with the star and it appears here as a quick link.</p>'}
+      </section>`;
+    panel.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); const t = toolById(a.dataset.go); if (t) go(null, t); });
+    panel.querySelectorAll('[data-act]').forEach(btn => btn.onclick = () => ({
+      reminders: openReminders, digest: openDigest, palette: openPalette,
+      backup: () => $('bkopen').click()
+    })[btn.dataset.act]());
+  }
+
+  /* ---------- reminders & digest dialogs (11, 14) ---------- */
+  const row = r => `<li><span>${esc((toolById(r.tool) || {}).title || r.tool)}</span><span>${esc(r.title)}</span><span class="r-when${r.soon ? ' soon' : ''}">${esc(r.text)}</span></li>`;
+  async function openReminders() {
+    const list = $('reminders-list');
+    list.innerHTML = '<li class="hp-empty">Loading…</li>';
+    $('reminders-dlg').showModal();
+    const rem = await collectReminders();
+    list.innerHTML = rem.length ? rem.slice(0, 80).map(row).join('') : '<li class="hp-empty">Nothing due in the next two months.</li>';
+  }
+  async function openDigest() {
+    const body = $('digest-body');
+    body.innerHTML = '<p class="hp-empty">Loading…</p>';
+    $('digest-dlg').showModal();
+    const rem = (await collectReminders()).filter(r => r.n >= 0 && r.n <= 31);
+    const ym = new Date(todayMs()).toISOString().slice(0, 7);
+    const tx = readKharcha().filter(r => txDate(r).startsWith(ym));
+    const sum = t => tx.filter(r => r.type === t).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    body.innerHTML = `
+      <div class="hp-stats">
+        <div class="hp-stat"><b>${money(sum('expense'))}</b><span>spent this month</span></div>
+        <div class="hp-stat"><b>${money(sum('income'))}</b><span>income this month</span></div>
+        <div class="hp-stat"><b>${rem.length}</b><span>due within 31 days</span></div>
+      </div>
+      <h2 style="margin-top:14px">Coming up</h2>
+      ${rem.length ? '<ul class="bkrem">' + rem.slice(0, 25).map(row).join('') + '</ul>' : '<p class="hp-empty">Nothing due soon.</p>'}
+      <p class="bkn">A read-only summary. Open a tool to change its records.</p>`;
+  }
+
+  /* ---------- command palette (1) & shortcuts (3) ---------- */
+  function paletteItems() {
+    const items = TOOLS.map(t => ({ label: t.title, desc: t.desc, glyph: (t.icon === 'अ' || t.icon === 'रु') ? t.icon : null, icon: (t.icon === 'अ' || t.icon === 'रु') ? null : t.icon, run: () => go(null, t) }));
+    const dark = document.documentElement.dataset.theme === 'dark';
+    return items.concat([
+      { label: 'Back up & restore', icon: 'database', run: () => $('bkopen').click() },
+      { label: 'Unified reminders', icon: 'bell-ring', run: openReminders },
+      { label: 'This month', icon: 'chart-no-axes-combined', run: openDigest },
+      { label: 'Compare two tools', icon: 'layout-grid', run: openCompare },
+      { label: 'Keyboard shortcuts', icon: 'keyboard', run: () => $('shortcuts').showModal() },
+      { label: dark ? 'Switch to light theme' : 'Switch to dark theme', icon: 'moon', run: () => { try { localStorage.setItem('np-theme', dark ? 'light' : 'dark'); } catch (e) {} window.NepaliTools && NepaliTools.applyTheme(); } },
+      { label: nightOn() ? 'Turn off night schedule' : 'Turn on night schedule (dark 6pm–6am Nepal)', icon: 'moon', run: () => setNight(!nightOn()) },
+      { label: 'Set dashboard PIN', icon: 'lock-keyhole', run: () => $('pinopen').click() },
+      { label: 'Date converter', icon: 'calendar-sync', run: () => $('date-open').click() },
+      { label: isNe() ? 'English' : 'नेपाली', icon: 'languages', run: toggleLang },
+      { label: 'Install app', icon: 'download', run: promptInstall }
+    ]);
+  }
+  function openPalette() {
+    const dlg = $('palette'), input = $('pal-input'), list = $('pal-list');
+    const items = paletteItems();
+    let shown = [], active = 0;
+    const draw2 = () => {
+      const f = input.value.toLowerCase().trim();
+      shown = items.filter(it => !f || (it.label + ' ' + (it.desc || '')).toLowerCase().includes(f)).slice(0, 50);
+      active = 0;
+      list.innerHTML = shown.map((it, i) => {
+        const ic = it.glyph ? `<span class="pi">${esc(it.glyph)}</span>` : it.icon ? `<span class="pi"><svg class="icon" aria-hidden="true"><use href="#i-${esc(it.icon)}"/></svg></span>` : '';
+        return `<li data-i="${i}" class="${i === 0 ? 'active' : ''}" role="option">${ic}<span class="pt">${esc(it.label)}</span><span class="pd">${esc(it.desc || '')}</span></li>`;
+      }).join('') || '<li class="hp-empty">No matches</li>';
+      list.querySelectorAll('li[data-i]').forEach(li => li.onclick = () => { dlg.close(); shown[li.dataset.i].run(); });
+    };
+    input.value = '';
+    draw2();
+    input.oninput = draw2;
+    input.onkeydown = e => {
+      const lis = [...list.querySelectorAll('li[data-i]')];
+      if (!lis.length) return;
+      if (e.key === 'ArrowDown') active = Math.min(active + 1, lis.length - 1);
+      else if (e.key === 'ArrowUp') active = Math.max(active - 1, 0);
+      else if (e.key === 'Enter') { e.preventDefault(); lis[active].click(); return; }
+      else return;
+      e.preventDefault();
+      lis.forEach((l, i) => l.classList.toggle('active', i === active));
+      lis[active].scrollIntoView({ block: 'nearest' });
+    };
+    dlg.showModal();
+    input.focus();
+  }
+
+  /* ---------- quick add (2) ---------- */
+  const QUICK = [
+    ['bills', ['bill', 'renew', 'electric', 'internet', 'netflix', 'बिल']],
+    ['ins', ['insurance', 'बिमा', 'policy']],
+    ['agr', ['agreement', 'contract', 'सम्झौता']],
+    ['todo', ['task', 'todo', 'remind', 'कार्य']],
+    ['calendar', ['calendar', 'holiday', 'birthday', 'बिदा', 'मिति']],
+    ['fdpro', ['fd', 'deposit', 'मुद्दती']],
+    ['medbox', ['medicine', 'dose', 'औषधि']],
+    ['kharcha', ['expense', 'spent', 'खर्च', 'भाडा', 'rent', 'paid']]
+  ];
+  function quickAdd(text) {
+    const t = text.toLowerCase();
+    const hit = QUICK.find(([, keys]) => keys.some(k => t.includes(k)));
+    const tool = hit ? toolById(hit[0]) : (QA && QA.parse && QA.parse(text).amount != null ? toolById('kharcha') : null);
+    if (tool) { go(null, tool); toast('Opening ' + tool.title + ' — paste your details there.'); }
+    else { $('q').value = text; $('q').dispatchEvent(new Event('input')); toast('No matching tool — searched instead.'); }
+  }
+
+  /* ---------- compare split view (13) ---------- */
+  function openCompare() {
+    const opts = TOOLS.map(t => `<option value="${t.id}">${esc(t.title)}</option>`).join('');
+    $('cmp-a').innerHTML = opts;
+    $('cmp-b').innerHTML = opts;
+    $('cmp-b').selectedIndex = Math.min(1, TOOLS.length - 1);
+    $('compare-dlg').showModal();
+  }
+  function runCompare() {
+    const a = toolById($('cmp-a').value), b = toolById($('cmp-b').value);
+    if (!a || !b) return;
+    $('compare-dlg').close();
+    $('compare-view').querySelector('.cv-split').innerHTML =
+      `<iframe title="${esc(a.title)}" src="${esc(a.href)}"></iframe><iframe title="${esc(b.title)}" src="${esc(b.href)}"></iframe>`;
+    $('compare-view').classList.add('open');
+  }
+
+  /* ---------- multi-select (5) ---------- */
+  let selecting = false;
+  const selected = new Set();
+  function setSelecting(on) {
+    selecting = on;
+    selected.clear();
+    document.body.classList.toggle('selecting', on);
+    $('bulkbar').classList.toggle('show', on);
+    $('selbtn').setAttribute('aria-pressed', String(on));
+    $('selbtn').querySelector('span').textContent = on ? 'Done' : 'Select';
+    stampCards();
+  }
+  function stampCards() {
+    document.querySelectorAll('#grid .card').forEach(card => {
+      const id = card.dataset.tid;
+      card.classList.toggle('sel', selecting && selected.has(id));
+      if (!selecting) return;
+    });
+    $('bulk-count').textContent = selected.size + ' selected';
+    ['bulk-hide', 'bulk-pin', 'bulk-unpin'].forEach(id => $(id).disabled = !selected.size);
+  }
+  function gridCapture(e) {
+    if (!selecting) return;
+    const card = e.target.closest('.card');
+    if (!card) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const id = card.dataset.tid;
+    selected.has(id) ? selected.delete(id) : selected.add(id);
+    stampCards();
+  }
+
+  /* ---------- undo (17) ---------- */
+  let undoTimer = null;
+  function watchAction(sel, key, label) {
+    const btn = $(sel);
+    if (!btn) return;
+    let before = null;
+    btn.addEventListener('pointerdown', () => { before = localStorage.getItem(key); }, true);
+    btn.addEventListener('click', () => setTimeout(() => {
+      const after = localStorage.getItem(key);
+      if (before === null || after === before) return;
+      const prev = before;
+      showUndo(label + ' changed', () => {
+        if (prev === null) localStorage.removeItem(key); else localStorage.setItem(key, prev);
+        syncPreferences(); draw();
+      });
+    }, 0));
+  }
+  function showUndo(message, restore) {
+    const bar = $('np-undo');
+    bar.querySelector('.np-undo-label').textContent = message;
+    bar.classList.add('show');
+    const btn = bar.querySelector('button');
+    btn.onclick = () => { bar.classList.remove('show'); restore(); toast('Undone.'); };
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => bar.classList.remove('show'), 7000);
+  }
+
+  /* ---------- share (19) ---------- */
+  function addShare() {
+    const bar = document.querySelector('#viewer .vbar');
+    if (!bar || $('vshare')) return;
+    const btn = document.createElement('button');
+    btn.id = 'vshare';
+    btn.type = 'button';
+    btn.className = 'text-btn';
+    btn.textContent = 'Share link';
+    btn.onclick = () => {
+      const tool = toolById(openId);
+      if (!tool) return;
+      const url = new URL(tool.href, location.href).href;
+      const text = tool.title + ' — ' + tool.desc;
+      if (navigator.share) navigator.share({ title: tool.title, text, url }).catch(() => {});
+      else navigator.clipboard.writeText(url).then(() => toast('Link copied.'), () => toast('Could not copy the link.', 'err'));
+    };
+    bar.appendChild(btn);
+  }
+
+  /* ---------- install (20) ---------- */
+  let installEvt = null;
+  function promptInstall() {
+    if (!installEvt) { toast('Install is not offered by this browser. Use the browser menu → Install app.'); return; }
+    installEvt.prompt();
+    installEvt.userChoice.finally(() => { installEvt = null; $('install-btn').classList.add('hidden'); });
+  }
+
+  /* ---------- night schedule (8) ---------- */
+  const nightOn = () => { try { return localStorage.getItem('np-night') === '1'; } catch (e) { return false; } };
+  function nepalHour() {
+    return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kathmandu', hour: '2-digit', hour12: false }).format(new Date())) % 24;
+  }
+  function applyNight() {
+    if (!nightOn()) return;
+    const h = nepalHour();
+    const dark = h >= 18 || h < 6;
+    try { localStorage.setItem('np-theme', dark ? 'dark' : 'light'); } catch (e) {}
+    window.NepaliTools && NepaliTools.applyTheme();
+  }
+  function setNight(on) {
+    try { localStorage.setItem('np-night', on ? '1' : '0'); } catch (e) {}
+    if (on) applyNight();
+    toast(on ? 'Night schedule on: dark 6pm–6am Nepal time.' : 'Night schedule off.');
+  }
+
+  /* ---------- Devanagari UI (9) ---------- */
+  function toggleLang() {
+    const next = isNe() ? 'en' : 'ne';
+    try { localStorage.setItem('np-lang', next); } catch (e) {}
+    applyLang(next);
+  }
+  function applyLang(lang) {
+    document.documentElement.lang = lang;
+    document.documentElement.dataset.lang = lang;
+    document.querySelectorAll('[data-ne]').forEach(node => {
+      if (!node.dataset.en) node.dataset.en = node.textContent.trim();
+      node.textContent = lang === 'ne' ? node.dataset.ne : node.dataset.en;
+    });
+    const q = $('q');
+    if (q) q.placeholder = lang === 'ne' ? 'नाम वा कीवर्डले उपकरण खोज्नुहोस्…' : 'Search tools by name or keyword…';
+    renderHome();
+  }
+
+  /* ---------- search across your data (12) ---------- */
+  async function searchData(term) {
+    const box = $('data-results');
+    const q = term.toLowerCase().trim();
+    if (!q) { box.innerHTML = ''; return; }
+    const hits = [];
+    const hit = (tool, title, sub) => { if (String(title || '').toLowerCase().includes(q)) hits.push({ tool, title: title || '', sub }); };
+    readBills().forEach(r => hit('bills', r.name, 'Bill · due ' + (r.due || '—')));
+    readIns().forEach(p => hit('ins', p.holder, 'Insurance · expires ' + (p.expiry || '—')));
+    readAgr().forEach(a => hit('agr', a.title, 'Agreement · ends ' + (a.end || '—')));
+    readKharcha().forEach(r => hit('kharcha', r.note || r.desc || r.cat, 'Kharcha · ' + txDate(r)));
+    (await readCalNotes()).forEach(i => hit('calendar', i.text, 'Calendar · ' + i.date));
+    if (!hits.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<h2>In your data</h2><ul>' + hits.slice(0, 12).map(h => {
+      const t = toolById(h.tool);
+      return `<li><a href="#" data-go="${h.tool}"><span>${esc(h.title)}</span><small>${esc((t ? t.title : h.tool) + ' · ' + h.sub)}</small></a></li>`;
+    }).join('') + '</ul>';
+    box.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); const t = toolById(a.dataset.go); if (t) go(null, t); });
+  }
+
+  /* ---------- drag to reorder in any sort (4) ---------- */
+  // Cards are always draggable. Dropping in a non-manual sort first switches to
+  // Manual order, seeded from what is on screen, then performs the move.
+  function makeDraggable() {
+    document.querySelectorAll('#grid .card').forEach(c => c.draggable = true);
+  }
+  function dropCapture(e) {
+    if (sort === 'manual' || !dragId) return;
+    const target = e.target.closest('.card');
+    if (!target || target.dataset.tid === dragId) return;
+    sort = 'manual';
+    store.set('np-sort', 'manual');
+    $('sortsel').value = 'manual';
+    man = visible().map(t => t.id);
+    store.set('np-manual', man);
+    // Let dashboard.js handle the drop in manual order (it runs in bubble phase).
+  }
+
+  /* ---------- wiring ---------- */
+  function wrapDraw() {
+    const base = draw;
+    draw = function () { base(); makeDraggable(); if (selecting) stampCards(); };
+  }
+  function wrapGo() {
+    const base = go;
+    go = function (event, tool, bs) { try { recordUse(tool.id); } catch (e) {} return base.apply(this, arguments); };
+  }
+  function init() {
+    wrapDraw();
+    wrapGo();
+    // Only pinned tools and pinned state are read live from dashboard.js.
+    const on = (id, fn) => { const n = $(id); if (n) n.addEventListener('click', fn); };
+    on('qabtn', () => quickAdd($('qa').value));
+    $('qa').addEventListener('keydown', e => { if (e.key === 'Enter') quickAdd($('qa').value); });
+    on('palette-btn', openPalette);
+    on('rem-btn', openReminders);
+    on('cmp-btn', openCompare);
+    on('cmp-run', runCompare);
+    on('cmp-close', () => $('compare-view').classList.remove('open'));
+    on('selbtn', () => setSelecting(!selecting));
+    on('bulk-cancel', () => setSelecting(false));
+    on('bulk-hide', () => { setHidden(new Set([...hidden, ...selected])); setSelecting(false); });
+    on('bulk-pin', () => { pins = [...new Set([...pins, ...selected])]; store.set('np-pins', pins); draw(); setSelecting(false); });
+    on('bulk-unpin', () => { pins = pins.filter(id => !selected.has(id)); store.set('np-pins', pins); draw(); setSelecting(false); });
+    on('lang-btn', toggleLang);
+    on('install-btn', promptInstall);
+    $('grid').addEventListener('click', gridCapture, true);
+    $('grid').addEventListener('drop', dropCapture, true);
+    $('q').addEventListener('input', e => searchData(e.target.value));
+    document.addEventListener('keydown', e => {
+      if (e.isComposing) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); return; }
+      if (e.target.matches('input, select, textarea, [contenteditable]')) return;
+      if (e.key === '?') { e.preventDefault(); $('shortcuts').showModal(); }
+    });
+    // Refresh the pinned quick links when a pin is toggled.
+    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.pin')) setTimeout(renderHome, 0); });
+    watchAction('clear-recent', 'np-recent', 'Recent list');
+    watchAction('tools-none', 'np-hidden', 'Hidden tools');
+    addShare();
+    document.addEventListener('np-calendar-change', renderHome);
+    window.addEventListener('storage', renderHome);
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('install-btn').classList.remove('hidden'); });
+    window.addEventListener('appinstalled', () => $('install-btn').classList.add('hidden'));
+    setInterval(applyNight, 10 * 60 * 1000);
+    applyNight();
+
+    let lang = 'en';
+    try { lang = localStorage.getItem('np-lang') || 'en'; } catch (e) {}
+    if (lang === 'ne') applyLang('ne'); else renderHome();
+    makeDraggable();
+  }
+
+  // Shortcut to the parent viewer's helpers is unnecessary: this file only runs on the dashboard.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

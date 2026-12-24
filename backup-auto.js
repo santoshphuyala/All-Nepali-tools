@@ -123,7 +123,10 @@ async function run(manual) {
       snap = await makeSnapshot(false);
       text = JSON.stringify(snap);
     }
-    const fp = fingerprint(text);
+    // The snapshot stamps `at` with the current time, so fingerprinting the
+    // whole text would change every run and defeat the dedupe. Compare the
+    // stable data only, so unchanged data skips a redundant backup.
+    const fp = fingerprint(JSON.stringify(snap.tools));
     if (fp === cfg.lastHash && !manual) {
       cfg.last = Date.now();
       persist();
