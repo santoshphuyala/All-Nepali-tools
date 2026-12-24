@@ -23,3 +23,11 @@ for (const name of files) {
   }
 }
 fs.copyFileSync(path.join(__dirname, 'bridge.js'), path.join(ui, 'native.js'));
+
+// Fail the build if the dashboard references a local file that was not staged.
+// A missing stylesheet or script otherwise ships silently and breaks the page.
+const dashboard = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const missing = [...dashboard.matchAll(/(?:src|href)="([^"#?:]+)"/g)]
+  .map(match => decodeURIComponent(match[1]))
+  .filter(ref => !fs.existsSync(path.join(ui, ref)));
+if (missing.length) throw new Error(`index.html references files missing from the native bundle: ${missing.join(', ')}`);
