@@ -50,6 +50,16 @@ MAP_JSON = os.path.join(os.path.dirname(npttf2utf.__file__), "map.json")
 # Bound both the request body and the expanded OOXML package before handing it
 # to the DOCX conversion dependency. Compressed DOCX uploads can expand greatly.
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+MAX_TEXT_CHARS = 500_000
+# Cross-origin access is opt-in. Same-origin deployments need no CORS headers;
+# wildcard origins would expose this conversion service to every website.
+ALLOWED_ORIGINS = tuple(
+    origin.strip()
+    for origin in os.environ.get("NEPALI_FONT_ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+)
+if "*" in ALLOWED_ORIGINS:
+    raise RuntimeError("NEPALI_FONT_ALLOWED_ORIGINS must list explicit origins, not '*'")
 MAX_DOCX_UNCOMPRESSED_BYTES = 100 * 1024 * 1024
 MAX_DOCX_MEMBER_BYTES = 25 * 1024 * 1024
 MAX_DOCX_MEMBERS = 10_000
@@ -59,12 +69,13 @@ app = FastAPI(
     version="1.0.0",
     description="Preeti-family legacy font <-> Unicode conversion service.",
 )
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+if ALLOWED_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(ALLOWED_ORIGINS),
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
 
 _mapper: Optional[FontMapper] = None
 _txt: Optional[TxtHandler] = None
@@ -110,7 +121,7 @@ SAGARMATHA_ONLY = set("¬µ·¸ÇÈÉÔÞèøŒœŠƒ’‚“")
 
 
 class ConvertRequest(BaseModel):
-    text: str = Field(..., examples=["g]kfn"])
+    text: str = Field(..., max_length=MAX_TEXT_CHARS, examples=["g]kfn"])
     direction: str = Field("p2u", pattern="^(p2u|u2p)$")
     font: str = Field("Preeti", description="Legacy font for direction=p2u")
     engine: str = Field(
@@ -122,7 +133,7 @@ class ConvertRequest(BaseModel):
 
 
 class DetectRequest(BaseModel):
-    text: str
+    text: str = Field(..., max_length=MAX_TEXT_CHARS)
 
 
 def _devanagari_ratio(text: str) -> float:
@@ -228,6 +239,8 @@ def detect(req: DetectRequest):
 
 
 def _convert_text(text: str, direction: str, font: str, engine: str) -> str:
+    if len(text) > MAX_TEXT_CHARS:
+        raise HTTPException(413, f"text too large ({MAX_TEXT_CHARS} chars max)")
     if direction == "p2u":
         # Already-Unicode input: pass through untouched (the npttf2utf table would
         # otherwise garble Devanagari through its legacy post-rules).

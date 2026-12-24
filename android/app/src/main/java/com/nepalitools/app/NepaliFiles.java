@@ -4,10 +4,13 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.util.Base64;
+import android.util.Base64OutputStream;
 import android.webkit.MimeTypeMap;
 import android.provider.OpenableColumns;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -63,21 +66,25 @@ public class NepaliFiles extends Plugin {
         }
         getBridge().execute(() -> {
             try (InputStream in = getContext().getContentResolver().openInputStream(document);
-                 ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                 ByteArrayOutputStream encoded = new ByteArrayOutputStream()) {
                 if (in == null) throw new IOException("Document provider returned no data");
                 byte[] buffer = new byte[16 * 1024];
                 int total = 0, count;
-                while ((count = in.read(buffer)) != -1) {
-                    total += count;
-                    if (total > MAX_IMPORT_BYTES) throw new IOException("Backup exceeds the 64 MiB import limit");
-                    out.write(buffer, 0, count);
+                // Encode as bytes arrive instead of retaining a second raw
+                // 64 MiB array and making another Base64 copy afterwards.
+                try (Base64OutputStream out = new Base64OutputStream(encoded, Base64.NO_WRAP)) {
+                    while ((count = in.read(buffer)) != -1) {
+                        total += count;
+                        if (total > MAX_IMPORT_BYTES) throw new IOException("Backup exceeds the 64 MiB import limit");
+                        out.write(buffer, 0, count);
+                    }
                 }
                 String name = queryDisplayName(document);
                 call.resolve(new JSObject()
                     .put("selected", true)
                     .put("filename", name)
                     .put("bytes", total)
-                    .put("payload", Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)));
+                    .put("payload", encoded.toString(StandardCharsets.US_ASCII.name())));
             } catch (IOException | RuntimeException error) {
                 call.reject("Could not read selected backup: " + error.getMessage(), error);
             }
@@ -142,9 +149,13 @@ public class NepaliFiles extends Plugin {
         }
         // Do not block the UI thread or acknowledge a backup before close succeeds.
         getBridge().execute(() -> {
-            try (OutputStream out = getContext().getContentResolver().openOutputStream(document, "wt")) {
+            try (InputStream encoded = new Base64.InputStream(
+                     new ByteArrayInputStream(payload.getBytes(StandardCharsets.US_ASCII)), Base64.DEFAULT);
+                 OutputStream out = getContext().getContentResolver().openOutputStream(document, "wt")) {
                 if (out == null) throw new IOException("Document unavailable");
-                out.write(Base64.decode(payload, Base64.DEFAULT));
+                byte[] buffer = new byte[16 * 1024];
+                int count;
+                while ((count = encoded.read(buffer)) != -1) out.write(buffer, 0, count);
             } catch (IOException | RuntimeException error) {
                 call.reject("Could not write the document", error);
                 return;

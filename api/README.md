@@ -15,10 +15,13 @@ uvicorn api.fullstack_app:app --host 0.0.0.0 --port 8000
 ```
 
 Open `/` for the dashboard, `/docs` for API documentation, and `/api/health` for a
-health check. `POST /api/backups/inspect` accepts multipart field `file` and validates
-full-suite JSON backups (64 MiB limit). It does not apply/restore data server-side;
-restores stay client-side until a deliberate persistence and account/security model
-is designed. The dashboard PIN is only a local screen lock and does not encrypt backups.
+health check. The host serves only the explicit browser-file allowlist and `assets/`;
+repository source, tests, `.git`, and generated packages are not public static files.
+`POST /api/backups/inspect` accepts multipart field `file` and validates
+full-suite JSON backups (64 MiB limit), including the shape of recognized tool
+sections. It does not apply/restore data server-side; restores stay client-side until a
+deliberate persistence and account/security model is designed. The dashboard PIN is
+only a local screen lock and does not encrypt backups.
 
 
 Self-hosted REST endpoint for converting legacy Nepali font text (Preeti family) to
@@ -106,6 +109,10 @@ python backup.py
 ## Notes
 
 * `.txt` files must be UTF-8 (a UTF-8 BOM is accepted and stripped).
+* Cross-origin browser access is disabled by default. To allow specific dashboards,
+  set `NEPALI_FONT_ALLOWED_ORIGINS` to a comma-separated list of exact origins (for
+  example `https://tools.example.com`); `*` is rejected rather than silently opening
+  the API to every website. JSON text inputs are limited to 500,000 characters.
 * File uploads are limited to 10 MiB. DOCX packages are also checked before conversion:
   at most 10,000 members, 25 MiB per expanded member, 100 MiB total expanded size,
   and a maximum 200:1 expansion ratio for members larger than 1 MiB. Encrypted and
