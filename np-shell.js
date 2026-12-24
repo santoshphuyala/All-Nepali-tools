@@ -102,7 +102,7 @@ window.NepaliTools = (() => {
     lockDialog.querySelector('input').focus();
     // Offer the device's fingerprint or face when the app provides it. The PIN always remains.
     window.nepaliBiometric?.available().then(ok => {
-      if (!ok || !lockDialog?.open) return;
+      if (!ok || !lockDialog?.open || read('np-bio') !== '1') return;
       lockDialog.querySelector('#np-bio').hidden = false;
       tryBiometric();
     }).catch(() => {});
