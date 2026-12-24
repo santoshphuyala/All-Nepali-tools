@@ -198,6 +198,7 @@
           : '<p class="hp-empty">Pin a tool with the star and it appears here as a quick link.</p>'}
       </section>`;
     syncNotifications().catch(() => {});
+    checkDesktopReminders().catch(() => {});
     panel.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); const t = toolById(a.dataset.go); if (t) go(null, t); });
     panel.querySelectorAll('[data-act]').forEach(btn => btn.onclick = () => ({
       reminders: openReminders, digest: openDigest, palette: openPalette,
@@ -276,18 +277,74 @@
     reminderControls();
   }
   function reminderControls() {
+    const list = $('reminders-list');
     let bar = $('rem-native');
-    if (!native()) { bar?.remove(); return; }
+    if (!native() && !isDesktop()) { bar?.remove(); return; }
     if (!bar) {
       bar = document.createElement('div');
       bar.id = 'rem-native';
       bar.className = 'bkrow';
-      bar.innerHTML = '<button type="button" id="rem-notify"></button>';
-      bar.querySelector('#rem-notify').onclick = toggleNotifications;
-      $('reminders-list').before(bar);
+      list.before(bar);
     }
-    bar.querySelector('#rem-notify').textContent = notifyOn() ? 'Lock-screen reminders: on' : 'Turn on lock-screen reminders';
+    bar.innerHTML = '';
+    if (native()) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.id = 'rem-notify';
+      button.textContent = notifyOn() ? 'Lock-screen reminders: on' : 'Turn on lock-screen reminders';
+      button.onclick = toggleNotifications;
+      bar.append(button);
+    }
+    if (isDesktop()) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.id = 'rem-desktop';
+      button.textContent = desktopOn() ? 'Desktop alerts: on' : 'Turn on desktop alerts';
+      button.onclick = toggleDesktop;
+      bar.append(button);
+    }
   }
+  /* ---------- Windows: desktop alerts while the tray app runs ---------- */
+  const DESK_KEY = 'np-desk-notify';
+  const DESK_SENT = 'np-desk-sent';
+  const desktopOn = () => { try { return localStorage.getItem(DESK_KEY) === '1'; } catch (e) { return false; } };
+  const isDesktop = () => !!window.nepaliDesktop && !!window.__TAURI__?.core;
+  const tauriInvoke = (command, args) => window.__TAURI__.core.invoke(command, args);
+  function sentRecord() {
+    try { return JSON.parse(localStorage.getItem(DESK_SENT) || '{}'); } catch (e) { return {}; }
+  }
+  // Alerts for items due today or tomorrow, once each. Records older than today are dropped.
+  async function checkDesktopReminders() {
+    if (!isDesktop() || !desktopOn()) return;
+    const today = new Date(todayMs()).toISOString().slice(0, 10);
+    const sent = sentRecord();
+    for (const key of Object.keys(sent)) if (key.slice(0, 10) < today) delete sent[key];
+    const fresh = (await collectReminders()).filter(r => r.iso && r.n >= 0 && r.n <= 1 && !sent[r.iso + '|' + r.tool + '|' + r.title]);
+    if (fresh.length) {
+      if (!(await tauriInvoke('plugin:notification|is_permission_granted'))) return;
+      const body = fresh.length === 1
+        ? `${((toolById(fresh[0].tool) || {}).title || fresh[0].tool)}: ${fresh[0].title} · ${fresh[0].text}`
+        : `${fresh.length} reminders are due soon. Open the app for details.`;
+      await tauriInvoke('plugin:notification|notify', { options: { title: 'Nepali Tools', body } });
+      for (const r of fresh) sent[r.iso + '|' + r.tool + '|' + r.title] = 1;
+    }
+    try { localStorage.setItem(DESK_SENT, JSON.stringify(sent)); } catch (e) {}
+  }
+  async function toggleDesktop() {
+    if (desktopOn()) {
+      localStorage.removeItem(DESK_KEY);
+      toast('Desktop reminder alerts are off.', '');
+    } else {
+      const status = await tauriInvoke('plugin:notification|request_permission');
+      if (status !== 'granted') return toast('Allow notifications for Nepali Tools in Windows settings.', 'err');
+      localStorage.setItem(DESK_KEY, '1');
+      toast('Desktop reminder alerts are on.', 'ok');
+      await checkDesktopReminders();
+    }
+    reminderControls();
+  }
+  setInterval(() => checkDesktopReminders().catch(() => {}), 15 * 60 * 1000);
+
   async function addToCalendar(r) {
     const NC = nativePlugin('NepaliCalendar');
     if (!r || !NC) return;
