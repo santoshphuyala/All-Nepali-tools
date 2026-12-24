@@ -13,3 +13,5 @@ Unmodified browser builds from npm:
   xlsx.full.min.js — SheetJS Community Edition 0.20.3 (@e965/xlsx), Apache 2.0
   jspdf.umd.min.js — jsPDF 4.2.1 (jspdf), MIT
   jspdf.plugin.autotable.min.js — jsPDF AutoTable 5.0.9 (jspdf-autotable), MIT
+
+Bootstrap 5.3.3 — grid and utilities only, compiled into assets/bootstrap-np.css and scoped under .np-bs. MIT, see bootstrap-LICENSE.txt.
