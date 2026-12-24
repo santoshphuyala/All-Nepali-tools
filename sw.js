@@ -1,6 +1,6 @@
 /* Update this version whenever a page or its local dependencies change. */
 const PREFIX = 'nepali-tools:' + self.registration.scope + ':';
-const VERSION = PREFIX + '54';
+const VERSION = PREFIX + '55';
 
 // Small essentials that the dashboard needs to open and work offline.
 // Keep this list lean so the service worker installs quickly on first visit.
@@ -61,8 +61,13 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin || !local.has(url.pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(VERSION);
-    const cached = await cache.match(request, {ignoreSearch: true});
-    if (cached) return cached;
+    // App shell (HTML, CSS, JS) is network-first so updates reach users on the
+    // next load. Other assets (fonts, images, tool libraries) stay cache-first.
+    const shell = request.mode === 'navigate' || ['document', 'style', 'script'].includes(request.destination);
+    if (!shell) {
+      const cached = await cache.match(request, {ignoreSearch: true});
+      if (cached) return cached;
+    }
     try {
       const response = await fetch(request);
       // Populate the cache as tools and assets are used, so offline support
@@ -72,6 +77,10 @@ self.addEventListener('fetch', event => {
       }
       return response;
     } catch (error) {
+      if (shell) {
+        const cached = await cache.match(request, {ignoreSearch: true});
+        if (cached) return cached;
+      }
       // Offline and nothing cached: fall back to the dashboard shell.
       if (request.mode === 'navigate') {
         const fallback = await cache.match('index.html') || await cache.match('./');

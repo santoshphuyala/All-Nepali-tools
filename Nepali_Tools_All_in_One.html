@@ -1075,6 +1075,52 @@ body.selecting .card .mv, body.selecting .card .pin { display: none; }
 .np-bs .hp-stat { height: 100%; }
 .np-bs .hp-stat b { font-size: clamp(18px, 4.6vw, 22px); }
 
+/* ---------- Clean Card look (desktop and tablet) ---------- */
+.masthead {
+  position: sticky; top: 0; z-index: 100;
+  background: color-mix(in srgb, var(--np-panel) 88%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 var(--np-border);
+}
+.hero { border-radius: 24px; padding: 30px 36px 32px; }
+.hero h1 { font-size: 46px; }
+
+.grid:not(.list) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+@media (min-width: 1400px) { .grid:not(.list) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.grid:not(.list) > .card {
+  background: var(--np-panel);
+  border: 1px solid var(--np-border);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px #17254208, 0 8px 22px -14px #17254233;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.grid:not(.list) > .card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--np-blue) 30%, var(--np-border));
+  box-shadow: 0 2px 4px #17254208, 0 18px 34px -16px #17254250;
+}
+@media (prefers-reduced-motion: reduce) { .grid:not(.list) > .card { transition: none; } }
+
+/* ---------- Phone tidy-up ---------- */
+@media (max-width: 767.98px) {
+  .masthead .actions .action, #rem-btn, #cmp-btn, #selbtn, #palette-btn { display: none; }
+  .masthead .actions { gap: 4px; }
+  .hero { padding: 22px 18px 22px; margin: 16px 0 14px; border-radius: 20px; }
+  .hero h1 { font-size: 36px; }
+  .hero::before { background-size: auto 100%; background-position: 78% center; }
+  .qa-hint { display: none; }
+  .qa-bar { margin-top: 10px; }
+  #home-panel { margin: 12px 0 8px; }
+  #home-panel .hp-card { padding: 14px; border-radius: 18px; }
+  .np-bs .hp-stat { padding: 8px 10px; }
+  .np-bs .hp-stat span { font-size: 11px; line-height: 1.25; }
+}
+@media (max-width: 480px) {
+  .grid:not(.list) { gap: 12px; }
+  .grid:not(.list) > .card { border-radius: 18px; }
+}
+
 </style>
 </head>
 <body>
