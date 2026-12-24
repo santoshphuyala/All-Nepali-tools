@@ -12,6 +12,7 @@
 <script src="np-shell.js"></script>
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="features.css">
 </head>
 <body>
 <!-- Inline SVG symbols work in the downloadable file too. Lucide: assets/lucide-LICENSE.txt -->
@@ -71,7 +72,25 @@
     <svg class="icon" aria-hidden="true"><use href="#i-database"/></svg><span>Backup</span>
    </button>
    <button type="button" id="tools-open" class="action" title="Choose visible tools" aria-label="Choose visible tools" aria-haspopup="dialog">
-    <svg class="icon" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg><span>Tools</span>
+    <svg class="icon" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg><span data-ne="उपकरण">Tools</span>
+   </button>
+   <button type="button" id="rem-btn" class="action" title="Unified reminders" aria-label="Unified reminders" aria-haspopup="dialog">
+    <svg class="icon" aria-hidden="true"><use href="#i-bell-ring"/></svg><span>Reminders</span>
+   </button>
+   <button type="button" id="cmp-btn" class="action" title="Compare two tools" aria-label="Compare two tools" aria-haspopup="dialog">
+    <svg class="icon" aria-hidden="true"><use href="#i-layout-grid"/></svg><span>Compare</span>
+   </button>
+   <button type="button" id="selbtn" class="action" title="Select tools" aria-label="Select tools" aria-pressed="false">
+    <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Select</span>
+   </button>
+   <button type="button" id="palette-btn" class="icon-btn" title="Command palette (Ctrl/Cmd+K)" aria-label="Command palette">
+    <svg class="icon" aria-hidden="true"><use href="#i-command"/></svg>
+   </button>
+   <button type="button" id="lang-btn" class="icon-btn" title="नेपाली / English" aria-label="Switch language">
+    <svg class="icon" aria-hidden="true"><use href="#i-languages"/></svg>
+   </button>
+   <button type="button" id="install-btn" class="action hidden" title="Install app" aria-label="Install app">
+    <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Install</span>
    </button>
    <span class="separator"></span>
    <button type="button" id="lkbtn" class="icon-btn" hidden title="Lock now" aria-label="Lock now"><svg class="icon" aria-hidden="true"><use href="#i-lock-keyhole"/></svg></button>
@@ -103,7 +122,13 @@
    <kbd aria-hidden="true">/</kbd>
    <button type="button" class="icon-btn" id="q-clear" aria-label="Clear search" hidden><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
+  <div class="qa-bar">
+   <input id="qa" type="text" placeholder="Quick add — try “भाडा १५००० @bills” or “insurance renewal”" aria-label="Quick add" autocomplete="off">
+   <button type="button" id="qabtn">Add</button>
+  </div>
+  <p class="qa-hint">Type a bill, expense or reminder and it opens the right tool.</p>
  </section>
+ <section id="home-panel" aria-label="Today at a glance"></section>
  <div class="toolbar">
   <div class="tabs" role="group" aria-label="Tool collections">
    <button type="button" data-tab="all" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>All tools<span class="count" id="count"></span></button>
@@ -138,6 +163,14 @@
   <button type="button" id="clear-recent" class="text-btn" hidden><svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>Clear recent</button>
  </div>
  <ul class="grid" id="grid" aria-label="Tools"></ul>
+ <section id="data-results" aria-label="Matches in your data"></section>
+ <div id="bulkbar" role="toolbar" aria-label="Bulk actions">
+  <span class="bk-count" id="bulk-count">0 selected</span>
+  <button type="button" id="bulk-hide">Hide</button>
+  <button type="button" id="bulk-pin">Pin</button>
+  <button type="button" id="bulk-unpin">Unpin</button>
+  <button type="button" id="bulk-cancel">Cancel</button>
+ </div>
  <footer>
   <span><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Your data stays on this device</span>
   <span>Developed by Santosh Phuyal</span>
@@ -229,6 +262,49 @@
   <p id="pinm" role="status"></p>
  </form>
 </div></dialog>
+
+<dialog class="bkd" id="palette" aria-label="Command palette"><div class="bkb">
+ <input id="pal-input" type="text" placeholder="Type a tool or action…" aria-label="Command palette search" autocomplete="off">
+ <ul id="pal-list"></ul>
+</div></dialog>
+
+<dialog class="bkd" id="shortcuts" aria-labelledby="shortcuts-title"><div class="bkb">
+ <div class="bkh"><h2 id="shortcuts-title">Keyboard shortcuts</h2><button class="icon-btn" type="button" data-close aria-label="Close shortcuts"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+ <ul>
+  <li><span>Command palette</span><kbd>Ctrl / Cmd + K</kbd></li>
+  <li><span>Focus search</span><kbd>/</kbd></li>
+  <li><span>This shortcuts list</span><kbd>?</kbd></li>
+  <li><span>Close dialog / back</span><kbd>Esc</kbd></li>
+  <li><span>Move in palette</span><kbd>↑ ↓ Enter</kbd></li>
+ </ul>
+</div></dialog>
+
+<dialog class="bkd" id="reminders-dlg" aria-labelledby="reminders-title"><div class="bkb">
+ <div class="bkh"><h2 id="reminders-title">Reminders</h2><button class="icon-btn" type="button" data-close aria-label="Close reminders"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+ <p class="bkn">Everything due in the next two months, across all your tools.</p>
+ <ul id="reminders-list" class="bkrem"></ul>
+</div></dialog>
+
+<dialog class="bkd" id="digest-dlg" aria-labelledby="digest-title"><div class="bkb">
+ <div class="bkh"><h2 id="digest-title">This month</h2><button class="icon-btn" type="button" data-close aria-label="Close digest"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+ <div id="digest-body"></div>
+</div></dialog>
+
+<dialog class="bkd" id="compare-dlg" aria-labelledby="compare-title"><div class="bkb">
+ <div class="bkh"><h2 id="compare-title">Compare two tools</h2><button class="icon-btn" type="button" data-close aria-label="Close compare"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+ <div class="cv-pick">
+  <label>Tool A <select id="cmp-a"></select></label>
+  <label>Tool B <select id="cmp-b"></select></label>
+  <button type="button" id="cmp-run">Open side by side</button>
+ </div>
+</div></dialog>
+
+<div id="compare-view" role="dialog" aria-label="Compare tools">
+ <div class="cv-bar"><strong>Compare</strong><button type="button" id="cmp-close" class="text-btn">Close</button></div>
+ <div class="cv-split"></div>
+</div>
+
+<div id="np-undo" role="status"><span class="np-undo-label">Changed</span><button type="button">Undo</button></div>
 
 <div class="viewer" id="viewer" hidden>
  <div class="vbar"><button id="vback" type="button" class="text-btn"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg> All tools</button><span id="vtitle"></span></div>
@@ -1131,5 +1207,6 @@ $('bkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';await pr
 <script src="_kpost.js"></script>
 <script src="backup-auto.js"></script>
 <script src="date-converter.js"></script>
+<script src="dashboard-features.js"></script>
 </body>
 </html>
