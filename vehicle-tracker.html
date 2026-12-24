@@ -56,7 +56,7 @@ let S={vehicles:[],renewals:[],services:[],checklist:['Engine oil and filter','A
 let tab='home',fv='';
 const C={veh:'vehicles',ren:'renewals',srv:'services'};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 const todayS=()=>fmt(new Date());
 const dl=d=>d?Math.round((new Date(d+'T00:00:00')-new Date(todayS()+'T00:00:00'))/864e5):null;
@@ -69,8 +69,13 @@ const addY=(d,n=1)=>{
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2800)};
 /* storage */
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('vehicle-tracker',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-async function load(){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get('db');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}}
-async function save(){try{const d=await idb();d.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(S)),'db')}catch(e){}}
+async function load(){const d=await idb();try{const value=await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get('db');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});return value||null}finally{d.close()}}
+async function save(){const d=await idb();try{await new Promise((res,rej)=>{const tr=d.transaction('kv','readwrite');tr.oncomplete=()=>res();tr.onabort=()=>rej(tr.error||new Error('Storage transaction was cancelled'));tr.onerror=()=>rej(tr.error||new Error('Storage write failed'));tr.objectStore('kv').put(JSON.parse(JSON.stringify(S)),'db')})}finally{d.close()}}
+const saveFailed=e=>toast('Could not save changes: '+(e&&e.message||e));
+async function commit(message){
+ try{await save();render();if(message)toast(message)}
+ catch(e){saveFailed(e);render()}
+}
 /* helpers */
 const veh=id=>S.vehicles.find(v=>v.id==id);
 const vname=id=>{const v=veh(id);return v?`${esc(v.name)} <span class="plate">${esc(v.plate)}</span>`:'(deleted vehicle)'};
@@ -80,16 +85,16 @@ const latest=id=>S.services.filter(s=>s.vid==id).sort((a,b)=>(b.date||'').locale
 const curOdo=v=>Math.max(+v.odo||0,...S.services.filter(s=>s.vid==v.id).map(s=>+s.odo||0));
 function bd(d){const n=dl(d);if(n===null)return['','No date'];return n<0?['bad',`Overdue ${-n} d`]:n==0?['bad','Due today']:n<=15?['warn',`${n} days left`]:['ok',`${n} days left`]}
 function bk(r){return r<=0?['bad',`Overdue ${-r} km`]:r<=500?['warn',`${r} km left`]:['ok',`${r} km left`]}
-const b=(a,k,id,l)=>`<button onclick="act('${a}','${k}','${id}')">${l}</button>`;
+const b=(a,k,id,l)=>`<button type="button" data-vehicle-action="${esc(a)}" data-vehicle-kind="${esc(k)}" data-vehicle-id="${esc(id)}">${esc(l)}</button>`;
 const std=(k,id,extra='')=>extra+b('edit',k,id,'Edit')+b('dup',k,id,'Duplicate')+b('copy',k,id,'Copy')+b('del',k,id,'Delete');
 /* due items */
 function dues(){const a=[];
- S.renewals.filter(r=>r.status!='renewed'&&ok(r)).forEach(r=>a.push({n:dl(r.due),t:`${KL[r.kind]}: ${vname(r.vid)}`,s:`Expires ${r.due}`,b:bd(r.due),tab:r.kind=='insurance'?'ins':'lic'}));
+ S.renewals.filter(r=>r.status!='renewed'&&ok(r)).forEach(r=>a.push({n:dl(r.due),t:`${esc(KL[r.kind]||'Paper')}: ${vname(r.vid)}`,s:`Expires ${r.due}`,b:bd(r.due),tab:r.kind=='insurance'?'ins':'lic'}));
  S.vehicles.filter(v=>!fv||v.id==fv).forEach(v=>{const L=latest(v.id);if(!L)return;
   if(L.nextDate)a.push({n:dl(L.nextDate),t:`Service: ${vname(v.id)}`,s:`Next service date ${L.nextDate}`,b:bd(L.nextDate),tab:'srv'});
   if(+L.nextKm){const r=+L.nextKm-curOdo(v),x=bk(r);a.push({n:r<=0?-1:r<=500?15:9999,t:`Service: ${vname(v.id)}`,s:`Next service at ${L.nextKm} km (now ${curOdo(v)} km)`,b:x,tab:'srv'})}});
  return a.sort((x,y)=>x.n-y.n)}
-const dueCard=x=>`<div class="card ${x.b[0]}" onclick="tab='${x.tab}';render()"><div class="row"><b>${x.t}</b><span class="badge ${x.b[0]}">${x.b[1]}</span></div><div class="sub">${x.s}</div></div>`;
+const dueCard=x=>`<div class="card ${x.b[0]}" data-tab="${esc(x.tab)}"><div class="row"><b>${x.t}</b><span class="badge ${x.b[0]}">${esc(x.b[1])}</span></div><div class="sub">${esc(x.s)}</div></div>`;
 /* views */
 const V={
 home(){const d=dues(),al=d.filter(x=>x.b[0]=='bad'||x.b[0]=='warn'),up=d.filter(x=>x.b[0]=='ok'&&x.n<=90);
@@ -100,18 +105,18 @@ home(){const d=dues(),al=d.filter(x=>x.b[0]=='bad'||x.b[0]=='warn'),up=d.filter(
 ins:()=>rl('insurance'),lic:()=>rl('license'),
 srv(){const l=S.services.filter(ok).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  return `<div class="top"><button class="pri" onclick="edit('srv')">+ Add service record</button></div>`+(l.map(s=>{const v=veh(s.vid),L=latest(s.vid)===s,n=(s.tasks||[]).filter(t=>t.d).length;
-  let nx='';if(L&&(s.nextDate||+s.nextKm)){const p=[];if(s.nextDate){const x=bd(s.nextDate);p.push(`<span class="badge ${x[0]}">${s.nextDate}: ${x[1]}</span>`)}if(+s.nextKm&&v){const x=bk(+s.nextKm-curOdo(v));p.push(`<span class="badge ${x[0]}">${s.nextKm} km: ${x[1]}</span>`)}nx=`<div class="chips">Next: ${p.join(' ')}</div>`}
-  return `<div class="card ${L?'ok':''}"><div class="row"><b>${vname(s.vid)}</b><span class="badge">${esc(s.date)}</span></div><div class="sub">${s.odo?esc(s.odo)+' km':''} ${s.center?'at '+esc(s.center):''} ${s.cost?'. NPR '+esc(s.cost):''}\n${esc(s.notes)}</div><div class="chips">${(s.tasks||[]).map((t,i)=>`<span class="chip ${t.d?'on':''}" onclick="tg('${s.id}',${i})">${t.d?'&#10003; ':''}${esc(t.t)}</span>`).join('')}</div><div class="sub">${n}/${(s.tasks||[]).length} tasks done</div>${nx}<div class="acts">${std('srv',s.id)}</div></div>`}).join('')||`<div class="empty">No service records yet.</div>`)},
+  let nx='';if(L&&(s.nextDate||+s.nextKm)){const p=[];if(s.nextDate){const x=bd(s.nextDate);p.push(`<span class="badge ${x[0]}">${esc(s.nextDate)}: ${esc(x[1])}</span>`)}if(+s.nextKm&&v){const x=bk(+s.nextKm-curOdo(v));p.push(`<span class="badge ${x[0]}">${esc(s.nextKm)} km: ${esc(x[1])}</span>`)}nx=`<div class="chips">Next: ${p.join(' ')}</div>`}
+  return `<div class="card ${L?'ok':''}"><div class="row"><b>${vname(s.vid)}</b><span class="badge">${esc(s.date)}</span></div><div class="sub">${s.odo?esc(s.odo)+' km':''} ${s.center?'at '+esc(s.center):''} ${s.cost?'. NPR '+esc(s.cost):''}\n${esc(s.notes)}</div><div class="chips">${(s.tasks||[]).map((t,i)=>`<button type="button" class="chip ${t.d?'on':''}" data-task-id="${esc(s.id)}" data-task-index="${i}">${t.d?'&#10003; ':''}${esc(t.t)}</button>`).join('')}</div><div class="sub">${n}/${(s.tasks||[]).length} tasks done</div>${nx}<div class="acts">${std('srv',s.id)}</div></div>`}).join('')||`<div class="empty">No service records yet.</div>`)},
 veh(){return `<div class="top"><button class="pri" onclick="edit('veh')">+ Add vehicle</button></div>`+(S.vehicles.map(v=>`<div class="card"><div class="row"><b>${esc(v.name)}</b><span class="plate">${esc(v.plate)}</span></div><div class="sub">${esc(v.type)}. Odometer ${curOdo(v)} km\n${esc(v.notes)}</div><div class="acts">${std('veh',v.id)}</div></div>`).join('')||`<div class="empty">No vehicles yet.</div>`)},
 data(){return `<h2>Backup and restore</h2><div class="acts"><button class="pri" onclick="expJ()">Backup JSON</button><button class="pri" onclick="expX()">Backup Excel</button></div>
 <div class="acts"><label>Restore JSON<input type="file" accept=".json" onchange="impJ(this.files[0]);this.value=''"></label><label>Restore Excel<input type="file" accept=".xlsx,.xls" onchange="impX(this.files[0]);this.value=''"></label></div>
-<h2>Default service checklist (one task per line)</h2><textarea id="cl" rows="8">${esc(S.checklist.join('\n'))}</textarea><div class="acts"><button onclick="S.checklist=$('#cl').value.split('\n').map(x=>x.trim()).filter(Boolean);save();toast('Checklist saved')">Save checklist</button></div>
-<h2>Danger zone</h2><button class="bad" onclick="ask('Delete ALL vehicles, renewals and service records? Back up first. This cannot be undone.',()=>{S.vehicles=[];S.renewals=[];S.services=[];save();render();toast('All data cleared')})">Clear all data</button><footer>Developed by Santosh Phuyal</footer>`}};
+<h2>Default service checklist (one task per line)</h2><textarea id="cl" rows="8">${esc(S.checklist.join('\n'))}</textarea><div class="acts"><button onclick="S.checklist=$('#cl').value.split('\n').map(x=>x.trim()).filter(Boolean);save().then(()=>toast('Checklist saved')).catch(saveFailed)">Save checklist</button></div>
+<h2>Danger zone</h2><button class="bad" onclick="ask('Delete ALL vehicles, renewals and service records? Back up first. This cannot be undone.',()=>{S.vehicles=[];S.renewals=[];S.services=[];commit('All data cleared')})">Clear all data</button><footer>Developed by Santosh Phuyal</footer>`}};
 const qa=()=>`<div class="top"><input id="q" placeholder="Quick: ba1pa1234 insurance 2027-03-10 rs12000" onkeydown="event.key=='Enter'&&quick()"><button class="pri" onclick="quick()">Add</button></div><div class="sub" style="margin:-4px 0 12px">Words: insurance, license, service. Use rs for amount and km for odometer.</div>`;
 function rl(kind){const l=S.renewals.filter(r=>r.kind==kind&&ok(r)),a=l.filter(r=>r.status!='renewed').sort((x,y)=>x.due.localeCompare(y.due)),h=l.filter(r=>r.status=='renewed').sort((x,y)=>(y.renewedOn||'').localeCompare(x.renewedOn||''));
  return `<div class="top"><button class="pri" onclick="edit('ren',null,0,'${kind}')">+ Add ${kind=='insurance'?'insurance':'license'}</button></div>`+(a.map(r=>{const x=bd(r.due);return `<div class="card ${x[0]}"><div class="row"><b>${vname(r.vid)}</b><span class="badge ${x[0]}">${x[1]}</span></div><div class="sub">Valid ${esc(r.start)||'?'} to ${esc(r.due)}\n${esc(r.ref)} ${r.amount?'. NPR '+esc(r.amount):''}\n${esc(r.notes)}</div><div class="acts">${std('ren',r.id,b('renew','ren',r.id,'Renew'))}</div></div>`}).join('')||`<div class="empty">No active records.</div>`)+
  (h.length?`<details><summary>Renewal history (${h.length})</summary>${h.map(r=>`<div class="card"><div class="row"><b>${vname(r.vid)}</b><span class="badge">Renewed ${esc(r.renewedOn)}</span></div><div class="sub">Was valid ${esc(r.start)||'?'} to ${esc(r.due)}\n${esc(r.ref)} ${r.amount?'. NPR '+esc(r.amount):''}</div><div class="acts">${std('ren',r.id)}</div></div>`).join('')}</details>`:'')}
-function render(){$('#fv').innerHTML='<option value="">All vehicles</option>'+S.vehicles.map(v=>`<option value="${v.id}" ${v.id==fv?'selected':''}>${esc(v.name)} (${esc(v.plate)})</option>`).join('');
+function render(){$('#fv').innerHTML='<option value="">All vehicles</option>'+S.vehicles.map(v=>`<option value="${esc(v.id)}" ${v.id==fv?'selected':''}>${esc(v.name)} (${esc(v.plate)})</option>`).join('');
  $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';render();scrollTo(0,0)">${l}</button>`).join('');$('#m').innerHTML=V[tab]()}
 /* forms */
 const vopts=()=>[['','Select vehicle'],...S.vehicles.map(v=>[v.id,`${v.name} (${v.plate})`])];
@@ -151,7 +156,7 @@ function edit(k,id,dup,kind){const c=S[C[k]];let o=id?{...c.find(x=>x.id==id)}:{
    c.push(record);
    if(k!=='veh')postVehicle(record);
   }
-  save();render();toast('Saved')})}
+  commit('Saved')})}
 function renew(id){const old=S.renewals.find(r=>r.id==id);
  const f=F.ren(old.kind).filter(x=>x.k!='vid');f.push({k:'renewedOn',l:'Renewed / paid on',t:'date'});
  form(`Renew ${KL[old.kind]}`,f,{...old,start:old.due,due:addY(old.due),renewedOn:todayS()},r=>{
@@ -160,15 +165,15 @@ function renew(id){const old=S.renewals.find(r=>r.id==id);
   const record={...old,...n,id:uid(),status:'active',renewedOn:undefined};
   S.renewals.push(record);
   postVehicle(record,old.renewedOn);
-  save();render();toast('Renewed. Old record moved to history')})}
+  commit('Renewed. Old record moved to history')})}
 function txt(k,o){if(k=='veh')return `${o.name} (${o.plate})\n${o.type}, ${o.odo||0} km`;
  if(k=='ren')return `${KL[o.kind]}: ${vplain(o.vid)}\nValid ${o.start||'?'} to ${o.due}\n${o.ref||''} ${o.amount?'NPR '+o.amount:''}`;
  return `Service: ${vplain(o.vid)}\n${o.date}, ${o.odo||'?'} km, ${o.center||''}\n`+(o.tasks||[]).map(t=>(t.d?'[x] ':'[ ] ')+t.t).join('\n')+`\nNext: ${o.nextDate||'-'} / ${o.nextKm||'-'} km`}
 function act(a,k,id){const c=S[C[k]],o=c.find(x=>x.id==id);
  if(a=='edit')edit(k,id);else if(a=='dup')edit(k,id,1);else if(a=='renew')renew(id);
  else if(a=='copy'){const t=txt(k,o);const done=()=>toast('Copied');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(done).catch(()=>{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');done()}catch(e){toast('Copy failed')}x.remove()})}
- else if(a=='del')ask(k=='veh'?'Delete this vehicle and all its renewals and service records?':'Delete this record?',()=>{if(k=='veh'){S.renewals=S.renewals.filter(r=>r.vid!=id);S.services=S.services.filter(r=>r.vid!=id);if(fv==id)fv=''}S[C[k]]=c.filter(x=>x.id!=id);save();render();toast('Deleted')})}
-function tg(id,i){const s=S.services.find(x=>x.id==id);s.tasks[i].d=!s.tasks[i].d;save();render()}
+ else if(a=='del')ask(k=='veh'?'Delete this vehicle and all its renewals and service records?':'Delete this record?',()=>{if(k=='veh'){S.renewals=S.renewals.filter(r=>r.vid!=id);S.services=S.services.filter(r=>r.vid!=id);if(fv==id)fv=''}S[C[k]]=c.filter(x=>x.id!=id);commit('Deleted')})}
+function tg(id,i){const s=S.services.find(x=>x.id==id);if(!s||!Array.isArray(s.tasks)||!s.tasks[i])return;s.tasks[i].d=!s.tasks[i].d;commit()}
 function ask(msg,fn){dlg.innerHTML=`<form method="dialog"><p>${msg}</p><div class="acts"><button type="button" onclick="dlg.close()">Cancel</button><button class="bad">Confirm</button></div></form>`;dlg.querySelector('form').onsubmit=e=>{e.preventDefault();dlg.close();fn()};dlg.showModal()}
 /* quick entry */
 function quick(){
@@ -193,8 +198,7 @@ function quick(){
   Object.assign(record,{kind,ref:'',amount,start:addY(due,-1),due,status:'active'});
   S.renewals.push(record);
  }
- save();postVehicle(record);
- tab=kind==='insurance'?'ins':kind==='license'?'lic':'srv';render();toast('Added. Tap Edit to add details.');
+ save().then(()=>{postVehicle(record);tab=kind==='insurance'?'ins':kind==='license'?'lic':'srv';render();toast('Added. Tap Edit to add details.')}).catch(saveFailed);
 }
 /* backup */
 function dlf(n,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
@@ -203,12 +207,23 @@ function expX(){if(!window.XLSX)return toast('Excel library not loaded. Try relo
  add('Vehicles',S.vehicles);add('Renewals',S.renewals);add('Services',S.services.map(s=>({...s,tasks:(s.tasks||[]).map(t=>(t.d?'[x] ':'[ ] ')+t.t).join(' | ')})));add('Checklist',S.checklist.map(task=>({task})));
  XLSX.writeFile(wb,`vehicle-tracker-${todayS()}.xlsx`);toast('Excel backup created')}
 function apply(d){if(!d||!Array.isArray(d.vehicles)||!Array.isArray(d.renewals)||!Array.isArray(d.services))return toast('Invalid backup file');
- ask(`Restore ${d.vehicles.length} vehicles, ${d.renewals.length} renewals, ${d.services.length} services? This replaces current data.`,()=>{S={checklist:S.checklist,...d,checklist:Array.isArray(d.checklist)&&d.checklist.length?d.checklist:S.checklist};save();render();toast('Restored')})}
+ ask(`Restore ${d.vehicles.length} vehicles, ${d.renewals.length} renewals, ${d.services.length} services? This replaces current data.`,()=>{
+  const previous=S;S={...d,checklist:Array.isArray(d.checklist)&&d.checklist.length?d.checklist:previous.checklist};
+  save().then(()=>{render();toast('Restored')}).catch(e=>{S=previous;render();saveFailed(e)})
+ })}
 async function impJ(f){if(!f)return;try{apply(JSON.parse(await f.text()))}catch(e){toast('Could not read JSON file')}}
 async function impX(f){if(!f)return;try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),g=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:''}):[],s=x=>String(x);
  apply({vehicles:g('Vehicles').map(x=>({...x,id:s(x.id)})),renewals:g('Renewals').map(x=>({...x,id:s(x.id),vid:s(x.vid)})),
  services:g('Services').map(x=>({...x,id:s(x.id),vid:s(x.vid),tasks:s(x.tasks||'').split(' | ').filter(Boolean).map(t=>({d:t.startsWith('[x]'),t:t.slice(4)}))})),checklist:g('Checklist').map(x=>s(x.task))})}catch(e){toast('Could not read Excel file')}}
-load().then(d=>{if(d&&Array.isArray(d.vehicles))S={...S,...d};render()});render();
+document.addEventListener('click',event=>{
+ const action=event.target.closest?.('[data-vehicle-action]');
+ if(action){act(action.dataset.vehicleAction,action.dataset.vehicleKind,action.dataset.vehicleId);return}
+ const task=event.target.closest?.('[data-task-id]');
+ if(task){tg(task.dataset.taskId,Number(task.dataset.taskIndex));return}
+ const tabButton=event.target.closest?.('[data-tab]');
+ if(tabButton){tab=tabButton.dataset.tab;render()}
+});
+load().then(d=>{if(d&&Array.isArray(d.vehicles))S={...S,...d};render()}).catch(e=>{toast('Could not load saved vehicle data: '+(e&&e.message||e));render()});render();
 </script><script>
 /* Download bridge: works inside Android WebView (Capacitor) and toasts everywhere */
 (function(){

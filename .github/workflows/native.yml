@@ -38,11 +38,13 @@ jobs:
         run: ./native/verify-windows.ps1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: Nepali-Tools-Windows-Setup
           path: dist/Nepali-Tools-Setup-x64.exe
           archive: false
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: Nepali-Tools-Windows-MSI
           path: dist/Nepali-Tools-x64.msi
           archive: false
           if-no-files-found: error
@@ -71,7 +73,10 @@ jobs:
           test -f "$ANDROID_HOME/platforms/android-36/android.jar" || sdkmanager 'platforms;android-36'
           test -x "$ANDROID_HOME/build-tools/37.0.0/apksigner" || sdkmanager 'build-tools;37.0.0'
       - name: Set monotonic versionCode (1000 + run number, always above legacy releases)
-        run: sed -i "s/versionCode 1/versionCode $((1000 + ${{ github.run_number }}))/" android/app/build.gradle
+        run: |
+          version=$((1000 + ${{ github.run_number }}))
+          sed -i -E "s/versionCode[[:space:]]+[0-9]+/versionCode $version/" android/app/build.gradle
+          grep -q "versionCode $version" android/app/build.gradle
       - name: Build optimized Capacitor APK
         run: |
           set -o pipefail
@@ -86,6 +91,7 @@ jobs:
         run: bash native/sign-android.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: Nepali-Tools-Android
           path: dist/Nepali-Tools-Android.apk
           archive: false
           if-no-files-found: error

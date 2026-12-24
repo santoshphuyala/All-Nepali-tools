@@ -122,7 +122,7 @@ const CALBASE=window.BS_CAL_L?(()=>{const J={};for(let y=2000;y<=2199;y++)J[y]=w
 let DB=load();
 function clone(o){return JSON.parse(JSON.stringify(o))}
 const okD=s=>{const t=String(s||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(t))return false;const d=new Date(t+'T00:00:00Z');return !isNaN(d)&&d.getUTCFullYear()===+t.slice(0,4)&&d.getUTCMonth()===+t.slice(5,7)-1&&d.getUTCDate()===+t.slice(8,10)};
-const okCal=c=>c&&typeof c==='object'&&!Array.isArray(c)&&!!c[2000]&&Object.entries(c).every(([y,v])=>Number.isInteger(+y)&&+y>=2000&&Array.isArray(v)&&v.length===12&&v.every(n=>n>=28&&n<=32));
+const okCal=c=>{if(!c||typeof c!=='object'||Array.isArray(c))return false;const ys=Object.keys(c).map(Number).sort((a,b)=>a-b);return ys.length>0&&ys[0]===KY0&&ys.every((y,i)=>Number.isInteger(y)&&y>=KY0&&(i===0||y===ys[i-1]+1)&&Array.isArray(c[y])&&c[y].length===12&&c[y].every(n=>Number.isInteger(n)&&n>=28&&n<=32))};
 function normAg(a){if(!a||typeof a!=='object')return null;const o={id:String(a.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6)),title:String(a.title||'').trim(),party:String(a.party||''),type:String(a.type||'Other'),start:okD(a.start)?a.start:'',end:okD(a.end)?a.end:'',value:['string','number'].includes(typeof a.value)?a.value:'',contact:String(a.contact||''),notes:String(a.notes||''),status:a.status==='expired'?'expired':'active',expiredOn:okD(a.expiredOn)?a.expiredOn:'',history:(Array.isArray(a.history)?a.history:[]).map(h=>({on:okD(h&&h.on)?h.on:'',prevStart:okD(h&&h.prevStart)?h.prevStart:'',prevEnd:okD(h&&h.prevEnd)?h.prevEnd:'',prevValue:h&&h.prevValue!=null?h.prevValue:'',ref:String(h&&h.ref||''),by:String(h&&h.by||''),remarks:String(h&&h.remarks||'')}))};return o.title&&o.end?o:null}
 function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&Array.isArray(r.agreements))return{agreements:r.agreements.map(normAg).filter(Boolean),cal:Object.assign(clone(CALBASE),okCal(r.cal)?r.cal:{})}}catch(e){}return{agreements:[],cal:clone(CALBASE)}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Browser storage unavailable — use Backup','wa')}}
@@ -134,7 +134,7 @@ const todayU=()=>{const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(
 const bsS=s=>{if(!s)return'—';const b=adToBs(pI(s));return b?`${b.y}-${p2(b.m)}-${p2(b.d)}`:'out of range'};
 const bsL=s=>{const b=s&&adToBs(pI(s));return b?`${b.d} ${MN[b.m-1]} ${b.y}`:''};
 const addDays=(s,n)=>iso(new Date(pI(s).getTime()+n*DAY));
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const daysLeft=a=>Math.round((pI(a.end)-todayU())/DAY);
 function st(a){if(a.status==='expired')return{k:'expired',c:'ex',t:'Expired'};const d=daysLeft(a);
  if(d<0)return{k:'lapsed',c:'ex',t:'Lapsed — action needed'};if(d<7)return{k:'crit',c:'cr',t:'Critical'};if(d<15)return{k:'warn',c:'wa',t:'Urgent'};if(d<30)return{k:'notice',c:'no',t:'Due soon'};return{k:'ok',c:'ok',t:'Active'}}
@@ -166,9 +166,9 @@ function render(){
   if(f==='soon')return['notice','warn','crit'].includes(x.s.k);if(f==='active')return a.status!=='expired'&&x.d>=0;if(f==='lapsed')return x.s.k==='lapsed';if(f==='renewed')return(a.history||[]).length>0;if(f==='expired')return a.status==='expired';return true}).sort((a,b)=>a.a.end<b.a.end?-1:1);
  $('rows').innerHTML=rows.map((x,i)=>{const a=x.a,h=a.history||[],last=h[h.length-1];
   const dl=a.status==='expired'?'—':x.d<0?`${-x.d}d overdue`:x.d+' day(s)';
-  return`<tr class="${x.s.k==='crit'?'blink':x.s.k==='lapsed'?'lap':''}"><td>${i+1}</td><td><b>${esc(a.title)}</b><small>${esc(a.party)} · ${esc(a.type)}${a.value?' · NPR '+Number(a.value).toLocaleString():''}</small>${h.length?`<small>↻ Renewed ${h.length}× · last ref: ${esc(last.ref)} on ${last.on}</small>`:''}${a.notes?`<small>${esc(a.notes)}</small>`:''}</td>
+  return`<tr class="${x.s.k==='crit'?'blink':x.s.k==='lapsed'?'lap':''}"><td>${i+1}</td><td><b>${esc(a.title)}</b><small>${esc(a.party)} · ${esc(a.type)}${a.value?' · NPR '+Number(a.value).toLocaleString():''}</small>${h.length?`<small>↻ Renewed ${h.length}× · last ref: ${esc(last.ref)} on ${esc(last.on)}</small>`:''}${a.notes?`<small>${esc(a.notes)}</small>`:''}</td>
   <td>${a.end}</td><td>${bsS(a.end)}<small>${bsL(a.end)}</small></td><td class="dl">${dl}</td><td><span class="pill ${x.s.c}">${x.s.t}</span></td>
-  <td><button class="s" data-a="ren" data-i="${a.id}">Renew</button> <button class="s" data-a="edit" data-i="${a.id}">Edit</button> <button class="s d" data-a="del" data-i="${a.id}">Delete</button></td></tr>`}).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:26px">No agreements yet. Click “+ New agreement”.</td></tr>';
+  <td><button type="button" class="s" data-a="ren" data-i="${esc(a.id)}">Renew</button> <button type="button" class="s" data-a="edit" data-i="${esc(a.id)}">Edit</button> <button type="button" class="s d" data-a="del" data-i="${esc(a.id)}">Delete</button></td></tr>`}).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:26px">No agreements yet. Click “+ New agreement”.</td></tr>';
 }
 $('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=DB.agreements.find(x=>x.id===b.dataset.i);if(!a)return;
  if(b.dataset.a==='edit')openForm(a);if(b.dataset.a==='ren')openRen(a);
@@ -231,8 +231,11 @@ $('fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 $('bCal').onclick=()=>{$('calTx').value=JSON.stringify(DB.cal,null,1).replace(/\n\s+(\d)/g,' $1').replace(/\n\s*\]/g,']');$('dCal').showModal()};
 $('calCancel').onclick=()=>$('dCal').close();
 $('calRst').onclick=()=>{if(confirm('Reset calendar to built-in 2080–2090?')){DB.cal=clone(DEF);save();$('dCal').close();render()}};
-$('calSave').onclick=()=>{try{const c=JSON.parse($('calTx').value);const ys=Object.keys(c).map(Number).sort((a,b)=>a-b);
- if(ys[0]!==2080)throw'First year must be 2080';ys.forEach((y,i)=>{if(i&&y!==ys[i-1]+1)throw'Years must be continuous (missing '+(ys[i-1]+1)+')';const m=c[y];if(!Array.isArray(m)||m.length!==12||m.some(n=>!(n>=28&&n<=32)))throw'Year '+y+' needs 12 values between 28 and 32'});
+$('calSave').onclick=()=>{try{const c=JSON.parse($('calTx').value);if(!okCal(c)){
+ const ys=Object.keys(c&&typeof c==='object'?c:{}).map(Number).sort((a,b)=>a-b);
+ if(ys[0]!==KY0)throw'First year must be '+KY0;
+ throw'Calendar years must be continuous and each year needs 12 whole-number month lengths between 28 and 32';
+}
  DB.cal=c;save();$('dCal').close();render();toast('Calendar updated')}catch(e){toast(typeof e==='string'?e:'Invalid JSON','wa')}};
 $('bTheme').onclick=NepaliTools.toggleTheme;
 render();tick(true);setTimeout(check,600);
@@ -270,7 +273,7 @@ document.addEventListener('click',function(e){
 <script>QA.wire({bsPicker:true,auto:true,ns:"agr",
  datalists:{"#f_title":"agr:title","#f_party":"agr:party","#f_contact":"agr:contact"},
  remember:{"#f_title":"agr:title","#f_party":"agr:party","#f_type":"agr:type","#f_contact":"agr:contact"},
- quick:{mount:()=>[document.getElementById('dForm')],label:"Quick add: Office rent 50000 monthly @landlord +30d",
+ quick:{mount:()=>[document.getElementById('dForm')],open:function(){openForm()},label:"Quick add: Office rent 50000 monthly @landlord +30d",
   fill:function(p,h){QA.setVal(h.querySelector("#f_title"),p.text);if(p.mention)QA.setVal(h.querySelector("#f_party"),p.mention);var a=h.querySelector("#f_value");if(a&&p.amount!=null)QA.setVal(a,p.amount);var e=h.querySelector("#f_end_ad");if(e&&p.when){var d=QA.whenAD(p.when);if(d)QA.setVal(e,d)}var n=h.querySelector("#f_notes");if(n&&p.tags.length)QA.setVal(n,p.tags.join(", "))},
   last:function(){try{var L=load().agreements;return L.length?L[L.length-1]:null}catch(e){return null}},
   fillLast:function(r,h){[["#f_title","title"],["#f_party","party"],["#f_value","value"],["#f_contact","contact"],["#f_notes","notes"]].forEach(function(x){var el=h.querySelector(x[0]);if(el&&r[x[1]]!=null&&r[x[1]]!=='')QA.setVal(el,r[x[1]])});var t=h.querySelector("#f_type");if(t&&r.type)QA.setVal(t,r.type);var st=h.querySelector("#f_start_ad");if(st&&r.start)QA.setVal(st,r.start);var en=h.querySelector("#f_end_ad");if(en&&r.end)QA.setVal(en,r.end)}}});

@@ -2258,7 +2258,12 @@ function renderReport(){
  if(!rows.length)h='<p class="st">Nothing to show for this filter.</p>';
  box.innerHTML=h;
 }
-const csvCell=s=>{s=String(s==null?'':s);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const csvCell=value=>{
+ let s=String(value==null?'':value);
+ // Prevent spreadsheet formula execution while leaving ordinary signed numbers intact.
+ if(/^\s*[=+\-@]/.test(s)&& !/^\s*[\-+]?(\d+\.?\d*|\.\d+)([eE][\-+]?\d+)?\s*$/.test(s))s="'"+s;
+ return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s
+};
 function reportCsv(){
  const R=lastReport;const L=['Original,Converted,Count,Status,Checks,Spelling suggestion'];
  for(const r of R.rows)L.push([r.w,r.kept?'':r.o,r.n,r.kept?'Kept':'Converted',r.an.map(a=>a.m).join('; '),r.sp?r.sp.word:''].map(csvCell).join(','));

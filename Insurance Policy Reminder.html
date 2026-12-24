@@ -91,7 +91,8 @@ function expiryFor(start,months){return addDaysISO(addMonthsISO(start,months),-1
 function durationFields(termMonths){const months=Number.isInteger(termMonths)&&termMonths>0&&termMonths<=1200?termMonths:12,years=months%12===0;return{value:years?months/12:months,unit:years?'years':'months'}}
 function normalizedStatus(status,wasRenewed){if(status==='surrendered'||status==='expired')return status;if(status==='renewed'||wasRenewed)return'renewed';return'active'}
 const policyIsCurrent=p=>p.status==='active'||p.status==='renewed';
-const okCal=c=>{if(!c||typeof c!=='object'||Array.isArray(c))return false;const ks=Object.keys(c).map(Number).sort((a,b)=>a-b);return ks[0]===2000&&ks.every((y,i)=>Number.isInteger(y)&&y>=2000&&Array.isArray(c[y])&&c[y].length===12&&c[y].every(n=>n>=28&&n<=32))&&ks.every((y,i)=>i===0||y===ks[i-1]+1)};
+const KY0=window.BS_CAL_L?2000:2080;
+const okCal=c=>{if(!c||typeof c!=='object'||Array.isArray(c))return false;const ks=Object.keys(c).map(Number).sort((a,b)=>a-b);return ks.length>0&&ks[0]===KY0&&ks.every((y,i)=>Number.isInteger(y)&&y>=KY0&&Array.isArray(c[y])&&c[y].length===12&&c[y].every(n=>Number.isInteger(n)&&n>=28&&n<=32))&&ks.every((y,i)=>i===0||y===ks[i-1]+1)};
 function normPol(p){if(!p||typeof p!=='object')return null;const expiry=okD(p.expiry)?p.expiry:'',months=Number.isInteger(+p.termMonths)&&+p.termMonths>0&&+p.termMonths<=1200?+p.termMonths:12,start=okD(p.coverageStart)?p.coverageStart:(expiry?addDaysISO(addMonthsISO(expiry,-months),1):''),o={id:String(p.id||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))),holder:String(p.holder||'').trim(),pno:String(p.pno||''),company:String(p.company||''),type:String(p.type||'Other'),premium:['string','number'].includes(typeof p.premium)?p.premium:'',paymentFrequency:['monthly','semiannual','annual'].includes(p.paymentFrequency)?p.paymentFrequency:'annual',paymentDue:okD(p.paymentDue)?p.paymentDue:(start||''),coverageStart:start,termMonths:months,phone:String(p.phone||''),notes:String(p.notes||''),expiry,status:normalizedStatus(p.status,p.renewed),resolvedOn:okD(p.resolvedOn)?p.resolvedOn:'',renewed:p.renewed===true||p.status==='renewed'};if(start)o.expiry=expiryFor(start,months);return o.holder&&o.pno&&o.expiry?o:null}
 const _pc=ld("pr_pol",[]),_cc=ld("pr_cal",null);CAL=window.BS_CAL_L?(()=>{const J={};for(let y=2000;y<=2199;y++)J[y]=window.BS_CAL_L[y].slice();return Object.assign(J,okCal(_cc)?_cc:{})})():(okCal(_cc)?_cc:DEF);P=(Array.isArray(_pc)?_pc:[]).map(normPol).filter(Boolean);
 const yrs=()=>Object.keys(CAL).map(Number).sort((a,b)=>a-b);
@@ -111,8 +112,8 @@ rows.sort((a,b)=>a.expiry.localeCompare(b.expiry));
 $("tb").innerHTML=rows.map(p=>{const l=lvl(p),d=dl(p.expiry);let bc="b-ok",tx=d+" days";
 if(l==="warn"){bc="b-wa"}else if(l==="crit"){bc="b-dg"}else if(l==="blink"){bc="b-dg blink"}else if(l==="exp"||l==="pend"||l==="surrendered"){bc="b-gr";tx=l==="surrendered"?"Surrendered":l==="exp"?"Expired":"Expired "+Math.abs(d)+"d ago"}
 const st=p.status==="surrendered"?`<span class="badge b-gr">Surrendered${p.resolvedOn?' · '+p.resolvedOn:''}</span>`:p.status==="expired"?`<span class="badge b-gr">Expired${p.resolvedOn?' · '+p.resolvedOn:''}</span>`:l==="pend"?'<span class="badge b-dg blink">Action needed</span>':p.status==="renewed"?'<span class="badge b-ok">Renewed</span>':'<span class="badge b-ok">Active</span>';
-return`<tr class="${l==="blink"||l==="pend"?"blinkrow":""}"><td><b>${esc(p.holder)}</b><div class="sub">${esc(p.phone)}</div></td><td>${esc(p.pno)}<div class="sub">${esc(p.company)}</div></td><td>${esc(p.type)}</td><td>${p.premium?"Rs "+Number(p.premium).toLocaleString():"—"}<div class="sub">${p.paymentFrequency||"annual"} · due ${p.paymentDue||"—"}</div></td><td>${p.expiry}</td><td>${bsStr(p.expiry)}</td><td><span class="badge ${bc}">${tx}</span></td><td>${st}</td>
-<td style="white-space:nowrap"><button class="g" onclick="openForm('${p.id}')">Edit</button> <button class="g" onclick="renew('${p.id}')">Renew</button> <button class="d" onclick="del('${p.id}')">✕</button></td></tr>`}).join("");
+return`<tr class="${l==="blink"||l==="pend"?"blinkrow":""}"><td><b>${esc(p.holder)}</b><div class="sub">${esc(p.phone)}</div></td><td>${esc(p.pno)}<div class="sub">${esc(p.company)}</div></td><td>${esc(p.type)}</td><td>${p.premium?"Rs "+Number(p.premium).toLocaleString():"—"}<div class="sub">${esc(p.paymentFrequency||"annual")} · due ${esc(p.paymentDue||"—")}</div></td><td>${p.expiry}</td><td>${bsStr(p.expiry)}</td><td><span class="badge ${bc}">${tx}</span></td><td>${st}</td>
+<td style="white-space:nowrap"><button type="button" class="g" data-policy-action="edit" data-policy-id="${esc(p.id)}">Edit</button> <button type="button" class="g" data-policy-action="renew" data-policy-id="${esc(p.id)}">Renew</button> <button type="button" class="d" data-policy-action="del" data-policy-id="${esc(p.id)}">✕</button></td></tr>`}).join("");
 $("empty").textContent=rows.length?"":"No policies found. Click “+ Add Policy”.";
 const act=P.filter(policyIsCurrent),c=(a,b)=>act.filter(p=>{const d=dl(p.expiry);return d>=a&&d<b}).length;
 $("stats").innerHTML=[["Total",P.length,""],["Active",act.filter(p=>dl(p.expiry)>=30).length,"var(--ok)"],["< 30 days",c(15,30),"var(--wa)"],["< 15 days",c(0,15),"var(--dg)"],["Expired",P.filter(p=>p.status==="expired"||(policyIsCurrent(p)&&dl(p.expiry)<0)).length,"var(--mu)"]].map(s=>`<div class="stat"><b style="color:${s[2]}">${s[1]}</b>${s[0]}</div>`).join("");
@@ -175,6 +176,7 @@ if(confirm(`Import ${imp.length} policies? OK = merge/update by ID, Cancel = abo
 function openCal(){$("cj").value=JSON.stringify(CAL,null,1).replace(/\n\s+(\d+)/g,"$1").replace(/,\s*(?=\d)/g,",");$("co2").classList.add("on")}
 function saveCal(){try{const c=JSON.parse($("cj").value);if(!okCal(c))throw 0;CAL=c;sv("pr_cal",CAL);initSel();closeM("co2");toast("Calendar saved","w2")}catch(e){alert("Invalid: each year needs 12 numbers (29–32)")}}
 function resetCal(){if(confirm("Reset to default 2080–2090?")){CAL=DEF;sv("pr_cal",CAL);openCal();initSel()}}
+$("tb").onclick=e=>{const b=e.target.closest("button[data-policy-action]");if(!b)return;const id=b.dataset.policyId;if(b.dataset.policyAction==="edit")openForm(id);else if(b.dataset.policyAction==="renew")renew(id);else if(b.dataset.policyAction==="del")del(id)};
 initSel();render();alertCycle(true);
 setInterval(()=>alertCycle(false),30000);setInterval(render,60000);
 </script><script>
@@ -208,6 +210,7 @@ document.addEventListener('click',function(e){
 <script>QA.wire({auto:true,ns:"ins",
  quick:{label:"Quick: Sita @NLIC 50000 @2027-04-14",
   mount:()=>[document.querySelector('#fo .md')],
+  open:function(){openForm()},
   fill:function(p,h){var set=function(id,v){var e=document.getElementById(id);if(e&&v!=null&&v!=='')QA.setVal(e,v)};
    set('h',p.text);set('co',p.mention);var pm=document.getElementById('pm');if(pm&&p.amount!=null)QA.setVal(pm,p.amount);
    if(p.when){var d=QA.whenAD(p.when);if(d)set('ad',d)}

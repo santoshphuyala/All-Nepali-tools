@@ -5,6 +5,23 @@ window.QA = (function () {
   'use strict';
   var P = 'qa-r:';
   var MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var QUICK_HANDOFF_KEY = 'np-quick-add-v1';
+  function clearQuickHandoff() {
+    try { sessionStorage.removeItem(QUICK_HANDOFF_KEY); } catch (e) {}
+  }
+  function pendingQuickHandoff() {
+    try {
+      var raw = sessionStorage.getItem(QUICK_HANDOFF_KEY);
+      if (!raw) return null;
+      var pending = JSON.parse(raw), tool = document.documentElement.dataset.tool;
+      var created = pending && Number(pending.created), now = Date.now();
+      if (!pending || pending.tool !== tool || typeof pending.text !== 'string' || !pending.text ||
+          !Number.isFinite(created) || created > now + 60000 || now - created > 15 * 60 * 1000) {
+        clearQuickHandoff(); return null;
+      }
+      return pending;
+    } catch (e) { clearQuickHandoff(); return null; }
+  }
 
   /* ---------- recent-items store ---------- */
   function recents(key) {
@@ -265,6 +282,12 @@ window.QA = (function () {
   }
   function wire(cfg) {
     if (!cfg || window._qaWired) return; window._qaWired = 1;
+    var incoming = pendingQuickHandoff();
+    // Some tools expose a reusable quick form. Open it before the first scan so
+    // the normal MutationObserver path can fill and present it to the user.
+    if (incoming && cfg.quick && typeof cfg.quick.open === 'function') {
+      try { cfg.quick.open(parse(incoming.text)); } catch (e) {}
+    }
     function apply(root) {
       var scope = root || document;
       if (cfg.bsPicker && hasCal()) {
@@ -333,10 +356,31 @@ window.QA = (function () {
           if (typeof cfg.quick.last === 'function') {
             last.onclick = function () { var r = cfg.quick.last(host); if (r) cfg.quick.fillLast(r, rootOf()); else inp.placeholder = 'No previous entry yet'; };
           } else last.style.display = 'none';
+          if (incoming && !host._qaIncoming) {
+            host._qaIncoming = 1;
+            try {
+              inp.value = incoming.text;
+              doGo();
+              clearQuickHandoff();
+            } catch (e) {
+              host._qaIncoming = 0;
+              inp.value = incoming.text;
+            }
+          }
         });
       }
     }
     apply(document);
+    // To-Do Manager has its own visible quick-entry parser; preserve the raw
+    // expression there for the user to review instead of discarding it.
+    if (incoming && document.documentElement.dataset.tool === 'todo') {
+      var todoQuick = document.getElementById('qi');
+      if (todoQuick) {
+        todoQuick.value = incoming.text;
+        todoQuick.focus();
+        clearQuickHandoff();
+      }
+    }
     var mo = new MutationObserver(function () { apply(document); });
     mo.observe(document.body, { childList: true, subtree: true });
     // also re-scan when dialogs open

@@ -1,6 +1,6 @@
 /* Update this version whenever a page or its local dependencies change. */
 const PREFIX = 'nepali-tools:' + self.registration.scope + ':';
-const VERSION = PREFIX + '59';
+const VERSION = PREFIX + '60';
 
 // Small essentials that the dashboard needs to open and work offline.
 // Keep this list lean so the service worker installs quickly on first visit.
@@ -26,21 +26,21 @@ const EXTRA = [
 ];
 const local = new Set([...CORE, ...EXTRA].map(path => new URL(path, self.registration.scope).pathname));
 
-// Cache each entry on its own so one failure is isolated instead of breaking
-// the entire install.
-async function cacheAll(cache, list) {
+// Core files are required for an offline shell: if any of them cannot be
+// fetched, fail installation instead of leaving a broken service worker.
+// Optional tool/asset failures remain isolated and can be filled at runtime.
+async function cacheAll(cache, list, optional = false) {
   await Promise.all(list.map(async path => {
     try { await cache.add(new Request(path, {cache: 'reload'})); }
-    catch { /* best-effort: leave for runtime caching or the next visit */ }
+    catch (error) { if (!optional) throw error; }
   }));
 }
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSION);
-    // Essentials first so offline works even if a larger asset is slow or missing.
     await cacheAll(cache, CORE);
-    await cacheAll(cache, EXTRA);
+    await cacheAll(cache, EXTRA, true);
     await self.skipWaiting();
   })());
 });
