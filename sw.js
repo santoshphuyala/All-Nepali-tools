@@ -1,12 +1,12 @@
 /* Update this version whenever a page or its local dependencies change. */
 const PREFIX = 'nepali-tools:' + self.registration.scope + ':';
-const VERSION = PREFIX + '52';
+const VERSION = PREFIX + '53';
 
 // Small essentials that the dashboard needs to open and work offline.
 // Keep this list lean so the service worker installs quickly on first visit.
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
-  'base.css', 'dashboard.css', 'tools.css', 'features.css', 'np-shell.js', 'dashboard.js', 'date-converter.js', 'backup-auto.js', 'dashboard-features.js',
+  'base.css', 'dashboard.css', 'tools.css', 'features.css', 'np-shell.js', 'dashboard.js', 'date-converter.js', 'backup-auto.js', 'dashboard-features.js', 'dashboard-ai.js',
   'bs_cal_data.js', '_qa.js', '_kpost.js', 'assets/land.css',
   'assets/logo.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/kathmandu.webp',
   'assets/dm-sans.woff2', 'assets/noto-devanagari.woff2', 'assets/tool-symbols.woff2'
