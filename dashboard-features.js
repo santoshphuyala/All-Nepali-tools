@@ -173,11 +173,11 @@
     panel.innerHTML = `
       <section class="hp-card">
         <div class="hp-greet"><h2>${isNe() ? 'आजको सारांश' : 'Today'}</h2><span class="hp-date">${esc(bsStr)} BS · ${esc(adStr)} AD</span></div>
-        <div class="hp-stats">
-          <div class="hp-stat"><b>${dueWeek}</b><span>due this week</span></div>
-          <div class="hp-stat"><b>${money(spent)}</b><span>spent this month</span></div>
-          <div class="hp-stat"><b>${streak()}</b><span>day streak</span></div>
-        </div>
+        <div class="np-bs"><div class="row row-cols-3 g-2 mb-2">
+          <div class="col"><div class="hp-stat"><b>${dueWeek}</b><span>due this week</span></div></div>
+          <div class="col"><div class="hp-stat"><b>${money(spent)}</b><span>spent this month</span></div></div>
+          <div class="col"><div class="hp-stat"><b>${streak()}</b><span>day streak</span></div></div>
+        </div></div>
         ${nudge ? `<p class="hp-streak">${esc(nudge)}</p>` : ''}
         <p class="hp-streak">${navigator.onLine ? 'Online' : 'Offline — everything still works on this device'}${lastBk ? ' · last backup ' + esc(lastBk) : ' · no backup yet'}</p>
         <div class="hp-actions">
@@ -506,6 +506,15 @@
     on('bulk-pin', () => { pins = [...new Set([...pins, ...selected])]; store.set('np-pins', pins); draw(); setSelecting(false); });
     on('bulk-unpin', () => { pins = pins.filter(id => !selected.has(id)); store.set('np-pins', pins); draw(); setSelecting(false); });
     on('lang-btn', toggleLang);
+    // Bottom navigation (phones): reuse the existing controls.
+    on('nav-home', () => { tab = 'all'; cat = 'all'; query = ''; $('q').value = ''; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    on('nav-search', () => { if (tab === 'ai') { tab = 'all'; draw(); } window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => $('q').focus(), 250); });
+    on('nav-ai', () => { tab = 'ai'; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    on('nav-rem', () => $('rem-btn').click());
+    on('nav-backup', () => $('bkopen').click());
+    const syncNav = () => ['nav-home', 'nav-ai'].forEach(id => $(id) && $(id).classList.toggle('on', id === 'nav-ai' ? tab === 'ai' : tab !== 'ai'));
+    document.addEventListener('click', () => setTimeout(syncNav, 0));
+    syncNav();
     on('install-btn', promptInstall);
     $('grid').addEventListener('click', gridCapture, true);
     $('grid').addEventListener('drop', dropCapture, true);

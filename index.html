@@ -11,8 +11,10 @@
 <title>Nepali Tools – Everyday utilities for Nepal</title>
 <script src="np-shell.js"></script>
 <link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="assets/bootstrap-np.css">
 <link rel="stylesheet" href="dashboard.css">
 <link rel="stylesheet" href="features.css">
+<link rel="stylesheet" href="plan1.css">
 </head>
 <body>
 <!-- Inline SVG symbols work in the downloadable file too. Lucide: assets/lucide-LICENSE.txt -->
@@ -179,6 +181,16 @@
   <span>Developed by Santosh Phuyal</span>
  </footer>
 </main>
+
+<nav class="np-bottom-nav np-bs" aria-label="Quick navigation">
+ <div class="d-flex">
+  <button type="button" id="nav-home"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Home</button>
+  <button type="button" id="nav-search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Search</button>
+  <button type="button" id="nav-ai" data-nav-tab="ai"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>AI</button>
+  <button type="button" id="nav-rem"><svg class="icon" aria-hidden="true"><use href="#i-bell-ring"/></svg>Reminders</button>
+  <button type="button" id="nav-backup"><svg class="icon" aria-hidden="true"><use href="#i-database"/></svg>Backup</button>
+ </div>
+</nav>
 
 <dialog class="bkd" id="desktop-settings" aria-labelledby="desktop-title"><div class="bkb">
  <div class="bkh"><h2 id="desktop-title">Windows settings</h2><button class="icon-btn" type="button" data-close aria-label="Close Windows settings"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>

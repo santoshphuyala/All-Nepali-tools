@@ -1,0 +1,41 @@
+/* Plan 1 (Clean Card) dashboard layer. Keeps the existing hero image, logo and
+   blue/red/gold palette. Phone-only changes are inside max-width media queries. */
+
+/* Bottom navigation: phones and small tablets only. */
+.np-bottom-nav { display: none; }
+@media (max-width: 767.98px) {
+  body { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .np-bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+    display: block;
+    background: var(--card);
+    border-top: 1px solid var(--bd);
+    box-shadow: 0 -6px 18px #17254214;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .np-bottom-nav button {
+    flex: 1 1 0; min-width: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 6px 0; border: 0; border-radius: 14px; background: none;
+    color: var(--mut); font: 600 11px/1.15 var(--np-font);
+  }
+  .np-bottom-nav button svg { width: 22px; height: 22px; }
+  .np-bottom-nav button:hover, .np-bottom-nav button.on { color: var(--ac); background: var(--tint); }
+  .np-bottom-nav button:focus-visible { outline: 3px solid var(--ac); outline-offset: -3px; }
+}
+
+/* Dialogs become bottom sheets on phones. */
+@media (max-width: 720px) {
+  dialog.bkd {
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 88vh;
+    border-radius: 22px 22px 0 0;
+  }
+}
+
+/* Home stats use the Bootstrap grid; keep the cards tidy on phones. */
+.np-bs .hp-stat { height: 100%; }
+.np-bs .hp-stat b { font-size: clamp(18px, 4.6vw, 22px); }
