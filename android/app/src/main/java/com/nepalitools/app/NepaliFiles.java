@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.util.Base64;
+import android.util.Base64InputStream;
 import android.util.Base64OutputStream;
 import android.webkit.MimeTypeMap;
 import android.provider.OpenableColumns;
@@ -149,7 +150,7 @@ public class NepaliFiles extends Plugin {
         }
         // Do not block the UI thread or acknowledge a backup before close succeeds.
         getBridge().execute(() -> {
-            try (InputStream encoded = new Base64.InputStream(
+            try (InputStream encoded = new Base64InputStream(
                      new ByteArrayInputStream(payload.getBytes(StandardCharsets.US_ASCII)), Base64.DEFAULT);
                  OutputStream out = getContext().getContentResolver().openOutputStream(document, "wt")) {
                 if (out == null) throw new IOException("Document unavailable");
