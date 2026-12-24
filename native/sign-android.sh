@@ -47,5 +47,11 @@ if grep -Eq '^lib/.*/libnepali_tools_lib[.]so$|^assets/public/(sw[.]js|Nepali_To
   echo 'Unexpected Tauri or duplicate web payload in APK.' >&2
   exit 1
 fi
+unzip -p "$out" assets/public/dashboard-features.js > "$work/dashboard-features.js"
+unzip -p "$out" assets/public/index.html > "$work/index.html"
+for marker in rem-notify NepaliCalendar; do
+  grep -Fq "$marker" "$work/dashboard-features.js" || { echo "APK is missing $marker." >&2; exit 1; }
+done
+grep -Fq bkshare "$work/index.html" || { echo 'APK is missing the share backup button.' >&2; exit 1; }
 wc -c "$out"
 sha256sum "$out"

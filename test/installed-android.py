@@ -44,6 +44,9 @@ def check():
     adb('shell', 'svc', 'wifi', 'disable')
     adb('shell', 'svc', 'data', 'disable')
     adb('install', 'dist/Nepali-Tools-Android.apk')
+    # A stale install would still pass the other checks, so compare the version too.
+    expected = json.loads(Path('package.json').read_text())['version']
+    assert f'versionName={expected}' in adb('shell', 'dumpsys', 'package', app), 'Installed app is not the expected version'
     adb(*launch)
     find(r'^Nepali Calendar\b', tap=True)
     find('Previous month|Next month|Search calendar')
