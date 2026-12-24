@@ -151,6 +151,8 @@ pub fn run() {
             }
         }))
         .plugin(tauri_plugin_autostart::Builder::new().arg("--tray").build())
+        // Windows notifications for reminders. The page asks before each alert.
+        .plugin(tauri_plugin_notification::init())
         .setup(desktop::setup)
         .on_window_event(desktop::window_event)
         .invoke_handler(tauri::generate_handler![

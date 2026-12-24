@@ -37,6 +37,7 @@ Android exports use the system **Save** dialog. Select a folder and confirm; no 
 - Open the **monitor icon** on the dashboard to toggle **Start with Windows**. It is off by default. Enabling it starts the current user's app in the tray at sign-in, without opening a window.
 - Minimize or close the window to hide it. Click the mountain icon in the notification area, or open the app again, to restore the existing window.
 - Right-click the icon to show or hide the app, change startup, or **Quit Nepali Tools**. Disable startup and quit before uninstalling.
+- **Reminder alerts:** open **Reminders** and choose **Turn on desktop alerts**. Windows shows a notification for items due today or tomorrow, once each. Alerts arrive while the app runs in the tray; **Start with Windows** keeps them running after sign-in. Alerts show the item name and date, so they are not private on a shared screen.
 
 ## Build from source
 
