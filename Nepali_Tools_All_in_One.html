@@ -998,6 +998,34 @@ body.selecting .card .mv, body.selecting .card .pin { display: none; }
   #compare-view .cv-split iframe { border-right: 0; border-bottom: 1px solid var(--bd); }
 }
 
+/* AI tab */
+.ai-panel[hidden] { display: none; }
+.ai-panel { margin: 8px 0 24px; }
+.ai-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.ai-head h2 { margin: 0; font-size: 20px; }
+.ai-head .bkn { margin: 4px 0 0; }
+.ai-tools { display: flex; gap: 8px; }
+.ai-tools button, .ai-ask button, .ai-open { border: 1px solid var(--bd); background: var(--bg); color: var(--fg); border-radius: 10px; padding: 8px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+.ai-tools button:hover, .ai-open:hover { border-color: var(--ac); color: var(--ac); }
+.ai-ask button { background: var(--ac); color: #fff; border-color: var(--ac); }
+.ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ai-grid .ai-wide { grid-column: 1 / -1; }
+.ai-grid h3 { font-size: 13px; margin: 12px 0 6px; color: var(--mut); }
+.ai-brief { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.ai-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ai-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid var(--bd); border-radius: 10px; }
+.ai-list li small { color: var(--mut); white-space: nowrap; }
+.ai-list li.ai-warn { border-color: var(--np-error); }
+.ai-list li.ai-info { border-color: var(--bd); }
+.ai-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ai-table th, .ai-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bd); }
+.ai-table th { color: var(--mut); font-weight: 650; font-size: 12px; }
+.ai-ask { display: flex; gap: 8px; }
+.ai-ask input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--bd); background: var(--bg); color: var(--fg); font: inherit; }
+.ai-answer { margin-top: 10px; }
+.ai-answer strong { display: block; margin-bottom: 6px; }
+@media (max-width: 720px) { .ai-grid { grid-template-columns: 1fr; } }
+
 </style>
 </head>
 <body>
@@ -1045,6 +1073,7 @@ body.selecting .card .mv, body.selecting .card .pin { display: none; }
  <symbol id="i-chart-no-axes-combined" viewBox="0 0 24 24"><path d="M12 16v5"/><path d="M16 14.639V21"/><path d="M20 10.656V21"/><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"/><path d="M4 18.463V21"/><path d="M8 14.656V21"/></symbol>
  <symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></symbol>
  <symbol id="i-briefcase-business" viewBox="0 0 24 24"><path d="M12 12h.01"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M22 13a18.15 18.15 0 0 1-20 0"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
+ <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol>
  <symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
 </svg>
 <header class="masthead">
@@ -1120,6 +1149,7 @@ body.selecting .card .mv, body.selecting .card .pin { display: none; }
    <button type="button" data-tab="all" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>All tools<span class="count" id="count"></span></button>
    <button type="button" data-tab="pinned" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Pinned</button>
    <button type="button" data-tab="recent" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>Recent</button>
+   <button type="button" data-tab="ai" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>AI</button>
   </div>
   <div class="controls">
    <label class="choose" id="categories">
@@ -1149,6 +1179,7 @@ body.selecting .card .mv, body.selecting .card .pin { display: none; }
   <button type="button" id="clear-recent" class="text-btn" hidden><svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>Clear recent</button>
  </div>
  <ul class="grid" id="grid" aria-label="Tools"></ul>
+ <section id="ai-panel" class="ai-panel" aria-label="AI summary" hidden></section>
  <section id="data-results" aria-label="Matches in your data"></section>
  <div id="bulkbar" role="toolbar" aria-label="Bulk actions">
   <span class="bk-count" id="bulk-count">0 selected</span>
@@ -3953,6 +3984,48 @@ window.NepaliAutoBackup = {run, config: () => ({...cfg})};
     return (await idbGetAll('npcal', 'items')).filter(i => i && !i.done && /^\d{4}-\d{2}-\d{2}$/.test(String(i.date || '')));
   }
 
+  /* ---------- FD deposits (classic FD Manager and FD Manager Pro) ---------- */
+  const isOpenStatus = s => !['matured', 'renewed', 'closed'].includes(String(s || '').toLowerCase());
+  const isISO = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
+  // Classic FD Manager stores start date and term; maturity = start + months.
+  function addMonthsISO(iso, months) {
+    const [y, mo, d] = iso.split('-').map(Number);
+    const total = mo - 1 + months;
+    const ny = y + Math.floor(total / 12), nm = ((total % 12) + 12) % 12;
+    const last = new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(ny, nm, Math.min(d, last))).toISOString().slice(0, 10);
+  }
+  function readFd() {
+    const out = [];
+    const addProfile = (list, holder) => (Array.isArray(list) ? list : []).forEach(d => {
+      if (!d || d.renewalToId || !isOpenStatus(d.status) || !isISO(d.start)) return;
+      out.push({ source: 'fd', bank: String(d.bank || ''), holder: String(d.holder || holder || ''),
+        principal: Number(d.P) || 0, rate: Number(d.r) || 0, maturity: addMonthsISO(d.start, Number(d.months) || 0) });
+    });
+    addProfile(lsGet('fd-nepal-v1'), 'Personal');
+    const profs = lsGet('fd-profs');
+    if (Array.isArray(profs)) profs.forEach(p => { if (p && p.id && p.id !== 'p1') addProfile(lsGet('fd-nepal-v1:' + p.id), p.name); });
+    return out;
+  }
+  async function readFdPro() {
+    return (await idbGetAll('fdmanager', 'deposits'))
+      .filter(d => d && isOpenStatus(d.status) && isISO(d.maturity))
+      .map(d => ({ source: 'fdpro', bank: String(d.bank || ''), holder: String(d.holder || ''),
+        principal: Number(d.principal) || 0, rate: Number(d.rate) || 0, maturity: d.maturity }));
+  }
+  const readCats = () => { const v = lsGet('kharcha_pro_cat_v3'); return Array.isArray(v) ? v.filter(Boolean) : []; };
+  // Latest backup across all tools (each tool writes np-bk-<tool> on backup).
+  function readLastBackup() {
+    let max = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('np-bk-')) { const n = Number(localStorage.getItem(k)); if (n > max) max = n; }
+      }
+    } catch (e) {}
+    return max;
+  }
+
   /* ---------- unified reminders (11) ---------- */
   async function collectReminders() {
     const out = [];
@@ -3966,6 +4039,7 @@ window.NepaliAutoBackup = {run, config: () => ({...cfg})};
     readAgr().forEach(a => push('agr', a.title, a.end));
     (await readTodo()).forEach(t => push('todo', t.title, t.due));
     (await readCalNotes()).forEach(i => push('calendar', i.text || i.type || 'Event', i.date));
+    [...readFd(), ...(await readFdPro())].forEach(f => push(f.source, (f.bank || 'FD') + ' matures' + (f.holder ? ' · ' + f.holder : ''), f.maturity));
     return out.sort((a, b) => a.n - b.n);
   }
 
@@ -4009,8 +4083,8 @@ window.NepaliAutoBackup = {run, config: () => ({...cfg})};
     const spent = tx.filter(r => r.type === 'expense' && txDate(r).startsWith(ym)).reduce((s, r) => s + (Number(r.amount) || 0), 0);
     const pinned = (pins || []).map(toolById).filter(Boolean).slice(0, 6);
     const nudge = expenseNudge(tx);
-    const last = lsGet('np-bk-all');
-    const lastBk = last ? new Date(Number(last)).toLocaleDateString('en-GB') : '';
+    const lastMs = readLastBackup();
+    const lastBk = lastMs ? new Date(lastMs).toLocaleDateString('en-GB') : '';
     const dueWeek = rem.filter(r => r.n <= 7 && r.n >= 0).length;
 
     panel.innerHTML = `
@@ -4294,7 +4368,7 @@ window.NepaliAutoBackup = {run, config: () => ({...cfg})};
     readBills().forEach(r => hit('bills', r.name, 'Bill · due ' + (r.due || '—')));
     readIns().forEach(p => hit('ins', p.holder, 'Insurance · expires ' + (p.expiry || '—')));
     readAgr().forEach(a => hit('agr', a.title, 'Agreement · ends ' + (a.end || '—')));
-    readKharcha().forEach(r => hit('kharcha', r.note || r.desc || r.cat, 'Kharcha · ' + txDate(r)));
+    readKharcha().forEach(r => hit('kharcha', r.notes || r.party, 'Kharcha · ' + txDate(r)));
     (await readCalNotes()).forEach(i => hit('calendar', i.text, 'Calendar · ' + i.date));
     if (!hits.length) { box.innerHTML = ''; return; }
     box.innerHTML = '<h2>In your data</h2><ul>' + hits.slice(0, 12).map(h => {
@@ -4378,9 +4452,357 @@ window.NepaliAutoBackup = {run, config: () => ({...cfg})};
   }
 
   // Shortcut to the parent viewer's helpers is unnecessary: this file only runs on the dashboard.
+  window.NPData = {
+    TOOLS: () => TOOLS, toolById, todayMs, daysFromToday, whenText,
+    readBills, readIns, readAgr, readKharcha, readCats, readTodo, readFd, readFdPro,
+    readLastBackup, readUsage: () => lsGet('np-usage') || {}, collectReminders, go: (...a) => go(...a)
+  };
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+</script>
+<script>/* dashboard-ai.js */
+/* AI tab: summaries and answers about your own saved data.
+
+   This is rule-based and runs entirely on this device. It makes no network
+   calls and nothing you enter is sent anywhere.
+
+   summarise() and answer() are pure functions (no DOM, no storage) so they can
+   be tested. The browser-only code (gathering data, rendering) is at the end. */
+(function (root) {
+  'use strict';
+
+  const DAY = 864e5;
+  const pad = n => String(n).padStart(2, '0');
+  const isISO = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
+  const dayNum = iso => Date.parse(iso + 'T00:00:00Z') / DAY;
+  const diffDays = (today, iso) => Math.round(dayNum(iso) - dayNum(today));
+  const monthOf = iso => String(iso || '').slice(0, 7);
+  function shiftMonth(ym, delta) {
+    const [y, m] = ym.split('-').map(Number);
+    const t = m - 1 + delta;
+    return (y + Math.floor(t / 12)) + '-' + pad(((t % 12) + 12) % 12 + 1);
+  }
+  const inr = n => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  function when(n) {
+    if (n === 0) return 'today';
+    if (n === 1) return 'tomorrow';
+    if (n === -1) return 'yesterday';
+    return n < 0 ? (-n) + ' days ago' : 'in ' + n + ' days';
+  }
+  const byKey = key => (a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0);
+
+  /* Expected input (all fields optional):
+     today 'YYYY-MM-DD', nowMs, lastBackupMs,
+     fds [{source, bank, holder, principal, rate, maturity}],
+     tasks [{title, due}], bills [{name, due}], ins [{holder, expiry}], agr [{title, end}],
+     tx [{type, amount, date, category, settled, party, notes}],
+     usage {'YYYY-MM-DD': [toolId]}, toolTitle {id: title} */
+  function summarise(d) {
+    const today = d.today;
+    const now = d.nowMs || Date.now();
+    const attention = [];
+    const warn = (text, tool) => attention.push({ level: 'warn', text, tool });
+    const info = (text, tool) => attention.push({ level: 'info', text, tool });
+
+    // FDs: upcoming maturities within a year, nearest first.
+    const fds = (d.fds || [])
+      .filter(f => isISO(f.maturity) && diffDays(today, f.maturity) >= 0 && diffDays(today, f.maturity) <= 365)
+      .map(f => ({ ...f, days: diffDays(today, f.maturity) }))
+      .sort((a, b) => a.days - b.days);
+    fds.filter(f => f.days <= 14).forEach(f => warn(
+      `${f.bank || 'FD'}${f.holder ? ' (' + f.holder + ')' : ''} matures ${when(f.days)}: ${inr(f.principal)} at ${f.rate}%`, f.source));
+
+    // Tasks
+    const tasks = (d.tasks || []).filter(t => isISO(t.due)).map(t => ({ ...t, days: diffDays(today, t.due) }));
+    const overdue = tasks.filter(t => t.days < 0).sort(byKey('due'));
+    const dueToday = tasks.filter(t => t.days === 0);
+    const dueSoon = tasks.filter(t => t.days > 0 && t.days <= 7).sort(byKey('due'));
+    if (overdue.length) warn(`${plural(overdue.length, 'task is', 'tasks are')} overdue, starting with “${overdue[0].title}”.`, 'todo');
+
+    // Bills, insurance and agreements
+    const bills = (d.bills || []).filter(b => isISO(b.due)).map(b => ({ ...b, days: diffDays(today, b.due) }))
+      .filter(b => b.days >= -30 && b.days <= 60).sort(byKey('due'));
+    bills.filter(b => b.days <= 7).forEach(b => warn(`Bill “${b.name}” is due ${when(b.days)}.`, 'bills'));
+    (d.ins || []).filter(p => isISO(p.expiry)).forEach(p => {
+      const n = diffDays(today, p.expiry);
+      if (n >= 0 && n <= 14) warn(`Insurance for ${p.holder || 'a policy'} expires ${when(n)}.`, 'ins');
+    });
+    (d.agr || []).filter(a => isISO(a.end)).forEach(a => {
+      const n = diffDays(today, a.end);
+      if (n >= 0 && n <= 14) warn(`Agreement “${a.title || 'untitled'}” ends ${when(n)}.`, 'agr');
+    });
+
+    // Money: this month against last month, plus open loans.
+    const tx = (d.tx || []).filter(r => r && isISO(r.date));
+    const thisM = monthOf(today), lastM = shiftMonth(thisM, -1);
+    const sumFor = (ym, type) => tx.filter(r => r.type === type && monthOf(r.date) === ym).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const expenseNow = sumFor(thisM, 'expense'), expenseLast = sumFor(lastM, 'expense');
+    const incomeNow = sumFor(thisM, 'income');
+    const change = expenseLast > 0 ? (expenseNow - expenseLast) / expenseLast : null;
+    if (change !== null && change >= 0.2) warn(`Spending this month is ${Math.round(change * 100)}% higher than last month.`, 'kharcha');
+    const topCats = Object.entries(tx.filter(r => r.type === 'expense' && monthOf(r.date) === thisM)
+      .reduce((m, r) => { const k = r.category || 'Other'; m[k] = (m[k] || 0) + (Number(r.amount) || 0); return m; }, {}))
+      .sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, amount]) => ({ name, amount }));
+    const openLoans = tx.filter(r => (r.type === 'loan_taken' || r.type === 'loan_given') && !r.settled);
+    if (openLoans.length) info(`${plural(openLoans.length, 'loan is', 'loans are')} not settled yet (${inr(openLoans.reduce((s, r) => s + (Number(r.amount) || 0), 0))}).`, 'kharcha');
+
+    // Backup age
+    const backupAge = d.lastBackupMs ? Math.floor((now - d.lastBackupMs) / DAY) : null;
+    if (backupAge === null) warn('You have never made a backup. Use Backup in the header.', null);
+    else if (backupAge > 14) warn(`Your last backup was ${backupAge} days ago.`, null);
+
+    // Activity over the last 7 days, and tool use over 30 days
+    const usage = d.usage || {};
+    const dayKeys = [...Array(7)].map((_, i) => new Date(dayNum(today) * DAY + 0 - i * DAY).toISOString().slice(0, 10));
+    const daysActive = dayKeys.filter(k => Array.isArray(usage[k]) && usage[k].length).length;
+    const opens7 = dayKeys.reduce((s, k) => s + (Array.isArray(usage[k]) ? usage[k].length : 0), 0);
+    const counts = {};
+    [...Array(30)].forEach((_, i) => {
+      const k = new Date(dayNum(today) * DAY - i * DAY).toISOString().slice(0, 10);
+      (usage[k] || []).forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+    });
+    const topTools = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3)
+      .map(([id]) => (d.toolTitle && d.toolTitle[id]) || id);
+    const weekExp = tx.filter(r => r.type === 'expense' && diffDays(today, r.date) <= 0 && diffDays(today, r.date) > -7);
+
+    // Headline and briefing
+    const warnings = attention.filter(a => a.level === 'warn').length;
+    const headline = warnings > 0 ? `${plural(warnings, 'thing needs', 'things need')} your attention.` : "You're all caught up.";
+    const briefing = [];
+    if (fds.length) briefing.push(`${plural(fds.length, 'FD matures', 'FDs mature')} in the next year. The next is ${when(fds[0].days)} at ${fds[0].bank || 'your bank'} (${inr(fds[0].principal)}).`);
+    else briefing.push('No open FDs with a maturity date in the next year.');
+    briefing.push(overdue.length || dueToday.length || dueSoon.length
+      ? `Tasks: ${overdue.length} overdue, ${dueToday.length} due today, ${dueSoon.length} due this week.`
+      : 'No tasks due this week.');
+    briefing.push(expenseNow || incomeNow
+      ? `This month: spent ${inr(expenseNow)}, earned ${inr(incomeNow)}${topCats.length ? '. Biggest category: ' + topCats[0].name + ' (' + inr(topCats[0].amount) + ')' : ''}.`
+      : 'No income or expenses recorded this month yet.');
+    briefing.push(daysActive
+      ? `You used ${plural(daysActive, 'day', 'days')} out of the last 7, opening ${plural(opens7, 'tool', 'tools')}${topTools.length ? '. Most used: ' + topTools.join(', ') : ''}.`
+      : 'No tools opened in the last 7 days.');
+
+    return {
+      headline, briefing, attention,
+      fds: fds.slice(0, 20),
+      tasks: { overdue: overdue.slice(0, 10), dueToday, dueSoon: dueSoon.slice(0, 10) },
+      bills: bills.slice(0, 10),
+      money: { month: thisM, income: incomeNow, expense: expenseNow, net: incomeNow - expenseNow, lastExpense: expenseLast, change, topCats, openLoans: openLoans.length },
+      activity: { daysActive, opens7, topTools, weekExpenses: weekExp.length, weekExpenseTotal: weekExp.reduce((s, r) => s + (Number(r.amount) || 0), 0) },
+      backupAge
+    };
+  }
+
+  /* Answer a plain-language question using the same data.
+     Returns {title, lines}. Matching is by keyword, in English and Nepali. */
+  function answer(question, d, s) {
+    const q = String(question || '').toLowerCase().trim();
+    const has = words => words.some(w => q.includes(w));
+    const lines = [];
+    if (!q) return { title: 'Ask about your data', lines: ['Try: “next FD maturity”, “overdue tasks”, “how much did I spend this month”, “my bills”, “last backup”.'] };
+
+    if (has(['fd', 'मुद्दती', 'matur', 'deposit', 'निक्षेप'])) {
+      if (!s.fds.length) lines.push('No open FDs with a maturity date in the next year.');
+      s.fds.forEach(f => lines.push(`${f.bank || 'FD'}${f.holder ? ' (' + f.holder + ')' : ''}: ${inr(f.principal)} at ${f.rate}%, matures ${f.maturity} (${when(f.days)}).`));
+      return { title: 'FD maturities', lines };
+    }
+    if (has(['overdue', 'task', 'todo', 'कार्य', 'to-do'])) {
+      if (!s.tasks.overdue.length && !s.tasks.dueToday.length && !s.tasks.dueSoon.length) lines.push('No overdue, today or upcoming tasks this week.');
+      s.tasks.overdue.forEach(t => lines.push(`Overdue: ${t.title} (was due ${t.due}).`));
+      s.tasks.dueToday.forEach(t => lines.push(`Due today: ${t.title}.`));
+      s.tasks.dueSoon.forEach(t => lines.push(`Due ${t.due}: ${t.title}.`));
+      return { title: 'Tasks', lines };
+    }
+    if (has(['bill', 'बिल', 'renew'])) {
+      if (!s.bills.length) lines.push('No bills due in the next 60 days.');
+      s.bills.forEach(b => lines.push(`${b.name}: due ${b.due} (${when(b.days)}).`));
+      return { title: 'Bills', lines };
+    }
+    if (has(['insurance', 'बिमा', 'बीमा', 'policy'])) {
+      const soon = s.attention.filter(a => a.tool === 'ins');
+      lines.push(soon.length ? soon.map(a => a.text).join(' ') : 'No insurance policies expire in the next 14 days.');
+      return { title: 'Insurance', lines };
+    }
+    if (has(['loan', 'सापटी', 'उधार'])) {
+      lines.push(s.money.openLoans ? `${plural(s.money.openLoans, 'loan is', 'loans are')} not settled yet. Open Kharcha Tracker to review them.` : 'No unsettled loans recorded.');
+      return { title: 'Loans', lines };
+    }
+    if (has(['income', 'आम्दानी', 'earned', 'earn'])) {
+      lines.push(`Income this month: ${inr(s.money.income)}.`);
+      return { title: 'Income', lines };
+    }
+    if (has(['spend', 'spent', 'expense', 'खर्च', 'kharcha', 'cost'])) {
+      lines.push(`Spent this month: ${inr(s.money.expense)}, compared with ${inr(s.money.lastExpense)} last month.`);
+      s.money.topCats.forEach(c => lines.push(`${c.name}: ${inr(c.amount)}`));
+      if (!s.money.topCats.length) lines.push('No expenses recorded this month yet.');
+      return { title: 'Spending this month', lines };
+    }
+    if (has(['backup', 'ब्याकअप', 'बैकअप', 'save my data'])) {
+      lines.push(s.backupAge === null ? 'You have never made a backup.' : `Last backup: ${s.backupAge === 0 ? 'today' : s.backupAge + ' days ago'}.`);
+      return { title: 'Backup', lines };
+    }
+    if (has(['activity', 'week', 'did', 'done', 'performed', 'used', 'गरे', 'गरेको'])) {
+      lines.push(`Opened tools on ${s.activity.daysActive} of the last 7 days (${plural(s.activity.opens7, 'tool opened', 'tools opened')} in total).`);
+      if (s.activity.topTools.length) lines.push('Most used in the last 30 days: ' + s.activity.topTools.join(', ') + '.');
+      lines.push(`Expenses recorded this week: ${plural(s.activity.weekExpenses, 'entry', 'entries')}, ${inr(s.activity.weekExpenseTotal)}.`);
+      return { title: 'Your activity', lines };
+    }
+    return {
+      title: "I can't answer that yet",
+      lines: ['Try one of these: “next FD maturity”, “overdue tasks”, “bills due”, “insurance”, “how much did I spend”, “income”, “loans”, “last backup”, “what did I do this week”.']
+    };
+  }
+
+  root.NPAI = { summarise, answer };
+
+  /* ---------------- browser only ---------------- */
+  if (typeof document === 'undefined' || !root.NPData) return;
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let cache = null, summary = null, rendered = false;
+
+  async function gather() {
+    const N = root.NPData;
+    const today = new Date(N.todayMs()).toISOString().slice(0, 10);
+    const [tasks, fdPro] = await Promise.all([N.readTodo(), N.readFdPro()]);
+    const cats = {};
+    N.readCats().forEach(c => { cats[c.id] = c.name; });
+    const toolTitle = {};
+    N.TOOLS().forEach(t => { toolTitle[t.id] = t.title; });
+    return {
+      today, nowMs: Date.now(), lastBackupMs: N.readLastBackup(),
+      fds: [...N.readFd(), ...fdPro],
+      tasks: tasks.map(t => ({ title: t.title, due: t.due })),
+      bills: N.readBills().map(r => ({ name: r.name, due: r.due })),
+      ins: N.readIns().map(p => ({ holder: p.holder, expiry: p.expiry })),
+      agr: N.readAgr().map(a => ({ title: a.title, end: a.end })),
+      tx: N.readKharcha().map(r => ({
+        type: r.type, amount: Number(r.amount) || 0, date: String(r.date || ''),
+        category: cats[r.categoryId] || 'Other', settled: !!r.settled, party: r.party || '', notes: r.notes || ''
+      })),
+      usage: N.readUsage(), toolTitle
+    };
+  }
+
+  const panel = () => document.getElementById('ai-panel');
+  const toolFor = id => root.NPData.TOOLS().find(t => t.id === id);
+  const openBtn = tool => tool ? `<button type="button" class="ai-open" data-go="${esc(tool)}">Open</button>` : '';
+
+  function renderSummary() {
+    const p = panel();
+    if (!p || !summary) return;
+    const s = summary;
+    const attention = s.attention.length
+      ? '<ul class="ai-list">' + s.attention.map(a => `<li class="ai-${a.level}"><span>${esc(a.text)}</span>${openBtn(a.tool && toolFor(a.tool) ? a.tool : null)}</li>`).join('') + '</ul>'
+      : '<p class="hp-empty">Nothing needs attention right now.</p>';
+    const fdRows = s.fds.length
+      ? '<table class="ai-table"><thead><tr><th>Bank</th><th>Holder</th><th>Principal</th><th>Rate</th><th>Matures</th></tr></thead><tbody>' +
+        s.fds.map(f => `<tr><td>${esc(f.bank)}</td><td>${esc(f.holder)}</td><td>${esc(inr(f.principal))}</td><td>${esc(f.rate)}%</td><td>${esc(f.maturity)} <small>(${esc(when(f.days))})</small></td></tr>`).join('') + '</tbody></table>'
+      : '<p class="hp-empty">No open FDs maturing in the next year. Add deposits in FD Manager to see them here.</p>';
+    const taskList = (arr, label) => arr.length ? `<h3>${label}</h3><ul class="ai-list">${arr.map(t => `<li><span>${esc(t.title)}</span><small>${esc(t.due)}</small></li>`).join('')}</ul>` : '';
+    const tasksHtml = taskList(s.tasks.overdue, 'Overdue') + taskList(s.tasks.dueToday, 'Today') + taskList(s.tasks.dueSoon, 'This week')
+      || '<p class="hp-empty">No tasks overdue or due this week.</p>';
+    const m = s.money;
+    const changeTxt = m.change === null ? '' : ` · ${m.change >= 0 ? '+' : ''}${Math.round(m.change * 100)}% vs last month`;
+    const cats = m.topCats.length ? '<ul class="ai-list">' + m.topCats.map(x => `<li><span>${esc(x.name)}</span><b>${esc(inr(x.amount))}</b></li>`).join('') + '</ul>' : '<p class="hp-empty">No expenses recorded this month.</p>';
+    const act = s.activity;
+    const topTools = act.topTools.length ? '<p class="bkn">Most used (30 days): ' + esc(act.topTools.join(', ')) + '</p>' : '';
+
+    p.innerHTML = `
+      <div class="ai-head">
+        <div><h2>AI summary</h2><p class="bkn">Built on this device from your saved data. Nothing is sent anywhere.</p></div>
+        <div class="ai-tools"><button type="button" id="ai-refresh">Refresh</button><button type="button" id="ai-copy">Copy summary</button></div>
+      </div>
+      <div class="ai-grid">
+        <section class="hp-card ai-wide"><h2>${esc(s.headline)}</h2><ul class="ai-brief">${s.briefing.map(b => `<li>${esc(b)}</li>`).join('')}</ul></section>
+        <section class="hp-card ai-wide"><h2>Needs attention</h2>${attention}</section>
+        <section class="hp-card ai-wide"><h2>Upcoming FD maturities</h2>${fdRows}</section>
+        <section class="hp-card"><h2>Tasks</h2>${tasksHtml}</section>
+        <section class="hp-card"><h2>Bills due (60 days)</h2>${s.bills.length ? '<ul class="ai-list">' + s.bills.map(b => `<li><span>${esc(b.name)}</span><small>${esc(b.due)} · ${esc(when(b.days))}</small></li>`).join('') + '</ul>' : '<p class="hp-empty">No bills due in the next 60 days.</p>'}</section>
+        <section class="hp-card"><h2>This month report</h2>
+          <div class="hp-stats">
+            <div class="hp-stat"><b>${esc(inr(m.income))}</b><span>income</span></div>
+            <div class="hp-stat"><b>${esc(inr(m.expense))}</b><span>spent${esc(changeTxt)}</span></div>
+            <div class="hp-stat"><b>${esc(inr(m.net))}</b><span>net</span></div>
+          </div>
+          <h3>Top categories</h3>${cats}</section>
+        <section class="hp-card"><h2>Activity (last 7 days)</h2>
+          <div class="hp-stats">
+            <div class="hp-stat"><b>${act.daysActive}/7</b><span>days used</span></div>
+            <div class="hp-stat"><b>${act.opens7}</b><span>tools opened</span></div>
+            <div class="hp-stat"><b>${act.weekExpenses}</b><span>expenses logged</span></div>
+          </div>
+          ${topTools}
+          <p class="bkn">${s.backupAge === null ? 'No backup yet.' : 'Last backup ' + (s.backupAge === 0 ? 'today' : s.backupAge + ' days ago') + '.'}</p></section>
+        <section class="hp-card ai-wide"><h2>Ask your data</h2>
+          <form id="ai-form" class="ai-ask"><input id="ai-q" type="text" placeholder="e.g. next FD maturity, overdue tasks, how much did I spend" aria-label="Ask a question about your data" autocomplete="off"><button type="submit">Ask</button></form>
+          <div id="ai-answer" class="ai-answer" aria-live="polite"></div>
+          <p class="bkn">Examples: “next FD maturity”, “overdue tasks”, “bills”, “insurance”, “loans”, “income”, “last backup”, “what did I do this week”.</p>
+        </section>
+      </div>`;
+    p.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const t = toolFor(b.dataset.go); if (t) root.NPData.go(null, t); });
+    p.querySelector('#ai-refresh').onclick = () => refresh();
+    p.querySelector('#ai-copy').onclick = copySummary;
+    p.querySelector('#ai-form').onsubmit = e => { e.preventDefault(); ask(p.querySelector('#ai-q').value); };
+  }
+
+  function ask(text) {
+    const out = document.getElementById('ai-answer');
+    if (!out || !summary) return;
+    const a = answer(text, cache, summary);
+    out.innerHTML = `<strong>${esc(a.title)}</strong><ul class="ai-list">${a.lines.map(l => `<li><span>${esc(l)}</span></li>`).join('')}</ul>`;
+  }
+
+  function copySummary() {
+    if (!summary) return;
+    const lines = [summary.headline, ...summary.briefing.map(b => '- ' + b)];
+    if (summary.attention.length) lines.push('', 'Needs attention:', ...summary.attention.map(a => '- ' + a.text));
+    const text = lines.join('\n');
+    const done = () => root.toast && root.toast('Summary copied.');
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => root.toast && root.toast('Could not copy.', 'err'));
+  }
+
+  async function refresh() {
+    if (!panel()) return;
+    panel().innerHTML = '<p class="hp-empty">Reading your data…</p>';
+    cache = await gather();
+    summary = root.NPAI.summarise(cache);
+    renderSummary();
+    rendered = true;
+  }
+
+  /* Tab integration. Dashboard draw() renders the tool grid; on the AI tab we
+     hide the grid and show this panel instead. */
+  function applyView() {
+    const on = typeof tab !== 'undefined' && tab === 'ai';
+    const hideIds = ['grid', 'data-results', 'bulkbar'];
+    hideIds.forEach(id => { const n = document.getElementById(id); if (n) n.hidden = on; });
+    const rb = document.querySelector('.results-bar'); if (rb) rb.hidden = on;
+    const ctr = document.querySelector('.toolbar .controls'); if (ctr) ctr.hidden = on;
+    const count = document.getElementById('count'); if (count) count.hidden = on;
+    const p = panel(); if (p) p.hidden = !on;
+    if (on && !rendered) refresh();
+    if (!on) rendered = false;
+    return on;
+  }
+  function wrapDraw() {
+    const base = draw;
+    draw = function () { base(); if (applyView() && !rendered) refresh(); };
+  }
+  function init() {
+    wrapDraw();
+    applyView();
+    const q = document.getElementById('q');
+    if (q) q.addEventListener('input', () => { if (tab === 'ai') { tab = 'all'; draw(); } });
+    window.addEventListener('storage', () => { if (tab === 'ai') refresh(); });
+    document.addEventListener('np-calendar-change', () => { if (tab === 'ai') refresh(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
 </body>

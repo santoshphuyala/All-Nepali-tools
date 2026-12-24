@@ -67,6 +67,48 @@
     return (await idbGetAll('npcal', 'items')).filter(i => i && !i.done && /^\d{4}-\d{2}-\d{2}$/.test(String(i.date || '')));
   }
 
+  /* ---------- FD deposits (classic FD Manager and FD Manager Pro) ---------- */
+  const isOpenStatus = s => !['matured', 'renewed', 'closed'].includes(String(s || '').toLowerCase());
+  const isISO = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
+  // Classic FD Manager stores start date and term; maturity = start + months.
+  function addMonthsISO(iso, months) {
+    const [y, mo, d] = iso.split('-').map(Number);
+    const total = mo - 1 + months;
+    const ny = y + Math.floor(total / 12), nm = ((total % 12) + 12) % 12;
+    const last = new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(ny, nm, Math.min(d, last))).toISOString().slice(0, 10);
+  }
+  function readFd() {
+    const out = [];
+    const addProfile = (list, holder) => (Array.isArray(list) ? list : []).forEach(d => {
+      if (!d || d.renewalToId || !isOpenStatus(d.status) || !isISO(d.start)) return;
+      out.push({ source: 'fd', bank: String(d.bank || ''), holder: String(d.holder || holder || ''),
+        principal: Number(d.P) || 0, rate: Number(d.r) || 0, maturity: addMonthsISO(d.start, Number(d.months) || 0) });
+    });
+    addProfile(lsGet('fd-nepal-v1'), 'Personal');
+    const profs = lsGet('fd-profs');
+    if (Array.isArray(profs)) profs.forEach(p => { if (p && p.id && p.id !== 'p1') addProfile(lsGet('fd-nepal-v1:' + p.id), p.name); });
+    return out;
+  }
+  async function readFdPro() {
+    return (await idbGetAll('fdmanager', 'deposits'))
+      .filter(d => d && isOpenStatus(d.status) && isISO(d.maturity))
+      .map(d => ({ source: 'fdpro', bank: String(d.bank || ''), holder: String(d.holder || ''),
+        principal: Number(d.principal) || 0, rate: Number(d.rate) || 0, maturity: d.maturity }));
+  }
+  const readCats = () => { const v = lsGet('kharcha_pro_cat_v3'); return Array.isArray(v) ? v.filter(Boolean) : []; };
+  // Latest backup across all tools (each tool writes np-bk-<tool> on backup).
+  function readLastBackup() {
+    let max = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('np-bk-')) { const n = Number(localStorage.getItem(k)); if (n > max) max = n; }
+      }
+    } catch (e) {}
+    return max;
+  }
+
   /* ---------- unified reminders (11) ---------- */
   async function collectReminders() {
     const out = [];
@@ -80,6 +122,7 @@
     readAgr().forEach(a => push('agr', a.title, a.end));
     (await readTodo()).forEach(t => push('todo', t.title, t.due));
     (await readCalNotes()).forEach(i => push('calendar', i.text || i.type || 'Event', i.date));
+    [...readFd(), ...(await readFdPro())].forEach(f => push(f.source, (f.bank || 'FD') + ' matures' + (f.holder ? ' · ' + f.holder : ''), f.maturity));
     return out.sort((a, b) => a.n - b.n);
   }
 
@@ -123,8 +166,8 @@
     const spent = tx.filter(r => r.type === 'expense' && txDate(r).startsWith(ym)).reduce((s, r) => s + (Number(r.amount) || 0), 0);
     const pinned = (pins || []).map(toolById).filter(Boolean).slice(0, 6);
     const nudge = expenseNudge(tx);
-    const last = lsGet('np-bk-all');
-    const lastBk = last ? new Date(Number(last)).toLocaleDateString('en-GB') : '';
+    const lastMs = readLastBackup();
+    const lastBk = lastMs ? new Date(lastMs).toLocaleDateString('en-GB') : '';
     const dueWeek = rem.filter(r => r.n <= 7 && r.n >= 0).length;
 
     panel.innerHTML = `
@@ -408,7 +451,7 @@
     readBills().forEach(r => hit('bills', r.name, 'Bill · due ' + (r.due || '—')));
     readIns().forEach(p => hit('ins', p.holder, 'Insurance · expires ' + (p.expiry || '—')));
     readAgr().forEach(a => hit('agr', a.title, 'Agreement · ends ' + (a.end || '—')));
-    readKharcha().forEach(r => hit('kharcha', r.note || r.desc || r.cat, 'Kharcha · ' + txDate(r)));
+    readKharcha().forEach(r => hit('kharcha', r.notes || r.party, 'Kharcha · ' + txDate(r)));
     (await readCalNotes()).forEach(i => hit('calendar', i.text, 'Calendar · ' + i.date));
     if (!hits.length) { box.innerHTML = ''; return; }
     box.innerHTML = '<h2>In your data</h2><ul>' + hits.slice(0, 12).map(h => {
@@ -492,6 +535,12 @@
   }
 
   // Shortcut to the parent viewer's helpers is unnecessary: this file only runs on the dashboard.
+  window.NPData = {
+    TOOLS: () => TOOLS, toolById, todayMs, daysFromToday, whenText,
+    readBills, readIns, readAgr, readKharcha, readCats, readTodo, readFd, readFdPro,
+    readLastBackup, readUsage: () => lsGet('np-usage') || {}, collectReminders, go: (...a) => go(...a)
+  };
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

@@ -116,3 +116,31 @@ body.selecting .card .mv, body.selecting .card .pin { display: none; }
   #compare-view .cv-split { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
   #compare-view .cv-split iframe { border-right: 0; border-bottom: 1px solid var(--bd); }
 }
+
+/* AI tab */
+.ai-panel[hidden] { display: none; }
+.ai-panel { margin: 8px 0 24px; }
+.ai-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.ai-head h2 { margin: 0; font-size: 20px; }
+.ai-head .bkn { margin: 4px 0 0; }
+.ai-tools { display: flex; gap: 8px; }
+.ai-tools button, .ai-ask button, .ai-open { border: 1px solid var(--bd); background: var(--bg); color: var(--fg); border-radius: 10px; padding: 8px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+.ai-tools button:hover, .ai-open:hover { border-color: var(--ac); color: var(--ac); }
+.ai-ask button { background: var(--ac); color: #fff; border-color: var(--ac); }
+.ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ai-grid .ai-wide { grid-column: 1 / -1; }
+.ai-grid h3 { font-size: 13px; margin: 12px 0 6px; color: var(--mut); }
+.ai-brief { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.ai-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ai-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid var(--bd); border-radius: 10px; }
+.ai-list li small { color: var(--mut); white-space: nowrap; }
+.ai-list li.ai-warn { border-color: var(--np-error); }
+.ai-list li.ai-info { border-color: var(--bd); }
+.ai-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ai-table th, .ai-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bd); }
+.ai-table th { color: var(--mut); font-weight: 650; font-size: 12px; }
+.ai-ask { display: flex; gap: 8px; }
+.ai-ask input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--bd); background: var(--bg); color: var(--fg); font: inherit; }
+.ai-answer { margin-top: 10px; }
+.ai-answer strong { display: block; margin-bottom: 6px; }
+@media (max-width: 720px) { .ai-grid { grid-template-columns: 1fr; } }
