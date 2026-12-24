@@ -7,6 +7,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(NepaliFiles.class);
+        registerPlugin(NepaliCalendar.class);
         super.onCreate(savedInstanceState);
     }
 }

@@ -115,7 +115,7 @@
     const push = (tool, title, iso) => {
       const n = daysFromToday(iso);
       if (n === null || n > 60 || n < -30) return;
-      out.push({ tool, title: title || 'Untitled', n, text: whenText(n), soon: n <= 7 });
+      out.push({ tool, title: title || 'Untitled', n, text: whenText(n), soon: n <= 7, iso });
     };
     readBills().forEach(r => push('bills', r.name, r.due));
     readIns().forEach(p => push('ins', p.holder, p.expiry));
@@ -197,6 +197,7 @@
         ${pinned.length ? '<div class="hp-widgets">' + pinned.map(t => `<a class="hp-widget" href="#" data-go="${t.id}"><b>${esc(t.title)}</b><span>${esc(t.desc)}</span></a>`).join('') + '</div>'
           : '<p class="hp-empty">Pin a tool with the star and it appears here as a quick link.</p>'}
       </section>`;
+    syncNotifications().catch(() => {});
     panel.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); const t = toolById(a.dataset.go); if (t) go(null, t); });
     panel.querySelectorAll('[data-act]').forEach(btn => btn.onclick = () => ({
       reminders: openReminders, digest: openDigest, palette: openPalette,
@@ -206,13 +207,95 @@
 
   /* ---------- reminders & digest dialogs (11, 14) ---------- */
   const row = r => `<li><span>${esc((toolById(r.tool) || {}).title || r.tool)}</span><span>${esc(r.title)}</span><span class="r-when${r.soon ? ' soon' : ''}">${esc(r.text)}</span></li>`;
+  let remindersNow = [];
+  const remRow = (r, i) => row(r).replace('</li>', (native() && r.iso ? `<button type="button" class="text-btn" data-cal="${i}">Add to calendar</button>` : '') + '</li>');
   async function openReminders() {
     const list = $('reminders-list');
     list.innerHTML = '<li class="hp-empty">Loading…</li>';
     $('reminders-dlg').showModal();
-    const rem = await collectReminders();
-    list.innerHTML = rem.length ? rem.slice(0, 80).map(row).join('') : '<li class="hp-empty">Nothing due in the next two months.</li>';
+    reminderControls();
+    remindersNow = await collectReminders();
+    list.innerHTML = remindersNow.length ? remindersNow.slice(0, 80).map(remRow).join('') : '<li class="hp-empty">Nothing due in the next two months.</li>';
+    list.onclick = event => {
+      const button = event.target.closest?.('[data-cal]');
+      if (button) addToCalendar(remindersNow[Number(button.dataset.cal)]);
+    };
   }
+
+  /* ---------- Android: lock-screen reminders and calendar entries ----------
+     Notifications show only generic text, so names and amounts stay inside the app. */
+  const native = () => window.Capacitor?.getPlatform?.() === 'android';
+  const nativePlugin = name => window.Capacitor?.Plugins?.[name];
+  const NOTIFY_KEY = 'np-notify';
+  const CHANNEL = 'reminders';
+  const REMINDER_HOUR = 9;
+  let lastSignature = null;
+  const notifyOn = () => { try { return localStorage.getItem(NOTIFY_KEY) === '1'; } catch (e) { return false; } };
+  function notificationId(text) {
+    let h = 0;
+    for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) | 0;
+    return (Math.abs(h) % 2147483000) + 1;
+  }
+  // Keeps one notification per upcoming reminder (next 30 days, 09:00 local time).
+  async function syncNotifications() {
+    const LN = nativePlugin('LocalNotifications');
+    if (!native() || !LN) return;
+    const due = notifyOn() ? (await collectReminders()).filter(r => r.iso && r.n >= 0 && r.n <= 30) : [];
+    const now = Date.now();
+    const items = due
+      .map(r => ({ id: notificationId(r.tool + '|' + r.title + '|' + r.iso), at: new Date(r.iso + 'T' + String(REMINDER_HOUR).padStart(2, '0') + ':00:00') }))
+      .filter(item => item.at.getTime() > now)
+      .sort((a, b) => a.at - b.at)
+      .slice(0, 50);
+    const signature = items.map(item => item.id + '@' + item.at.getTime()).join(',');
+    if (signature === lastSignature) return;
+    lastSignature = signature;
+    const pending = await LN.getPending();
+    if (pending.notifications.length) await LN.cancel({ notifications: pending.notifications });
+    if (!items.length) return;
+    await LN.createChannel({ id: CHANNEL, name: 'Reminders', description: 'Bills, insurance, agreements, FD and to-do dates', importance: 3, visibility: 0 });
+    await LN.schedule({ notifications: items.map(item => ({
+      id: item.id, title: 'Nepali Tools', body: 'A reminder is due. Open the app for details.',
+      channelId: CHANNEL, schedule: { at: item.at, allowWhileIdle: true }
+    })) });
+  }
+  async function toggleNotifications() {
+    const LN = nativePlugin('LocalNotifications');
+    if (!native() || !LN) return toast('Lock-screen reminders are available in the Android app.', '');
+    if (notifyOn()) {
+      localStorage.removeItem(NOTIFY_KEY);
+      await syncNotifications();
+      toast('Lock-screen reminders are off.', '');
+    } else {
+      const status = await LN.requestPermissions();
+      if (status.display !== 'granted') return toast('Allow notifications for Nepali Tools in Android settings.', 'err');
+      localStorage.setItem(NOTIFY_KEY, '1');
+      await syncNotifications();
+      toast('Lock-screen reminders are on.', 'ok');
+    }
+    reminderControls();
+  }
+  function reminderControls() {
+    let bar = $('rem-native');
+    if (!native()) { bar?.remove(); return; }
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'rem-native';
+      bar.className = 'bkrow';
+      bar.innerHTML = '<button type="button" id="rem-notify"></button>';
+      bar.querySelector('#rem-notify').onclick = toggleNotifications;
+      $('reminders-list').before(bar);
+    }
+    bar.querySelector('#rem-notify').textContent = notifyOn() ? 'Lock-screen reminders: on' : 'Turn on lock-screen reminders';
+  }
+  async function addToCalendar(r) {
+    const NC = nativePlugin('NepaliCalendar');
+    if (!r || !NC) return;
+    try {
+      await NC.addEvent({ title: ((toolById(r.tool) || {}).title || r.tool) + ': ' + r.title, date: r.iso, notes: 'Added from Nepali Tools' });
+    } catch (e) { toast('Could not open the calendar app.', 'err'); }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNotifications().catch(() => {}); });
   async function openDigest() {
     const body = $('digest-body');
     body.innerHTML = '<p class="hp-empty">Loading…</p>';

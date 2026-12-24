@@ -106,4 +106,48 @@
     if (!this.isConnected && isDownload(this)) exportLink(this);
     else click.call(this);
   };
+
+  // Android-only plugins: camera for image pickers, calendar, fingerprint unlock and sharing.
+  if (android) {
+    const plugins = window.Capacitor.Plugins;
+
+    // Image-only pickers (receipts, prescriptions, certificates) open the camera or gallery
+    // through the native plugin. Pickers that also accept PDFs keep the system chooser.
+    const imageOnly = input => /image\//.test(input.accept || '') && !/pdf|\*\/\*/i.test(input.accept || '');
+    document.addEventListener('click', async event => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || input.type !== 'file' || !imageOnly(input)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      try {
+        const photo = await plugins.Camera.getPhoto({source: 'PROMPT', resultType: 'dataUrl', quality: 85});
+        const blob = await (await fetch(photo.dataUrl)).blob();
+        const file = new File([blob], 'photo-' + Date.now() + '.' + (photo.format || 'jpg'), {type: blob.type || 'image/jpeg'});
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        input.files = transfer.files;
+        input.dispatchEvent(new Event('change', {bubbles: true}));
+      } catch (error) {
+        // Cancelling the camera or gallery is not an error.
+        if (!/cancel/i.test(String(error && error.message))) notify('Could not add the photo', 'err');
+      }
+    }, true);
+
+    window.nepaliCalendar = {
+      addEvent: options => plugins.NepaliCalendar.addEvent(options)
+    };
+
+    window.nepaliBiometric = {
+      available: async () => (await plugins.BiometricAuthNative.checkBiometry()).isAvailable === true,
+      // Rejects when the fingerprint or face is not accepted; the PIN stays available.
+      unlock: reason => plugins.BiometricAuthNative.internalAuthenticate({reason, cancelTitle: 'Use PIN', allowDeviceCredential: false})
+    };
+
+    // Writes the file to the app cache and opens the system share sheet.
+    window.nepaliShare = async (name, blob) => {
+      const data = await encode(blob);
+      const saved = await plugins.Filesystem.writeFile({path: name, data, directory: 'CACHE', recursive: true});
+      await plugins.Share.share({files: [saved.uri], dialogTitle: 'Share ' + name});
+    };
+  }
 })();
