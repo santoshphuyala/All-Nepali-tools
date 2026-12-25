@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "test": "node --test",
+    "cache-version": "node cache-version.js",
     "tauri": "tauri",
     "native:prepare": "node native/prepare.js",
     "native:icons": "tauri icon native/icon.svg",

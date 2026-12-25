@@ -41,7 +41,7 @@ Android exports use the system **Save** dialog. Select a folder and confirm; no 
 
 ## Build from source
 
-Use Node 22. From the repository root, run `npm ci --ignore-scripts` and `npm test`. Both builds run `native/prepare.js` to stage the application files in `dist/native-ui`. Never point `webDir` or `frontendDist` at the repository. If you edit the shared UI, also rebuild `Nepali_Tools_All_in_One.html` with `node build_all_in_one.js` and bump the web cache version in `sw.js`.
+Use Node 22. From the repository root, run `npm ci --ignore-scripts` and `npm test`. Both builds run `native/prepare.js` to stage the application files in `dist/native-ui`. Never point `webDir` or `frontendDist` at the repository. If you edit the shared UI, also rebuild `Nepali_Tools_All_in_One.html` with `node build_all_in_one.js` and regenerate the service-worker cache version with `node cache-version.js` (or `npm run cache-version`). `npm test` fails if it is stale.
 
 **Android:** use JDK 21, Android SDK platform 36 and build-tools 37.0.0. Set `JAVA_HOME` and `ANDROID_HOME`. No Rust toolchain or NDK is needed. From Bash with `keytool`, OpenSSL and `unzip` on PATH:
 

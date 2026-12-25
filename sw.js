@@ -1,6 +1,6 @@
 /* Update this version whenever a page or its local dependencies change. */
 const PREFIX = 'nepali-tools:' + self.registration.scope + ':';
-const VERSION = PREFIX + '61';
+const VERSION = PREFIX + 'dbc5bf4f218a0644';
 
 // Small essentials that the dashboard needs to open and work offline.
 // Keep this list lean so the service worker installs quickly on first visit.
