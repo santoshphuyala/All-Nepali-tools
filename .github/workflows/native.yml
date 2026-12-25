@@ -48,11 +48,12 @@ jobs:
             [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:PFX_B64))
             $signtool = (Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' |
                          Sort-Object FullName -Descending | Select-Object -First 1).FullName
+            Write-Host "signtool: $signtool; certificate bytes: $((Get-Item $pfx).Length)"
             foreach ($f in @('dist\Nepali-Tools-Setup-x64.exe', 'dist\Nepali-Tools-x64.msi')) {
-              & $signtool sign /f $pfx /p $env:PFX_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $f
-              if ($LASTEXITCODE -ne 0) { exit 1 }
-              & $signtool verify /pa $f
-              if ($LASTEXITCODE -ne 0) { exit 1 }
+              $out = & $signtool sign /f $pfx /p $env:PFX_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $f 2>&1
+              if ($LASTEXITCODE -ne 0) { $out | ForEach-Object { Write-Host "::error::$_" }; exit 1 }
+              $out = & $signtool verify /pa $f 2>&1
+              if ($LASTEXITCODE -ne 0) { $out | ForEach-Object { Write-Host "::error::$_" }; exit 1 }
             }
           } finally {
             Remove-Item $pfx -ErrorAction SilentlyContinue
