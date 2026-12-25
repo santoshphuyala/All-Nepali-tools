@@ -457,19 +457,20 @@ function syncBioUI() {
   if (!bio || !NepaliTools.hasPin()) return;
   bio.available().then(ok => {
     $('biorow').hidden = !ok;
-    $('pbio').checked = localStorage.getItem('np-bio') === '1';
+    $('pbio').checked = localStorage.getItem('np-bio') !== '0';
   }).catch(() => {});
 }
 $('pbio').onchange = async () => {
   const box = $('pbio');
-  if (!box.checked) { localStorage.removeItem('np-bio'); return; }
+  if (!box.checked) { localStorage.setItem('np-bio', '0'); return; }
   try {
     // Confirm the fingerprint or face works before turning it on.
     await window.nepaliBiometric.unlock('Turn on fingerprint or face unlock');
-    localStorage.setItem('np-bio', '1');
+    localStorage.removeItem('np-bio');
     toast('Fingerprint or face unlock is on.', 'ok');
   } catch {
     box.checked = false;
+    localStorage.setItem('np-bio', '0');
     $('pinm').className = 'err';
     $('pinm').textContent = 'Fingerprint or face was not confirmed. Your PIN still works.';
   }
