@@ -210,6 +210,7 @@
     const lastMs = readLastBackup();
     const lastBk = lastMs ? new Date(lastMs).toLocaleDateString('en-GB') : '';
     const dueWeek = rem.filter(r => r.n <= 7 && r.n >= 0).length;
+    const upNext = rem.slice(0, 5);
 
     panel.innerHTML = `
       <section class="hp-card">
@@ -230,9 +231,9 @@
       </section>
       <section class="hp-card">
         <h2>${isNe() ? 'अब के छ' : 'Up next'}</h2>
-        ${rem.length ? '<ul class="hp-list">' + rem.slice(0, 5).map(r => {
+        ${rem.length ? '<ul class="hp-list">' + upNext.map((r, i) => {
           const t = toolById(r.tool);
-          return `<li><span>${esc(t ? t.title : r.tool)}</span><span>${esc(r.title)}</span><span class="hp-when${r.soon ? ' soon' : ''}">${esc(r.text)}</span></li>`;
+          return `<li><span>${esc(t ? t.title : r.tool)}</span><span>${esc(r.title)}</span><span class="hp-when${r.soon ? ' soon' : ''}">${esc(r.text)}</span>${native() && r.iso ? `<button type="button" class="text-btn" data-cal="${i}">Add to calendar</button>` : ''}</li>`;
         }).join('') + '</ul>' : '<p class="hp-empty">Nothing due in the next two months. Bills, insurance, agreements, tasks and calendar notes appear here.</p>'}
         <h2 style="margin-top:14px">${isNe() ? 'पिन गरिएका' : 'Pinned'}</h2>
         ${pinned.length ? '<div class="hp-widgets">' + pinned.map(t => `<a class="hp-widget" href="#" data-go="${t.id}"><b>${esc(t.title)}</b><span>${esc(t.desc)}</span></a>`).join('') + '</div>'
@@ -240,6 +241,7 @@
       </section>`;
     syncNotifications().catch(() => {});
     checkDesktopReminders().catch(() => {});
+    panel.onclick = event => { const b = event.target.closest?.('[data-cal]'); if (b) addToCalendar(upNext[Number(b.dataset.cal)]); };
     panel.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); const t = toolById(a.dataset.go); if (t) go(null, t); });
     panel.querySelectorAll('[data-act]').forEach(btn => btn.onclick = () => ({
       reminders: openReminders, digest: openDigest, palette: openPalette,
@@ -402,6 +404,7 @@
     const ym = new Date(todayMs()).toISOString().slice(0, 7);
     const tx = readKharcha().filter(r => txDate(r).startsWith(ym));
     const sum = t => tx.filter(r => r.type === t).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const shown = rem.slice(0, 25);
     body.innerHTML = `
       <div class="hp-stats">
         <div class="hp-stat"><b>${money(sum('expense'))}</b><span>spent this month</span></div>
@@ -409,8 +412,9 @@
         <div class="hp-stat"><b>${rem.length}</b><span>due within 31 days</span></div>
       </div>
       <h2 style="margin-top:14px">Coming up</h2>
-      ${rem.length ? '<ul class="bkrem">' + rem.slice(0, 25).map(row).join('') + '</ul>' : '<p class="hp-empty">Nothing due soon.</p>'}
+      ${rem.length ? '<ul class="bkrem">' + shown.map(remRow).join('') + '</ul>' : '<p class="hp-empty">Nothing due soon.</p>'}
       <p class="bkn">A read-only summary. Open a tool to change its records.</p>`;
+    body.onclick = event => { const b = event.target.closest?.('[data-cal]'); if (b) addToCalendar(shown[Number(b.dataset.cal)]); };
   }
 
   /* ---------- command palette (1) & shortcuts (3) ---------- */

@@ -448,7 +448,32 @@ function syncPinUI() {
   $('pinopen').replaceChildren(icon(hasPin ? 'lock-keyhole-open' : 'lock-keyhole'));
   $('pinopen').title = hasPin ? 'Change or remove PIN' : 'Set dashboard PIN';
   $('psave').textContent = hasPin ? 'Change PIN' : 'Save PIN';
+  syncBioUI();
 }
+// Fingerprint or face is an Android option that only works with a PIN set.
+function syncBioUI() {
+  const bio = window.nepaliBiometric;
+  $('biorow').hidden = true;
+  if (!bio || !NepaliTools.hasPin()) return;
+  bio.available().then(ok => {
+    $('biorow').hidden = !ok;
+    $('pbio').checked = localStorage.getItem('np-bio') === '1';
+  }).catch(() => {});
+}
+$('pbio').onchange = async () => {
+  const box = $('pbio');
+  if (!box.checked) { localStorage.removeItem('np-bio'); return; }
+  try {
+    // Confirm the fingerprint or face works before turning it on.
+    await window.nepaliBiometric.unlock('Turn on fingerprint or face unlock');
+    localStorage.setItem('np-bio', '1');
+    toast('Fingerprint or face unlock is on.', 'ok');
+  } catch {
+    box.checked = false;
+    $('pinm').className = 'err';
+    $('pinm').textContent = 'Fingerprint or face was not confirmed. Your PIN still works.';
+  }
+};
 document.addEventListener('np-pin-change', syncPinUI);
 $('lkbtn').onclick = NepaliTools.lock;
 $('pinopen').onclick = () => {
@@ -465,6 +490,7 @@ async function savePin(remove) {
     if (!remove && $('pn').value !== $('pn2').value) throw new Error('PINs do not match.');
     if (!remove && !$('pn').value) throw new Error('PIN must be 4–12 digits.');
     await NepaliTools.setPin($('pc').value, remove ? null : $('pn').value);
+    if (remove) localStorage.removeItem('np-bio');
     syncPinUI();
     $('pind').close();
     toast(remove ? 'PIN removed.' : 'PIN saved.', 'ok');
