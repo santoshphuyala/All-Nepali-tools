@@ -49,6 +49,10 @@ Interactive docs: `http://localhost:8099/docs`
 | POST   | `/convert/file` | multipart `file` + `direction`, `font`, `engine`         | converted `.txt` / `.docx`      |
 
 `direction`: `p2u` (legacy → Unicode) or `u2p` (Unicode → Preeti).
+Text input is limited to 500,000 characters; larger requests answer `413` (not the
+`422` schema error older builds returned). Downloads carry the original filename in
+RFC 5987 `filename*`, so `बिल.docx` keeps its Nepali name instead of failing on the
+latin-1 header encoding.
 `font` (p2u only): `Preeti` (default), `Kantipur`, `Sagarmatha`, `PCS NEPALI`,
 `FONTASY_HIMALI_TT`.
 `engine`: `npttf2utf` (default — multi-font forward **and** reverse) or
@@ -93,6 +97,25 @@ curl -s localhost:8099/convert/file -F file=@legacy.docx -F direction=p2u -o leg
 
 Because `npttf2utf` is GPL-3.0, it is consumed as an **installed dependency** (PyPI);
 its source is deliberately not copied into this repository.
+
+## Tests
+
+```bash
+pip install -r api/requirements-dev.txt   # pinned fastapi/uvicorn + pytest/httpx
+python -m pytest -q                       # from the repository root
+```
+
+`test/test_font_api.py` covers conversion, the size limits, the non-ASCII filename
+download, the DOCX package checks and the CORS guard; `test/test_fullstack_api.py`
+covers the shell and the backup inspector. Both run in CI on every pull request
+(`.github/workflows/test.yml`).
+
+Dependencies are pinned exactly: a conversion result, a size limit and a status code
+must not change under a rebuild. Bump them deliberately and re-run the tests.
+
+`NEPALI_FONT_DOCX_CONCURRENCY` (default `2`) caps how many documents are converted
+at once. DOCX work runs off the event loop, so a large upload cannot stall other
+requests.
 
 ## Optional automatic backup
 

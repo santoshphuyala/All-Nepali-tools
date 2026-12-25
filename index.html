@@ -410,6 +410,10 @@ const LSK={trip:'tripSplitterV1',bills:'billsApp.v1',fd:'fd-nepal-v1',agr:'agr_t
 const BANK_TABLES={records:'bank_interest_records_v1',ledger:'bank_ledger_v1',banks:'bank_names_v1',tpl:'bank_tpl_v1',fds:'bank_fds_v1'};
 const BANK_SETTINGS={meta:'bank_meta_v1',fyCfg:'bank_fy_cfg_v1',last:'bank_last_v1',pin:'bank_pin_v1'};
 const BANK_KEYS={...BANK_TABLES,...BANK_SETTINGS};
+// The Bank calculator's screen-lock PIN is device-local, like Kharcha's passcode:
+// it is never written to a JSON or Excel backup, and a restore keeps the PIN that
+// is already set on this device. Bankint settings are exported through this list.
+const BANK_EXPORT_FIELDS=Object.keys(BANK_KEYS).filter(field=>field!=='pin');
 const LOCAL_FIELDS={
  emi:{loans:'nepEmiLoans_v1',banks:'nepEmiBanks_v1',lang:'nepEmiLang',bs:'nepEmiBS_v1',off:'nepEmiOff_v1'},
  tds:{bills:'tdsvat_bills',parties:'tdsvat_parties',cfg:'tdsvat_cfg_v2',cfg1:'tdsvat_cfg_v1'}
@@ -579,7 +583,8 @@ async function makeSnapshot(files=true){const t={};
   const db=await idbOpenExisting('BankInterestCalcDB'),bank={};
   try{
    const kv=db?.objectStoreNames.contains('kv')?db.transaction('kv').objectStore('kv'):null;
-   await Promise.all(Object.entries(BANK_KEYS).map(async([field,key])=>{
+   await Promise.all(BANK_EXPORT_FIELDS.map(async field=>{
+    const key=BANK_KEYS[field];
     const value=kv?await rq(kv.get(key)):undefined;
     bank[field]=value===undefined?lsGet(key):value;
    }));
@@ -668,7 +673,7 @@ function toWorkbook(snap){const wb=XLSX.utils.book_new(),T=snap.tools,add=(n,row
   add('Calendar_kv',rowsOf(Object.entries({npc_sync:c.sync||{},npc_auto:!!c.auto}).map(([key,value])=>({key,value:JSON.stringify(value)}))))}
  if(T.fd){const f=T.fd;add('FD_profiles',rowsOf(f.profiles.map(p=>({id:p.id,name:p.name}))));add('FD_records',rowsOf((f.profiles||[]).flatMap(p=>(p.fds||[]).map(o=>({...o,profile:p.id})))));add('FD_templates',rowsOf(f.templates||[]));add('FD_settings',rowsOf(Object.entries(f.settings||{}).map(([key,value])=>({key,value:JSON.stringify(value)}))))}
  if(T.fdpro){const f=T.fdpro;add('FDPro_deposits',rowsOf(f.deposits||[]));add('FDPro_kv',rowsOf(f.kv||[]));add('FDPro_attachments',rowsOf((f.attachments||[]).map(a=>{const {b64,...o}=a;return o})))}
- if(T.bankint){const b=T.bankint;add('Bankint_records',rowsOf(b.records||[]));add('Bankint_ledger',rowsOf(b.ledger||[]));add('Bankint_banks',rowsOf((b.banks||[]).map(n=>({name:n}))));add('Bankint_tpl',rowsOf(b.tpl||[]));add('Bankint_fds',rowsOf(b.fds||[]));add('Bankint_kv',kvRows({meta:JSON.stringify(b.meta||{}),fyCfg:b.fyCfg?JSON.stringify(b.fyCfg):'',last:JSON.stringify(b.last||{}),pin:b.pin||''}))}
+ if(T.bankint){const b=T.bankint;add('Bankint_records',rowsOf(b.records||[]));add('Bankint_ledger',rowsOf(b.ledger||[]));add('Bankint_banks',rowsOf((b.banks||[]).map(n=>({name:n}))));add('Bankint_tpl',rowsOf(b.tpl||[]));add('Bankint_fds',rowsOf(b.fds||[]));add('Bankint_kv',kvRows({meta:JSON.stringify(b.meta||{}),fyCfg:b.fyCfg?JSON.stringify(b.fyCfg):'',last:JSON.stringify(b.last||{})}))}
  if(T.office){const o=T.office;add('Office_items',rowsOf(o.items||[]));add('Office_people',rowsOf(o.people||[]));add('Office_hol',rowsOf(o.hol||[]));add('Office_kv',kvRows({set:JSON.stringify(o.set||{}),tbl:JSON.stringify(o.tbl||{})}))}
  if(T.emi){const e=T.emi;add('Emi_loans',rowsOf(e.loans||[]));add('Emi_banks',rowsOf(e.banks||[]));add('Emi_kv',kvRows({lang:e.lang||'',bs:JSON.stringify(e.bs||{}),off:JSON.stringify(e.off||[])}))}
  if(T.tds){const t=T.tds;add('Tds_bills',rowsOf(t.bills||[]));add('Tds_parties',rowsOf(t.parties||[]));add('Tds_kv',kvRows({cfg:t.cfg?JSON.stringify(t.cfg):'',cfg1:t.cfg1?JSON.stringify(t.cfg1):''}))}
@@ -794,7 +799,7 @@ async function applyTool(k,d){
   const fields={};
   for(const key of Object.keys(BANK_TABLES))fields[key]=Array.isArray(d[key])?d[key]:[];
   for(const key of ['meta','fyCfg','last'])fields[key]=d[key]&&typeof d[key]==='object'?d[key]:null;
-  fields.pin=typeof d.pin==='string'&&d.pin?d.pin:null;
+  // `pin` is deliberately not restored: it stays the PIN already set on this device.
   await writeBank(fields);
  }
  else if(k==='office'){const O=d,set=O.set&&typeof O.set==='object'?O.set:{},tbl=O.tbl&&typeof O.tbl==='object'?O.tbl:{},
@@ -902,7 +907,7 @@ const ROWS={
  ins:d=>secA('policies',d.policies),
  fd:d=>[...(d.profiles||[]).flatMap(p=>[{sec:'profile',rec:p},...secA('fd',(p.fds||[]).map(o=>({...o,profile:p.id})))]),...secA('templates',d.templates),...Object.entries(d.settings||{}).filter(([key])=>FD_EXTRA.includes(key)&&!['fd-profs','fd-tpl'].includes(key)).map(([key,value])=>({sec:'setting',rec:{key,value}}))],
  fdpro:d=>[...secA('deposits',d.deposits||[]),...secA('setting',(d.kv||[]).filter(r=>r&&r.k!=null).map(r=>({k:String(r.k),value:r.v}))),...secA('attachments',d.attachments||[])],
- bankint:d=>[...secA('records',d.records),...secA('ledger',d.ledger),...secA('banks',(d.banks||[]).map(n=>({name:n}))),...secA('tpl',d.tpl),...secA('fds',d.fds),...secA('setting',Object.keys(BANK_SETTINGS).filter(key=>d[key]&&Object.keys(d[key]).length).map(key=>({key,value:d[key]})))],
+ bankint:d=>[...secA('records',d.records),...secA('ledger',d.ledger),...secA('banks',(d.banks||[]).map(n=>({name:n}))),...secA('tpl',d.tpl),...secA('fds',d.fds),...secA('setting',BANK_EXPORT_FIELDS.filter(key=>d[key]&&Object.keys(d[key]).length).map(key=>({key,value:d[key]})))],
  office:d=>[...secA('items',d.items),...secA('people',d.people),...secA('hol',d.hol),...secA('setting',[{key:'set',value:d.set},{key:'tbl',value:d.tbl}].filter(r=>r.value&&Object.keys(r.value).length))],
  emi:d=>[...secA('loans',d.loans),...secA('banks',d.banks),...secA('setting',[{key:'lang',value:d.lang},{key:'bs',value:d.bs},{key:'off',value:d.off}].filter(r=>r.value&&r.value!==''&&JSON.stringify(r.value)!=='{}'&&JSON.stringify(r.value)!=='[]'))],
  tds:d=>[...secA('bills',d.bills),...secA('parties',d.parties),...secA('setting',[{key:'cfg',value:d.cfg},{key:'cfg1',value:d.cfg1}].filter(r=>r.value))],

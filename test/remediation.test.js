@@ -7,11 +7,21 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const read = name => readFileSync(path.join(root, name), 'utf8');
 
-function backupHarness(snapshot) {
+function backupHarness(snapshot, {desktop = false} = {}) {
   const storage = new Map();
   const deliveries = [];
   const snapshotCalls = [];
   const window = {};
+  // A desktop build writes into the chosen sync folder; a plain browser has no
+  // native bridge, so its only destination is a download.
+  if (desktop) {
+    window.nepaliAutoBackup = {
+      dir: async () => '/backups',
+      write: async (name, text) => { deliveries.push({name, text}); },
+      pickDir: async () => null,
+      clearDir: async () => {},
+    };
+  }
   const context = vm.createContext({
     window,
     localStorage: {
@@ -42,7 +52,7 @@ test('automatic backup fingerprint covers edits between former sampling position
   const snapshot = {
     app: 'nepali-tools-all', tools: {bills: {reminders: [{name: 'a'.repeat(120)}], expenses: []}},
   };
-  const {api, deliveries, snapshotCalls} = backupHarness(() => snapshot);
+  const {api, deliveries, snapshotCalls} = backupHarness(() => snapshot, {desktop: true});
   assert.equal(await api.run(false), true);
   assert.equal(deliveries.length, 1);
   snapshot.tools.bills.reminders[0].name = 'a'.repeat(98) + 'X' + 'a'.repeat(21);
@@ -52,6 +62,17 @@ test('automatic backup fingerprint covers edits between former sampling position
   assert.equal(await api.run(false), true);
   assert.equal(deliveries.length, 2, 'unchanged data should still be deduplicated');
   assert.ok(snapshotCalls.every(args => args.length === 0), 'full snapshots must not request the attachment fallback');
+});
+
+test('an unattended backup is never reported as saved in a plain browser', async () => {
+  const snapshot = {app: 'nepali-tools-all', tools: {bills: {reminders: [], expenses: []}}};
+  const {api, deliveries} = backupHarness(() => snapshot);
+  // No native bridge: a timer-triggered backup would be an unverifiable download.
+  assert.equal(await api.run(false), false, 'automatic backup must not claim success');
+  assert.equal(deliveries.length, 0, 'no unattended download may be started');
+  // The user's own tap still downloads a copy.
+  assert.equal(await api.run(true), true);
+  assert.equal(deliveries.length, 1);
 });
 
 function dashboardHelpers() {

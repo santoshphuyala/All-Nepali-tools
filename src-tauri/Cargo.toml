@@ -1,6 +1,6 @@
 [package]
 name = "nepali-tools"
-version = "1.0.0"
+version = "1.8.0"
 description = "Offline Nepali calendars, calculators, converters and personal trackers"
 authors = ["Santosh Phuyal"]
 edition = "2024"

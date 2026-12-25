@@ -106,11 +106,12 @@ jobs:
         run: |
           test -f "$ANDROID_HOME/platforms/android-36/android.jar" || sdkmanager 'platforms;android-36'
           test -x "$ANDROID_HOME/build-tools/37.0.0/apksigner" || sdkmanager 'build-tools;37.0.0'
-      - name: Set monotonic versionCode (1000 + run number, always above legacy releases)
-        run: |
-          version=$((1000 + ${{ github.run_number }}))
-          sed -i -E "s/versionCode[[:space:]]+[0-9]+/versionCode $version/" android/app/build.gradle
-          grep -q "versionCode $version" android/app/build.gradle
+      # versionCode and versionName both come from package.json in
+      # android/app/build.gradle, so CI must not rewrite them here: a local release
+      # build and a CI release build of the same version stay installable over
+      # each other.
+      - name: Show the version this APK will carry
+        run: node -p "require('./package.json').version"
       - name: Build optimized Capacitor APK
         run: |
           set -o pipefail

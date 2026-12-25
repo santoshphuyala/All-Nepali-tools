@@ -1,0 +1,4 @@
+-r requirements.txt
+# Test-only. TestClient needs httpx; the API tests live in ../test/.
+pytest==9.2.0
+httpx==0.29.0

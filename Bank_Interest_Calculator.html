@@ -2338,11 +2338,18 @@ function lpdf(){
 $('lpdf').onclick=lpdf;
 
 // PIN / Lock Screen
-function sha(s){var enc=new TextEncoder().encode('bic:'+s);return (window.crypto&&crypto.subtle)?crypto.subtle.digest('SHA-256',enc).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}):Promise.resolve('p'+s.split('').reverse().join(''))}
+// A screen lock only: records stay unencrypted in IndexedDB, and the PIN is never
+// part of a backup (the dashboard exports BANK_EXPORT_FIELDS, which excludes it).
+function sha(s){var enc=new TextEncoder().encode('bic:'+s);if(!(window.crypto&&crypto.subtle))return Promise.reject(new Error('Use HTTPS to set or verify a PIN'));return crypto.subtle.digest('SHA-256',enc).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}
 function pinHash(){return pinVal}
+// Older builds stored a reversible "p…" form. Accept it when unlocking, so those
+// devices are not locked out, but never write it again.
+function pinCheck(typed){var cur=pinHash();if(!cur)return Promise.resolve(false);
+ if(cur.charAt(0)==='p')return Promise.resolve(cur==='p'+String(typed).split('').reverse().join(''));
+ return sha(typed).then(function(h){return h===cur})}
 var idleT;function idle(){clearTimeout(idleT);if(pinHash())idleT=setTimeout(lockNow,180000)}
 function lockNow(){if(!pinHash())return false;$('lk').hidden=false;$('lkp').value='';$('lke').textContent='';setTimeout(function(){$('lkp').focus()},50);return true}
-$('lkb').onclick=function(){sha($('lkp').value).then(function(h){if(h===pinHash()){$('lk').hidden=true;idle()}else{$('lke').textContent='Wrong PIN';$('lkp').value=''}})};
+$('lkb').onclick=function(){pinCheck($('lkp').value).then(function(ok){if(ok){$('lk').hidden=true;idle()}else{$('lke').textContent='Wrong PIN';$('lkp').value=''}}).catch(function(e){$('lke').textContent=e.message})};
 $('lkp').addEventListener('keydown',function(e){if(e.key==='Enter')$('lkb').click()});
 $('lockb').onclick=function(){if(!lockNow()){toast('Set a PIN first');$('pinbox').hidden=false;$('pcw').hidden=true}};
 $('pinb').onclick=function(){$('pinbox').hidden=!$('pinbox').hidden;$('pcw').hidden=!pinHash()};
@@ -2351,10 +2358,10 @@ function pclear(){['pc','pn','pn2'].forEach(function(i){$(i).value=''});$('pinbo
 $('psave').onclick=function(){var cur=pinHash(),pn=$('pn').value;
  if(!/^\d{4,12}$/.test(pn)){toast('PIN must be 4-12 digits');return}
  if(pn!==$('pn2').value){toast('PINs do not match');return}
- sha($('pc').value).then(function(h){if(cur&&h!==cur){toast('Current PIN is wrong');return}
-  sha(pn).then(function(n){pinVal=n;idbSet('bank_pin_v1',n);toast(cur?'PIN changed':'PIN set');pclear();idle()})})};
+ pinCheck($('pc').value).then(function(ok){if(cur&&!ok){toast('Current PIN is wrong');return}
+  sha(pn).then(function(n){pinVal=n;idbSet('bank_pin_v1',n);toast(cur?'PIN changed':'PIN set');pclear();idle()}).catch(function(e){toast(e.message)})}).catch(function(e){toast(e.message)})};
 $('prem').onclick=function(){var cur=pinHash();if(!cur){toast('No PIN is set');return}
- sha($('pc').value).then(function(h){if(h!==cur){toast('Enter your current PIN to remove it');return}pinVal=null;idbDel('bank_pin_v1');clearTimeout(idleT);pclear();toast('PIN removed')})};
+ pinCheck($('pc').value).then(function(ok){if(!ok){toast('Enter your current PIN to remove it');return}pinVal=null;idbDel('bank_pin_v1');clearTimeout(idleT);pclear();toast('PIN removed')}).catch(function(e){toast(e.message)})};
 ['click','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,idle,true)});
 
 

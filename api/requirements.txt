@@ -1,6 +1,8 @@
-fastapi>=0.110
-uvicorn[standard]>=0.29
-python-multipart>=0.0.9
+# Pinned so a conversion result, a size limit and a status code cannot change
+# under a rebuild. Bump deliberately and re-run test/test_font_api.py.
+fastapi==0.168.5
+uvicorn[standard]==0.58.0
+python-multipart==0.0.37
 # Conversion engines (installed as dependencies — source not vendored):
-npttf2utf>=0.3.7          # multi-font Preeti/Kantipur/Sagarmatha/PCS/Himali -> Unicode + reverse (GPL-3.0)
-preeti-unicode-converter>=0.1.1   # alternate Preeti -> Unicode engine (MIT)
+npttf2utf==0.3.7          # multi-font Preeti/Kantipur/Sagarmatha/PCS/Himali -> Unicode + reverse (GPL-3.0)
+preeti-unicode-converter==0.1.1   # alternate Preeti -> Unicode engine (MIT)
