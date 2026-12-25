@@ -21,7 +21,7 @@ class BackupParsingTests(unittest.TestCase):
             backend.parse_backup(b"")
 
     def test_utf8_bom_legacy_version_and_supported_tools(self):
-        body = {"app": "nepali-tools-all", "v": 4, "at": "2024-01-01", "tools": {"bills": {}}}
+        body = {"app": "nepali-tools-all", "v": 4, "at": "2024-01-01", "tools": {"bills": {"reminders": [], "expenses": []}}}
         parsed = backend.parse_backup(b"\xef\xbb\xbf" + json.dumps(body).encode())
         self.assertEqual(parsed["v"], 4)
 
@@ -36,6 +36,30 @@ class BackupParsingTests(unittest.TestCase):
     def test_unknown_only_tools_rejected(self):
         with self.assertRaisesRegex(ValueError, "no recognized tool"):
             backend.parse_backup(b'{"app":"nepali-tools-all","tools":{"removed":{}}}')
+
+    def test_malformed_recognized_tool_shapes_are_rejected(self):
+        for tools in (
+            {"bills": None},
+            {"bills": {"reminders": "not-a-list", "expenses": []}},
+            {"bills": {}},
+            {"todo": {"tasks": "not-a-list"}},
+        ):
+            with self.subTest(tools=tools), self.assertRaises(ValueError):
+                backend.parse_backup(json.dumps({"app": "nepali-tools-all", "tools": tools}).encode())
+
+    def test_legacy_null_settings_and_string_bank_names_remain_valid(self):
+        body = {
+            "app": "nepali-tools-all",
+            "tools": {
+                "bankint": {
+                    "records": [], "ledger": [], "banks": ["NABIL"], "tpl": [],
+                    "fds": [], "meta": None, "fyCfg": None, "last": None, "pin": None,
+                },
+                "tds": {"bills": [], "parties": [], "cfg": None, "cfg1": None},
+            },
+        }
+        parsed = backend.parse_backup(json.dumps(body).encode())
+        self.assertEqual(parsed["tools"]["bankint"]["banks"], ["NABIL"])
 
 
 if __name__ == "__main__":

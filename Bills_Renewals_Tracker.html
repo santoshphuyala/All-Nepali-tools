@@ -240,6 +240,7 @@ QA.wire({bsPicker:true,
  remember:{"#f_n":"bills:name","#f_c":"bills:cat","#f_a":"bills:amt","#f_y":"bills:freq","#e_t":"bills:exptitle","#e_c":"bills:expcat","#e_a":"bills:expamt"},
  quick:{
   mount:()=>{const input=document.querySelector('#f_n,#e_t');return input?[input.closest('dialog')]:[]},
+  open:function(p){return /expense|spent|paid|खर्च/i.test(p.text)?editE():editR()},
   label:"Quick add: Netflix 1290 monthly +7d",
   fill:function(p,host){
    var n=host.querySelector("#f_n"),a=host.querySelector("#f_a"),y=host.querySelector("#f_y"),c=host.querySelector("#f_c"),d=host.querySelector("#f_d"),rf=host.querySelector("#f_r"),t=host.querySelector("#e_t"),ea=host.querySelector("#e_a"),ed=host.querySelector("#e_d"),ec=host.querySelector("#e_c");

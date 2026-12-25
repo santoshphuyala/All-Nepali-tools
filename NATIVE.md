@@ -1,6 +1,6 @@
 # Nepali Tools for Android and Windows
 
-Android uses **Capacitor 8** and Android System WebView. Windows uses **Tauri 2** and WebView2. Both package the same dashboard, 18 tools, calendar data, fonts and export libraries. They work offline without a development server. The web and single-file editions do not need either native runtime.
+Android uses **Capacitor 8** and Android System WebView. Windows uses **Tauri 2** and WebView2. Both package the same dashboard, 22 tools, calendar data, fonts and export libraries. They work offline without a development server. The web and single-file editions do not need either native runtime.
 
 ## Install and use
 
@@ -16,7 +16,7 @@ The Windows packages are not publisher-signed. Windows may show an unknown publi
 
 ### Android storage and migration
 
-The Capacitor release (`com.nepalitools.mobile`) installs **alongside** the previous Tauri test app (`com.nepalitools.suite`) and the older Capacitor debug build (`com.nepalitools.app`, `NepaliTools-debug.apk`). Each installation has its own local data. Nothing is copied automatically.
+The Capacitor release uses the application ID **`com.nepalitools.app`**, the same ID as the older Capacitor debug build. It can therefore update that debug installation only when both APKs have compatible signing certificates; otherwise Android will require a fresh install. The previous Tauri test app (`com.nepalitools.suite`) has a different ID and remains separate. Each installation has its own local data, and nothing is copied automatically.
 
 1. In the old app, use **Backup → Back up as JSON** with all sections selected. Save the file outside the app. Copy FD and Office attachments separately. Prefer JSON over Excel for migration: JSON includes saved MedBox prescription files.
 2. Install `Nepali-Tools-Android.apk`, open **Backup → Restore from a backup file**, select the JSON file, review the preview and restore.
@@ -67,6 +67,6 @@ For a new build of web-only changes, run **Build native installers** manually. N
 
 ## Testing the packages
 
-**Check installed apps** runs on disposable GitHub-hosted machines. It verifies the downloaded hashes, compares the executable installed by NSIS with the MSI administrative image, and exercises `--tray`, second launch, minimize, close and restore on Windows. On an Android 15 x86-64 emulator it disables Wi-Fi and mobile data, installs the APK, opens the calendar, checks Back, cancels and then saves a JSON backup through the system picker, reads the saved file and checks persistence after a restart.
+**Check installed apps** currently runs its smoke matrix on disposable Windows GitHub-hosted machines. It verifies the downloaded hashes, compares the executable installed by NSIS with the MSI administrative image, and exercises `--tray`, second launch, minimize, close and restore on Windows. The Android script `test/installed-android.py` is available for a separately configured disposable Android 15 x86-64 emulator; it is not part of the current reusable workflow. When run there, it disables Wi-Fi and mobile data, installs the APK, opens the calendar, checks Back, cancels and then saves a JSON backup through the system picker, reads the saved file and checks persistence after a restart. Android emulator results are not claimed by the Windows CI job.
 
 The build workflow calls these checks after uploading the packages. Running the checks separately uses the latest successful push build on the selected branch. Do not run these installation tests on a workstation with existing app data.

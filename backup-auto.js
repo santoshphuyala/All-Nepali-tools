@@ -99,14 +99,24 @@ function kind() {
   return 'download';
 }
 
-// Small non-crypto fingerprint: skip rewriting identical snapshots so cloud
-// sync folders and Downloads don't fill with duplicates.
-function fingerprint(text) {
+// Hash the complete stable payload, not a sample. The timestamp is deliberately
+// excluded by the caller; every character in the actual backup data must affect
+// the fingerprint or a changed snapshot can be mistaken for an unchanged one.
+async function fingerprint(text) {
+  if (window.crypto?.subtle && typeof TextEncoder === 'function') {
+    const bytes = new TextEncoder().encode(text);
+    const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+    const hex = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+    return 'sha256:' + hex + ':' + text.length;
+  }
+  // Older WebViews may not expose WebCrypto. FNV-1a over every UTF-16 code
+  // unit is a deterministic fallback; unlike the old sampler it cannot miss
+  // an edit made between sampled characters.
   let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i += 97) {
+  for (let i = 0; i < text.length; i++) {
     h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
   }
-  return h.toString(36) + ':' + text.length;
+  return 'fnv1a:' + h.toString(36) + ':' + text.length;
 }
 
 let busy = false;
@@ -115,18 +125,16 @@ async function run(manual) {
   busy = true;
   const name = fileName();
   try {
-    let snap = await makeSnapshot();
-    let text = JSON.stringify(snap);
-    // Prescription files and Office attachments ride along as base64; if the
-    // snapshot is too large for a single native write, retry without them.
-    if (text.length > 32 * 1024 * 1024) {
-      snap = await makeSnapshot(false);
-      text = JSON.stringify(snap);
-    }
+    const snap = await makeSnapshot();
+    const text = JSON.stringify(snap);
+    // Never retry with makeSnapshot(false): that omits prescription files and
+    // FD attachments and would incorrectly mark an incomplete snapshot as a
+    // full backup. If a destination cannot handle the complete file, the
+    // delivery error is reported and no success marker is written.
     // The snapshot stamps `at` with the current time, so fingerprinting the
     // whole text would change every run and defeat the dedupe. Compare the
     // stable data only, so unchanged data skips a redundant backup.
-    const fp = fingerprint(JSON.stringify(snap.tools));
+    const fp = await fingerprint(JSON.stringify(snap.tools));
     if (fp === cfg.lastHash && !manual) {
       cfg.last = Date.now();
       persist();

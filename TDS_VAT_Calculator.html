@@ -241,6 +241,9 @@ try{bills=JSON.parse(localStorage.getItem("tdsvat_bills")||"[]")}catch(e){}
 if(!Array.isArray(bills))bills=[];
 const f=n=>"रु. "+n.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+// TSV has no quoting mechanism. Keep formula-like text inert and flatten
+// embedded tabs/newlines so one imported value cannot create extra cells.
+const tsvCell=v=>{let s=String(v??"").replace(/[\t\r\n]+/g," ");if(/^\s*[=+\-@]/.test(s)&& !/^\s*[\-+]?(\d+\.?\d*|\.\d+)([eE][\-+]?\d+)?\s*$/.test(s))s="'"+s;return s};
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("s");setTimeout(()=>t.classList.remove("s"),2200)}
 function persist(){try{localStorage.setItem("tdsvat_cfg_v2",JSON.stringify(acfg));return true}catch(e){return false}}
 function saveBills(){try{localStorage.setItem("tdsvat_bills",JSON.stringify(bills))}catch(e){toast("बिल सेभ गर्न सकिएन")}}
@@ -357,7 +360,11 @@ function rpt(){
  $("rr1").innerHTML=R.length?`<div><b>बाँकी रिटेन्सन</b><b>${f(pend)}</b></div>`+R.map(x=>`<div><span>${esc(x.p||"—")} ${x.no?"#"+esc(x.no):""}<small class="sub" style="display:block">${x.y} ${MN[x.m]} · ${f(x.r)}</small></span><label class="chk"><input type="checkbox" data-rl="${x.id}"${x.rel?" checked":""}> फुकुवा</label></div>`).join(""):none}
 $("rr1").addEventListener("change",e=>{const i=e.target.dataset.rl;if(!i)return;const x=bills.find(q=>q.id==i);if(x){x.rel=e.target.checked;saveBills();rpt()}});
 $("bkj").onclick=()=>{$("bkt").value=JSON.stringify({v:1,acfg,bills,parties,cfg})};
-$("bkx").onclick=()=>{const H=["BS Date","FY","Type","Party","PAN","Bill No","Taxable","VAT","TDS","Retention","Net","Status","Due"];$("bkt").value=[H,...bills.map(x=>[x.y+"-"+(x.m+1)+"-"+(x.d||""),x.fy,x.ty=="s"?"Sales":"Purchase",x.p,x.pan,x.no,(+x.b||0).toFixed(2),(+x.v||0).toFixed(2),(+x.t||0).toFixed(2),(+x.r||0).toFixed(2),(+x.net||0).toFixed(2),["Pending","Partial","Paid"][x.st||0],x.due||""])].map(r=>r.join("\t")).join("\n")};
+$("bkx").onclick=()=>{
+  const H=["BS Date","FY","Type","Party","PAN","Bill No","Taxable","VAT","TDS","Retention","Net","Status","Due"];
+  const rows=[H,...bills.map(x=>[x.y+"-"+(x.m+1)+"-"+(x.d||""),x.fy,x.ty=="s"?"Sales":"Purchase",x.p,x.pan,x.no,(+x.b||0).toFixed(2),(+x.v||0).toFixed(2),(+x.t||0).toFixed(2),(+x.r||0).toFixed(2),(+x.net||0).toFixed(2),["Pending","Partial","Paid"][x.st||0],x.due||""])];
+  $("bkt").value=rows.map(r=>r.map(tsvCell).join("\t")).join("\n");
+};
 $("bkc").onclick=()=>{const t=$("bkt");t.select();try{navigator.clipboard.writeText(t.value).then(()=>toast("कपी भयो"),()=>{document.execCommand("copy");toast("कपी भयो")})}catch(e){document.execCommand("copy")}};
 $("bkr").onclick=()=>{try{const d=JSON.parse($("bkt").value);if(!d||!Array.isArray(d.bills))throw 0;bills=d.bills;parties=Array.isArray(d.parties)?d.parties:[];
  if(d.acfg&&d.acfg.profiles&&d.acfg.profiles[d.acfg.cur]){acfg=d.acfg;aSaved=true;persist()}

@@ -141,7 +141,7 @@ shop:{n:'Shop',tt:'Shopping list',init:{done:false},f:[['t','text','Item']],
  x:x=>`<input type="checkbox" ${x.done?'checked':''} onclick="tick(${x.id})" aria-label="Got it">`,
  s:()=>{const n=S.d.shop.filter(x=>!x.done).length;return['n','Shopping list',n+' item'+(n==1?'':'s')+' to buy']}}
 };
-S.cal='BS';for(const k in M)S.d[k]=S.d[k]||[];
+S.cal=S.cal==='AD'?'AD':'BS';for(const k in M)S.d[k]=S.d[k]||[];
 function pre(){T={};const a=[...S.d.meter].sort((x,y)=>x.nm<y.nm?-1:x.nm>y.nm?1:x.d<y.d?-1:x.d>y.d?1:(x.u||0)-(y.u||0));a.forEach((x,i)=>{const p=a[i-1];if(p&&p.nm==x.nm)T[x.id]=x.v-p.v})}
 /* dates */
 const dateIn=(id,iso)=>`<div class="dd">${dateBS(id,iso)}<input type="date" class="adi" id="${id}_ad" value="${iso}" onchange="adc('${id}')" aria-label="AD date"></div>`;

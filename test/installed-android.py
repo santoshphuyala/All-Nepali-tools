@@ -67,7 +67,9 @@ def check():
     # Read the file Android actually saved, not just the dashboard success message.
     saved = adb('exec-out', 'cat /sdcard/Download/nepali-tools-backup-*.json')
     snapshot = json.loads(saved)
-    assert snapshot['app'] == 'nepali-tools-all' and snapshot['v'] == 8
+    dashboard = Path('index.html').read_text()
+    backup_version = int(re.search(r'const BK_VER=(\d+)', dashboard).group(1))
+    assert snapshot['app'] == 'nepali-tools-all' and snapshot['v'] == backup_version
     assert 'calendar' in snapshot['tools']['prefs']['recent']
     adb(*back)
     find('Search tools|Date converter')

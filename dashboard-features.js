@@ -16,10 +16,29 @@
   const money = n => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
   const isNe = () => document.documentElement.dataset.lang === 'ne';
   const todayMs = () => bsCalToday(); // midnight UTC of today's date in Nepal
+  function isoDate(value) {
+    const text = String(value || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
+    const date = new Date(text + 'T00:00:00Z');
+    return Number.isFinite(+date) && date.toISOString().slice(0, 10) === text ? text : null;
+  }
+  // Calendar items use numeric BS yyyymmdd dates; other tools use ISO AD dates.
+  // Normalize once here so reminders, search and native calendar export all see
+  // the same AD date instead of silently dropping BS-only entries.
+  function calendarDateISO(value) {
+    const text = String(value || '');
+    const iso = isoDate(text);
+    if (iso) return iso;
+    const match = /^(\d{4})(\d{2})(\d{2})$/.exec(text);
+    if (!match || typeof bsCal2ad !== 'function') return null;
+    const ad = bsCal2ad(Number(match[1]), Number(match[2]), Number(match[3]));
+    return ad == null ? null : new Date(ad).toISOString().slice(0, 10);
+  }
   // Days from today (Nepal) to an ISO yyyy-mm-dd date. Negative = past.
   function daysFromToday(iso) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return null;
-    return Math.round((Date.parse(iso + 'T00:00:00Z') - todayMs()) / DAY);
+    const valid = isoDate(iso);
+    if (!valid) return null;
+    return Math.round((Date.parse(valid + 'T00:00:00Z') - todayMs()) / DAY);
   }
   function whenText(n) {
     if (n === 0) return 'today';
@@ -63,8 +82,16 @@
     return (await idbGetAll('todo-db', 'tasks')).filter(t => t && !t.done && !t.trashed && t.due); // title, due
   }
   async function readCalNotes() {
-    // The calendar stores items in IDB 'npcal' (store 'items'). Only ISO-dated items are used.
-    return (await idbGetAll('npcal', 'items')).filter(i => i && !i.done && /^\d{4}-\d{2}-\d{2}$/.test(String(i.date || '')));
+    // The calendar stores items in IDB 'npcal' (store 'items'). Accept both
+    // its native numeric BS dates and ISO dates from older/imported backups.
+    return (await idbGetAll('npcal', 'items'))
+      .filter(i => i && !i.done)
+      .map(item => {
+        const date = calendarDateISO(item.date);
+        if (!date) return null;
+        return {...item, date, bsDate: /^\d{8}$/.test(String(item.date || '')) ? String(item.date) : item.bsDate || null};
+      })
+      .filter(Boolean);
   }
 
   /* ---------- FD deposits (classic FD Manager and FD Manager Pro) ---------- */
@@ -128,14 +155,28 @@
 
   /* ---------- usage streaks (10) ---------- */
   const DAYKEY = d => d.toISOString().slice(0, 10);
+  const USAGE_DAYS = 400;
+  function usageMap() {
+    const value = lsGet('np-usage');
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  }
+  function pruneUsage(map, now = new Date()) {
+    const today = Date.parse(DAYKEY(now) + 'T00:00:00Z');
+    const cutoff = today - (USAGE_DAYS - 1) * DAY;
+    for (const key of Object.keys(map)) {
+      const stamp = /^\d{4}-\d{2}-\d{2}$/.test(key) ? Date.parse(key + 'T00:00:00Z') : NaN;
+      if (!Number.isFinite(stamp) || stamp < cutoff) delete map[key];
+    }
+    return map;
+  }
   function recordUse(id) {
-    const map = lsGet('np-usage') || {};
+    const map = pruneUsage(usageMap());
     const k = DAYKEY(new Date());
     map[k] = [...new Set([...(map[k] || []), id])];
     try { localStorage.setItem('np-usage', JSON.stringify(map)); } catch (e) {}
   }
   function streak() {
-    const map = lsGet('np-usage') || {};
+    const map = pruneUsage(usageMap());
     const d = new Date();
     let n = 0;
     for (let i = 0; i < 400; i++) {
@@ -437,12 +478,26 @@
     ['medbox', ['medicine', 'dose', 'औषधि']],
     ['kharcha', ['expense', 'spent', 'खर्च', 'भाडा', 'rent', 'paid']]
   ];
+  const QUICK_HANDOFF_KEY = 'np-quick-add-v1';
+  const QUICK_HANDOFF_TOOLS = new Set(['bills', 'ins', 'agr', 'todo']);
   function quickAdd(text) {
-    const t = text.toLowerCase();
+    const raw = String(text || '').trim();
+    if (!raw) return;
+    const t = raw.toLowerCase();
+    const parsed = typeof QA !== 'undefined' && QA.parse ? QA.parse(raw) : {text: raw};
     const hit = QUICK.find(([, keys]) => keys.some(k => t.includes(k)));
-    const tool = hit ? toolById(hit[0]) : (QA && QA.parse && QA.parse(text).amount != null ? toolById('kharcha') : null);
-    if (tool) { go(null, tool); toast('Opening ' + tool.title + ' — paste your details there.'); }
-    else { $('q').value = text; $('q').dispatchEvent(new Event('input')); toast('No matching tool — searched instead.'); }
+    const tool = hit ? toolById(hit[0]) : (parsed.amount != null ? toolById('kharcha') : null);
+    if (tool) {
+      let handoff = false;
+      if (QUICK_HANDOFF_TOOLS.has(tool.id)) {
+        try {
+          sessionStorage.setItem(QUICK_HANDOFF_KEY, JSON.stringify({tool: tool.id, text: raw, parsed, created: Date.now()}));
+          handoff = true;
+        } catch (e) { /* Storage can be blocked; do not promise a prepared draft. */ }
+      }
+      go(null, tool);
+      toast(handoff ? 'Opening ' + tool.title + ' — review the entry before saving.' : 'Opening ' + tool.title + ' — enter your details there.');
+    } else { $('q').value = raw; $('q').dispatchEvent(new Event('input')); toast('No matching tool — searched instead.'); }
   }
 
   /* ---------- compare split view (13) ---------- */
@@ -689,9 +744,9 @@
 
   // Shortcut to the parent viewer's helpers is unnecessary: this file only runs on the dashboard.
   window.NPData = {
-    TOOLS: () => TOOLS, toolById, todayMs, daysFromToday, whenText,
+    TOOLS: () => TOOLS, toolById, todayMs, daysFromToday, whenText, calendarDateISO, pruneUsage,
     readBills, readIns, readAgr, readKharcha, readCats, readTodo, readFd, readFdPro,
-    readLastBackup, readUsage: () => lsGet('np-usage') || {}, collectReminders, go: (...a) => go(...a)
+    readLastBackup, readUsage: () => usageMap(), collectReminders, go: (...a) => go(...a)
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
