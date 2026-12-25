@@ -37,7 +37,7 @@ unzip -Z1 "$out" > "$work/files"
 for asset in capacitor.config.json public/index.html public/native.js public/_qa.js public/_kpost.js public/assets/xlsx.full.min.js; do
   grep -Fx "assets/$asset" "$work/files"
 done
-expected=$(node -p "const skip=new Set(['Nepali_Tools_All_in_One.html','sw.js','bs_calendar_2000_2199.json']);require('./_sync.js').filter(n=>n.endsWith('.html')&&!skip.has(n)).length")
+expected=$(node -p "const skip=new Set(['Nepali_Tools_All_in_One.html','sw.js','bs_calendar_2000_2199.json']);require('./native/files.js').filter(n=>n.endsWith('.html')&&!skip.has(n)).length")
 actual=$(grep -cE '^assets/public/[^/]+[.]html$' "$work/files")
 if [[ $actual != "$expected" ]]; then
   echo "Expected $expected HTML payloads in the APK, found $actual." >&2

@@ -140,7 +140,15 @@ async function run(manual) {
       persist();
       return true;
     }
-    const result = await deliver(kind(), name, text);
+    const destination = kind();
+    if (!manual && destination === 'download') {
+      // A programmatic download gives no confirmation that the browser kept the
+      // file, and Chrome/Edge drop repeated unattended downloads. Do not write a
+      // success marker for a copy that may not exist: ask for one tap instead.
+      status('Automatic backup needs the desktop or Android app. In a browser, press "Back up now" to download a copy.');
+      return false;
+    }
+    const result = await deliver(destination, name, text);
     if (result === 'nofolder') {
       status('Automatic backup is on, but no sync folder is chosen. Press "Choose sync folder" and pick your Dropbox or Google Drive folder.');
       return false;
@@ -153,7 +161,7 @@ async function run(manual) {
     cfg.lastHash = fp;
     persist();
     try { markBk(snap, snap.tools || {}); } catch (e) {}
-    const where = kind() === 'folder' ? 'sync folder' : kind() === 'documents' ? 'Documents/Backups' : 'downloads';
+    const where = destination === 'folder' ? 'sync folder' : destination === 'documents' ? 'Documents/Backups' : 'downloads';
     status('Backed up ' + name + ' to ' + where + (manual ? '' : ' (automatic).'));
     if (manual) toast('Backup saved: ' + name, 'ok');
     return true;
@@ -174,7 +182,7 @@ async function refreshDir() {
   if (!hasDesktop()) {
     label.textContent = isAndroid()
       ? 'On Android, backups go to Documents/Backups automatically.'
-      : 'In a browser, automatic backups are saved as downloads.';
+      : 'In a browser, press "Back up now" to download a backup. Automatic backups need the desktop or Android app.';
     if (pick) pick.hidden = true;
     if (clear) clear.hidden = true;
     return;
@@ -246,7 +254,8 @@ function initUI() {
 }
 
 function tick() {
-  if (!cfg.on || busy) return;
+  // Nothing to do unattended in a plain browser: see the download guard in run().
+  if (!cfg.on || busy || kind() === 'download') return;
   const every = INTERVALS.includes(cfg.every) ? cfg.every : 60;
   if (Date.now() - (cfg.last || 0) >= every * 60000) run(false);
 }

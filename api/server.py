@@ -30,17 +30,21 @@ POST /convert/file  multipart file (.txt / .docx) -> converted download
 
 from __future__ import annotations
 
+import asyncio
+import io
 import os
 import re
 import tempfile
-import io
 import zipfile
+from contextlib import asynccontextmanager
 from typing import Optional
+from urllib.parse import quote
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 import npttf2utf
 from npttf2utf import DocxHandler, FontMapper, TxtHandler
@@ -63,19 +67,9 @@ if "*" in ALLOWED_ORIGINS:
 MAX_DOCX_UNCOMPRESSED_BYTES = 100 * 1024 * 1024
 MAX_DOCX_MEMBER_BYTES = 25 * 1024 * 1024
 MAX_DOCX_MEMBERS = 10_000
-
-app = FastAPI(
-    title="Nepali Fonts REST API",
-    version="1.0.0",
-    description="Preeti-family legacy font <-> Unicode conversion service.",
-)
-if ALLOWED_ORIGINS:
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=list(ALLOWED_ORIGINS),
-        allow_methods=["GET", "POST"],
-        allow_headers=["Content-Type"],
-    )
+# DOCX conversion is CPU- and disk-heavy, so it runs off the event loop and only a
+# few packages are converted at once.
+MAX_DOCX_CONCURRENT = int(os.environ.get("NEPALI_FONT_DOCX_CONCURRENCY", "2"))
 
 _mapper: Optional[FontMapper] = None
 _txt: Optional[TxtHandler] = None
@@ -103,6 +97,33 @@ def get_docx() -> DocxHandler:
     return _docx
 
 
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    # Build the engines before the first request. The lazy getters below stay as a
+    # fallback, but creating them here removes the startup race where two threads
+    # could each construct a handler.
+    get_mapper()
+    get_txt()
+    get_docx()
+    application.state.docx_slots = asyncio.Semaphore(MAX_DOCX_CONCURRENT)
+    yield
+
+
+app = FastAPI(
+    title="Nepali Fonts REST API",
+    version="1.0.0",
+    description="Preeti-family legacy font <-> Unicode conversion service.",
+    lifespan=lifespan,
+)
+if ALLOWED_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(ALLOWED_ORIGINS),
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
+
+
 # --------------------------------------------------------------------------- #
 # Detection heuristics (independently implemented; no code copied from any
 # pipeline repository). Strong n-grams are high-frequency legacy-font words.
@@ -121,7 +142,9 @@ SAGARMATHA_ONLY = set("¬µ·¸ÇÈÉÔÞèøŒœŠƒ’‚“")
 
 
 class ConvertRequest(BaseModel):
-    text: str = Field(..., max_length=MAX_TEXT_CHARS, examples=["g]kfn"])
+    # No Field max_length: an oversized body must reach the explicit 413 below,
+    # not be rejected earlier as a 422 by schema validation.
+    text: str = Field(..., examples=["g]kfn"])
     direction: str = Field("p2u", pattern="^(p2u|u2p)$")
     font: str = Field("Preeti", description="Legacy font for direction=p2u")
     engine: str = Field(
@@ -133,7 +156,7 @@ class ConvertRequest(BaseModel):
 
 
 class DetectRequest(BaseModel):
-    text: str = Field(..., max_length=MAX_TEXT_CHARS)
+    text: str = Field(...)
 
 
 def _devanagari_ratio(text: str) -> float:
@@ -153,17 +176,23 @@ def _guess_font(text: str) -> tuple[str, float]:
     """Score text against each legacy char-map; return (font, coverage)."""
     mapper = get_mapper()
     best_font, best_cov = "Preeti", 0.0
+    non_ascii = [ch for ch in text if ord(ch) > 127]
+    if not non_ascii:
+        return best_font, best_cov
     # all_rules holds only the legacy fonts ("Unicode" is appended to
-    # supported_maps separately and has no character-map).
-    for font, rules in mapper.all_rules.items():
-        cmap = rules["rules"]["character-map"]
-        non_ascii = [ch for ch in text if ord(ch) > 127]
-        if not non_ascii:
-            continue
-        covered = sum(1 for ch in non_ascii if ch in cmap)
-        cov = covered / len(non_ascii)
-        if cov > best_cov:
-            best_font, best_cov = font, cov
+    # supported_maps separately and has no character-map). The table layout comes
+    # from the dependency, so an unexpected shape degrades to the default guess
+    # instead of turning /detect into a 500.
+    try:
+        rules_by_font = mapper.all_rules.items()
+        for font, rules in rules_by_font:
+            cmap = rules["rules"]["character-map"]
+            covered = sum(1 for ch in non_ascii if ch in cmap)
+            cov = covered / len(non_ascii)
+            if cov > best_cov:
+                best_font, best_cov = font, cov
+    except (AttributeError, KeyError, TypeError):
+        return "Preeti", 0.0
     # Extended-character hints that pure coverage can miss (maps overlap heavily).
     if any(ch in KANTIPUR_ONLY for ch in text):
         return "Kantipur", 0.9
@@ -218,6 +247,8 @@ def _preeti_unicode_available() -> str:
 @app.post("/detect")
 def detect(req: DetectRequest):
     text = req.text or ""
+    if len(text) > MAX_TEXT_CHARS:
+        raise HTTPException(413, f"text too large ({MAX_TEXT_CHARS} chars max)")
     ratio = _devanagari_ratio(text)
     score = _legacy_score(text)
     already_unicode = ratio >= 0.3
@@ -236,6 +267,18 @@ def detect(req: DetectRequest):
         "font_guess": font,
         "font_coverage": round(coverage, 3),
     }
+
+
+def _attachment(filename: str) -> str:
+    """Build a Content-Disposition header for a possibly non-ASCII filename.
+
+    Starlette encodes headers as latin-1, so a Devanagari name (for example
+    "बिल.docx") cannot go in the plain ``filename`` parameter. It goes in the
+    RFC 5987 ``filename*`` parameter, with an ASCII-only fallback for old clients.
+    """
+    name = str(filename).replace('"', "_").replace("\\", "_")
+    ascii_name = "".join(ch if ch.isascii() and ch.isprintable() else "_" for ch in name)
+    return f'attachment; filename="{ascii_name}"; filename*=UTF-8\'\'{quote(name, safe="")}'
 
 
 def _convert_text(text: str, direction: str, font: str, engine: str) -> str:
@@ -273,8 +316,8 @@ def _convert_text(text: str, direction: str, font: str, engine: str) -> str:
 def convert(req: ConvertRequest):
     if not req.text:
         raise HTTPException(400, "text is empty")
-    if len(req.text) > 500_000:
-        raise HTTPException(413, "text too large (500k chars max)")
+    if len(req.text) > MAX_TEXT_CHARS:
+        raise HTTPException(413, f"text too large ({MAX_TEXT_CHARS} chars max)")
     out = _convert_text(req.text, req.direction, req.font, req.engine)
     return {
         "direction": req.direction,
@@ -306,7 +349,10 @@ async def convert_file(
         _validate_docx(payload)
         if engine != "npttf2utf":
             raise HTTPException(400, "docx conversion uses engine 'npttf2utf'")
-        return _convert_docx(payload, name, direction, font)
+        # Keep the event loop free while the (synchronous, disk-heavy) dependency
+        # works, and cap how many documents are converted at the same time.
+        async with app.state.docx_slots:
+            return await run_in_threadpool(_convert_docx, payload, name, direction, font)
 
     # .txt
     try:
@@ -319,7 +365,7 @@ async def convert_file(
     return Response(
         content=out.encode("utf-8"),
         media_type="text/plain; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{base}{suffix}"'},
+        headers={"Content-Disposition": _attachment(base + suffix)},
     )
 
 
@@ -386,7 +432,7 @@ def _convert_docx(payload: bytes, name: str, direction: str, font: str) -> Respo
         content=out,
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         headers={
-            "Content-Disposition": f'attachment; filename="{base}{suffix}"',
+            "Content-Disposition": _attachment(base + suffix),
             "Content-Length": str(len(out)),
         },
     )

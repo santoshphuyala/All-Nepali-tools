@@ -1,7 +1,7 @@
 // Only embed the curated app files. Never point a native bundle at the checkout itself.
 const fs = require('node:fs');
 const path = require('node:path');
-const files = require('../_sync.js');
+const files = require('./files.js');
 const root = path.resolve(__dirname, '..');
 const ui = path.join(root, 'dist', 'native-ui');
 const skip = new Set(['Nepali_Tools_All_in_One.html', 'sw.js', 'bs_calendar_2000_2199.json']);

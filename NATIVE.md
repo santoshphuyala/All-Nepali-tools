@@ -52,7 +52,9 @@ bash native/sign-android.sh # sign and verify dist/Nepali-Tools-Android.apk
 
 For a locally installable debug APK, run `npm run native:android:debug`; it builds `dist/Nepali-Tools-debug.apk` signed with Gradle's debug key. To build it on a configured GitHub runner, manually run **Actions → Build debug Android APK** and download its 14-day artifact. The Android launcher uses the mountain-at-sunrise artwork from `native/icon.svg`. For Android Studio, run `npm run native:android:sync` and open `android/`. Repeat the sync after web, plugin or Capacitor config changes. Edit the activity, `NepaliFiles` plugin and launcher resources in `android/app/src/main/`, not the generated assets. The signing script checks the APK signature, alignment, application ID, launcher, page count and shared helpers.
 
-For repeatable Android upgrades, supply a private keystore **outside** the repository using `ANDROID_KEYSTORE` (absolute file path), `ANDROID_KEY_ALIAS`, `ANDROID_STORE_PASSWORD` and optionally `ANDROID_KEY_PASSWORD` in the local environment. For CI, store the keystore base64-encoded as the repository secret `ANDROID_KEYSTORE_BASE64` and add `ANDROID_KEY_ALIAS`, `ANDROID_STORE_PASSWORD` and `ANDROID_KEY_PASSWORD`; the workflow then signs with that key instead of a test key. Keep that keystore and its passwords private and backed up. Without those settings the script generates and deletes a fresh test key. Increment `versionCode` in `android/app/build.gradle` for each published update.
+For repeatable Android upgrades, supply a private keystore **outside** the repository using `ANDROID_KEYSTORE` (absolute file path), `ANDROID_KEY_ALIAS`, `ANDROID_STORE_PASSWORD` and optionally `ANDROID_KEY_PASSWORD` in the local environment. For CI, store the keystore base64-encoded as the repository secret `ANDROID_KEYSTORE_BASE64` and add `ANDROID_KEY_ALIAS`, `ANDROID_STORE_PASSWORD` and `ANDROID_KEY_PASSWORD`; the workflow then signs with that key instead of a test key. Keep that keystore and its passwords private and backed up. Without those settings the script generates and deletes a fresh test key. The app version has one source: `version` in `package.json`. `android/app/build.gradle` derives both
+`versionName` and `versionCode` (`major*10000 + minor*100 + patch`) from it, and CI uses the same
+values, so bump that one field to publish an update. Do not edit `versionCode` by hand.
 
 **Windows x64:** use stable Rust (1.92 or newer), Visual Studio C++ build tools, Windows SDK, WebView2 and the WiX/NSIS prerequisites. In PowerShell:
 
@@ -67,6 +69,34 @@ For a new build of web-only changes, run **Build native installers** manually. N
 
 ## Testing the packages
 
-**Check installed apps** currently runs its smoke matrix on disposable Windows GitHub-hosted machines. It verifies the downloaded hashes, compares the executable installed by NSIS with the MSI administrative image, and exercises `--tray`, second launch, minimize, close and restore on Windows. The Android script `test/installed-android.py` is available for a separately configured disposable Android 15 x86-64 emulator; it is not part of the current reusable workflow. When run there, it disables Wi-Fi and mobile data, installs the APK, opens the calendar, checks Back, cancels and then saves a JSON backup through the system picker, reads the saved file and checks persistence after a restart. Android emulator results are not claimed by the Windows CI job.
+### Automated in CI (Windows)
 
-The build workflow calls these checks after uploading the packages. Running the checks separately uses the latest successful push build on the selected branch. Do not run these installation tests on a workstation with existing app data.
+**Check installed apps** runs its smoke matrix on disposable Windows GitHub-hosted
+machines. It verifies the downloaded hashes, compares the executable installed by
+NSIS with the MSI administrative image, and exercises `--tray`, second launch,
+minimize, close and restore on Windows. The build workflow calls it after uploading
+the packages; run it separately to reuse the latest successful push build on the
+selected branch. Do not run these installation tests on a workstation with existing
+app data.
+
+### Manual (Android emulator)
+
+`test/installed-android.py` is **not** wired into CI: it needs a configured,
+disposable Android 15 x86-64 emulator and takes a different amount of time on every
+runner. When it is run, it disables Wi-Fi and mobile data, installs the APK, opens
+the calendar, checks Back, cancels and then saves a JSON backup through the system
+picker, reads the saved file and checks persistence after a restart. Android
+emulator results are never claimed by the Windows CI job.
+
+To run it by hand:
+
+```sh
+# An emulator named below must be running, or start one first:
+#   emulator -avd nepali-tools-api35-x86_64 -no-window -no-audio &
+adb devices
+adb install -r dist/Nepali-Tools-Android.apk   # or the artifact from a build
+python3 test/installed-android.py
+```
+
+Treat a skip as "unverified", not as a pass. Record the APK hash you tested in the
+pull request when you change anything under `android/` or `native/bridge.js`.

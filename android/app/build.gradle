@@ -3,6 +3,14 @@ apply plugin: 'com.android.application'
 def capacitor = new groovy.json.JsonSlurper().parse(rootProject.file('../capacitor.config.json'))
 def pkg = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json'))
 
+// package.json is the single source of truth for the version. versionCode is
+// major*10000 + minor*100 + patch, so it stays above the old hand-written codes and
+// only grows when the version grows: Android refuses to install a lower one.
+def versionNumbers = (pkg.version =~ /\d+/).collect { it.toInteger() }
+def appVersionCode = versionNumbers[0] * 10000 +
+    (versionNumbers.size() > 1 ? versionNumbers[1] : 0) * 100 +
+    (versionNumbers.size() > 2 ? versionNumbers[2] : 0)
+
 android {
     namespace = capacitor.appId
     compileSdk = rootProject.ext.compileSdkVersion
@@ -10,7 +18,7 @@ android {
         applicationId capacitor.appId
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
+        versionCode appVersionCode
         versionName pkg.version
         resValue 'string', 'app_name', capacitor.appName
         resourceConfigurations += ['en', 'ne']
