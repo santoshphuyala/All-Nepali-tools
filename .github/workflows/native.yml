@@ -103,7 +103,17 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: bash native/sign-android.sh
+        run: |
+          set -o pipefail
+          for name in ANDROID_KEYSTORE ANDROID_KEY_ALIAS ANDROID_STORE_PASSWORD ANDROID_KEY_PASSWORD; do
+            if [ -n "${!name:-}" ]; then echo "$name: set"; else echo "$name: empty"; fi
+          done
+          bash native/sign-android.sh 2>&1 | tee /tmp/sign.log
+      - name: Surface signing errors as annotations
+        if: failure()
+        run: |
+          { grep -naE "error|Error|Failed|Expected|Unable|incorrect|alias|keystore" /tmp/sign.log || true; } | head -30 | sed 's/^/::error::/'
+          tail -n 15 /tmp/sign.log | sed 's/^/::error::TAIL: /'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Nepali-Tools-Android
