@@ -63,7 +63,8 @@ test('the version has a single source and both bundles follow it', () => {
   const pkg = require('../package.json');
   const tauri = require('../src-tauri/tauri.conf.json');
   const cargo = read('src-tauri/Cargo.toml');
-  const cargoLock = read('src-tauri/Cargo.lock');
+  // Normalise line endings: a Windows checkout rewrites this file to CRLF.
+  const cargoLock = read('src-tauri/Cargo.lock').replace(/\r\n/g, '\n');
   const gradle = read('android/app/build.gradle');
 
   assert.equal(tauri.version, pkg.version, 'tauri.conf.json version must match package.json');
