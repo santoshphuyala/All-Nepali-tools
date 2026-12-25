@@ -129,6 +129,14 @@ jobs:
           for name in ANDROID_KEYSTORE ANDROID_KEY_ALIAS ANDROID_STORE_PASSWORD ANDROID_KEY_PASSWORD; do
             if [ -n "${!name:-}" ]; then echo "$name: set"; else echo "$name: empty"; fi
           done
+          # Pasted secrets can carry stray whitespace; aliases never contain any.
+          ANDROID_KEY_ALIAS="$(printf '%s' "$ANDROID_KEY_ALIAS" | tr -d '[:space:]')"
+          export ANDROID_KEY_ALIAS
+          if [ -n "${ANDROID_KEYSTORE:-}" ]; then
+            { keytool -list -keystore "$ANDROID_KEYSTORE" -storepass:env ANDROID_STORE_PASSWORD 2>&1 \
+              || keytool -list -storetype JKS -keystore "$ANDROID_KEYSTORE" -storepass:env ANDROID_STORE_PASSWORD 2>&1; } \
+              | grep -E 'Entry' | sed 's/^/::notice::keystore entry: /' || true
+          fi
           bash native/sign-android.sh 2>&1 | tee /tmp/sign.log
       - name: Surface signing errors as annotations
         if: failure()
