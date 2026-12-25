@@ -53,5 +53,7 @@ for marker in rem-notify NepaliCalendar; do
   grep -Fq "$marker" "$work/dashboard-features.js" || { echo "APK is missing $marker." >&2; exit 1; }
 done
 grep -Fq bkshare "$work/index.html" || { echo 'APK is missing the share backup button.' >&2; exit 1; }
+unzip -p "$out" 'classes*.dex' | grep -aq BiometricAuthNative || { echo 'APK is missing the fingerprint or face plugin.' >&2; exit 1; }
+unzip -p "$out" assets/public/native.js | grep -Fq nepaliBiometric || { echo 'APK is missing the fingerprint or face unlock code.' >&2; exit 1; }
 wc -c "$out"
 sha256sum "$out"
