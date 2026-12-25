@@ -12,6 +12,9 @@
 *.p12
 *.pfx
 keystore.properties
+*.base64
+*.b64
+*-signing.*
 local.properties
 
 # Python (api/) byte-compiled files.
