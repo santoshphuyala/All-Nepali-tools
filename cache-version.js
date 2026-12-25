@@ -12,11 +12,18 @@ const vm = require('node:vm');
 const path = require('node:path');
 
 const file = path.join(__dirname, 'sw.js');
-const source = fs.readFileSync(file, 'utf8');
+const source = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const versionLine = /const VERSION = PREFIX \+ '[^']*';/;
 const coreList = source.match(/const CORE = (\[[\s\S]*?\]);/);
 if (!versionLine.test(source) || !coreList) {
   throw new Error('Could not find the service worker cache version or CORE list');
+}
+
+// A Windows checkout rewrites line endings, so text is hashed with LF endings
+// and binary files (icons, fonts) as raw bytes. Both platforms then agree.
+function digest(buffer) {
+  if (buffer.includes(0)) return buffer;
+  return buffer.toString('utf8').replace(/\r\n/g, '\n');
 }
 
 const core = vm.runInNewContext(coreList[1]);
@@ -27,7 +34,7 @@ for (const item of core) {
   // './' and the directory index resolve to index.html in the cache.
   const name = item === './' ? 'index.html' : decodeURIComponent(item);
   hash.update('\0' + item + '\0');
-  hash.update(fs.readFileSync(path.join(__dirname, name)));
+  hash.update(digest(fs.readFileSync(path.join(__dirname, name))));
 }
 const updated = source.replace(versionLine, `const VERSION = PREFIX + '${hash.digest('hex').slice(0, 16)}';`);
 
