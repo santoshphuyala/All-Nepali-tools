@@ -75,6 +75,20 @@ node cache-version.js          # rewrites the VERSION line from a hash of the sh
 `npm test` runs the same script with `--check` and fails if it is stale. Tool pages
 are network-first, so they refresh on the next online visit without a version bump.
 
+## Smart entry
+
+`_qa.js` gives every tool that calls `QA.wire()` two behaviours for free, so do
+not hand-roll them in a page:
+
+- **Last entry:** a form is remembered by the ids of its fields after a save, and
+  the next blank form of the same shape is filled from it, with a `Last` button to
+  fill on demand. Dates, times, PINs, passwords, file pickers and record ids are
+  never replayed — never move one of those into the remembered set.
+- **Duplicate prompt:** saving the same values twice asks before the second save.
+  When the answer is no, the page's own handler is never reached.
+
+A page that genuinely needs neither passes `smart: false` to `QA.wire()`.
+
 ## House rules
 
 - **No external URLs at runtime.** Fonts, icons, PDF and Excel libraries are
