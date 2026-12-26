@@ -65,8 +65,15 @@ opening a pull request.
    `Nepali_Tools_All_in_One.html` is stale. That file is generated: never edit it
    by hand, and expect it to show a large diff when shared UI changes.
 
-If you change a shared stylesheet or helper, also bump `VERSION` in `sw.js`. App
-shell files are network-first, so this only matters for the assets it caches.
+The service-worker cache version is generated, not typed. After changing `sw.js`
+or any file in its `CORE` list, run:
+
+```sh
+node cache-version.js          # rewrites the VERSION line from a hash of the shell
+```
+
+`npm test` runs the same script with `--check` and fails if it is stale. Tool pages
+are network-first, so they refresh on the next online visit without a version bump.
 
 ## House rules
 
