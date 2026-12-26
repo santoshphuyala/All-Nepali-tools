@@ -50,7 +50,7 @@ DOCX/TXT conversion and a full-backup inspector. See `api/README.md`.
 | --- | --- |
 | `index.html` | Dashboard: the `TOOLS` registry, search, pins, theme, PIN lock, backup and restore |
 | `<Tool>.html` | One self-contained tool: markup, styles and script in a single file |
-| `np-shell.js`, `_qa.js`, `_kpost.js` | Shared appearance, screen lock, quick-entry parser, Kharcha hand-off |
+| `np-shell.js`, `_qa.js`, `_kpost.js` | Shared appearance, screen lock, quick-entry parser, smart entry (last-used values, duplicate prompt), Kharcha hand-off |
 | `np-toast.js`, `date-converter.js`, `bs_cal_data.js` | Small shared helpers and the BS calendar runtime |
 | `bs_calendar_2000_2199.json` | The calendar data behind every BS calculation |
 | `sw.js` | Service worker; `CORE`/`EXTRA` list what is precached for offline use |

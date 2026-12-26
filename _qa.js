@@ -250,6 +250,155 @@ window.QA = (function () {
     input.after(button);
   }
 
+  /* ---------- smart entry: remember the last saved entry, warn on a repeat ----------
+     Installed by wire() for every tool, so a dialog or inline form gets it without
+     its own code. A form is identified by the ids of the fields it holds, which
+     survives the re-rendered dialog markup these tools use.
+     Dates, times, pins, files and record ids are never replayed: a stale due date
+     or a copied PIN is worse than retyping. A form is only pre-filled when every
+     value in it is still blank, so opening an existing record to edit can never
+     inherit a stale value. */
+  var SMART_SAVE = /(^\+)|(^|\s)(save|add|update|सुरक्षित|सेभ|थप|थप्नुहोस्)(\s|$)|^[✓✔]/i;
+  var SMART_NOT = /(delete|cancel|close|reset|clear|export|import|backup|restore|remove|✕|✖|मेट्नु|रद्द|हटाउ)/i;
+  var SMART_TYPE = /^(date|datetime-local|month|week|time|file|password|color|range|checkbox|radio|hidden|search|submit|reset|button)$/i;
+  var SMART_ID = /(^id$|id$|pin|otp|token|uuid|^ts$|timestamp|hash|photo|file|image|avatar)/i;
+  function smartSkip(el) {
+    if (!el || !el.id || el.disabled || el.readOnly) return true;
+    var ty = (el.getAttribute('type') || '').toLowerCase();
+    return SMART_TYPE.test(ty) || SMART_ID.test(el.id);
+  }
+  function smartFields(box) {
+    if (!box || !box.querySelectorAll) return [];
+    return Array.prototype.slice.call(box.querySelectorAll('input[id], select[id], textarea[id]'));
+  }
+  function smartValue(el) { return String(el.value == null ? '' : el.value).trim(); }
+  /* What "the same entry" means: the visible, replayable values, trimmed and
+     case-folded. Two values minimum, so a lone amount never reads as a repeat. */
+  function smartSig(fields) {
+    var parts = [];
+    fields.forEach(function (el) {
+      if (smartSkip(el) || el.tagName === 'SELECT') return;
+      var v = smartValue(el).toLowerCase().replace(/\s+/g, ' ');
+      if (v) parts.push(el.id + '=' + v);
+    });
+    return parts.length < 2 ? '' : parts.sort().join('&');
+  }
+  function smartSnap(fields) {
+    var out = {};
+    fields.forEach(function (el) {
+      if (smartSkip(el)) return;
+      var v = smartValue(el);
+      if (v) out[el.id] = v;
+    });
+    return out;
+  }
+  function smartKey(fields) {
+    var tool = (document.documentElement.dataset.tool || location.pathname.split('/').pop() || 'page').replace(/\.html?$/, '');
+    return 'np-smart:' + tool + ':' + fields.filter(function (el) { return !smartSkip(el); })
+      .map(function (el) { return el.id; }).sort().join(',');
+  }
+  function smartLoad(key) {
+    try {
+      var v = JSON.parse(localStorage.getItem(key) || '{}');
+      return {last: (v && v.last) || {}, seen: (v && Array.isArray(v.seen)) ? v.seen : []};
+    } catch (e) { return {last: {}, seen: []}; }
+  }
+  function smartStore(key, st) {
+    try { localStorage.setItem(key, JSON.stringify({last: st.last, seen: st.seen.slice(-30)})); } catch (e) {}
+  }
+  function smartFill(fields, vals, onlyBlank) {
+    var n = 0;
+    fields.forEach(function (el) {
+      if (smartSkip(el) || !Object.prototype.hasOwnProperty.call(vals, el.id)) return;
+      if (onlyBlank && smartValue(el)) return;
+      setVal(el, vals[el.id]);
+      n++;
+    });
+    return n;
+  }
+  function smartToday() {
+    return new Date().toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'});
+  }
+  function smartChip(box, fields, key) {
+    if (box.querySelector('#qaLast')) return;
+    var bar = document.createElement('div');
+    bar.className = 'qa-entry';
+    bar.style.cssText = 'display:flex;gap:6px;margin:6px 0;align-items:center';
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'sm'; b.id = 'qaLast'; b.textContent = 'Last';
+    b.title = 'Fill this form with the values from the last saved entry';
+    b.onclick = function (e) {
+      e.preventDefault();
+      smartFill(smartFields(box), smartLoad(key).last, false);
+    };
+    bar.appendChild(b);
+    box.insertBefore(bar, box.firstChild);
+  }
+  function smartDecorate(box) {
+    // A PIN pad is not an entry form: nothing in it may be replayed or remembered.
+    if (box.closest && box.closest('#np-lock')) return;
+    var fields = smartFields(box);
+    var live = fields.filter(function (el) { return !smartSkip(el); });
+    if (!live.length) return;
+    var key = smartKey(fields);
+    var st = smartLoad(key);
+    /* A new entry is "every free-text field still empty". Numbers and selects
+       carry defaults, and an existing record always has its name/title filled,
+       so this tells the two apart without the page having to say which it is. */
+    var typed = live.filter(function (el) {
+      if (el.tagName === 'TEXTAREA') return true;
+      if (el.tagName !== 'INPUT') return false;
+      var t = (el.getAttribute('type') || 'text').toLowerCase();
+      return t === 'text' || t === 'tel' || t === 'email' || t === 'url';
+    });
+    var blank = typed.length > 0 && typed.every(function (el) { return !smartValue(el); });
+    if (blank && Object.keys(st.last).length) smartFill(fields, st.last, true);
+    // The quick-add row already offers "Last", and an empty memory has nothing to
+    // offer, so the chip only appears once a first entry exists.
+    if (Object.keys(st.last).length && !box.querySelector('#qaQuickIn')) smartChip(box, fields, key);
+    /* Capture phase: this runs before the page's own handler, and cancelling the
+       click here stops it from ever reaching that handler. Any save-ish button in
+       the form counts, including the ones the page adds later. */
+    box.addEventListener('click', function (e) {
+      var hit = e.target && e.target.closest ? e.target.closest('button, [role="button"]') : null;
+      var label = hit ? (hit.textContent || '').replace(/\s+/g, ' ').trim() : '';
+      if (!label || SMART_NOT.test(label) || !SMART_SAVE.test(label)) return;
+      var now = smartLoad(key);
+      var sig = smartSig(smartFields(box));
+      var prev = sig ? now.seen.filter(function (s) { return s.sig === sig; }).pop() : null;
+      if (prev && !confirm('This looks like the entry you saved on ' + prev.on + '.\nAdd it again?\n\nयही विवरण ' +
+          prev.on + ' मा सेभ भइसकेको छ। फेरि थप्ने?')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      var snap = smartSnap(smartFields(box));
+      if (Object.keys(snap).length) {
+        now.last = snap;
+        if (sig) now.seen.push({sig: sig, on: smartToday()});
+        smartStore(key, now);
+      }
+    }, true);
+  }
+  /* Walk out from each save-ish button to the nearest box that holds its fields:
+     works for a rebuilt dialog, a ".box" card and an inline form alike. */
+  function smartScan(scope) {
+    var btns = (scope || document).querySelectorAll('button, [role="button"]');
+    for (var i = 0; i < btns.length; i++) {
+      var btn = btns[i];
+      if (btn._qaSmart) continue;
+      var label = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!label || SMART_NOT.test(label) || !SMART_SAVE.test(label)) continue;
+      btn._qaSmart = 1;
+      var box = btn.parentElement;
+      while (box && box !== document.body && smartFields(box).length < 2) box = box.parentElement;
+      if (!box || box === document.body || smartFields(box).length < 2) continue;
+      if (box._qaSmartBox) continue;
+      box._qaSmartBox = 1;
+      smartDecorate(box);
+    }
+  }
+
   /* ---------- duplicate-last-entry helper ---------- */
   function lastOf(arr) { return arr && arr.length ? arr[arr.length - 1] : null; }
 
@@ -260,6 +409,7 @@ window.QA = (function () {
        datalists: {'#f_n':'ns:name', ...},        // selector -> recents key
        remember:  {'#f_n':'ns:name', ...},        // selector -> recents key (last-entered value)
        chips:     [{'#f_d':{mode:'bs',get,set}}]  // date chips (get/set optional; set required)
+       smart:     false                            // opt out of the last-entry memory and duplicate prompt
        quick: {                                  // optional NL quick-add row
          mount: function(root){...},             // where to insert the row (default: top of dialog)
          fill:  function(parsed, root){...},     // map QA.parse output -> set field values
@@ -324,6 +474,7 @@ window.QA = (function () {
           }
         });
       });
+      if (cfg.smart !== false) smartScan(scope);
       if (cfg.quick) {
         var hosts = cfg.quick.mount ? cfg.quick.mount(scope) : null;
         if (!hosts) hosts = [];

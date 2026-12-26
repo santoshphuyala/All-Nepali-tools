@@ -15,7 +15,8 @@
   },
   "devDependencies": {
     "@capacitor/cli": "8.7.1",
-    "@tauri-apps/cli": "2.13.0"
+    "@tauri-apps/cli": "2.13.0",
+    "jsdom": "^31.3.0"
   },
   "dependencies": {
     "@aparajita/capacitor-biometric-auth": "8.0.2",
