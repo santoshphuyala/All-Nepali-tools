@@ -167,6 +167,7 @@ jobs:
               elif [ -f pnpm-lock.yaml ];   then corepack enable && pnpm install --frozen-lockfile
               else npm install; fi
               if ls capacitor.config.* >/dev/null 2>&1; then
+                npm run native:prepare --if-present
                 npm run build --if-present
                 npx cap sync android
               fi
@@ -298,6 +299,7 @@ jobs:
             else                             { $pm = 'npm'; npm install }
             if ($LASTEXITCODE -ne 0) { exit 1 }
             $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+            if ($pkg.scripts -and $pkg.scripts.'native:icons') { & $pm run native:icons; if ($LASTEXITCODE -ne 0) { exit 1 } }
             if ($pkg.scripts -and $pkg.scripts.tauri) { & $pm run tauri build } else { npx --yes @tauri-apps/cli build }
           } else {
             $v1 = Select-String -Path src-tauri/Cargo.toml -Pattern '^\s*tauri\s*=\s*(\{[^}]*version\s*=\s*)?"[\^~=]?1\.' -Quiet
