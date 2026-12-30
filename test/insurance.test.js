@@ -6,6 +6,10 @@ const vm = require('node:vm');
 const html = readFileSync(require.resolve('../Insurance Policy Reminder.html'), 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const context = vm.createContext({DAY: 86400000});
+const paymentStart = script.indexOf('function paymentStep');
+const paymentEnd = script.indexOf('function expiryFor', paymentStart);
+assert.ok(paymentStart >= 0 && paymentEnd > paymentStart, 'payment occurrence helpers exist');
+vm.runInContext(script.slice(paymentStart, paymentEnd), context);
 for (const name of ['okD', 'addMonthsISO', 'addDaysISO', 'expiryFor', 'durationFields', 'normalizedStatus', 'policyIsCurrent']) {
   const declaration = script.split('\n').find(line =>
     line.startsWith(`const ${name}=`) || line.startsWith(`function ${name}(`));
@@ -42,6 +46,58 @@ test('policies only remain active after an explicit renewal choice; surrender an
   assert.match(html, /id="xs"/);
   assert.match(script, /p\.status="surrendered"/);
   assert.match(script, /p\.status="expired"/);
+});
+
+test('premium occurrence seek handles ancient records and clamped month ends', () => {
+  const policy = {paymentDue: '1900-01-31', paymentFrequency: 'monthly'};
+  assert.equal(context.paymentDateAt(policy, 1), '1900-02-28');
+  assert.equal(context.paymentDateAt(policy, 2), '1900-03-31');
+  const target = new Date('1900-03-01T00:00:00').getTime();
+  const first = context.firstPaymentIndex(policy, target, true);
+  assert.equal(context.paymentDateAt(policy, first), '1900-03-31');
+  assert(context.paymentTimeAt(policy, first - 1) < target);
+
+  const ancient = {paymentDue: '1900-01-31', paymentFrequency: 'monthly'};
+  const modernTarget = new Date('2026-12-30T00:00:00').getTime();
+  const modern = context.firstPaymentIndex(ancient, modernTarget, true);
+  assert(modern > 1200, 'the seek is not truncated by the old 1,200-month cap');
+  assert(context.paymentTimeAt(ancient, modern) >= modernTarget);
+  assert(context.paymentTimeAt(ancient, modern - 1) < modernTarget);
+});
+
+test('standalone Insurance scheduler emits future payments from ancient records', () => {
+  const RealDate = Date;
+  const now = RealDate.UTC(2026, 11, 30, 8);
+  class FakeDate extends RealDate {
+    constructor(...args) { super(...(args.length ? args : [now])); }
+    static now() { return now; }
+  }
+  const scheduled = [];
+  const window = {NepaliTools: {notifications: {schedule(group, items, options) {
+    scheduled.push({group, items, options}); return Promise.resolve(true);
+  }}}};
+  const context = vm.createContext({DAY: 86400000, Date: FakeDate,
+    P: [{id: 'old-policy', holder: 'Alice', pno: 'P1', expiry: '2027-12-31', status: 'active',
+      paymentDue: '1900-01-31', paymentFrequency: 'monthly', premium: 100}], window});
+  for (const name of ['okD', 'addMonthsISO', 'addDaysISO', 'policyIsCurrent']) {
+    const declaration = script.split('\n').find(line => line.startsWith(`const ${name}=`) ||
+      line.startsWith(`function ${name}(`));
+    assert.ok(declaration, `${name} scheduler helper exists`);
+    vm.runInContext(declaration, context);
+  }
+  const paymentStart = script.indexOf('function paymentStep');
+  const paymentEnd = script.indexOf('function expiryFor', paymentStart);
+  vm.runInContext(script.slice(paymentStart, paymentEnd), context);
+  const syncStart = script.indexOf('function syncInsuranceReminders()');
+  const syncEnd = script.indexOf('\nconst alerted=', syncStart);
+  assert(syncStart >= 0 && syncEnd > syncStart, 'standalone scheduler extracted');
+  vm.runInContext(script.slice(syncStart, syncEnd), context);
+  context.syncInsuranceReminders();
+  const call = scheduled.at(-1);
+  assert(call);
+  assert(call.items.some(item => item.id === 'insurance|pay|old-policy|2027-01-31'));
+  assert(call.items.every(item => item.at.getTime() > now));
+  assert.equal(call.options.owner, 'standalone');
 });
 
 test('insurance form exposes recurring premium schedules and legacy data has safe defaults', () => {

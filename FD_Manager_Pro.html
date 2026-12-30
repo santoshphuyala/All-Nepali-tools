@@ -2580,12 +2580,17 @@ function alertLevel(dep, ref) {
   if (d <= 30) return { level: "blue", days: d };
   return { level: "normal", days: d };
 }
+/** True while the reference date is before the stored snooze-until date. */
+function isReminderSnoozed(dep, ref) {
+  const until = dep.reminderSnoozedBs ? parseBsKey(dep.reminderSnoozedBs) : null;
+  // diffDaysBs(a, b) is b - a. A negative result here means ref < until.
+  return !!until && diffDaysBs(until, ref || todayBs()) < 0;
+}
 /** what the user should be nagged about (respects snooze + resolution) */
 function needsAttention(dep, ref) {
   const r = ref || todayBs();
-  if (dep.status === "closed") return false;
-  const snoozed = dep.reminderSnoozedBs ? parseBsKey(dep.reminderSnoozedBs) : null;
-  if (snoozed && diffDaysBs(r, snoozed) < 0) return false;
+  if (dep.status === "closed" || dep.resolution) return false;
+  if (isReminderSnoozed(dep, r)) return false;
   return true;
 }
 
@@ -2834,6 +2839,7 @@ function renderShell() {
       <div class="topbar-title"><h1 id="viewTitle"></h1><p class="muted sm" id="viewSub"></p></div>
       <div class="topbar-actions">
         <button class="icon-btn" id="langBtn" title="${t("language")}">${S.lang === "ne" ? "अ/A" : "A/अ"}</button>
+        <button class="btn ghost sm" id="fdProAlerts" title="Enable reminder notifications">🔔</button>
         <button class="btn primary sm" id="newFdBtn"><span class="plus">+</span> ${t("addFD")}</button>
       </div>
     </header>
@@ -2852,6 +2858,7 @@ function renderShell() {
   $("#menuBtn").onclick = () => { $("#side").classList.toggle("open"); $("#scrim").classList.toggle("show"); };
   $("#scrim").onclick = closeSide;
   $("#newFdBtn").onclick = () => openDepositForm();
+  $("#fdProAlerts").onclick = askFdProNotifications;
   $("#langBtn").onclick = () => {
     S.lang = S.lang === "ne" ? "en" : "ne";
     S.num = S.lang === "ne" ? "ne" : "en";
@@ -2876,6 +2883,47 @@ function go(view) {
   render();
   const v = $("#view"); if (v) v.scrollTop = 0;
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function syncFdProReminders() {
+  const api = window.NepaliTools?.notifications;
+  if (!api) return;
+  const now = Date.now(), items = [];
+  const atFor = day => {
+    const ad = day && bsToAd(day.y, day.m, day.d);
+    return ad ? new Date(formatAd(ad) + "T09:00:00") : null;
+  };
+  const add = (id, day, title, body) => {
+    const at = atFor(day);
+    if (at && at.getTime() > now && at.getTime() - now <= 90 * 86400000) items.push({ id, title, body, at });
+  };
+  S.deps.filter(d => d.status !== "closed" && !d.resolution && !d.renewalToId).forEach(d => {
+    const maturity = parseBsKey(d.maturityDate);
+    if (!maturity) return;
+    [30, 15, 10, 0].forEach(days => {
+      const day = addDaysBs(maturity, -days);
+      if (!day || isReminderSnoozed(d, day)) return;
+      add(`fdpro|maturity|${d.id}|${days}|${d.maturityDate}`, day,
+        days === 0 ? "FD maturity / payout" : "FD maturity reminder",
+        `${d.bank || "Fixed deposit"}: ${days === 0 ? "matures today · principal + interest" : days + " day(s) left"}`);
+    });
+    // Use the same installment and receipt model as the Reconcile screen.
+    // The maturity row is represented by the maturity alert above.
+    let rows = [];
+    try { rows = reconcileDep(d, Receipts()).rows.filter(row => row.status === "future" && diffDaysBs(row.due, maturity) > 0); }
+    catch { rows = []; }
+    rows.forEach(row => {
+      if (isReminderSnoozed(d, row.due)) return;
+      add(`fdpro|payout|${d.id}|${row.key}|${row.idx}`, row.due,
+        "FD interest payout", `${d.bank || "Fixed deposit"}: interest payout ${row.key}`);
+    });
+  });
+  items.sort((a, b) => a.at - b.at);
+  api.schedule("fdpro", items.slice(0, 200), {owner: "standalone"});
+}
+function askFdProNotifications() {
+  const api = window.NepaliTools?.notifications;
+  if (!api) return toast("Notifications are not supported here.", { type: "info" });
+  api.request().then(p => { toast(p === "granted" ? "Notifications enabled." : "Notifications blocked.", { type: p === "granted" ? "success" : "info" }); syncFdProReminders(); });
 }
 function render() {
   const titles = {
@@ -2912,6 +2960,7 @@ function render() {
      variance: renderVariance, tds: renderTds, auditlog: renderAuditLog, ladder: renderLadder,
      rates: renderRates, loans: renderLoans, trash: renderTrash, certs: renderCerts,
      cashflow: renderCashflow }[S.view] || renderDashboard)(view);
+  syncFdProReminders();
 }
 
 /* ---------------- small UI builders ---------------- */
@@ -5646,7 +5695,7 @@ function runAnalysis(ref) {
   }
 
   /* ---------- 8. pending / snoozed ---------- */
-  const snoozed = live.filter(d => d.reminderSnoozedBs && diffDaysBs(today, parseBsKey(d.reminderSnoozedBs)) < 0);
+  const snoozed = live.filter(d => isReminderSnoozed(d, today));
   if (snoozed.length) {
     push(1, LANG2("सम्झना स्थगित", "Reminders snoozed"),
       LANG2(`${toNeDigits(snoozed.length)} निक्षेपको सम्झना स्थगित छ — बिर्सनु अघि फेरि हेर्नुहोस्।`,

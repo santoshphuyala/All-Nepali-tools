@@ -230,7 +230,7 @@ ${db.hol.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(h=>`<div class="item"><
 <div class="meta">रिमाइन्डर एप खुला हुँदा मात्र बज्छ; फोनमा सधैं अलार्म चाहिए .ics फोन क्यालेन्डरमा खोल्नुहोस्। इन्स्टल https मा होस्ट गरेको फाइलमा मात्र चल्छ। संलग्न फाइल JSON ब्याकअपमा पर्दैनन्।</div>
 <div class="row" style="margin-top:10px"><button class="btn red" id="bClear">सबै डाटा मेटाउनुहोस् Delete all data</button></div></div>`}
 
-function render(){renderNav();const a=document.getElementById('app');a.innerHTML=tab==='home'?home():tab==='cal'?cal():tab==='bak'?bak():tab==='ins'?ins():tab==='week'?weekV():tab==='rep'?repV():tab==='ppl'?pplV():list(tab)}
+function render(){renderNav();const a=document.getElementById('app');a.innerHTML=tab==='home'?home():tab==='cal'?cal():tab==='bak'?bak():tab==='ins'?ins():tab==='week'?weekV():tab==='rep'?repV():tab==='ppl'?pplV():list(tab);syncOfficeReminders()}
 
 // ---- Dialog
 const $=id=>document.getElementById(id);const dlg=$('dlg');
@@ -354,9 +354,22 @@ function pplV(){return `<div class="card"><h2>कर्मचारी Staff / c
 function nudge(){const lb=db.set.lastBackup,dd=lb?utcDays(parse(lb),parse(today)):999;if(!db.items.length||dd<7)return'';return `<div class="card" style="border-color:var(--warn)">💾 ${lb?N(dd)+' दिनदेखि':'अहिलेसम्म'} ब्याकअप लिइएको छैन। <button class="btn sm" id="bNow">JSON ब्याकअप</button></div>`}
 const mark=()=>{db.set.lastBackup=today;save()};
 function backupJson(){mark();dl('office-organiser-backup-'+stamp()+'.json',JSON.stringify({app:'office-organiser',v:2,items:db.items,tbl:db.tbl,people:db.people,hol:db.hol,off:db.set.off,set:{mode:db.set.mode,np:db.set.np,api:db.set.api,off:db.set.off}},null,1),'application/json');toast('ब्याकअप डाउनलोड भयो');render()}
-function tickReminders(){const now=new Date(),dk=iso(now),nm=now.getHours()*60+now.getMinutes();db.items.forEach(it=>{if(!it.rm||!it.s||it.status==='done')return;const big=it.rm>=1440,dd=big?DAYN(1):dk;if(!occurs(it,dd))return;const k=it.id+dd,st=mins(it.s);if(fired.has(k))return;if(!(big?nm>=st:(nm>=st-it.rm&&nm<=st)))return;fired.add(k);const msg=(big?'भोलि ':'छिट्टै ')+KN[it.kind]+': '+it.title+' ('+it.s+')';toast('⏰ '+msg);try{if('Notification' in window&&Notification.permission==='granted')new Notification('कार्यालय आयोजक',{body:msg})}catch(e){}})}
+function syncOfficeReminders(){
+ const api=window.NepaliTools?.notifications;if(!api)return;
+ const now=Date.now(),items=[],dayPlus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+ db.items.filter(it=>it.rm&&it.s&&it.status!=='done').forEach(it=>{
+  const big=it.rm>=1440,[h,m]=it.s.split(':').map(Number);
+  for(let n=0;n<60;n++){
+   const day=dayPlus(n),occurrence=big?dayPlus(n+1):day;if(!occurs(it,occurrence))continue;
+   const at=parse(day);at.setHours(h||0,m||0,0,0);if(!big)at.setMinutes(at.getMinutes()-it.rm);
+   if(at.getTime()>now&&at.getTime()-now<=61*864e5)items.push({id:'office|'+it.id+'|'+day+'|'+it.s,title:'कार्यालय आयोजक',body:(big?'भोलि ':'छिट्टै ')+KN[it.kind]+': '+it.title+' ('+it.s+')',at,exact:true});
+  }
+ });
+ api.schedule('office',items.slice(0,200),{owner:'standalone'});
+}
+function tickReminders(){const now=new Date(),dk=iso(now),nm=now.getHours()*60+now.getMinutes();db.items.forEach(it=>{if(!it.rm||!it.s||it.status==='done')return;const big=it.rm>=1440,dd=big?DAYN(1):dk;if(!occurs(it,dd))return;const k=it.id+dd,st=mins(it.s);if(fired.has(k))return;if(!(big?nm>=st:(nm>=st-it.rm&&nm<=st)))return;fired.add(k);const msg=(big?'भोलि ':'छिट्टै ')+KN[it.kind]+': '+it.title+' ('+it.s+')';toast('⏰ '+msg);window.NepaliTools?.notifications?.notify({id:'office|'+k,title:'कार्यालय आयोजक',body:msg})})}
 const fired=new Set();
-function askNotif(){if(!('Notification' in window))return toast('यो ब्राउजरमा सूचना उपलब्ध छैन');Notification.requestPermission().then(p=>toast(p==='granted'?'सूचना खुल्यो':'सूचना अनुमति पाइएन'))}
+function askNotif(){const api=window.NepaliTools?.notifications;if(!api)return toast('यो ब्राउजरमा सूचना उपलब्ध छैन');api.request().then(p=>{toast(p==='granted'?'सूचना खुल्यो':'सूचना अनुमति पाइएन');syncOfficeReminders()})}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
 function doInstall(){if(dip){dip.prompt();dip=null}else toast('इन्स्टलका लागि फाइल https वेबसाइटमा होस्ट हुनुपर्छ')}
 function voice(l){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('यो ब्राउजरमा आवाज इनपुट उपलब्ध छैन');const r=new SR();r.lang=l||'ne-NP';toast('🎤 बोल्नुहोस्…');r.onresult=e=>{$('qa').value=e.results[0][0].transcript;$('qa').focus()};r.onerror=()=>toast('आवाज पहिचान भएन');r.start()}

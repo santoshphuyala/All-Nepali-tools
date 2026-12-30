@@ -77,11 +77,49 @@ function card(r,full){const s=stat(r);return `<div class="c ${s}"><div class="r"
 <div style="text-align:right"><div><b>${money(r.amt)}</b></div><div class="st when">${s==='done'?'Completed':when(r)}</div></div></div>
 ${full?`<div class="act">${r.done?'':`<button class="s p" onclick="paid('${r.id}')">${verb(r)==='Renews'?'Mark renewed / paid':'Mark paid'}</button>`}<button class="s" onclick="editR('${r.id}')">Edit</button><button class="s d" onclick="delR('${r.id}')">Delete</button></div>`:''}</div>`}
 
+function billOccurrence(r,k){
+ if(k===0)return r.due;if(r.cycle==='once')return'';
+ const d=new Date(r.due+'T00:00:00');if(isNaN(d))return'';
+ if(r.cycle==='weekly'){d.setDate(d.getDate()+7*k);return iso(d)}
+ const months={monthly:1,quarterly:3,'half-yearly':6,yearly:12}[r.cycle];if(!months)return'';
+ // addCyc() keeps the original day anchor when a short month clamps a date.
+ const day=r.day||+r.due.slice(8);d.setDate(1);d.setMonth(d.getMonth()+months*k);
+ const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)
+}
+function billReminderAt(r,k){
+ const date=billOccurrence(r,k);if(!okD(date))return null;
+ const at=new Date(date+'T09:00:00');at.setDate(at.getDate()-Math.max(0,+r.remind||0));return{date,at}
+}
+function syncBillReminders(){
+ const api=window.NepaliTools?.notifications;if(!api)return;
+ const now=Date.now(),dayStart=new Date().setHours(0,0,0,0),items=[],horizon=90*864e5,maxK=100000;
+ D.reminders.filter(r=>!r.done&&okD(r.due)).forEach(r=>{
+  const atFor=k=>billReminderAt(r,k);
+  // Seek past old occurrences instead of walking every cycle since the first
+  // due date. Keep occurrences whose reminder time is later today, and use the
+  // occurrence date (not the potentially earlier reminder date) as a monotone
+  // upper bound when finding the first useful index.
+  const cutoff=dayStart,atOrAfterCutoff=k=>{const v=atFor(k);return v&&v.at.getTime()>=cutoff};
+  let lo=0,hi=0;
+  if(!atOrAfterCutoff(0)){
+   lo=1;hi=1;
+   while(hi<maxK&&!atOrAfterCutoff(hi)){lo=hi+1;hi=Math.min(maxK,hi*2)}
+   if(!atOrAfterCutoff(hi))return;
+   while(lo<hi){const mid=Math.floor((lo+hi)/2);if(atOrAfterCutoff(mid))hi=mid;else lo=mid+1}
+  }
+  for(let k=lo,guard=0;k<=maxK&&guard<1200;k++,guard++){
+   const v=atFor(k);if(!v)break;const offset=v.at.getTime()-now;if(offset>horizon)break;
+    if(offset>0)items.push({id:'bill|'+r.id+'|'+v.date+'|'+(Math.max(0,+r.remind||0)),title:'Bills & renewals',body:`${r.name}: ${when({...r,due:v.date})}`,at:v.at});
+  }
+ });
+ items.sort((a,b)=>a.at-b.at);api.schedule('bills',items.slice(0,200),{owner:'standalone'});
+}
 function render(){
  $('#nav').innerHTML=[['dash','Dashboard'],['rem','Reminders'],['exp','Expenses'],['bak','Backup']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()">${l}</button>`).join('');
  ({dash,rem,exp,bak})[tab]();
  const nn=D.reminders.filter(r=>['over','soon'].includes(stat(r))).length;document.title=(nn?`(${nn}) `:'')+'Bills & Renewals Tracker';
  if(!storeOK)$('#main').insertAdjacentHTML('afterbegin','<div class="ban">Browser storage is unavailable, so data will not persist. Export a backup (Backup tab) before leaving.</div>');
+ syncBillReminders();
 }
 function dash(){
  const a=D.reminders.filter(r=>!r.done).sort((x,y)=>x.due.localeCompare(y.due));
@@ -193,11 +231,11 @@ function imp(f){if(!f)return;const rd=new FileReader();
  }catch(e){ask('Could not read that file. Use a backup exported from this app.','OK','')}$('#fi').value=''};
  /\.json$/i.test(f.name)?rd.readAsText(f):rd.readAsArrayBuffer(f)}
 /* notifications */
-function askN(){try{if(!('Notification' in window))return ask('Notifications are not supported here.','OK','');Promise.resolve(Notification.requestPermission()).then(()=>{bak();notify()},()=>{})}catch(e){ask('Notifications are blocked in this view.','OK','')}}
-function notify(){try{if(!('Notification' in window)||Notification.permission!=='granted')return;
+function askN(){try{const api=window.NepaliTools?.notifications;if(!api)return ask('Notifications are not supported here.','OK','');api.request().then(p=>{if(p==='granted'){bak();notify();syncBillReminders()}else ask('Notifications are blocked in this view.','OK','')})}catch(e){ask('Notifications are blocked in this view.','OK','')}}
+function notify(){try{const api=window.NepaliTools?.notifications;if(!api)return;
  const k='billsApp.notified',t=today();if(localStorage.getItem(k)===t)return;
  const l=D.reminders.filter(r=>['over','soon'].includes(stat(r)));if(!l.length)return;
- new Notification('Bills & renewals',{body:l.slice(0,5).map(r=>`${r.name}: ${when(r)}`).join('\n')});localStorage.setItem(k,t)}catch(e){}}
+ api.notify({id:'bills|'+t,title:'Bills & renewals',body:l.slice(0,5).map(r=>`${r.name}: ${when(r)}`).join('\n')}).then(ok=>{if(ok)localStorage.setItem(k,t)}).catch(()=>{})}catch(e){}}
 try{localStorage.setItem('billsApp.t','1');localStorage.removeItem('billsApp.t')}catch(e){storeOK=false}
 try{const s=localStorage.getItem(KEY);if(s)D=clean(JSON.parse(s))}catch(e){}
 render();notify();function bkMark(){try{localStorage.setItem('np-bk-bills',String(Date.now()))}catch(e){}}

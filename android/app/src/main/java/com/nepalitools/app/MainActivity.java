@@ -8,6 +8,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(NepaliFiles.class);
         registerPlugin(NepaliCalendar.class);
+        registerPlugin(NepaliNotifications.class);
         super.onCreate(savedInstanceState);
+        NepaliNotifications.ensureReminderChannels(this);
     }
 }

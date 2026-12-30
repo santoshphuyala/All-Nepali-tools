@@ -25,13 +25,23 @@
   // Calendar items use numeric BS yyyymmdd dates; other tools use ISO AD dates.
   // Normalize once here so reminders, search and native calendar export all see
   // the same AD date instead of silently dropping BS-only entries.
-  function calendarDateISO(value) {
+  function calendarDateISO(value, lengths) {
     const text = String(value || '');
     const iso = isoDate(text);
     if (iso) return iso;
     const match = /^(\d{4})(\d{2})(\d{2})$/.exec(text);
     if (!match || typeof bsCal2ad !== 'function') return null;
-    const ad = bsCal2ad(Number(match[1]), Number(match[2]), Number(match[3]));
+    const provider = lengths || (typeof bsCalLens === 'function' ? bsCalLens : undefined);
+    const ad = bsCal2ad(Number(match[1]), Number(match[2]), Number(match[3]), provider);
+    return ad == null ? null : new Date(ad).toISOString().slice(0, 10);
+  }
+  // FD Manager Pro stores canonical BS keys (yyyy-mm-dd), not AD dates. Keep
+  // this conversion separate from calendarDateISO(), which accepts AD first.
+  function bsDateISO(value, lengths) {
+    const match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(value || '').trim());
+    if (!match || typeof bsCal2ad !== 'function') return null;
+    const provider = lengths || (typeof bsCalLens === 'function' ? bsCalLens : undefined);
+    const ad = bsCal2ad(Number(match[1]), Number(match[2]), Number(match[3]), provider);
     return ad == null ? null : new Date(ad).toISOString().slice(0, 10);
   }
   // Days from today (Nepal) to an ISO yyyy-mm-dd date. Negative = past.
@@ -84,18 +94,175 @@
   async function readCalNotes() {
     // The calendar stores items in IDB 'npcal' (store 'items'). Accept both
     // its native numeric BS dates and ISO dates from older/imported backups.
-    return (await idbGetAll('npcal', 'items'))
+    // Use the same edited/synced month lengths as reminder occurrence expansion.
+    const {items, lengths} = await readCalendarStore();
+    return items
       .filter(i => i && !i.done)
       .map(item => {
-        const date = calendarDateISO(item.date);
+        const date = calendarDateISO(item.date, lengths);
         if (!date) return null;
         return {...item, date, bsDate: /^\d{8}$/.test(String(item.date || '')) ? String(item.date) : item.bsDate || null};
       })
       .filter(Boolean);
   }
 
+  // Calendar completion and snooze are occurrence-scoped. Read the same IDB
+  // metadata as the Calendar page, with localStorage as a legacy fallback.
+  const objectValue = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  const validBsLengths = value => Array.isArray(value) && value.length === 12 &&
+    value.every(n => Number.isInteger(n) && n >= 28 && n <= 32);
+  async function readCalendarStore() {
+    const [items, rows] = await Promise.all([
+      idbGetAll('npcal', 'items'), idbGetAll('npcal', 'kv')
+    ]);
+    const local = key => {
+      try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; }
+    };
+    const meta = {};
+    (Array.isArray(rows) ? rows : []).forEach(row => {
+      if (row && typeof row.k === 'string') meta[row.k] = row.v;
+    });
+    const occ = Object.assign({}, objectValue(local('npc_occ')), objectValue(meta.npc_occ));
+    const snooze = Object.assign({}, objectValue(local('npc_snooze')), objectValue(meta.npc_snooze));
+    // Match date-converter.js: synced corrections are the base and explicit
+    // Calendar edits take precedence. IDB values replace legacy localStorage
+    // values only when they are present.
+    const edited = meta.npc_len ?? local('npc_len'), synced = meta.npc_srclen ?? local('npc_srclen');
+    const corrected = {};
+    for (const source of [objectValue(synced), objectValue(edited)]) {
+      Object.entries(source).forEach(([year, days]) => {
+        if (validBsLengths(days)) corrected[year] = days;
+      });
+    }
+    const lengths = year => {
+      const custom = corrected[year];
+      if (validBsLengths(custom)) return custom;
+      // Explicit fallback for older/partial calendar data and test/embedded
+      // viewers that do not expose the shared bsCalLens helper.
+      return typeof bsCalLens === 'function' ? bsCalLens(year) : null;
+    };
+    return {items: Array.isArray(items) ? items : [], occ, snooze, lengths};
+  }
+  function calendarBsISO(key, lengths) {
+    const y = Math.floor(key / 10000), m = Math.floor(key / 100) % 100, d = key % 100;
+    return bsDateISO(`${y}-${m}-${d}`, lengths);
+  }
+  function calendarBsKey(item, lengths) {
+    if (!item) return null;
+    const candidates = [item.bsDate, item.date];
+    for (const candidate of candidates) {
+      if (/^\d{8}$/.test(String(candidate || ''))) {
+        const key = Number(candidate);
+        if (calendarBsISO(key, lengths)) return key;
+      }
+    }
+    const iso = isoDate(item.date);
+    if (!iso || typeof ad2bsCal !== 'function') return null;
+    const bs = ad2bsCal(Date.parse(iso + 'T00:00:00Z'), lengths);
+    return bs ? bs.y * 10000 + bs.m * 100 + bs.d : null;
+  }
+  function calendarShiftBs(key, days, lengths) {
+    if (typeof bsCal2ad !== 'function' || typeof ad2bsCal !== 'function') return null;
+    const y = Math.floor(key / 10000), m = Math.floor(key / 100) % 100, d = key % 100;
+    const ad = bsCal2ad(y, m, d, lengths);
+    if (ad == null) return null;
+    const bs = ad2bsCal(ad + days * DAY, lengths);
+    return bs ? bs.y * 10000 + bs.m * 100 + bs.d : null;
+  }
+  function calendarMonthlyBs(original, months, lengths) {
+    const y0 = Math.floor(original / 10000), m0 = Math.floor(original / 100) % 100, d0 = original % 100;
+    const total = y0 * 12 + m0 - 1 + months;
+    const y = Math.floor(total / 12), m = ((total % 12) + 12) % 12 + 1;
+    const yearLengths = lengths(y);
+    if (!yearLengths) return null;
+    const key = y * 10000 + m * 100 + Math.min(d0, yearLengths[m - 1]);
+    return calendarBsISO(key, lengths) ? key : null;
+  }
+  function calendarOccurrenceKeys(item, from, to, lengths) {
+    const original = calendarBsKey(item, lengths);
+    if (original == null || original > to) return [];
+    const recurrence = item.type === 'bday' ? 'yearly' :
+      ['daily', 'weekly', 'monthly', 'yearly'].includes(item.rec) ? item.rec : null;
+    if (!recurrence) return original >= from ? [original] : [];
+    const until = item.recUntil && calendarBsISO(Number(item.recUntil), lengths) ? Number(item.recUntil) : to;
+    const end = Math.min(to, until);
+    if (end < original || from > end) return [];
+    const y0 = Math.floor(original / 10000), m0 = Math.floor(original / 100) % 100;
+    const at = n => recurrence === 'daily' ? calendarShiftBs(original, n, lengths) :
+      recurrence === 'weekly' ? calendarShiftBs(original, n * 7, lengths) :
+      calendarMonthlyBs(original, recurrence === 'yearly' ? n * 12 : n, lengths);
+    let n;
+    if (recurrence === 'daily' || recurrence === 'weekly') {
+      const step = recurrence === 'daily' ? 1 : 7;
+      const originalAd = bsCal2ad(y0, m0, original % 100, lengths);
+      const fromAd = bsCal2ad(Math.floor(from / 10000), Math.floor(from / 100) % 100, from % 100, lengths);
+      n = originalAd != null && fromAd != null ? Math.max(0, Math.ceil((fromAd - originalAd) / (DAY * step))) : 0;
+    } else {
+      n = recurrence === 'monthly' ?
+        Math.max(0, (Math.floor(from / 10000) - y0) * 12 + Math.floor(from / 100) % 100 - m0) :
+        Math.max(0, Math.floor(from / 10000) - y0);
+    }
+    let key = at(n), guard = 0;
+    // The estimate is usually exact; adjust in either direction for clamped
+    // month ends and legacy records whose original day is not the current day.
+    while (key != null && key < from && guard++ < 30) { n++; key = at(n); }
+    while (key != null && n > 0 && guard++ < 60) {
+      const previous = at(n - 1);
+      if (previous == null || previous < from) break;
+      n--; key = previous;
+    }
+    if (key == null || key < from) return [];
+    const out = [], skipped = new Set((Array.isArray(item.skip) ? item.skip : []).map(Number));
+    guard = 0;
+    while (key != null && key <= end && guard++ < 1000) {
+      if (!skipped.has(key)) out.push(key);
+      const next = at(n + 1);
+      if (next == null || next <= key) break;
+      n++; key = next;
+    }
+    return out;
+  }
+  async function readCalendarReminderItems(options = {}) {
+    const {items, occ, snooze, lengths} = await readCalendarStore();
+    if (typeof ad2bsCal !== 'function') return [];
+    const current = ad2bsCal(todayMs(), lengths);
+    if (!current) return [];
+    const currentKey = current.y * 10000 + current.m * 100 + current.d;
+    const from = calendarShiftBs(currentKey, -30, lengths),
+      to = calendarShiftBs(currentKey, options.forSchedule ? 120 : 60, lengths);
+    if (from == null || to == null) return [];
+    const out = [], seen = new Set();
+    const addEntry = (item, key, entry) => {
+      const original = calendarBsKey(item, lengths);
+      const state = occ[`${item.id}@${key}`] || (key === original && item.done ? 'd' : '');
+      if (state === 'd' || state === 's') return;
+      const date = calendarBsISO(key, lengths);
+      if (!date) return;
+      const lead = Math.max(0, +item.remind || 0);
+      out.push({...item, date, bsDate: String(key), occ: key, occState: state || '',
+        reminderDay: item.type === 'bday' ? key : calendarShiftBs(key, -lead, lengths), snooze: entry || null});
+      seen.add(`${item.id}@${key}`);
+    };
+    items.forEach(item => {
+      if (!item || calendarBsKey(item, lengths) == null) return;
+      calendarOccurrenceKeys(item, from, to, lengths).forEach(key => addEntry(item, key, snooze[`${item.id}@${key}`]));
+    });
+    // A stored snooze remains relevant even when its original occurrence is
+    // older than the ordinary catch-up window. Include it exactly once.
+    Object.entries(snooze).forEach(([key, entry]) => {
+      const split = key.lastIndexOf('@');
+      if (split <= 0 || seen.has(key) || !entry) return;
+      const id = key.slice(0, split), occurrence = Number(key.slice(split + 1));
+      if (!Number.isInteger(occurrence)) return;
+      const item = items.find(candidate => candidate && String(candidate.id) === id);
+      if (item) addEntry(item, occurrence, entry);
+    });
+    return out;
+  }
+
   /* ---------- FD deposits (classic FD Manager and FD Manager Pro) ---------- */
-  const isOpenStatus = s => !['matured', 'renewed', 'closed'].includes(String(s || '').toLowerCase());
+  const isOpenStatus = s => !['matured', 'renewed', 'closed', 'resolved', 'settled', 'cancelled']
+    .includes(String(s || '').toLowerCase());
   const isISO = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
   // Classic FD Manager stores start date and term; maturity = start + months.
   function addMonthsISO(iso, months) {
@@ -105,12 +272,44 @@
     const last = new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate();
     return new Date(Date.UTC(ny, nm, Math.min(d, last))).toISOString().slice(0, 10);
   }
+  function classicLengths() {
+    const overrides = lsGet('fd-bsov');
+    return year => {
+      const custom = overrides && overrides[year];
+      if (Array.isArray(custom) && custom.length === 12 && custom.every(n => Number.isInteger(n) && n >= 28 && n <= 32)) return custom;
+      return typeof bsCalLens === 'function' ? bsCalLens(year) : null;
+    };
+  }
+  function addClassicBsMonths(iso, months) {
+    if (typeof ad2bsCal !== 'function' || typeof bsCal2ad !== 'function') return null;
+    const lengths = classicLengths();
+    const start = ad2bsCal(Date.parse(iso + 'T00:00:00Z'), lengths);
+    if (!start) return null;
+    const total = start.y * 12 + start.m - 1 + months;
+    const year = Math.floor(total / 12), month = ((total % 12) + 12) % 12 + 1;
+    const yearLengths = lengths(year);
+    if (!yearLengths) return null;
+    const day = Math.min(start.d, yearLengths[month - 1]);
+    return bsDateISO(`${year}-${month}-${day}`, lengths);
+  }
+  function classicMaturity(deposit) {
+    // A bank-supplied BS maturity can differ from start + term. Legacy BS
+    // deposits without endBs use the classic app's BS-month anchor, not AD
+    // month arithmetic (which can differ by a day at month/year boundaries).
+    if (deposit.basis === 'bs') {
+      if (deposit.endBs) return bsDateISO(deposit.endBs, classicLengths());
+      return addClassicBsMonths(deposit.start, Number(deposit.months) || 0) || addMonthsISO(deposit.start, Number(deposit.months) || 0);
+    }
+    return addMonthsISO(deposit.start, Number(deposit.months) || 0);
+  }
   function readFd() {
     const out = [];
     const addProfile = (list, holder) => (Array.isArray(list) ? list : []).forEach(d => {
-      if (!d || d.renewalToId || !isOpenStatus(d.status) || !isISO(d.start)) return;
-      out.push({ source: 'fd', bank: String(d.bank || ''), holder: String(d.holder || holder || ''),
-        principal: Number(d.P) || 0, rate: Number(d.r) || 0, maturity: addMonthsISO(d.start, Number(d.months) || 0) });
+      if (!d || d.renewalToId || d.closed || d.renewed || d.settled || !isOpenStatus(d.status) || !isISO(d.start)) return;
+      const maturity = classicMaturity(d);
+      if (!isISO(maturity)) return;
+      out.push({ source: 'fd', id: String(d.id ?? ''), bank: String(d.bank || ''), holder: String(d.holder || holder || ''),
+        principal: Number(d.P) || 0, rate: Number(d.r) || 0, maturity, remind: d.remind });
     });
     addProfile(lsGet('fd-nepal-v1'), 'Personal');
     const profs = lsGet('fd-profs');
@@ -119,9 +318,14 @@
   }
   async function readFdPro() {
     return (await idbGetAll('fdmanager', 'deposits'))
-      .filter(d => d && isOpenStatus(d.status) && isISO(d.maturity))
-      .map(d => ({ source: 'fdpro', bank: String(d.bank || ''), holder: String(d.holder || ''),
-        principal: Number(d.principal) || 0, rate: Number(d.rate) || 0, maturity: d.maturity }));
+      .filter(d => d && !d.resolution && !d.renewalToId && isOpenStatus(d.status))
+      .map(d => ({ source: 'fdpro', id: String(d.id ?? ''), bank: String(d.bank || ''), holder: String(d.holder || ''),
+        principal: Number(d.principal) || 0, rate: Number(d.rate) || 0, maturityDate: d.maturityDate || '',
+        reminderSnoozedBs: d.reminderSnoozedBs || '',
+        // Current records use maturityDate as a BS key. The fallback keeps
+        // older AD `maturity` backups readable without guessing the format.
+        maturity: bsDateISO(d.maturityDate) || (isISO(d.maturity) ? d.maturity : null) }))
+      .filter(d => isISO(d.maturity));
   }
   const readCats = () => { const v = lsGet('kharcha_pro_cat_v3'); return Array.isArray(v) ? v.filter(Boolean) : []; };
   // Latest backup across all tools (each tool writes np-bk-<tool> on backup).
@@ -137,19 +341,324 @@
   }
 
   /* ---------- unified reminders (11) ---------- */
-  async function collectReminders() {
-    const out = [];
-    const push = (tool, title, iso) => {
-      const n = daysFromToday(iso);
-      if (n === null || n > 60 || n < -30) return;
-      out.push({ tool, title: title || 'Untitled', n, text: whenText(n), soon: n <= 7, iso });
+  const reminderGroupFor = tool => ({bills: 'bills', ins: 'insurance', agr: 'agreement',
+    todo: 'todo', calendar: 'calendar', fd: 'fd', fdpro: 'fdpro'}[tool] || 'dashboard');
+  const addIsoDays = (iso, days) => {
+    if (!isoDate(iso)) return '';
+    const date = new Date(iso + 'T00:00:00');
+    date.setDate(date.getDate() + days);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  };
+  const reminderDate = (iso, days = 0, time = '09:00') => {
+    if (!isoDate(iso)) return null;
+    const date = new Date(iso + 'T00:00:00');
+    const [hour, minute] = String(time || '09:00').split(':').map(Number);
+    date.setDate(date.getDate() + days);
+    date.setHours(Number.isFinite(hour) ? hour : 9, Number.isFinite(minute) ? minute : 0, 0, 0);
+    return Number.isFinite(+date) ? date : null;
+  };
+  const localISODate = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  function billOccurrence(bill, index) {
+    const due = isoDate(bill?.due);
+    if (!due || !Number.isInteger(index) || index < 0) return '';
+    if (index === 0) return due;
+    if (!bill.cycle || bill.cycle === 'once') return '';
+    const date = new Date(due + 'T00:00:00');
+    if (Number.isNaN(+date)) return '';
+    if (bill.cycle === 'weekly') {
+      date.setDate(date.getDate() + 7 * index);
+      return localISODate(date);
+    }
+    const months = {monthly: 1, quarterly: 3, 'half-yearly': 6, yearly: 12}[bill.cycle];
+    if (!months) return '';
+    // Keep the original day anchor when a short month clamps the occurrence.
+    const day = Number(bill.day) || Number(due.slice(8));
+    date.setDate(1);
+    date.setMonth(date.getMonth() + months * index);
+    const last = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+    date.setDate(Math.min(day, last));
+    return localISODate(date);
+  }
+  function billReminderAt(bill, index) {
+    const date = billOccurrence(bill, index);
+    if (!date) return null;
+    return {date, at: reminderDate(date, -(Math.max(0, +bill.remind || 0)))};
+  }
+  function billReminderItems(bill) {
+    const items = [], now = Date.now(), horizon = 90 * DAY, maxK = 100000;
+    const cutoff = new Date(); cutoff.setHours(0, 0, 0, 0);
+    const atFor = index => billReminderAt(bill, index);
+    const atOrAfterCutoff = index => {
+      const value = atFor(index);
+      return value?.at && value.at.getTime() >= +cutoff;
     };
-    readBills().forEach(r => push('bills', r.name, r.due));
-    readIns().forEach(p => push('ins', p.holder, p.expiry));
-    readAgr().forEach(a => push('agr', a.title, a.end));
-    (await readTodo()).forEach(t => push('todo', t.title, t.due));
-    (await readCalNotes()).forEach(i => push('calendar', i.text || i.type || 'Event', i.date));
-    [...readFd(), ...(await readFdPro())].forEach(f => push(f.source, (f.bank || 'FD') + ' matures' + (f.holder ? ' · ' + f.holder : ''), f.maturity));
+    let lo = 0, hi = 0;
+    if (!atOrAfterCutoff(0)) {
+      lo = 1; hi = 1;
+      while (hi < maxK && !atOrAfterCutoff(hi)) {
+        lo = hi + 1; hi = Math.min(maxK, hi * 2);
+      }
+      if (!atOrAfterCutoff(hi)) return items;
+      while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (atOrAfterCutoff(mid)) hi = mid; else lo = mid + 1;
+      }
+    }
+    for (let index = lo, guard = 0; index <= maxK && guard++ < 1200; index++) {
+      const value = atFor(index);
+      if (!value?.at) break;
+      const offset = value.at.getTime() - now;
+      if (offset > horizon) break;
+      if (offset > 0) items.push(dashboardReminder(
+        `bill|${bill.id ?? bill.name}|${value.date}|${Math.max(0, +bill.remind || 0)}`, value.at));
+    }
+    return items;
+  }
+  const todoRepeat = task => String(task?.repeat || 'none');
+  const todoLeadDays = task => {
+    const fallback = todoRepeat(task) !== 'none' ? 7 : 2;
+    const value = task.alertDays != null ? +task.alertDays : fallback;
+    return Number.isFinite(value) ? value : fallback;
+  };
+  const utcISODate = date => date.toISOString().slice(0, 10);
+  function todoAddN(iso, repeat, index) {
+    if (!isoDate(iso) || !Number.isInteger(index) || index < 0) return '';
+    const r = String(repeat || 'none');
+    if (r.startsWith('bs')) {
+      if (typeof ad2bsCal !== 'function' || typeof bsCal2ad !== 'function') return '';
+      const q = r.split(':'), bs = ad2bsCal(Date.parse(iso + 'T00:00:00Z'));
+      if (!bs) return '';
+      const total = bs.m - 1 + index * (+q[1] || 1) * (q[0] === 'bsy' ? 12 : 1);
+      const y = bs.y + Math.floor(total / 12), m = ((total % 12) + 12) % 12 + 1;
+      const lengths = typeof bsCalLens === 'function' ? bsCalLens(y) : null;
+      if (!lengths) return '';
+      const ad = bsCal2ad(y, m, Math.min(bs.d, lengths[m - 1]));
+      return ad == null ? '' : utcISODate(new Date(ad));
+    }
+    let n = 1, unit = 'm';
+    if (r === 'weekly') { n = 7; unit = 'd'; }
+    else if (r.startsWith('custom:')) {
+      const q = r.split(':'); n = Math.max(1, +q[1] || 1); unit = q[2] || 'd';
+    } else n = {monthly: 1, quarterly: 3, yearly: 12}[r] || 1;
+    const start = Date.parse(iso + 'T00:00:00Z');
+    if (unit === 'd' || unit === 'w') return utcISODate(new Date(start + index * n * (unit === 'w' ? 7 : 1) * DAY));
+    const months = index * n * (unit === 'y' ? 12 : 1), date = new Date(start), day = date.getUTCDate();
+    date.setUTCDate(1); date.setUTCMonth(date.getUTCMonth() + months);
+    const last = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
+    date.setUTCDate(Math.min(day, last));
+    return utcISODate(date);
+  }
+  function todoOccurrences(task, from, to) {
+    const out = [], repeat = todoRepeat(task);
+    if (repeat === 'none' || !isoDate(task?.due) || !isoDate(from) || !isoDate(to)) return out;
+    const at = index => todoAddN(task.due, repeat, index);
+    let lo = 1, hi = 1, date = at(hi);
+    if (date && date < from) {
+      while (hi < 100000 && date && date < from) { lo = hi + 1; hi *= 2; date = at(hi); }
+      if (!date || date < from) return out;
+      while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2), value = at(mid);
+        if (value && value >= from) hi = mid; else lo = mid + 1;
+      }
+    }
+    for (let index = lo, guard = 0; index < 100000 && guard++ < 100000; index++) {
+      const value = at(index);
+      if (!value || value > to) break;
+      if (value >= from) out.push(value);
+    }
+    return out;
+  }
+  function todoReminderItems(task) {
+    const items = [], now = Date.now(), timed = !!task.time;
+    const lead = timed ? Math.max(0, +task.remind || 0) : Math.max(0, todoLeadDays(task));
+    const today = localISODate(new Date()), last = addIsoDays(today, 90 + (timed ? 1 : lead));
+    const repeat = todoRepeat(task);
+    const dates = repeat === 'none' ? [task.due] :
+      [...new Set([task.due, ...todoOccurrences(task, today, last)])].sort();
+    dates.forEach(date => {
+      if (!isoDate(date)) return;
+      const at = new Date(date + 'T00:00:00');
+      if (timed) {
+        const [hour, minute] = String(task.time || '09:00').split(':').map(Number);
+        at.setHours(hour || 0, minute || 0, 0, 0);
+        at.setMinutes(at.getMinutes() - lead);
+      } else {
+        at.setHours(9, 0, 0, 0); at.setDate(at.getDate() - lead);
+      }
+      if (!Number.isFinite(+at) || at.getTime() <= now || at.getTime() - now > 90 * DAY) return;
+      const id = `todo|${task.id}|${date}|${task.time || 'date'}`;
+      items.push({...dashboardReminder(id, at, timed), exact: timed});
+    });
+    return items;
+  }
+  const insuranceIsCurrent = policy => !policy.status || policy.status === 'active' || policy.status === 'renewed';
+  const insurancePaymentStep = policy => policy.paymentFrequency === 'monthly' ? 1 :
+    policy.paymentFrequency === 'semiannual' ? 6 : 12;
+  function insurancePaymentDateAt(policy, index) {
+    if (!isoDate(policy?.paymentDue) || !Number.isInteger(index) || index < 0) return '';
+    const [year, month, day] = policy.paymentDue.split('-').map(Number);
+    const first = new Date(Date.UTC(year, month - 1 + index * insurancePaymentStep(policy), 1));
+    const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+    return utcISODate(new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), Math.min(day, last))));
+  }
+  function insurancePaymentTimeAt(policy, index) {
+    const date = insurancePaymentDateAt(policy, index);
+    return date ? new Date(date + 'T09:00:00').getTime() : NaN;
+  }
+  function firstInsurancePaymentIndex(policy, target, includeTarget = true) {
+    if (!Number.isFinite(insurancePaymentTimeAt(policy, 0))) return -1;
+    const eligible = index => {
+      const time = insurancePaymentTimeAt(policy, index);
+      return Number.isFinite(time) && (includeTarget ? time >= target : time > target);
+    };
+    let lo = 0, hi = 1;
+    while (hi < 100000 && !eligible(hi)) { lo = hi + 1; hi *= 2; }
+    if (!eligible(hi)) return -1;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (eligible(mid)) hi = mid; else lo = mid + 1;
+    }
+    return lo;
+  }
+  function insuranceReminderItems(policy) {
+    const items = [], now = Date.now(), horizon = 90 * DAY;
+    if (insuranceIsCurrent(policy)) {
+      [30, 15, 7, 0].forEach(days => {
+        const at = reminderDate(policy.expiry, -days);
+        if (at && at.getTime() > now && at.getTime() - now <= horizon) {
+          items.push(dashboardReminder(`insurance|expiry|${policy.id}|${days}`, at));
+        }
+      });
+      if (Number(policy.premium) > 0 && isoDate(policy.paymentDue)) {
+        const first = firstInsurancePaymentIndex(policy, now, false);
+        if (first >= 0) for (let index = first, guard = 0; index < 100000 && guard++ < 1000; index++) {
+          const date = insurancePaymentDateAt(policy, index), at = new Date(date + 'T09:00:00');
+          const offset = at.getTime() - now;
+          if (offset > horizon) break;
+          if (offset > 0) items.push(dashboardReminder(`insurance|pay|${policy.id}|${date}`, at));
+        }
+      }
+    }
+    return items;
+  }
+  function fdReminderItems(deposit) {
+    const items = [], now = Date.now(), horizon = 90 * DAY;
+    const add = (id, at) => {
+      if (at && at.getTime() > now && at.getTime() - now <= horizon) items.push(dashboardReminder(id, at));
+    };
+    if (deposit.remind !== false) [30, 15, 10].forEach(days => {
+      add(`fd|maturity|${deposit.id}|${days}|${deposit.maturity}`, reminderDate(deposit.maturity, -days));
+    });
+    add(`fd|maturity|${deposit.id}|0|${deposit.maturity}`, reminderDate(deposit.maturity));
+    return items;
+  }
+  function fdProReminderItems(deposit) {
+    const items = [], now = Date.now(), horizon = 90 * DAY;
+    const snoozeUntil = deposit.reminderSnoozedBs ? bsDateISO(deposit.reminderSnoozedBs) : null;
+    [30, 15, 10, 0].forEach(days => {
+      const day = addIsoDays(deposit.maturity, -days);
+      if (!day || (snoozeUntil && day < snoozeUntil)) return;
+      const at = reminderDate(day);
+      if (!at || at.getTime() <= now || at.getTime() - now > horizon) return;
+      items.push(dashboardReminder(`fdpro|maturity|${deposit.id}|${days}|${deposit.maturityDate || deposit.maturity}`, at));
+    });
+    return items;
+  }
+  const dashboardReminder = (id, at, exact = false) => ({
+    id, title: 'Nepali Tools', body: 'A reminder is due. Open the app for details.', at, exact
+  });
+  async function collectReminders(options = {}) {
+    const out = [], forSchedule = options.forSchedule === true;
+    const push = (tool, title, iso, details = {}) => {
+      const n = daysFromToday(iso);
+      // The home/dialog list keeps its compact date window. Notification
+      // synchronization instead uses the actual alarm timestamps, which can
+      // belong to an older record or a later recurring occurrence.
+      if (n === null || (!forSchedule && (n > 60 || n < -30))) return;
+      out.push({ tool, title: title || 'Untitled', n, text: whenText(n), soon: n <= 7, iso,
+        group: details.group || reminderGroupFor(tool), reminderItems: details.reminderItems ?? null,
+        catchUpItems: details.catchUpItems || [] });
+    };
+    readBills().forEach(r => {
+      if (r.done) return;
+      const lead = Math.max(0, +r.remind || 0), at = reminderDate(r.due, -lead);
+      const id = `bill|${r.id ?? r.name}|${r.due}|${lead}`;
+      push('bills', r.name, r.due, {group: 'bills', reminderItems: forSchedule ? billReminderItems(r) :
+        (at ? [dashboardReminder(id, at)] : [])});
+    });
+    readIns().forEach(p => {
+      // A legacy policy can have a valid premium schedule but no expiry yet.
+      // Keep that schedule visible to the scheduler without changing the home
+      // row's normal expiry-based date.
+      const date = forSchedule && !isoDate(p.expiry) ? p.paymentDue : p.expiry;
+      push('ins', p.holder, date, {group: 'insurance', reminderItems: insuranceReminderItems(p)});
+    });
+    readAgr().forEach(a => {
+      const items = a.status === 'expired' ? [] : [30, 15, 7, 0].map(days => {
+        const at = reminderDate(a.end, -days);
+        return at ? dashboardReminder(`agreement|${a.id}|${a.end}|${days}`, at) : null;
+      }).filter(Boolean);
+      push('agr', a.title, a.end, {group: 'agreement', reminderItems: items});
+    });
+    (await readTodo()).forEach(t => {
+      const timed = !!t.time;
+      const lead = timed ? Math.max(0, +t.remind || 0) : Math.max(0, todoLeadDays(t));
+      const at = reminderDate(t.due, 0, timed ? t.time : '09:00');
+      if (at) {
+        if (timed) at.setMinutes(at.getMinutes() - lead);
+        else at.setDate(at.getDate() - lead);
+      }
+      const id = `todo|${t.id}|${t.due}|${t.time || 'date'}`;
+      push('todo', t.title, t.due, {group: 'todo', reminderItems: forSchedule ? todoReminderItems(t) :
+        (at ? [{...dashboardReminder(id, at, timed), exact: timed}] : [])});
+    });
+    (await readCalendarReminderItems({forSchedule})).forEach(i => {
+      const items = [], lead = Math.max(0, +i.remind || 0);
+      const eligible = ['task', 'event', 'bday'].includes(i.type);
+      if (!eligible) {
+        // Notes and other calendar entries remain visible on the dashboard but
+        // do not invent alarms that the standalone Calendar does not create.
+        push('calendar', i.text || i.type || 'Event', i.date, {group: 'calendar', reminderItems: []});
+        return;
+      }
+      if (i.snooze) {
+        const at = new Date(i.snooze.at), number = Number(i.snooze.n) || 0;
+        const id = `calendar|snooze|${i.id}|${i.occ}|${number}`;
+        const catchUpItems = [];
+        if (Number.isFinite(+at)) {
+          if (at.getTime() > Date.now()) items.push({...dashboardReminder(id, at, true), exact: true});
+          else if (forSchedule) catchUpItems.push({id, dedupeKey: id, group: 'calendar',
+            title: '⏰ Snoozed reminder', body: 'A reminder is due. Open the app for details.'});
+        }
+        // The snooze replaces every original alarm for this occurrence. An
+        // expired snooze is caught up once through notify(), not duplicated as
+        // a past scheduled alarm and an original reminder.
+        push('calendar', i.text || i.type || 'Event', i.date, {group: 'calendar', reminderItems: items, catchUpItems});
+        return;
+      }
+      if (i.type === 'bday') {
+        const at = reminderDate(i.date);
+        if (at) items.push(dashboardReminder(`calendar|bday|${i.id}|${i.occ}`, at));
+      } else {
+        const hasReminder = i.type === 'task' ? (!!i.time || lead > 0) : lead > 0;
+        const lengths = typeof bsCalLens === 'function' ? bsCalLens : undefined;
+        const reminderDay = i.reminderDay ?? calendarShiftBs(Number(i.bsDate), -lead, lengths);
+        const at = reminderDate(i.date, -lead, i.time || '09:00');
+        if (hasReminder && at && reminderDay != null) items.push({
+          ...dashboardReminder(`calendar|reminder|${i.id}|${i.occ}|${reminderDay}`, at, !!i.time), exact: !!i.time
+        });
+        if (i.type === 'task' && lead) {
+          const todayAt = reminderDate(i.date, 0, i.time || '09:00');
+          if (todayAt) items.push({...dashboardReminder(`calendar|event|${i.id}|${i.occ}`, todayAt, !!i.time), exact: !!i.time});
+        }
+      }
+      push('calendar', i.text || i.type || 'Event', i.date, {group: 'calendar', reminderItems: items});
+    });
+    [...readFd(), ...(await readFdPro())].forEach(f => {
+      const pro = f.source === 'fdpro';
+      push(f.source, (f.bank || 'FD') + ' matures' + (f.holder ? ' · ' + f.holder : ''), f.maturity,
+        {group: f.source, reminderItems: pro ? fdProReminderItems(f) : fdReminderItems(f)});
+    });
     return out.sort((a, b) => a.n - b.n);
   }
 
@@ -266,63 +775,81 @@
     };
   }
 
-  /* ---------- Android: lock-screen reminders and calendar entries ----------
-     Notifications show only generic text, so names and amounts stay inside the app. */
+  /* ---------- Shared reminders and calendar entries ----------
+     Dashboard notifications use generic text so record names and amounts stay
+     inside the app. Android uses native alarms; the web uses the adapter's
+     best-effort browser timer fallback. Windows tray alerts remain separate. */
   const native = () => window.Capacitor?.getPlatform?.() === 'android';
   const nativePlugin = name => window.Capacitor?.Plugins?.[name];
   const NOTIFY_KEY = 'np-notify';
-  const CHANNEL = 'reminders';
   const REMINDER_HOUR = 9;
-  let lastSignature = null;
   const notifyOn = () => { try { return localStorage.getItem(NOTIFY_KEY) === '1'; } catch (e) { return false; } };
-  function notificationId(text) {
-    let h = 0;
-    for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) | 0;
-    return (Math.abs(h) % 2147483000) + 1;
-  }
+  const notificationApi = () => window.NepaliTools?.notifications;
+  const browserReminders = () => !native() && !window.nepaliDesktop && typeof window.Notification !== 'undefined';
+  const reminderKind = () => native() ? 'Android' : 'Browser';
   // Keeps one notification per upcoming reminder (next 30 days, 09:00 local time).
+  // The shared API cancels only this group, leaving Household and standalone-tool
+  // schedules untouched.
   async function syncNotifications() {
-    const LN = nativePlugin('LocalNotifications');
-    if (!native() || !LN) return;
-    const due = notifyOn() ? (await collectReminders()).filter(r => r.iso && r.n >= 0 && r.n <= 30) : [];
-    const now = Date.now();
-    const items = due
-      .map(r => ({ id: notificationId(r.tool + '|' + r.title + '|' + r.iso), at: new Date(r.iso + 'T' + String(REMINDER_HOUR).padStart(2, '0') + ':00:00') }))
-      .filter(item => item.at.getTime() > now)
-      .sort((a, b) => a.at - b.at)
-      .slice(0, 50);
-    const signature = items.map(item => item.id + '@' + item.at.getTime()).join(',');
-    if (signature === lastSignature) return;
-    lastSignature = signature;
-    const pending = await LN.getPending();
-    if (pending.notifications.length) await LN.cancel({ notifications: pending.notifications });
-    if (!items.length) return;
-    await LN.createChannel({ id: CHANNEL, name: 'Reminders', description: 'Bills, insurance, agreements, FD and to-do dates', importance: 3, visibility: 0 });
-    await LN.schedule({ notifications: items.map(item => ({
-      id: item.id, title: 'Nepali Tools', body: 'A reminder is due. Open the app for details.',
-      channelId: CHANNEL, schedule: { at: item.at, allowWhileIdle: true }
-    })) });
+    const api = notificationApi();
+    if (!api || (!native() && !browserReminders())) return false;
+    const due = notifyOn() ? await collectReminders({forSchedule: true}) : [];
+    const now = Date.now(), groups = new Map();
+    ['dashboard', 'bills', 'insurance', 'agreement', 'todo', 'calendar', 'fd', 'fdpro'].forEach(group => groups.set(group, new Map()));
+    due.forEach(r => {
+      const mapped = Array.isArray(r.reminderItems);
+      const group = mapped ? r.group : 'dashboard';
+      if (!groups.has(group)) groups.set(group, new Map());
+      const items = mapped ? r.reminderItems : [{
+        id: r.tool + '|' + r.title + '|' + r.iso,
+        title: 'Nepali Tools',
+        body: 'A reminder is due. Open the app for details.',
+        at: new Date(r.iso + 'T' + String(REMINDER_HOUR).padStart(2, '0') + ':00:00')
+      }];
+      items.forEach(item => {
+        if (!item || !(item.at instanceof Date) || !Number.isFinite(item.at.getTime()) || item.at.getTime() <= now) return;
+        // A record can be reached through more than one dashboard view. Keep
+        // one native alarm per logical ID within each producer group.
+        groups.get(group).set(String(item.id), item);
+      });
+    });
+    const results = [];
+    for (const [group, items] of groups) {
+      const desired = [...items.values()].sort((a, b) => a.at - b.at).slice(0, group === 'dashboard' ? 50 : 200);
+      results.push(await api.schedule(group, desired, {owner: 'dashboard'}));
+    }
+    const catchUps = due.flatMap(r => r.catchUpItems || []), caught = [];
+    for (const item of catchUps) caught.push(await api.notify(item));
+    return results.every(Boolean) && caught.every(Boolean);
   }
   async function toggleNotifications() {
-    const LN = nativePlugin('LocalNotifications');
-    if (!native() || !LN) return toast('Lock-screen reminders are available in the Android app.', '');
+    const api = notificationApi();
+    if (!api || (!native() && !browserReminders())) {
+      return toast('Reminder notifications are not supported in this app.', 'err');
+    }
+    const kind = reminderKind();
     if (notifyOn()) {
       localStorage.removeItem(NOTIFY_KEY);
-      await syncNotifications();
-      toast('Lock-screen reminders are off.', '');
+      const cleared = await syncNotifications();
+      toast(cleared === false ? `Could not clear ${kind.toLowerCase()} reminders.` : `${kind} reminders are off.`, cleared === false ? 'err' : '');
     } else {
-      const status = await LN.requestPermissions();
-      if (status.display !== 'granted') return toast('Allow notifications for Nepali Tools in Android settings.', 'err');
+      const status = await api.request();
+      if (status !== 'granted') return toast(`Allow ${kind.toLowerCase()} notifications for Nepali Tools in settings.`, 'err');
       localStorage.setItem(NOTIFY_KEY, '1');
-      await syncNotifications();
-      toast('Lock-screen reminders are on.', 'ok');
+      const scheduled = await syncNotifications();
+      if (!scheduled) {
+        localStorage.removeItem(NOTIFY_KEY);
+        return toast(`Could not enable ${kind.toLowerCase()} reminders.`, 'err');
+      }
+      toast(`${kind} reminders are on.`, 'ok');
     }
     reminderControls();
   }
   function reminderControls() {
     const list = $('reminders-list');
     let bar = $('rem-native');
-    if (!native() && !isDesktop()) { bar?.remove(); return; }
+    const browser = browserReminders();
+    if (!native() && !browser && !isDesktop()) { bar?.remove(); return; }
     if (!bar) {
       bar = document.createElement('div');
       bar.id = 'rem-native';
@@ -330,11 +857,12 @@
       list.before(bar);
     }
     bar.innerHTML = '';
-    if (native()) {
+    if (native() || browser) {
+      const kind = reminderKind();
       const button = document.createElement('button');
       button.type = 'button';
       button.id = 'rem-notify';
-      button.textContent = notifyOn() ? 'Lock-screen reminders: on' : 'Turn on lock-screen reminders';
+      button.textContent = notifyOn() ? `${kind} reminders: on` : `Turn on ${kind.toLowerCase()} reminders`;
       button.onclick = toggleNotifications;
       bar.append(button);
     }
