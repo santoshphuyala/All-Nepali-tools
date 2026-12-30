@@ -87,6 +87,20 @@ const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const okD=s=>{const t=String(s||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(t))return false;const d=new Date(t+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===t};
 function addMonthsISO(iso,months){if(!okD(iso)||!Number.isInteger(months))return'';const [y,m,d]=iso.split('-').map(Number),first=new Date(Date.UTC(y,m-1+months,1)),last=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();return new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth(),Math.min(d,last))).toISOString().slice(0,10)}
 function addDaysISO(iso,days){return okD(iso)?new Date(Date.parse(iso+'T00:00:00Z')+days*DAY).toISOString().slice(0,10):''}
+function paymentStep(p){return p.paymentFrequency==='monthly'?1:p.paymentFrequency==='semiannual'?6:12}
+function paymentDateAt(p,k){return addMonthsISO(p.paymentDue,k*paymentStep(p))}
+function paymentTimeAt(p,k){const date=paymentDateAt(p,k);return date?new Date(date+'T09:00:00').getTime():NaN}
+// addMonthsISO() is monotonic and always anchors to the original day. Find the
+// first useful occurrence without walking every month since an old backup.
+function firstPaymentIndex(p,target,includeTarget=true){
+ if(!Number.isFinite(paymentTimeAt(p,0)))return-1;
+ const eligible=k=>{const time=paymentTimeAt(p,k);return Number.isFinite(time)&&(includeTarget?time>=target:time>target)};
+ let lo=0,hi=1;
+ while(hi<100000&&!eligible(hi)){lo=hi+1;hi*=2}
+ if(!eligible(hi))return-1;
+ while(lo<hi){const mid=Math.floor((lo+hi)/2);if(eligible(mid))hi=mid;else lo=mid+1}
+ return lo
+}
 function expiryFor(start,months){return addDaysISO(addMonthsISO(start,months),-1)}
 function durationFields(termMonths){const months=Number.isInteger(termMonths)&&termMonths>0&&termMonths<=1200?termMonths:12,years=months%12===0;return{value:years?months/12:months,unit:years?'years':'months'}}
 function normalizedStatus(status,wasRenewed){if(status==='surrendered'||status==='expired')return status;if(status==='renewed'||wasRenewed)return'renewed';return'active'}
@@ -119,17 +133,33 @@ const act=P.filter(policyIsCurrent),c=(a,b)=>act.filter(p=>{const d=dl(p.expiry)
 $("stats").innerHTML=[["Total",P.length,""],["Active",act.filter(p=>dl(p.expiry)>=30).length,"var(--ok)"],["< 30 days",c(15,30),"var(--wa)"],["< 15 days",c(0,15),"var(--dg)"],["Expired",P.filter(p=>p.status==="expired"||(policyIsCurrent(p)&&dl(p.expiry)<0)).length,"var(--mu)"]].map(s=>`<div class="stat"><b style="color:${s[2]}">${s[1]}</b>${s[0]}</div>`).join("");
 const w=act.filter(p=>{const d=dl(p.expiry);return d>=15&&d<30}),r=act.filter(p=>{const d=dl(p.expiry);return d>=0&&d<15}),pdue=act.map(p=>({p,due:dueFor(p)})).filter(x=>Number(x.p.premium)>0&&x.due&&x.due.days>=0&&x.due.days<30);
 $("banners").innerHTML=(pdue.length?`<div class="alertbar a-wa">💳 ${pdue.length} premium payment(s) due within 30 days: ${pdue.map(x=>esc(x.p.holder)+" ("+x.due.days+"d)").join(", ")}</div>`:"")+(r.length?`<div class="alertbar a-dg">🚨 ${r.length} policy(ies) expiring in under 15 days: ${r.map(p=>esc(p.holder)+" ("+dl(p.expiry)+"d)").join(", ")}</div>`:"")+(w.length?`<div class="alertbar a-wa">⏰ ${w.length} policy(ies) renew within 30 days: ${w.map(p=>esc(p.holder)+" ("+dl(p.expiry)+"d)").join(", ")}</div>`:"");
-xq=P.filter(p=>policyIsCurrent(p)&&dl(p.expiry)<0&&!skipped.has(p.id)).map(p=>p.id);nextX();
+xq=P.filter(p=>policyIsCurrent(p)&&dl(p.expiry)<0&&!skipped.has(p.id)).map(p=>p.id);nextX();syncInsuranceReminders();
 }
 function toast(t,cls){const e=document.createElement("div");e.className="toast "+(cls||"");e.textContent=t;$("toasts").appendChild(e);setTimeout(()=>e.remove(),7000)}
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();o.stop(a.currentTime+.25)}catch(e){}}
-function notif(){if("Notification"in window)Notification.requestPermission().then(r=>toast("Browser notifications: "+r,"w2"))}
+function notif(){const api=window.NepaliTools?.notifications;if(api)api.request().then(r=>{toast((api.isNative()?'Android notifications: ':'Browser notifications: ')+r,"w2");syncInsuranceReminders()})}
+function syncInsuranceReminders(){
+ const api=window.NepaliTools?.notifications;if(!api)return;
+ const now=Date.now(),items=[],horizon=90*864e5,add=(id,date,title,body)=>{if(!okD(date))return;const at=new Date(date+'T09:00:00');if(at.getTime()>now&&at.getTime()-now<=horizon)items.push({id,title,body,at})};
+ P.filter(policyIsCurrent).forEach(p=>{
+  [30,15,7,0].forEach(days=>add(`insurance|expiry|${p.id}|${days}`,addDaysISO(p.expiry,-days),'Policy expiring',`${p.holder} – ${p.pno}: ${days} day(s) left`));
+  if(Number(p.premium)>0&&okD(p.paymentDue)){
+   const first=firstPaymentIndex(p,now,false);if(first<0)return;
+   for(let k=first,guard=0;k<100000&&guard++<1000;k++){
+    const date=paymentDateAt(p,k);if(!okD(date))break;
+    const at=new Date(date+'T09:00:00'),offset=at.getTime()-now;if(offset>horizon)break;
+    if(offset>0)items.push({id:`insurance|pay|${p.id}|${date}`,title:'Insurance premium due',body:`${p.holder} – ${p.pno}: due ${date}`,at});
+   }
+  }
+ });
+ items.sort((a,b)=>a.at-b.at);api.schedule('insurance',items.slice(0,200),{owner:'standalone'});
+}
 const alerted=new Set();
 function alertCycle(first){const act=P.filter(policyIsCurrent),day=todayISO();let any=false;
-act.forEach(p=>{const d=dl(p.expiry),due=dueFor(p);if(Number(p.premium)>0&&due&&((due.days>=15&&due.days<30&&first)||(due.days>=0&&due.days<15))){const k="pay|"+p.id+"|"+day+"|"+due.date;if(!alerted.has(k)){alerted.add(k);any=true;toast(`💳 ${p.holder} (${p.pno}) premium due ${due.date} in ${due.days} day(s)`,due.days<15?"":"w2");try{if("Notification"in window&&Notification.permission==="granted")new Notification("Insurance premium due",{body:`${p.holder} – ${p.pno}: due ${due.date}`})}catch(e){}}}
+act.forEach(p=>{const d=dl(p.expiry),due=dueFor(p);if(Number(p.premium)>0&&due&&((due.days>=15&&due.days<30&&first)||(due.days>=0&&due.days<15))){const k="pay|"+p.id+"|"+day+"|"+due.date;if(!alerted.has(k)){alerted.add(k);any=true;toast(`💳 ${p.holder} (${p.pno}) premium due ${due.date} in ${due.days} day(s)`,due.days<15?"":"w2");window.NepaliTools?.notifications?.notify({id:`insurance|pay|${p.id}|${due.date}`,title:"Insurance premium due",body:`${p.holder} – ${p.pno}: due ${due.date}`})}}
 if(d>=15&&d<30&&first)toast(`⏰ ${p.holder} (${p.pno}) expires in ${d} days`,"w2");
 if(d>=0&&d<15){const k=p.id+'|'+day+'|'+d;if(alerted.has(k))return;alerted.add(k);any=true;toast(`🚨 ${p.holder} (${p.pno}) expires in ${d} day(s)!`);
-try{if("Notification"in window&&Notification.permission==="granted")new Notification("Policy expiring",{body:`${p.holder} – ${p.pno}: ${d} day(s) left`})}catch(e){}}});
+window.NepaliTools?.notifications?.notify({id:`insurance|expiry|${p.id}|${[30,15,7,0].includes(d)?d:day+'|'+d}`,dedupeKey:`insurance|expiry|${p.id}|${[30,15,7,0].includes(d)?d:day+'|'+d}`,title:"Policy expiring",body:`${p.holder} – ${p.pno}: ${d} day(s) left`})}});
 if(any)beep()}
 function nextX(){if(!xq.length||$("xo").classList.contains("on")||$("fo").classList.contains("on"))return;const p=P.find(x=>x.id===xq[0]);if(!p)return;
 $("xt").innerHTML=`<b>${esc(p.holder)}</b> – Policy ${esc(p.pno)} (${esc(p.company)}) expired on ${p.expiry} AD / ${bsStr(p.expiry)}.<br>Has it been renewed, surrendered, or allowed to expire?`;
@@ -144,7 +174,7 @@ function initSel(){$("by").innerHTML=yrs().map(y=>`<option>${y}</option>`).join(
 function fillDays(){const y=+$("by").value,m=+$("bm").value,cur=$("bd").value,n=CAL[y]?CAL[y][m-1]:32;$("bd").innerHTML=Array.from({length:n},(_,i)=>`<option>${i+1}</option>`).join("");if(cur&&+cur<=n)$("bd").value=cur}
 function fromAD(){const v=$("ad").value;if(!v)return;const b=ad2bs(v);if(!b){toast("Date outside BS calendar data range","w2");return}$("by").value=b.y;$("bm").value=b.m;fillDays();$("bd").value=b.d}
 function updateExpiry(){const start=$("sd").value,n=Number($("dur").value),months=$("du").value==="years"?n*12:n;if(!okD(start)||!Number.isInteger(months)||months<1||months>1200){$("ad").value="";return}$("ad").value=expiryFor(start,months);fromAD()}
-function dueFor(p){if(!okD(p.paymentDue))return null;const step=p.paymentFrequency==="monthly"?1:p.paymentFrequency==="semiannual"?6:12,today=todayISO();let k=0,d=p.paymentDue;while(d<today&&k<1200){k++;d=addMonthsISO(p.paymentDue,k*step)}return{date:d,days:dl(d)}}
+function dueFor(p){if(!okD(p.paymentDue))return null;const today=todayISO(),target=new Date(today+'T00:00:00').getTime(),k=firstPaymentIndex(p,target,true);if(k<0)return null;const date=paymentDateAt(p,k);return{date,days:dl(date)}}
 function fromBS(){try{$("ad").value=bs2ad(+$("by").value,+$("bm").value,+$("bd").value)}catch(e){}}
 function openForm(id,renewing){editId=id||null;const p=P.find(x=>x.id===id)||{};renewId=renewing?id:null;
 $("ft").textContent=renewing?"Renew Policy – set new expiry":id?"Edit Policy":"Add Policy";

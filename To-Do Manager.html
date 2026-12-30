@@ -120,7 +120,7 @@ function today(){const d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1
 function bs2ad(y,m,d){if(!BSD[y]||m<1||m>12||d<1||d>BSD[y][m-1])return null;let n=0;for(let i=Y0;i<y;i++)n+=BSD[i].reduce((a,b)=>a+b,0);for(let i=0;i<m-1;i++)n+=BSD[y][i];return isoU(BASE+(n+d-1)*DAY)}
 function ad2bs(iso){let n=Math.round((uOf(iso)-BASE)/DAY);if(isNaN(n)||n<0)return null;for(let y=Y0;y<=Y1;y++){for(let m=0;m<12;m++){if(n<BSD[y][m])return{y,m:m+1,d:n+1};n-=BSD[y][m]}}return null}
 const bsTxt=iso=>{const b=iso&&ad2bs(iso);return b?b.y+"-"+p2(b.m)+"-"+p2(b.d)+" BS":""};
-function addN(iso,r,k){if(r.startsWith("bs")){const q=r.split(":"),b=ad2bs(iso);if(!b)return"9999-12-31";const tm=b.m-1+k*(+q[1]||1)*(q[0]==="bsy"?12:1),y=b.y+Math.floor(tm/12),m=tm%12+1;if(!BSD[y])return"9999-12-31";return bs2ad(y,m,Math.min(b.d,BSD[y][m-1]))}let n=1,u="m";if(r==="weekly"){n=7;u="d"}else if(r.startsWith("custom:")){const q=r.split(":");n=Math.max(1,+q[1]||1);u=q[2]||"d"}else n={monthly:1,quarterly:3,yearly:12}[r]||1;
+function addN(iso,r,k){r=String(r||"none");if(r.startsWith("bs")){const q=r.split(":"),b=ad2bs(iso);if(!b)return"9999-12-31";const tm=b.m-1+k*(+q[1]||1)*(q[0]==="bsy"?12:1),y=b.y+Math.floor(tm/12),m=tm%12+1;if(!BSD[y])return"9999-12-31";return bs2ad(y,m,Math.min(b.d,BSD[y][m-1]))}let n=1,u="m";if(r==="weekly"){n=7;u="d"}else if(r.startsWith("custom:")){const q=r.split(":");n=Math.max(1,+q[1]||1);u=q[2]||"d"}else n={monthly:1,quarterly:3,yearly:12}[r]||1;
 if(u==="d"||u==="w")return isoU(uOf(iso)+k*n*(u==="w"?7:1)*DAY);
 const m=k*n*(u==="y"?12:1),d=new Date(uOf(iso)),day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+m);const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(day,last));return isoU(d.getTime())}
 const addInt=(iso,r)=>addN(iso,r,1);
@@ -131,12 +131,31 @@ const open=()=>new Promise((res,rej)=>{const r=indexedDB.open("todo-db",2);r.onu
 const st=m=>DB.transaction("tasks",m).objectStore("tasks");
 const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const dbAll=()=>rq(st("readonly").getAll()),dbPut=t=>rq(st("readwrite").put(t)),dbDel=id=>rq(st("readwrite").delete(id)),dbClr=()=>rq(st("readwrite").clear());
-async function load(){tasks=await dbAll();render();alerts();tick()}
+function syncTodoReminders(){
+ const api=window.NepaliTools?.notifications;if(!api)return;
+ const now=Date.now(),items=[],day=today();
+ tasks.filter(t=>!t.done&&!t.trashed&&t.due).forEach(t=>{
+  const timed=!!t.time,lead=timed?Math.max(0,+t.remind||0):Math.max(0,ad(t));
+  // Include occurrences whose lead-time alarm falls inside the 90-day
+  // scheduling horizon, even when the occurrence itself is later.
+  const last=isoU(uOf(day)+(90+(timed?1:lead))*DAY);
+  const dates=repeatOf(t)==='none'?[t.due]:[...new Set([t.due,...occs(t,day,last)])].sort();
+  dates.forEach(date=>{
+   const at=new Date(date+'T00:00:00');
+   if(timed){const [h,m]=(t.time||'09:00').split(':').map(Number);at.setHours(h||0,m||0,0,0);at.setMinutes(at.getMinutes()-lead)}
+   else{at.setHours(9,0,0,0);at.setDate(at.getDate()-lead)}
+   if(Number.isFinite(at.getTime())&&at.getTime()>now&&at.getTime()-now<=90*864e5)items.push({id:'todo|'+t.id+'|'+date+'|'+(t.time||'date'),title:'To-Do reminder',body:t.title+(timed?' at '+t.time:''),at,exact:timed});
+  });
+ });
+ items.sort((a,b)=>a.at-b.at);api.schedule('todo',items.slice(0,200),{owner:'standalone'});
+}
+async function load(){tasks=await dbAll();render();alerts();syncTodoReminders();tick()}
 /* Task helpers */
 const normCat=c=>{c=String(c||"").trim().toLowerCase();return c===""||c==="personal"||c==="p"?"Personal":c==="work"||c==="w"?"Work":"Other"};
 const prev=ti=>tasks.filter(x=>x.title.toLowerCase()===ti.toLowerCase()).sort((a,b)=>b.created-a.created)[0];
 const mk=o=>({title:"",notes:"",priority:"M",category:"",due:"",done:false,repeat:"none",alertDays:null,subs:[],time:"",remind:10,tags:[],trashed:0,created:Date.now(),...o});
-const ad=t=>t.alertDays!=null?t.alertDays:(t.repeat!=="none"?7:2);
+const repeatOf=t=>String(t?.repeat||"none");
+const ad=t=>{const fallback=repeatOf(t)!=="none"?7:2,value=t.alertDays!=null?+t.alertDays:fallback;return Number.isFinite(value)?value:fallback};
 const PO={H:0,M:1,L:2},PN={H:"High",M:"Medium",L:"Low"};
 function pdate(s){s=s.toLowerCase();if(s==="today")return today();if(s==="tomorrow"||s==="tmr")return isoU(uOf(today())+DAY);
 let m=/^\+(\d+)d?$/.exec(s);if(m)return isoU(uOf(today())+ +m[1]*DAY);
@@ -179,10 +198,25 @@ ${subHtml(t)}<div class="m"><span class="c">${PN[t.priority]}</span>${subChip(t)
 function alerts(){const a=tasks.filter(t=>!t.done&&!t.trashed&&t.due&&diff(t.due)<=ad(t)).sort((x,y)=>x.due.localeCompare(y.due));const el=$("alerts");
 if(!a.length){el.style.display="none";return}
 el.style.display="block";el.innerHTML="<b>⚠ "+a.length+" need attention</b><br>"+a.slice(0,6).map(t=>{const n=diff(t.due);return `${t.repeat!=="none"?"🔁 ":""}${esc(t.title)}${miss(t)} — ${n<0?`<b class="o">${-n}d overdue</b>`:n===0?"<b class=\"o\">today</b>":"in "+n+"d"}`}).join("<br>")+(a.length>6?"<br>…and "+(a.length-6)+" more":"");
-if("Notification"in window&&Notification.permission==="granted"&&!sessionStorage.getItem("n")){try{sessionStorage.setItem("n","1")}catch(e){}new Notification("To-Do alerts",{body:a.length+" task(s) due or overdue"})}}
+if(!sessionStorage.getItem("n")){const api=window.NepaliTools?.notifications;if(api)api.notify({id:"todo|summary|"+today(),title:"To-Do alerts",body:a.length+" task(s) due or overdue"}).then(ok=>{if(ok)try{sessionStorage.setItem("n","1")}catch(e){}})}}
 /* Repeat helpers, toast, bulk, presets */
 const rl=r=>{if(!r||r==="none")return"";if(r.startsWith("custom:")){const q=r.split(":");return"every "+q[1]+({d:" day(s)",w:" week(s)",m:" month(s)",y:" year(s)"}[q[2]]||"")}return{"bsm:1":"BS monthly","bsy:1":"BS yearly"}[r]||r};
-function occs(t,a,b){const r=[];if(t.repeat==="none"||!t.due||t.done)return r;for(let k=1;k<800;k++){const d=addN(t.due,t.repeat,k);if(d>b)break;if(d>=a)r.push(d)}return r}
+function occs(t,a,b){
+ const r=[];if(repeatOf(t)==="none"||!t.due||t.done||!Number.isFinite(uOf(t.due)))return r;
+ const at=k=>addN(t.due,t.repeat,k);
+ // Find the first occurrence in the requested window without walking every
+ // cycle since the original due date. addN() is monotonic for each repeat mode.
+ let lo=1,hi=1,d=at(hi);
+ if(d&&d<a){
+  while(hi<100000&&d&&d<a){lo=hi+1;hi*=2;d=at(hi)}
+  if(!d||d<a)return r;
+  while(lo<hi){const mid=Math.floor((lo+hi)/2),v=at(mid);if(v&&v>=a)hi=mid;else lo=mid+1}
+ }
+ for(let k=lo,guard=0;k<100000&&guard++<100000;k++){
+  const d=at(k);if(!d||d>b)break;if(d>=a)r.push(d)
+ }
+ return r
+}
 const miss=t=>{const c=t.repeat!=="none"&&t.due&&diff(t.due)<0?occs(t,"0000-01-01",isoU(uOf(today())-DAY)).length:0;return c?` (+${c} more missed)`:""};
 const vrow=t=>`<div class="t ${t.priority}"><div class="b"><div class="tt">${esc(t.title)}</div><div class="m"><span class="c n">🔁 ${rl(t.repeat)}</span><span class="c ${diff(sel)<0?"r":""}">${diff(sel)<0?"missed occurrence":"upcoming occurrence"}</span></div></div><div class="a"><button class="s" data-a="mv" data-i="${t.id}" data-d="${sel}">Add as task</button><button class="s" data-a="ed" data-i="${t.id}">Edit series</button></div></div>`;
 let tt;function toast(msg,items){const el=$("toast");el.innerHTML=esc(msg)+(items?' <button id="ud" class="s">Undo</button>':"");el.style.display="flex";clearTimeout(tt);tt=setTimeout(()=>el.style.display="none",7000);if(items)$("ud").onclick=async()=>{for(const x of items)await dbPut(x);el.style.display="none";load()}}
@@ -209,7 +243,7 @@ for(const t of tasks){if(t.done||t.trashed||t.repeat==="none"||!t.due||t.due>y)c
 for(const x of list){const o=mk({...t,repeat:"none",due:x,done:false,created:Date.now(),subs:(t.subs||[]).map(z=>({t:z.t,d:false}))});delete o.id;await dbPut(o);n++}t.due=d;(t.subs||[]).forEach(z=>z.d=false);await dbPut(t)}
 if(n){await load();toast(n+" missed occurrence(s) added as tasks")}}
 const fired=new Set();
-function tick(){if(!DB)return;const now=new Date(),td=today(),mins=now.getHours()*60+now.getMinutes();tasks.forEach(t=>{if(t.done||t.trashed||!t.time||t.due!==td)return;const hm=t.time.split(":").map(Number),at=hm[0]*60+hm[1],k=t.id+td+t.time;if(mins>=at-(t.remind||0)&&mins<at+60&&!fired.has(k)){fired.add(k);const msg="⏰ "+t.title+" at "+t.time;toast(msg);if("Notification"in window&&Notification.permission==="granted")new Notification("To-Do reminder",{body:msg})}})}
+function tick(){if(!DB)return;const now=new Date(),td=today(),mins=now.getHours()*60+now.getMinutes();tasks.forEach(t=>{if(t.done||t.trashed||!t.time||t.due!==td)return;const hm=t.time.split(":").map(Number),at=hm[0]*60+hm[1],k=t.id+td+t.time;if(mins>=at-(t.remind||0)&&mins<at+60&&!fired.has(k)){fired.add(k);const msg="⏰ "+t.title+" at "+t.time;toast(msg);window.NepaliTools?.notifications?.notify({id:`todo|${t.id}|${td}|${t.time||'date'}`,dedupeKey:`todo|${t.id}|${td}|${t.time||'date'}`,title:"To-Do reminder",body:msg})}})}
 let TP=[];
 const tagsOf=()=>$("f_tg").value.split(",").map(x=>x.trim().toLowerCase().replace(/^\+/,"")).filter(Boolean);
 async function loadTp(){TP=await rq(mst("readonly").get("templates")).then(v=>v||[]);$("tpl").innerHTML=TP.map((x,i)=>`<span class="c tp" data-tp="${i}">+ ${esc(x.title)} <b data-td="${i}">×</b></span>`).join("")}
@@ -245,7 +279,7 @@ $("qi").onkeydown=e=>{if(e.key==="Enter")$("qa").click()};
 $("list").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;const t=tasks.find(x=>x.id==b.dataset.i),a=b.dataset.a;if(!t)return;
 if(a==="tgf"){$("fs").value=b.dataset.g;return render()}else if(a==="pk"){b.checked?picked.add(t.id):picked.delete(t.id);return bar()}else if(a==="sb"){t.subs[+b.dataset.s].d=b.checked;t.done=t.subs.every(s=>s.d);t.doneAt=t.done?Date.now():0;await dbPut(t)}else if(a==="tg"){t.done=b.checked;t.doneAt=b.checked?Date.now():0;(t.subs||[]).forEach(s=>s.d=b.checked);await dbPut(t)}else if(a==="dl"){if(t.trashed){if(!confirm("Delete forever?"))return;await dbDel(t.id)}else{const old={...t};t.trashed=Date.now();await dbPut(t);toast("Moved to trash",[old])}}else if(a==="rs"){t.trashed=0;await dbPut(t)}
 else if(a==="rn"){t.due=addInt(t.due,t.repeat);t.done=false;(t.subs||[]).forEach(s=>s.d=false);await dbPut(t)}else if(a==="ed"){return openForm(t)}else if(a==="mv"){const o=mk({...t,repeat:"none",due:b.dataset.d,done:false,created:Date.now(),subs:(t.subs||[]).map(s=>({t:s.t,d:false}))});delete o.id;await dbPut(o)}else if(a==="dp"){const o=mk({...t,title:t.title+" (copy)",done:false,created:Date.now(),subs:(t.subs||[]).map(s=>({t:s.t,d:false}))});delete o.id;o.id=await dbPut(o);await load();return openForm(o)}load()};
-$("bell").onclick=()=>{if(!("Notification"in window))return alert("Notifications are not supported here.");Notification.requestPermission().then(p=>alert(p==="granted"?"Notifications enabled.":"Notifications blocked."))};
+$("bell").onclick=()=>{const api=window.NepaliTools?.notifications;if(!api)return alert("Notifications are not supported here.");api.request().then(p=>{alert(p==="granted"?"Notifications enabled.":"Notifications blocked.");syncTodoReminders()})};
 $("th").onclick=NepaliTools.toggleTheme;
 /* Form */
 let edit=null,subs=[];
@@ -296,7 +330,7 @@ list=list.filter(t=>t&&t.title);if(!list.length)return alert("No tasks found in 
 const rep=confirm("Import "+list.length+" tasks.\nOK = replace all current tasks\nCancel = merge with current tasks");
 if(rep)await dbClr();for(const t of list){const o=mk(t);if(!rep||!t.id)delete o.id;if(!["H","M","L"].includes(o.priority))o.priority="M";await dbPut(o)}load()};
 open().then(d=>{DB=d;load().then(spawnMissed);loadPre();loadTp();chkBackup()}).catch(()=>{$("list").innerHTML='<div class="em">IndexedDB is unavailable in this browser.</div>'});
-setInterval(()=>{if(DB){alerts();spawnMissed()}},3600e3);setInterval(tick,30000);
+setInterval(()=>{if(DB){alerts();spawnMissed();syncTodoReminders()}},3600e3);setInterval(tick,30000);
 </script><script>
 /* Download bridge: works inside Android WebView (Capacitor) and toasts everywhere */
 (function(){

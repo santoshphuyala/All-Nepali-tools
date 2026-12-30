@@ -16,7 +16,7 @@ window.bsCalToday = function (now = Date.now()) {
 // and dashboard apply the same synced/user-corrected years as the built-in table.
 window.bsCal2ad = function (y, m, d, lengths = window.bsCalLens) {
   y = Number(y); m = Number(m); d = Number(d);
-  if (![y, m, d].every(Number.isInteger) || y < BS_CAL_Y0 || y > BS_CAL_Y1 || m < 1 || m > 12) return null;
+  if (typeof lengths !== 'function' || ![y, m, d].every(Number.isInteger) || y < BS_CAL_Y0 || y > BS_CAL_Y1 || m < 1 || m > 12) return null;
   const year = lengths(y);
   if (!year || d < 1 || d > year[m - 1]) return null;
   let offset = d - 1;
@@ -26,9 +26,10 @@ window.bsCal2ad = function (y, m, d, lengths = window.bsCalLens) {
 };
 window.ad2bsCal = function (timestamp, lengths = window.bsCalLens) {
   let offset = Math.round((timestamp - BS_CAL_BASE) / BS_CAL_DAY);
-  if (!Number.isFinite(offset) || offset < 0) return null;
+  if (typeof lengths !== 'function' || !Number.isFinite(offset) || offset < 0) return null;
   for (let y = BS_CAL_Y0; y <= BS_CAL_Y1; y++) {
     const year = lengths(y);
+    if (!Array.isArray(year) || year.length !== 12) return null;
     const days = year.reduce((a, b) => a + b, 0);
     if (offset < days) {
       for (let m = 0; m < 12; m++) {

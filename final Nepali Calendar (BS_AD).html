@@ -1038,13 +1038,46 @@ function spanDates(i,fromK,toK){
   let k=fromK>i.date?fromK:i.date,guard=0;
   while(k<=end&&guard++<800){if(!(i.skip&&i.skip.indexOf(k)>=0))out.push(k);k=shiftBs(k,1)}
   return out}
+function monthlyOccurrence(i,months){
+  const y0=Math.floor(i.date/10000),m0=Math.floor(i.date/100)%100,d0=i.date%100;
+  const total=y0*12+m0-1+months,y=Math.floor(total/12),m=((total%12)+12)%12+1,Ls=lens(y);
+  return Ls?dk(y,m,Math.min(d0,Ls[m-1])):null
+}
+function occurrenceAtIndex(i,n){
+  if(!Number.isInteger(n)||n<0)return null;
+  const r=itemRec(i);
+  if(r==="daily")return shiftBs(i.date,n);
+  if(r==="weekly")return shiftBs(i.date,n*7);
+  if(r==="monthly")return monthlyOccurrence(i,n);
+  if(r==="yearly")return bdayIn(i,Math.floor(i.date/10000)+n);
+  return n===0?i.date:null;
+}
 function occList(i,fromK,toK){
   const r=itemRec(i);if(!r){if(isSpan(i))return spanDates(i,fromK,toK);return (i.date>=fromK&&i.date<=toK)?[i.date]:[]}
-  const out=[];const end=Math.min(toK,i.recUntil||toK);if(end<i.date||fromK>toK)return out;
-  let k=i.date,guard=0;
-  if(r==="daily"||r==="weekly"){const step=r==="daily"?1:7;if(fromK>k){const a=bsTs(k),b=bsTs(fromK);if(a!==null&&b!==null){const n=Math.ceil((b-a)/(DAY*step));k=shiftBs(k,n*step);while(k<fromK&&guard++<5)k=shiftBs(k,step)}}}
+  const out=[],end=Math.min(toK,i.recUntil||toK);if(end<i.date||fromK>toK)return out;
+  let n=0;
+  if(fromK>i.date){
+    if(r==="daily"||r==="weekly"){
+      const step=r==="daily"?1:7,a=bsTs(i.date),b=bsTs(fromK);
+      if(a!==null&&b!==null)n=Math.max(0,Math.ceil((b-a)/(DAY*step)));
+    }else if(r==="monthly"){
+      n=Math.max(0,(Math.floor(fromK/10000)-Math.floor(i.date/10000))*12+Math.floor(fromK/100)%100-Math.floor(i.date/100)%100);
+    }else if(r==="yearly")n=Math.max(0,Math.floor(fromK/10000)-Math.floor(i.date/10000));
+  }
+  let k=occurrenceAtIndex(i,n),guard=0;
+  // The estimate is only a seek hint. Correct it in both directions so
+  // clamped month ends and legacy dates cannot skip an occurrence.
+  while(k!==null&&k<fromK&&guard++<100000){n++;k=occurrenceAtIndex(i,n)}
   guard=0;
-  while(k&&k<=end&&guard++<3000){if(k>=fromK&&k<=toK&&!(i.skip&&i.skip.indexOf(k)>=0))out.push(k);const nk=nextOcc(i,k);if(!nk||nk<=k)break;k=nk}
+  while(n>0&&guard++<100000){const previous=occurrenceAtIndex(i,n-1);if(previous===null||previous<fromK)break;n--;k=previous}
+  if(k===null||k<fromK)return out;
+  guard=0;
+  // A supported BS range has fewer than 100,000 daily occurrences. Do not
+  // truncate a legitimate long range at the old 3,000-item boundary.
+  while(k!==null&&k<=end&&guard++<100000){
+    if(k>=fromK&&k<=toK&&!(i.skip&&i.skip.indexOf(k)>=0))out.push(k);
+    n++;const next=occurrenceAtIndex(i,n);if(next===null||next<=k)break;k=next;
+  }
   return out}
 function reidx(){BD={};RECI=[];IT.forEach(i=>{(BD[i.date]=BD[i.date]||[]).push(i);if(itemRec(i))RECI.push(i)})}
 /* ---------- privacy / PIN lock: optionally mask income, expense and notes ---------- */
@@ -1525,7 +1558,7 @@ function render(){
   else renderCalMonth(Ls);
   $("ms").value=M;$("ys").value=Y;
   syncTodayBar();
-  info();hol();up();upn();renderDue();updateNotifBanner();
+  info();hol();up();upn();renderDue();updateNotifBanner();syncCalendarReminders();
 }
 function info(){
   const [y,m,d]=SEL,k=dk(y,m,d),pm=PM[k],ts=bs2ad(y,m,d),hn=hmap(y)[m*100+d]||[],dow=weekdayOf(ts),its=itemsOn(k);
@@ -1657,7 +1690,7 @@ $("info").onclick=async e=>{
     if(ty==="leave"&&!v)o.text=t("Office leave","कार्यालय छुट्टी");
     if(ty==="bday")o.rec="yearly";
     if(ty==="shop")o.done=false;
-    if((ty==="task"&&o.time)||ty==="bday"||o.remind)if(window.Notification&&Notification.permission==="default")Notification.requestPermission().catch(()=>{});
+    if((ty==="task"&&o.time)||ty==="bday"||o.remind)requestCalendarNotifications();
     if(endK&&endK>k&&!recV)o.endDate=endK;
   }
   if(recV&&ty!=="bday"){o.rec=recV;if(recUntil)o.recUntil=recUntil}
@@ -1830,12 +1863,12 @@ async function qdSave(){
     if(!txt){toast(t("Write a note first","पहिले नोट लेख्नुहोस्"),"err");return}o={date:k,type:"note",text:txt};if(rec)o.rec=rec;
   }else if(ty==="task"){
     if(!txt){toast(t("Enter a description","विवरण लेख्नुहोस्"),"err");return}o={date:k,type:"task",text:txt,time:val("qdTm"),done:false,tag:val("qdTag")};const r=+val("qdRm");if(r>0)o.remind=r;if(rec)o.rec=rec;
-    if(o.time||o.remind)if(window.Notification&&Notification.permission==="default")Notification.requestPermission().catch(()=>{});
+    if(o.time||o.remind)requestCalendarNotifications();
   }else if(ty==="event"){
     if(!txt){toast(t("Enter an event name","कार्यक्रमको नाम लेख्नुहोस्"),"err");return}
     const dn=Math.max(1,Math.min(60,parseInt(val("qdDays"))||1)),endK=shiftBs(k,dn-1);
     o={date:k,type:"event",text:txt,time:val("qdTm"),tag:val("qdTag")};if(dn>1&&endK>k)o.endDate=endK;const r=+val("qdRm");if(r>0)o.remind=r;
-    if(o.remind)if(window.Notification&&Notification.permission==="default")Notification.requestPermission().catch(()=>{});
+    if(o.remind)requestCalendarNotifications();
   }else if(ty==="leave"){
     const dn=Math.max(1,Math.min(60,parseInt(val("qdDays"))||1)),endK=shiftBs(k,dn-1);
     o={date:k,type:"leave",text:txt||t("Office leave","कार्यालय छुट्टी")};if(dn>1&&endK>k)o.endDate=endK;
@@ -2521,48 +2554,128 @@ function saveNotifHist(){
   try{localStorage.setItem("npc_last",JSON.stringify(LAST))}catch(e){}
 }
 function pushHist(o){NOTIF.unshift(Object.assign({at:Date.now()},o));saveNotifHist();renderNotifHist();updateNotifBanner()}
-function fireNotif(i,key,title,body,occK){
-  if(FIRED.has(key)||NF.has(key))return false;
-  NF.add(key);FIRED.add(key);
+function fireNotif(i,key,title,body,occK,dedupeKey){
+  const logical=dedupeKey||key;
+  if(FIRED.has(key)||FIRED.has(logical)||NF.has(key)||NF.has(logical))return false;
+  NF.add(key);NF.add(logical);FIRED.add(key);FIRED.add(logical);
   const nr={id:i.id,key,title,body,occ:occK||i.date,type:i.type};
   pushHist(nr);
-  try{if(window.Notification&&Notification.permission==="granted")new Notification(title,{body,tag:key})}catch(e){}
+  window.NepaliTools?.notifications?.notify({id:"calendar|"+key,dedupeKey:logical,group:"calendar",title,body,tag:key});
   return true;
 }
+function syncCalendarReminders(){
+  const api=window.NepaliTools?.notifications;if(!api)return;
+  const now=Date.now(),items=[],current=calcToday(),currentK=dk(...current),lastK=shiftBs(currentK,120);
+  const atFor=(k,time)=>{const iso=adStr(k);if(!iso)return null;const [h,m]=(time||"09:00").split(":").map(Number),d=new Date(iso+"T00:00:00");d.setHours(h||0,m||0,0,0);return d};
+  const add=(id,title,body,at,exact)=>{if(!at||at.getTime()<=now||at.getTime()-now>121*DAY)return;items.push({id,title,body,at,exact:!!exact})};
+  const occurrence=(i,occ)=>{
+    if(oState(i,occ)==="d")return;
+    const snooze=SNOOZE[i.id+"@"+occ];
+    if(snooze){
+      // A snooze replaces the occurrence's original alarms. After it expires,
+      // checkReminders() emits the single snoozed alert; do not also schedule
+      // the original reminder or today event underneath it.
+      if(snooze.at>now)add(`calendar|snooze|${i.id}|${occ}|${snooze.n}`,"⏰ Snoozed reminder",i.text+(i.time?" · "+i.time:"")+" · "+bsStr(occ),new Date(snooze.at),true);
+      return;
+    }
+    if(i.type==="bday"){
+      add(`calendar|bday|${i.id}|${occ}`,"🎂 "+t("Birthday / Anniversary","जन्मदिन / वार्षिकोत्सव"),i.text,atFor(occ,"09:00"),false);return;
+    }
+    const lead=Math.max(0,+i.remind||0);
+    // A timed task still has an alert when its lead is zero. Untimed tasks
+    // without a lead keep the existing no-reminder behavior.
+    if((i.type==="task"&&!lead&&!i.time)||(i.type!=="task"&&!lead))return;
+    const reminderDay=shiftBs(occ,-lead);
+    add(`calendar|reminder|${i.id}|${occ}|${reminderDay}`,i.type==="event"?"📌 "+t("Event","कार्यक्रम"):"⏰ "+t("Reminder","सम्झना"),(i.text||"")+" — "+bsStr(occ)+(lead?" ("+lead+"d)":"")+(i.time?" "+i.time:""),atFor(reminderDay,i.time),!!i.time);
+    if(i.type==="task"&&lead&&occ>=currentK)add(`calendar|event|${i.id}|${occ}`,t("📌 Today","📌 आज"),(i.text||"")+(i.time?" "+i.time:""),atFor(occ,i.time),!!i.time);
+  };
+  IT.forEach(i=>{
+    if(!i||!["task","event","bday"].includes(i.type))return;
+    // Only the original non-recurring occurrence is hidden by its done flag.
+    // Recurring completion is tracked per occurrence in OCC and oState().
+    if(i.done&&!itemRec(i))return;
+    // A multi-day event has one reminder at its start, not one per day.
+    if(i.type==="event"&&!itemRec(i)){
+      if(i.date>=currentK&&i.date<=lastK)occurrence(i,i.date);
+      return;
+    }
+    occList(i,currentK,lastK).forEach(occ=>occurrence(i,occ));
+  });
+  items.sort((a,b)=>a.at-b.at);
+  api.schedule("calendar",items.slice(0,200),{owner:"standalone"});
+}
 function remindEntriesToday(){return IT.filter(i=>i.remind>0&&(i.type==="task"))}
+function calendarReminderKey(kind,i,occ,part){
+  return "calendar|"+kind+"|"+i.id+"|"+occ+(part===undefined?"":"|"+part);
+}
 function checkReminders(forCatchUp){
   const now=new Date(),b=ad2bs(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));if(!b)return;
   const k=dk(...b),hm=pad(now.getHours())+":"+pad(now.getMinutes());
   let changed=false;
+  const fire=(i,localKey,scheduledKey,title,body,occ)=>{
+    if(fireNotif(i,localKey,title,body,occ,scheduledKey))changed=true;
+  };
+  const snoozed=(i,occ)=>{
+    const sn=SNOOZE[i.id+"@"+occ];if(!sn)return false;
+    // A snooze is a replacement for the original occurrence, not an additional
+    // reminder. After expiry emit only the snoozed alert and suppress the
+    // original reminder/today event for this occurrence.
+    if(Date.now()>=sn.at)fire(i,i.id+"@"+occ+"@snooze@"+sn.n,
+      calendarReminderKey("snooze",i,occ,sn.n),"⏰ Snoozed reminder",
+      i.text+(i.time?" · "+i.time:"")+" · "+bsStr(occ),occ);
+    return true;
+  };
   IT.forEach(i=>{
+    if(!i)return;
     if(i.type==="task"){
-      const rec=itemRec(i);
-      let occ;
-      if(rec){const o=occList(i,shiftBs(k,-14),k).filter(x=>oState(i,x)!=="d");occ=o[o.length-1]}
-      else if(!i.done)occ=i.date;
-      if(occ===undefined)return;
-      if(!rec&&occ<k)return;
-      const sn=SNOOZE[i.id+"@"+occ];
-      if(sn&&Date.now()>=sn.at){if(fireNotif(i,i.id+"@"+occ+"@snooze@"+sn.n,"⏰ Snoozed reminder",i.text+(i.time?" · "+i.time:"")+" · "+bsStr(i.date),occ))changed=true}
-      const rd=shiftBs(occ,-(i.remind||0)),cut=shiftBs(k,-7);
-      if(rd===k){
-        const key=i.id+"@"+occ+"@"+rd+(i.time?"@"+i.time:"@d");
+      const rec=itemRec(i),from=shiftBs(k,-14),to=shiftBs(k,120);
+      const occurrences=rec?occList(i,from,to):[i.date];
+      // Include a stored snooze even when its occurrence is older than the
+      // ordinary catch-up window; otherwise its expiry could be lost.
+      Object.keys(SNOOZE).filter(key=>key.startsWith(i.id+"@")).forEach(key=>{
+        const occ=Number(key.slice(key.lastIndexOf("@")+1));
+        if(Number.isFinite(occ)&&!occurrences.includes(occ))occurrences.push(occ);
+      });
+      occurrences.filter(occ=>oState(i,occ)!=="d").forEach(occ=>{
+        if(snoozed(i,occ))return;
+        if(!rec&&occ<k&&occ<shiftBs(k,-7))return;
+        const lead=Math.max(0,+i.remind||0),rd=shiftBs(occ,-lead),cut=shiftBs(k,-7);
+        const scheduledReminder=calendarReminderKey("reminder",i,occ,rd);
         const due=!i.time||i.time<=hm||forCatchUp;
-        if(due&&!FIRED.has(key)){if(fireNotif(i,key,"⏰ "+t("Reminder","सम्झना"),(i.text||"")+(i.remind?" — "+bsStr(occ)+" ("+i.remind+"d)":"")+(i.time?" "+i.time:""),occ))changed=true}
-      }else if(rd<k&&occ>=cut&&!FIRED.has(i.id+"@"+occ+"@"+rd+"@catchup")){
-        if(fireNotif(i,i.id+"@"+occ+"@"+rd+"@catchup",t("⏰ Missed reminder","⏰ छुटेको सम्झना"),(i.text||"")+" — "+bsStr(occ)+(i.time?" "+i.time:""),occ))changed=true;
-      }
-      if(occ===k&&i.remind&&!FIRED.has(i.id+"@"+occ+"@evt")&&(!i.time||i.time<=hm||forCatchUp)){
-        if(fireNotif(i,i.id+"@"+occ+"@evt",t("📌 Today","📌 आज"),(i.text||"")+(i.time?" "+i.time:""),occ))changed=true;
-      }
+        if((i.time||lead)&&rd===k&&due){
+          const localKey=i.id+"@"+occ+"@"+rd+(i.time?"@"+i.time:"@d");
+          fire(i,localKey,scheduledReminder,"⏰ "+t("Reminder","सम्झना"),
+            (i.text||"")+(lead?" — "+bsStr(occ)+" ("+lead+"d)":"")+(i.time?" "+i.time:""),occ);
+        }else if((i.time||lead)&&rd<k&&occ>=cut){
+          fire(i,i.id+"@"+occ+"@"+rd+"@catchup",scheduledReminder,
+            t("⏰ Missed reminder","⏰ छुटेको सम्झना"),(i.text||"")+" — "+bsStr(occ)+(i.time?" "+i.time:""),occ);
+        }
+        if(occ===k&&lead&&due){
+          fire(i,i.id+"@"+occ+"@evt",calendarReminderKey("event",i,occ),
+            t("📌 Today","📌 आज"),(i.text||"")+(i.time?" "+i.time:""),occ);
+        }
+      });
+      return;
     }
     if(i.type==="event"){
-      const rd=shiftBs(i.date,-(i.remind||0));
-      if(i.remind&&rd===k){const key=i.id+"@"+i.date+"@"+rd+"@ev";if(!FIRED.has(key)){if(fireNotif(i,key,"📌 "+t("Event","कार्यक्रम"),(i.text||"")+(isSpan(i)?" ("+spanDays(i)+" "+t("days","दिन")+")":"")+(i.time?" "+i.time:""),i.date))changed=true}}
+      const rec=itemRec(i),occurrences=rec?occList(i,shiftBs(k,-14),shiftBs(k,120)):[i.date];
+      occurrences.forEach(occ=>{
+        if(oState(i,occ)==="d"||snoozed(i,occ))return;
+        const lead=Math.max(0,+i.remind||0),rd=shiftBs(occ,-lead),cut=shiftBs(k,-7);
+        if(!lead||(rd!==k&&!(rd<k&&occ>=cut)))return;
+        const localKey=i.id+"@"+occ+"@"+rd+(rec?"":"@ev");
+        fire(i,localKey,calendarReminderKey("reminder",i,occ,rd),"📌 "+t("Event","कार्यक्रम"),
+          (i.text||"")+(isSpan(i)?" ("+spanDays(i)+" "+t("days","दिन")+")":"")+(i.time?" "+i.time:""),occ);
+      });
+      return;
     }
     if(i.type==="bday"){
-      const occ=bdayIn(i,b[0]);
-      if(occ===k){if(fireNotif(i,i.id+"@"+occ+"@bday","🎂 "+t("Birthday / Anniversary","जन्मदिन / वार्षिकोत्सव"),i.text,occ))changed=true}
+      const occurrences=occList(i,k,k);
+      occurrences.forEach(occ=>{
+        if(oState(i,occ)==="d"||snoozed(i,occ))return;
+        fire(i,i.id+"@"+occ+"@bday",calendarReminderKey("bday",i,occ),
+          "🎂 "+t("Birthday / Anniversary","जन्मदिन / वार्षिकोत्सव"),i.text,occ);
+      });
     }
   });
   if(changed){saveNotifHist();renderNotifHist();updateNotifBanner();renderDue()}
@@ -2601,16 +2714,29 @@ function snooze(it,occ,min){
   const kk=it.id+"@"+occ;const cur=SNOOZE[kk]||{n:0};
   SNOOZE[kk]={at:Date.now()+min*60000,n:(cur.n||0)+1};
   pushHist({id:it.id,key:"snooze-"+kk+"-"+(cur.n||0),title:"⏰ "+t("Snoozed","स्थगित"),body:it.text+" · +"+min+" min",occ,type:it.type});
-  saveNotifHist();renderDue();toast(t("Snoozed for ","स्थगित: ")+min+t(" min"," मिनेट"));
+  saveNotifHist();renderDue();syncCalendarReminders();toast(t("Snoozed for ","स्थगित: ")+min+t(" min"," मिनेट"));
 }
 function renderNotifHist(){
   const el=$("notifList");if(!el)return;
   el.innerHTML=NOTIF.length?NOTIF.slice(0,30).map(x=>`<div class="notifitem"><b>${esc(x.title||"")}</b> ${esc(x.body||"")}<em>${new Date(x.at).toLocaleString()}${x.occ?" · "+n(bsStr(x.occ)):""}</em></div>`).join(""):`<div class="hint">${t("No notifications yet","अहिलेसम्म कुनै सूचना छैन")}</div>`;
   renderNotifStat();
 }
+let calendarNotificationPermission="default";
 function permState(){
+  const api=window.NepaliTools?.notifications;
+  if(api?.isNative())return calendarNotificationPermission;
   if(!("Notification" in window)||!window.Notification)return "unsupported";
   return Notification.permission;
+}
+async function refreshCalendarNotificationPermission(){
+  const api=window.NepaliTools?.notifications;if(!api)return;
+  calendarNotificationPermission=await api.permission();
+  updateNotifBanner();renderNotifStat();
+}
+function requestCalendarNotifications(){
+  const api=window.NepaliTools?.notifications;
+  if(!api)return Promise.resolve("unsupported");
+  return api.request().then(p=>{calendarNotificationPermission=p;updateNotifBanner();renderNotifStat();syncCalendarReminders();return p}).catch(()=>"denied");
 }
 function renderNotifStat(){
   const el=$("notifStat");if(!el)return;
@@ -2632,26 +2758,27 @@ function updateNotifBanner(){
 $("notifBannerAsk").onclick=askPerm;
 $("notifBannerClose").onclick=()=>{BANNER_OFF=true;updateNotifBanner()};
 function askPerm(){
-  if(!window.Notification||!Notification.requestPermission){toast(t("Notifications are not available in this browser","यो ब्राउजरमा सूचना उपलब्ध छैन"));updateNotifBanner();renderNotifStat();return}
-  Notification.requestPermission().then(p=>{updateNotifBanner();renderNotifStat();if(p==="granted")toast(t("Notifications enabled","सूचना सक्रिय भयो"));else if(p==="denied")toast(t("Notifications blocked","सूचना रोकियो"),"err")}).catch(()=>{});
+  const api=window.NepaliTools?.notifications;
+  if(!api){toast(t("Notifications are not available in this browser","यो ब्राउजरमा सूचना उपलब्ध छैन"));updateNotifBanner();renderNotifStat();return}
+  requestCalendarNotifications().then(p=>{if(p==="granted")toast(t("Notifications enabled","सूचना सक्रिय भयो"));else if(p==="denied")toast(t("Notifications blocked","सूचना रोकियो"),"err")});
 }
 $("notifAsk").onclick=()=>askPerm();
 $("notifTest").onclick=()=>{
   const title=t("🔔 Test notification","🔔 परीक्षण सूचना"),body=t("Reminders are working.","सम्झना ठीक छ।");
   pushHist({id:0,key:"test"+Date.now(),title,body,type:"test"});
-  try{if(window.Notification&&Notification.permission==="granted")new Notification(title,{body})}catch(e){}
+  window.NepaliTools?.notifications?.notify({id:"calendar|test|"+Date.now(),title,body});
   toast(t("Test added to history","परीक्षण इतिहासमा थपियो"));
 };
 $("notifClear").onclick=()=>{NOTIF=[];saveNotifHist();renderNotifHist();toast(t("History cleared","इतिहास मेटियो"))};
 function tick(){
-  const check=()=>{
+  const check=(catchUp=false)=>{
     const now=calcToday();if(now[0]!==today[0]||now[1]!==today[1]||now[2]!==today[2]){today=now;if(tab==="calendar")render();if(tab==="sync")syncStatus()}
     LAST=Date.now();try{localStorage.setItem("npc_last",JSON.stringify(LAST))}catch(e){}
-    checkReminders(false);
+    syncCalendarReminders();checkReminders(catchUp);
     if(tab==="calendar"){renderDue();updateNotifBanner()}
     if(tab==="settings")renderNotifStat();
   };
-  checkReminders(true);check();setInterval(check,20000);
+    check(true);setInterval(check,20000);
 }
 
 /* ---------- sharing, ICS export and printing ---------- */
@@ -3402,7 +3529,7 @@ init().then(()=>{
   const dsrc=location.protocol==="about:"?(window.frameElement&&window.frameElement.dataset?window.frameElement.dataset.bs:""):new URLSearchParams((location.hash||"").slice(1)).get("bs");
   if(dsrc&&/^\d{4}-\d{2}-\d{2}$/.test(dsrc)){const dp=parseBs(dsrc);if(dp){SEL=dp;Y=Math.min(Y1,Math.max(Y0,SEL[0]));M=SEL[1];}}
   pinLoad();
-  fill();applyLang();render();syncDatePickerBoxes();renderNotifHist();tick();syncStatus();renderDataSummary();autoSync();pinBtnPaint();renderPriv();pinFilterOpts();srvBoot();
+  fill();applyLang();render();syncDatePickerBoxes();renderNotifHist();tick();refreshCalendarNotificationPermission();syncStatus();renderDataSummary();autoSync();pinBtnPaint();renderPriv();pinFilterOpts();srvBoot();
   if(location.search.indexOf("bar=1")<0&&location.hash.indexOf("bar")<0)abkBoot();
   if(location.hash&&location.hash.indexOf("bar")>=0)return;
   const hq=(location.search.match(/view=([a-z]+)/)||[])[1];

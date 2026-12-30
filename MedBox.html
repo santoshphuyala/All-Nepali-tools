@@ -149,11 +149,11 @@ function viewRx(x){const u=URL.createObjectURL(x.blob);
 if(x.type.startsWith('image/')){const d=$('#dlg');d.innerHTML=`<h2>${esc(x.title)}</h2><img src="${u}" alt="Prescription"><div class="row"><button id="cx">Close</button></div>`;d.showModal();$('#cx').onclick=()=>d.close()}
 else window.open(u,'_blank')}
 function pplForm(p){ask(p?'Rename person':'Add person',[{k:'name',l:'Name',r:1},{k:'rel',l:'Relation (optional)'}],p||{},async r=>{await put('people',{...p,...r});await refresh()})}
-async function alerts(){if(!('Notification'in window))return toast('Alerts are not supported in this browser');
-const r=await Notification.requestPermission();toast(r==='granted'?'Alerts on':'Alerts blocked');notify()}
-function notify(){try{if(!('Notification'in window)||Notification.permission!=='granted')return;const k='medbox-n-'+today();if(localStorage.getItem(k))return;
-const l=S.meds.filter(m=>['low','out'].includes(status(m)));if(!l.length)return;localStorage.setItem(k,1);
-new Notification('MedBox: stock running low',{body:l.map(m=>m.name+' ('+pn(m.person)+')').join(', ')})}catch(e){}}
+async function alerts(){const api=window.NepaliTools?.notifications;if(!api)return toast('Alerts are not supported in this browser');
+const r=await api.request();toast(r==='granted'?'Alerts on':'Alerts blocked');syncMedBoxReminders();notify()}
+function notify(){try{const api=window.NepaliTools?.notifications;if(!api)return;const k='medbox-n-'+today();if(localStorage.getItem(k))return;
+const l=S.meds.filter(m=>['low','out'].includes(status(m)));if(!l.length)return;
+api.notify({id:'medbox|'+today(),title:'MedBox: stock running low',body:l.map(m=>m.name+' ('+pn(m.person)+')').join(', ')}).then(ok=>{if(ok)localStorage.setItem(k,1)}).catch(()=>{})}catch(e){}}
 
 /* ask whether a nearly finished medicine is still needed */
 function due(){const d=$('#dlg');if(d.open)return;const m=S.meds.find(m=>status(m)!=='done'&&ld(m)<1&&!snz[m.id]);if(!m)return;
@@ -223,10 +223,19 @@ function vRx(){const r=vis(S.rx).sort((a,b)=>(b.date||'').localeCompare(a.date||
 return `<div class="bar-h"><h2 style="margin:0">Prescriptions</h2><button class="sm" data-a="addrx">Upload</button></div>`+(r.length?r.map(x=>`<div class="card"><div class="top"><div><div class="nm">${esc(x.title)}</div><div class="mut">${x.date?fmt(x.date):''}${x.doctor?' · '+esc(x.doctor):''}</div>${chip(x.person)}</div></div><div class="row l"><button class="sm" data-a="vrx" data-i="${x.id}">View</button><button class="sm ghost" data-a="erx" data-i="${x.id}">Edit</button><button class="sm ghost dg" data-a="drx" data-i="${x.id}">Delete</button></div></div>`).join(''):`<div class="empty">Upload a photo or PDF of a prescription to keep it with the right person.</div>`)}
 function vPpl(){return `<div class="bar-h"><h2 style="margin:0">Family members</h2><button class="sm" data-a="addp">Add</button></div>`+S.people.map(p=>`<div class="card"><div class="top"><div>${chip(p.id)}<div class="mut">${esc(p.rel||'')} ${S.meds.filter(m=>m.person==p.id).length} medicines</div></div><div class="row" style="margin:0"><button class="sm ghost" data-a="ep" data-i="${p.id}">Rename</button>${S.people.length>1?`<button class="sm ghost dg" data-a="dp" data-i="${p.id}">Delete</button>`:''}</div></div></div>`).join('')+`<div class="card"><h2>Backup and restore</h2><div class="mut">JSON keeps everything, including prescription files. Excel keeps people, medicines and expenses.</div><div class="row l"><button class="sm" data-a="bjson">Backup JSON</button><button class="sm" data-a="bxls">Backup Excel</button><button class="sm ghost" data-a="rest">Restore</button></div></div><p class="mut">Data is stored privately in this browser. Back up regularly: clearing site data erases it.</p>`}
 
+function syncMedBoxReminders(){
+ const api=window.NepaliTools?.notifications;if(!api)return;
+ const now=Date.now(),items=[];
+ S.meds.filter(m=>status(m)!=='done'&&ld(m)>0&&ld(m)<=30).forEach(m=>{
+  const at=runout(m);if(ld(m)>=1)at.setHours(9,0,0,0);
+  if(at.getTime()>now&&at.getTime()-now<=31*864e5)items.push({id:'medbox|stock|'+m.id+'|'+at.toISOString(),title:'MedBox: stock running low',body:`${m.name} (${pn(m.person)})`,at,exact:ld(m)<1});
+ });
+ return api.schedule('medbox',items,{owner:'standalone'});
+}
 function render(){
 $('#who').innerHTML=`<option value="all">Everyone</option>`+S.people.map(p=>`<option value="${p.id}"${who==p.id?' selected':''}>${esc(p.name)}</option>`).join('');
 $('#nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('');
-$('#v').innerHTML={today:vToday,meds:vMeds,fc:vFc,exp:vExp,rx:vRx,ppl:vPpl}[tab]()}
+$('#v').innerHTML={today:vToday,meds:vMeds,fc:vFc,exp:vExp,rx:vRx,ppl:vPpl}[tab]();syncMedBoxReminders()}
 async function refresh(){await load();render();due()}
 const find=(k,i)=>S[k].find(x=>x.id==i);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;

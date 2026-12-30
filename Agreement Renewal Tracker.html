@@ -55,7 +55,7 @@ footer{text-align:center;color:var(--mut);padding:18px;font-size:13px}
  <div class="bar">
   <button class="p" id="bAdd">+ New agreement</button>
   <button id="bJson">Backup JSON</button><button id="bXls">Export Excel</button>
-  <button id="bRest">Restore…</button><button id="bCal">BS calendar</button><button id="bTheme">Theme</button>
+  <button id="bRest">Restore…</button><button id="bCal">BS calendar</button><button id="bNotif">Alerts</button><button id="bTheme">Theme</button>
   <input type="file" id="fileIn" accept=".json,.xlsx,.xls" hidden>
  </div>
 </header>
@@ -149,6 +149,18 @@ function setD(id,v){$(id+'_ad').value=v||'';$(id+'_ad').oninput()}
 /* toasts + beep */
 function toast(m,c){const t=document.createElement('div');t.className='t '+(c||'');t.textContent=m;$('toasts').appendChild(t);setTimeout(()=>t.remove(),c==='cr'||c==='wa'?7000:3500)}
 function beep(){try{const x=new (window.AudioContext||window.webkitAudioContext)(),o=x.createOscillator();o.frequency.value=880;o.connect(x.destination);o.start();o.stop(x.currentTime+.25)}catch(e){}}
+function syncAgreementReminders(){
+ const api=window.NepaliTools?.notifications;if(!api)return;
+ const now=Date.now(),items=[];
+ DB.agreements.filter(a=>a.status!=='expired').forEach(a=>{
+  [30,15,7,0].forEach(days=>{
+   const date=addDays(a.end,-days),at=new Date(date+'T09:00:00');
+   if(at.getTime()>now&&at.getTime()-now<=90*864e5)items.push({id:'agreement|'+a.id+'|'+a.end+'|'+days,title:'Agreement renewal',body:`${a.title}: ${days===0?'expires today':days+' day(s) left'}`,at});
+  });
+ });
+ api.schedule('agreement',items,{owner:'standalone'});
+}
+function askAgreementNotifications(){const api=window.NepaliTools?.notifications;if(!api)return toast('सूचना उपलब्ध छैन','wa');api.request().then(p=>{toast(p==='granted'?'सूचना खुल्यो':'सूचना अनुमति पाइएन',p==='granted'?'':'wa');syncAgreementReminders()})}
 /* render */
 function render(){
  $('today').textContent=iso(new Date(todayU()))+' AD · '+(bsS(iso(new Date(todayU()))))+' BS';
@@ -169,11 +181,13 @@ function render(){
   return`<tr class="${x.s.k==='crit'?'blink':x.s.k==='lapsed'?'lap':''}"><td>${i+1}</td><td><b>${esc(a.title)}</b><small>${esc(a.party)} · ${esc(a.type)}${a.value?' · NPR '+Number(a.value).toLocaleString():''}</small>${h.length?`<small>↻ Renewed ${h.length}× · last ref: ${esc(last.ref)} on ${esc(last.on)}</small>`:''}${a.notes?`<small>${esc(a.notes)}</small>`:''}</td>
   <td>${a.end}</td><td>${bsS(a.end)}<small>${bsL(a.end)}</small></td><td class="dl">${dl}</td><td><span class="pill ${x.s.c}">${x.s.t}</span></td>
   <td><button type="button" class="s" data-a="ren" data-i="${esc(a.id)}">Renew</button> <button type="button" class="s" data-a="edit" data-i="${esc(a.id)}">Edit</button> <button type="button" class="s d" data-a="del" data-i="${esc(a.id)}">Delete</button></td></tr>`}).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:26px">No agreements yet. Click “+ New agreement”.</td></tr>';
+ syncAgreementReminders();
 }
 $('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=DB.agreements.find(x=>x.id===b.dataset.i);if(!a)return;
  if(b.dataset.a==='edit')openForm(a);if(b.dataset.a==='ren')openRen(a);
  if(b.dataset.a==='del'&&confirm('Delete "'+a.title+'" permanently?')){DB.agreements=DB.agreements.filter(x=>x!==a);save();render()}};
 $('q').oninput=$('flt').onchange=render;
+$('bNotif').onclick=askAgreementNotifications;
 /* CRUD form */
 function openForm(a){$('fTitle').textContent=a?'Edit agreement':'New agreement';
  $('f_id').value=a?a.id:'';$('f_title').value=a?a.title:'';$('f_party').value=a?a.party:'';$('f_type').value=a?a.type:'Service';

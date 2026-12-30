@@ -46,7 +46,7 @@ details summary{cursor:pointer;font-weight:600;margin:14px 0 8px}
 <link rel="stylesheet" href="tools.css">
 </head><body>
 <div class="np-top"><a class="np-back" href="index.html">All tools</a><span>Nepali Tools</span></div>
-<header><h1>Vehicle Paper Tracker</h1><select id="fv" onchange="fv=this.value;render()"></select></header>
+<header><h1>Vehicle Paper Tracker</h1><select id="fv" onchange="fv=this.value;render()"></select><button id="vehicleAlerts">Alerts</button></header>
 <main id="m"></main><nav id="nav"></nav><dialog id="dlg"></dialog><div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s),dlg=$('#dlg');
@@ -116,8 +116,17 @@ const qa=()=>`<div class="top"><input id="q" placeholder="Quick: ba1pa1234 insur
 function rl(kind){const l=S.renewals.filter(r=>r.kind==kind&&ok(r)),a=l.filter(r=>r.status!='renewed').sort((x,y)=>x.due.localeCompare(y.due)),h=l.filter(r=>r.status=='renewed').sort((x,y)=>(y.renewedOn||'').localeCompare(x.renewedOn||''));
  return `<div class="top"><button class="pri" onclick="edit('ren',null,0,'${kind}')">+ Add ${kind=='insurance'?'insurance':'license'}</button></div>`+(a.map(r=>{const x=bd(r.due);return `<div class="card ${x[0]}"><div class="row"><b>${vname(r.vid)}</b><span class="badge ${x[0]}">${x[1]}</span></div><div class="sub">Valid ${esc(r.start)||'?'} to ${esc(r.due)}\n${esc(r.ref)} ${r.amount?'. NPR '+esc(r.amount):''}\n${esc(r.notes)}</div><div class="acts">${std('ren',r.id,b('renew','ren',r.id,'Renew'))}</div></div>`}).join('')||`<div class="empty">No active records.</div>`)+
  (h.length?`<details><summary>Renewal history (${h.length})</summary>${h.map(r=>`<div class="card"><div class="row"><b>${vname(r.vid)}</b><span class="badge">Renewed ${esc(r.renewedOn)}</span></div><div class="sub">Was valid ${esc(r.start)||'?'} to ${esc(r.due)}\n${esc(r.ref)} ${r.amount?'. NPR '+esc(r.amount):''}</div><div class="acts">${std('ren',r.id)}</div></div>`).join('')}</details>`:'')}
+function syncVehicleReminders(){
+ const api=window.NepaliTools?.notifications;if(!api)return;
+ const now=Date.now(),items=[],shift=(date,n)=>{const d=new Date(date+'T00:00:00');d.setDate(d.getDate()+n);return fmt(d)};
+ const add=(id,date,title,body)=>{if(!date)return;const at=new Date(date+'T09:00:00');if(at.getTime()>now&&at.getTime()-now<=90*864e5)items.push({id,title,body,at})};
+ S.renewals.filter(r=>r.status!='renewed'&&ok(r)).forEach(r=>[15,7,0].forEach(days=>add('vehicle|paper|'+r.id+'|'+days,shift(r.due,-days),KL[r.kind]||'Vehicle paper',`${vplain(r.vid)} expires ${r.due}`)));
+ S.vehicles.filter(v=>!fv||v.id==fv).forEach(v=>{const L=latest(v.id);if(L?.nextDate)add('vehicle|service|'+v.id+'|'+L.nextDate,L.nextDate,'Vehicle service',`${vplain(v.id)} next service ${L.nextDate}`)});
+ api.schedule('vehicle',items,{owner:'standalone'});
+}
+function askVehicleNotifications(){const api=window.NepaliTools?.notifications;if(!api)return toast('Notifications are not supported here.');api.request().then(p=>{toast(p==='granted'?'Notifications enabled.':'Notifications blocked.');syncVehicleReminders()})}
 function render(){$('#fv').innerHTML='<option value="">All vehicles</option>'+S.vehicles.map(v=>`<option value="${esc(v.id)}" ${v.id==fv?'selected':''}>${esc(v.name)} (${esc(v.plate)})</option>`).join('');
- $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';render();scrollTo(0,0)">${l}</button>`).join('');$('#m').innerHTML=V[tab]()}
+ $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';render();scrollTo(0,0)">${l}</button>`).join('');$('#m').innerHTML=V[tab]();syncVehicleReminders()}
 /* forms */
 const vopts=()=>[['','Select vehicle'],...S.vehicles.map(v=>[v.id,`${v.name} (${v.plate})`])];
 const F={veh:()=>[{k:'name',l:'Vehicle name (e.g. Honda Shine)',t:'text'},{k:'plate',l:'Plate number',t:'text'},{k:'type',l:'Type',t:'select',o:['Motorcycle','Scooter','Car','Jeep / SUV','Truck','Bus','Other'].map(x=>[x,x])},{k:'odo',l:'Current odometer (km)',t:'number'},{k:'notes',l:'Notes',t:'area'}],
@@ -223,6 +232,7 @@ document.addEventListener('click',event=>{
  const tabButton=event.target.closest?.('[data-tab]');
  if(tabButton){tab=tabButton.dataset.tab;render()}
 });
+$('#vehicleAlerts').onclick=askVehicleNotifications;
 load().then(d=>{if(d&&Array.isArray(d.vehicles))S={...S,...d};render()}).catch(e=>{toast('Could not load saved vehicle data: '+(e&&e.message||e));render()});render();
 </script><script>
 /* Download bridge: works inside Android WebView (Capacitor) and toasts everywhere */

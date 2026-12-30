@@ -90,7 +90,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-size:11px
 <div class="np-top"><a class="np-back" href="index.html">All tools</a><span>Nepali Tools</span></div>
 <div class="wrap">
 <div class="hero">
-  <div class="row"><h1>FD Manager <small>· मुद्दती निक्षेप</small></h1><div style="display:flex;gap:6px"><div class="dm"><button data-dm="BS">BS</button><button data-dm="AD">AD</button></div><div class="lg"><button data-lg="en">EN</button><button data-lg="ne">ने</button></div></div></div>
+  <div class="row"><h1>FD Manager <small>· मुद्दती निक्षेप</small></h1><div style="display:flex;gap:6px"><div class="dm"><button data-dm="BS">BS</button><button data-dm="AD">AD</button></div><div class="lg"><button data-lg="en">EN</button><button data-lg="ne">ने</button></div><button class="btn ghost" id="fdAlerts" style="width:auto;margin:0">Alerts</button></div></div>
   <div class="big" id="hTot">रू 0.00</div><small>Total principal invested</small>
   <div class="stats">
     <div><b id="hInt">–</b><span>Net interest (after TDS)</span></div>
@@ -512,6 +512,7 @@ function norm(r){
   if(r.certFile&&typeof r.certFile==='object'&&r.certFile.name)o.certFile={name:String(r.certFile.name),mime:r.certFile.mime||'application/octet-stream',size:r.certFile.size||0};return valid(o)?o:null;
 }
 $('#imp').onclick=()=>$('#file').click();
+$('#fdAlerts').onclick=askFdNotifications;
 /* remove duplicate FD records: identical in every field except id */
 const dupList=()=>{const seen=new Map(),dups=[];fds.forEach(o=>{const k=dupKey(o),k0=seen.get(k);
   if(k0){(o.rcv||[]).forEach(r=>{if(!(k0.rcv||[]).some(x=>x.k===r.k)){(k0.rcv=k0.rcv||[]).push(r)}});if(o.settled&&!k0.settled)k0.settled=o.settled;(o.psts||[]).forEach(p=>{if(!(k0.psts||[]).some(x=>x.k===p.k)){(k0.psts=k0.psts||[]).push(p)}});if(o.certFile&&!k0.certFile){k0.certFile=o.certFile;k0.certGot=!!o.certGot;if(o.certFile.b64)k0.certFile={...o.certFile};idbGet(String(o.id)).then(cf=>{if(cf&&cf.blob)return idbPut(String(k0.id),cf)}).catch(()=>{})}dups.push(o)}
@@ -527,7 +528,34 @@ $('#clr').onclick=e=>{const b=e.target;
   if(b.dataset.sure){fds=[];idbClear();persist();render();b.dataset.sure='';b.textContent='Clear all';msg('All records cleared.')}
   else{b.dataset.sure=1;b.textContent='Tap again to confirm';setTimeout(()=>{b.dataset.sure='';b.textContent='Clear all'},4000)}};
 /* ---------- Reminders, insights, PDF, Nepali ---------- */
-function render(){renderF();render0();renderMat();const Ls=$('#list');if(fds.length&&!Ls.innerHTML.trim())Ls.innerHTML='<div class="card empty"><span>No matching deposits.</span></div>';renderBk();renderAlerts();renderRem();renderIns();applyLang()}
+function syncFdReminders(){
+ const api=window.NepaliTools?.notifications;if(!api)return;
+ const now=Date.now(),items=[],add=item=>{if(item.at.getTime()>now&&item.at.getTime()-now<=90*864e5)items.push(item)};
+ fds.filter(o=>!o.closed&&!o.renewed&&!o.settled).forEach(o=>{
+  const c=calc(o);if(!c?.end)return;
+  const received=new Set((o.rcv||[]).map(r=>r.k));
+  const receivedDates=new Set((o.rcv||[]).map(r=>String(r.k||'').split('|')[1]).filter(Boolean));
+  // The checkbox controls the 30/15/10-day maturity reminders. The payout
+  // schedule is separate; its final row is the maturity/payout notification.
+  if(o.remind!==false)[30,15,10].forEach(days=>{const at=new Date(c.end);at.setDate(at.getDate()-days);at.setHours(9,0,0,0);add({id:'fd|maturity|'+o.id+'|'+days+'|'+iso(c.end),title:'FD maturity reminder',body:`${o.bank}: ${days} day(s) left`,at})});
+  const rows=Array.isArray(c.rows)?c.rows:[],payouts=new Map();
+  rows.forEach((x,i)=>{
+   const date=iso(x.d),last=i===rows.length-1||date===iso(c.end),previous=payouts.get(date);
+   // A malformed/legacy schedule can contain the same date twice. Keep one
+   // notification and prefer the row that represents principal + interest.
+   if(!previous||(last&&!previous.last))payouts.set(date,{x,i,last});
+  });
+  payouts.forEach(({x,i,last},date)=>{
+   if(received.has(i+'|'+date)||receivedDates.has(date))return;
+   const at=new Date(x.d);at.setHours(9,0,0,0);
+   add({id:last?'fd|maturity|'+o.id+'|0|'+iso(c.end):'fd|payout|'+o.id+'|'+date,title:last?'FD maturity / payout':'FD interest payout',body:`${o.bank}: ${last?'principal + interest':'interest payout'} ${date}`,at});
+  });
+  if(!rows.length){const at=new Date(c.end);at.setHours(9,0,0,0);add({id:'fd|maturity|'+o.id+'|0|'+iso(c.end),title:'FD maturity / payout',body:`${o.bank}: matures today`,at})}
+ });
+ items.sort((a,b)=>a.at-b.at);api.schedule('fd',items.slice(0,200),{owner:'standalone'});
+}
+function askFdNotifications(){const api=window.NepaliTools?.notifications;if(!api)return msg('Notifications are not supported here.');api.request().then(p=>{msg(p==='granted'?'Notifications enabled.':'Notifications blocked.');syncFdReminders()})}
+function render(){renderF();render0();renderMat();const Ls=$('#list');if(fds.length&&!Ls.innerHTML.trim())Ls.innerHTML='<div class="card empty"><span>No matching deposits.</span></div>';renderBk();renderAlerts();renderRem();renderIns();applyLang();syncFdReminders()}
 function preview(e){preview0(e);applyLang()}
 const FYk=d=>{const b=ad2bs(iso(d)),y=b?(b.m>=4?b.y:b.y-1):d.getFullYear();return y+'/'+String((y+1)%100).padStart(2,'0')};
 const K=v=>v>=1e7?(v/1e7).toFixed(1)+'Cr':v>=1e5?(v/1e5).toFixed(1)+'L':v>=1e3?Math.round(v/1e3)+'k':Math.round(v)+'';
